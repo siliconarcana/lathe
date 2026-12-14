@@ -1,3 +1,11 @@
+import { OrchestratorV2 } from "./Orchestrator.ts";
+import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
+import * as Context from "effect/Context";
+import { HttpRouter } from "effect/http";
+import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
+import * as ConnectApps from "../fork/connectApps/http.ts";
+import { makeCapturingCodexAdapter, type CapturedTurn } from "./testkit/CapturingCodexAdapter.ts";
+
 import * as DocumentText from "../provider/DocumentText.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import * as WorktreeSetupTracker from "../project/WorktreeSetupTracker.ts";
@@ -135,6 +143,7 @@ const claudeAdapter = {
 } as ProviderAdapter.ProviderAdapterV2["Service"];
 
 interface HarnessOptions {
+  readonly runEffectWorker?: boolean;
   readonly databaseLayer?: NonNullable<
     Parameters<typeof ProviderReplayHarness.layerWithRegistry>[2]
   >["databaseLayer"];
@@ -168,7 +177,7 @@ function makeHarness(options: HarnessOptions = {}) {
   const layerOrchestrator = ProviderReplayHarness.layerWithRegistry(
     { name: "thread-launch" },
     layerRegistry,
-    { databaseLayer: layerDatabase, runEffectWorker: false },
+    { databaseLayer: layerDatabase, runEffectWorker: options.runEffectWorker ?? false },
   );
   const layerServerSettings = ServerSettings.layerTest(options.serverSettings);
   const layerReceipts = CommandReceiptStore.layer.pipe(Layer.provide(layerDatabase));
@@ -342,6 +351,7 @@ function makeHarness(options: HarnessOptions = {}) {
   return {
     layer: Layer.mergeAll(
       layerLaunch,
+      layerOrchestrator,
       layerRegistry,
       layerThreadManagement,
       layerTitleRegeneration,
@@ -3389,4 +3399,218 @@ it.effect.each([{ requested: "werkstatt/baseline", blocking: "werkstatt" }])(
         yield* check(testCase.requested);
       }).pipe(Effect.provide(harness.layer));
     }),
+);
+
+it.live("a Connect application and a native operator use the same provider conversation", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const dir = yield* fs.makeTempDirectoryScoped();
+    const captured = yield* Ref.make<ReadonlyArray<CapturedTurn>>([]);
+    const release = yield* Deferred.make<void>();
+    yield* Effect.addFinalizer(() => Deferred.succeed(release, undefined));
+    const steered = yield* Deferred.make<string>();
+    const provider = makeCapturingCodexAdapter(captured, {
+      response: "Verified the header.",
+      modelSelection,
+      holdTurn: Deferred.await(release),
+    });
+    const harness = makeHarness({
+      runEffectWorker: true,
+      adapters: [
+        {
+          ...provider,
+          openSession: (input) =>
+            provider.openSession(input).pipe(
+              Effect.map((session) => ({
+                ...session,
+                steerTurn: ({ message }) =>
+                  Deferred.succeed(steered, message.text).pipe(Effect.asVoid),
+              })),
+            ),
+        },
+      ],
+      createWorktree: (input) =>
+        Effect.succeed({
+          worktree: { path: dir, refName: input.newRefName, headSha: "abc" },
+        } as never),
+    });
+    const runtime = yield* Layer.build(harness.layer);
+    const threads = Context.get(runtime, ThreadManagement.ThreadManagementService);
+    const save = (permissions: string[]) =>
+      fs.writeFileString(
+        dir + "/connect-app.json",
+        JSON.stringify({
+          app: "teeming",
+          casePrefix: "test:",
+          tokenHash: "ZtNPunH49FD35FWYhT5Tv8I7vRKQJ8uxMaL0_9eHjNA",
+          projectId,
+          ...modelSelection,
+          permissions,
+          baseRef: "origin/main",
+        }),
+      );
+    const { handler, dispose } = HttpRouter.toWebHandler(
+      ConnectApps.layer.pipe(
+        Layer.provideMerge(
+          Layer.mergeAll(
+            Layer.succeedContext(runtime),
+            ServerConfig.layerTest(dir, dir),
+            Layer.succeed(ServerEnvironmentIdentity)({
+              getEnvironmentId: Effect.succeed(EnvironmentId.make("local")),
+            }),
+          ),
+        ),
+        Layer.provideMerge(
+          Layer.mergeAll(NodeServices.layer, NodeHttpPlatform.layer, NodeCrypto.layer),
+        ),
+      ),
+      { disableLogger: true },
+    );
+    yield* Effect.addFinalizer(() => Effect.promise(dispose));
+    const call = (
+      command: object,
+      status = 200,
+      key = "test:case",
+      credential = "a".repeat(43),
+      target: { instanceId: string; model: string } = modelSelection,
+    ) =>
+      Effect.promise(async () => {
+        const res = await handler(
+          new Request("https://pilot.example/api/connect/apps/v1/conversation", {
+            method: "POST",
+            headers: {
+              authorization: "Bearer " + credential,
+              "content-type": "application/json",
+            },
+            body: JSON.stringify({ key, target, command }),
+          }),
+        );
+        assert.strictEqual(res.status, status);
+        return (await res.json()) as {
+          delivery: string | null;
+          conversation: {
+            url: string;
+            canSteer: boolean;
+            reviews: string[];
+            messages: { text: string; queued: boolean }[];
+          };
+        };
+      });
+    const launch = {
+      kind: "launch",
+      title: "Header",
+      text: "Inspect the header",
+      image: {
+        mimeType: "image/png",
+        data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==",
+      },
+    };
+    yield* call(launch, 404);
+    yield* save(["observe"]);
+    yield* call(launch, 401, "test:case", "invalid");
+    yield* call(launch, 403);
+    yield* save(["observe", "launch", "interact"]);
+    yield* call({ kind: "observe" }, 403, "prod:case");
+    yield* call(launch, 403, "testing:case");
+    yield* call({ ...launch, image: { mimeType: "image/png", data: "PGh0bWw+" } }, 400);
+    yield* call(launch, 409, "test:case", "a".repeat(43), { ...modelSelection, model: "stale" });
+    const opened = yield* call(launch);
+    assert.strictEqual((yield* call(launch)).conversation.url, opened.conversation.url);
+    assert.isNull((yield* call({ kind: "observe" }, 200, "test:other")).conversation);
+    const threadId = ThreadId.make(opened.conversation.url.split("/").at(-1)!);
+    const wait = () => threads.waitForThread({ projectId, threadId, timeoutMs: 3500 });
+    yield* Context.get(runtime, OrchestratorV2)
+      .streamStoredEventsFrom({ threadId, afterSequence: 0, eventType: "provider-turn.updated" })
+      .pipe(
+        Stream.filter(
+          ({ event }) =>
+            event.type === "provider-turn.updated" && event.payload.status === "running",
+        ),
+        Stream.runHead,
+        Effect.timeout("6 seconds"),
+      );
+    assert.isTrue((yield* call({ kind: "observe" })).conversation.canSteer);
+    const steer = {
+      kind: "message",
+      id: "correction",
+      mode: "steer",
+      text: "Look at the feedback sheet",
+    };
+    assert.strictEqual((yield* call(steer)).delivery, "steered");
+    assert.strictEqual(
+      yield* Deferred.await(steered).pipe(Effect.timeout("6 seconds")),
+      steer.text,
+    );
+    const message = {
+      kind: "message",
+      id: "operator",
+      mode: "queue",
+      text: "Preserve the aspect ratio",
+    };
+    yield* save(["observe", "launch"]);
+    yield* call(message, 403);
+    yield* save(["observe", "launch", "interact"]);
+    yield* call(message, 409, "test:other");
+    yield* call({ ...message, mode: "restart" }, 400);
+
+    yield* call({ kind: "answer", id: "answer", requestId: "stale", text: "Yes" }, 409);
+    const queued = yield* call(message);
+    assert.strictEqual(queued.delivery, "queued");
+    assert.isTrue(queued.conversation.messages.some((m) => m.queued && m.text === message.text));
+    yield* call(message);
+    yield* Deferred.succeed(release, undefined);
+    yield* wait();
+    yield* call({ ...message, id: "stale-steer", mode: "steer" }, 409);
+    yield* threads.sendToThread({
+      threadId,
+      projectId,
+      modelSelection,
+      commandId: CommandId.make("native"),
+      messageId: MessageId.make("native"),
+      attachments: [],
+      text: "Check landscape",
+      mode: "queue",
+      createdBy: "user",
+      creationSource: "web",
+    });
+    yield* wait();
+    const review = "https://github.com/example/demo/pull/1";
+    yield* threads.dispatch({
+      type: "thread.pull-request.link",
+      threadId,
+      commandId: CommandId.make("review"),
+      host: "github.com",
+      repository: "example/demo",
+      number: 1,
+      source: "manual",
+      url: review,
+    });
+    const final = yield* call({ kind: "observe" });
+    assert.deepEqual(final.conversation.reviews, [review]);
+    assert.deepEqual(
+      final.conversation.messages.map((m) => m.text),
+      [
+        "Inspect the header",
+        steer.text,
+        "Verified the header.",
+        message.text,
+        "Verified the header.",
+        "Check landscape",
+        "Verified the header.",
+      ],
+    );
+    const projection = (yield* threads.getThreadSnapshot(threadId)).projection;
+    assert.strictEqual(projection.thread.runtimeMode, "approval-required");
+    assert.strictEqual(projection.messages[0]?.attachments[0]?.mimeType, "image/png");
+    assert.strictEqual(harness.createWorktree.mock.calls.length, 1);
+    yield* fs.remove(dir + "/connect-app.json");
+    yield* call({ kind: "observe" }, 404);
+    const turns = yield* Ref.get(captured);
+    assert.strictEqual(harness.generateBranchName.mock.calls.length, 0);
+    assert.deepEqual(
+      turns.map((turn) => turn.text),
+      ["Inspect the header", message.text, "Check landscape"],
+    );
+    assert.strictEqual(new Set(turns.map((turn) => turn.providerThreadId)).size, 1);
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
