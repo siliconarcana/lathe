@@ -14,6 +14,16 @@ export const ConnectAppRequest = Schema.Struct({
   command: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("observe") }),
     Schema.Struct({
+      kind: Schema.Literal("reviews"),
+      keys: Schema.NonEmptyArray(ConnectAppKey).check(Schema.isMaxLength(100)),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("queue"),
+      messageId: Schema.String.check(Schema.isPattern(/^[0-9a-f]{64}$/)),
+      decision: Schema.Literals(["start", "remove"]),
+      text,
+    }),
+    Schema.Struct({
       kind: Schema.Literal("command"),
       requestId: Schema.NonEmptyString,
       decision: Schema.Literals(["accept", "cancel"]),

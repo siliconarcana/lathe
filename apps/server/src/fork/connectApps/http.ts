@@ -27,7 +27,7 @@ import {
   resolveAttachmentPath,
 } from "../../attachmentStore.ts";
 import { matchesImageSignature } from "../../guest/guestAttachments.ts";
-import { interaction, transcript, answerFor } from "./conversation.ts";
+import { interaction, transcript, answerFor, heldRunFor, reviewKind } from "./conversation.ts";
 import * as Hex from "effect/encoding/Hex";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import * as HttpIncomingMessage from "effect/http/HttpIncomingMessage";
@@ -85,15 +85,20 @@ const handle = Effect.gen(function* () {
   );
   if (Option.isNone(body)) return response(400);
   const { key, command } = body.value;
-  if (!key.startsWith(grant.casePrefix) || key.length === grant.casePrefix.length)
-    return response(403);
+  const inScope = (value: string) =>
+    value.startsWith(grant.casePrefix) && value.length > grant.casePrefix.length;
+  if (!inScope(key)) return response(403);
   const allows = (scope: (typeof grant.permissions)[number]) => grant.permissions.includes(scope);
   const reviewCommands =
     body.value.reviewCommands === true && allows("interact") && allows("approve-command");
   const writing =
-    command.kind === "message" || command.kind === "answer" || command.kind === "command";
+    command.kind === "message" ||
+    command.kind === "answer" ||
+    command.kind === "command" ||
+    command.kind === "queue";
   if (
-    (command.kind === "command" && !reviewCommands) ||
+    ((command.kind === "command" || command.kind === "queue" || command.kind === "reviews") &&
+      !reviewCommands) ||
     (writing && !allows("interact")) ||
     !allows("observe") ||
     (command.kind === "launch" && !allows("launch"))
@@ -101,15 +106,65 @@ const handle = Effect.gen(function* () {
     return response(403);
   if (
     command.kind !== "observe" &&
+    command.kind !== "reviews" &&
     (body.value.target?.instanceId !== grant.instanceId || body.value.target.model !== grant.model)
   )
     return response(409);
   const threads = yield* ThreadManagementService;
   const environmentId = yield* (yield* ServerEnvironmentIdentity).getEnvironmentId;
-  const id = "app-" + Hex.encode(yield* hash(yield* encodeId([grant.app, grant.projectId, key])));
-  const threadId = ThreadId.make(id);
   const projectId = grant.projectId;
   const modelSelection = { instanceId: grant.instanceId, model: grant.model };
+  const caseId = Effect.fn("ConnectApps.caseId")(function* (caseKey: string) {
+    return ThreadId.make(
+      "app-" + Hex.encode(yield* hash(yield* encodeId([grant.app, projectId, caseKey]))),
+    );
+  });
+  if (command.kind === "reviews") {
+    if (!command.keys.every(inScope)) return response(403);
+    const cases = new Map(
+      yield* Effect.forEach(command.keys, (caseKey) =>
+        Effect.map(caseId(caseKey), (id) => [id, caseKey] as const),
+      ),
+    );
+    const { threads: shells } = yield* threads.getShellSnapshot({
+      projectId,
+      location: "active",
+      threadIds: [...cases.keys()],
+    });
+    const reviews = [];
+    for (const shell of shells) {
+      const caseKey = cases.get(shell.id);
+      if (
+        !caseKey ||
+        !shell.pendingRuntimeRequest ||
+        shell.projectId !== projectId ||
+        shell.archivedAt !== null ||
+        shell.deletedAt !== null ||
+        shell.createdBy !== "user" ||
+        shell.creationSource !== "server"
+      )
+        continue;
+      const records = yield* threads.getThreadRecords(shell.id, ["runtimeRequests", "turnItems"], {
+        runtimeRequestStatuses: ["pending"],
+        turnItemTypes: ["approval_request"],
+        turnItemStatuses: ["waiting"],
+      });
+      const kind = reviewKind(records);
+      if (!kind) continue;
+      const locked =
+        shell.runtimeMode !== "approval-required" ||
+        shell.modelSelection.instanceId !== grant.instanceId ||
+        shell.modelSelection.model !== grant.model;
+      reviews.push({
+        key: caseKey,
+        kind: locked ? "host" : kind,
+        url: hostedThreadLink({ environmentId, threadId: shell.id }),
+      });
+    }
+    return response(200, { reviews });
+  }
+  const threadId = yield* caseId(key);
+  const id = threadId;
   let shell = yield* threads.getThreadShell(threadId);
   if (shell === null && command.kind === "launch") {
     const launches = yield* ThreadLaunchService;
@@ -180,6 +235,7 @@ const handle = Effect.gen(function* () {
   )
     return response(403);
   let delivery: string | null = null;
+  let deliveryMessageId: string | undefined;
   const locked =
     shell.archivedAt !== null ||
     shell.runtimeMode !== "approval-required" ||
@@ -192,7 +248,9 @@ const handle = Effect.gen(function* () {
         yield* encodeId(
           command.kind === "command"
             ? [id, command.kind, command.requestId, command.decision]
-            : [id, command.kind, command.id],
+            : command.kind === "queue"
+              ? [id, command.kind, command.messageId, command.decision, command.text]
+              : [id, command.kind, command.id],
         ),
       ),
     );
@@ -219,6 +277,27 @@ const handle = Effect.gen(function* () {
         .pipe(Effect.option);
       if (Option.isNone(sent)) return response(409);
       delivery = sent.value.delivery;
+      deliveryMessageId = sent.value.message.id;
+    } else if (command.kind === "queue") {
+      const current = (yield* threads.getThreadSnapshot(threadId)).projection;
+      const run = heldRunFor(current, command.messageId, command.text);
+      if (!run) return response(409);
+      const accepted = yield* threads
+        .dispatch({
+          type: command.decision === "start" ? "queued-run.start" : "queued-run.cancel",
+          threadId,
+          commandId,
+          runId: run.id,
+          onlyIfHeld: {
+            id: run.userMessageId,
+            text: command.text,
+            modelSelection,
+            runtimeMode: "approval-required",
+          },
+        })
+        .pipe(Effect.option);
+      if (Option.isNone(accepted)) return response(409);
+      delivery = command.decision === "start" ? "released" : "removed";
     } else {
       const current = (yield* threads.getThreadSnapshot(threadId)).projection;
       const approval =
@@ -256,10 +335,11 @@ const handle = Effect.gen(function* () {
   return response(200, {
     ...app,
     delivery,
+    deliveryMessageId,
     conversation: {
       ...interaction(projection, reviewCommands && !locked),
       locked,
-      ...transcript(projection),
+      ...transcript(projection, reviewCommands && !locked),
       url: hostedThreadLink({ environmentId, threadId }),
       sequence: snapshotSequence,
       status: shell.status,

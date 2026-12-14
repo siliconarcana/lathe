@@ -1,7 +1,15 @@
-import type { OrchestrationV2ThreadProjection } from "@lathe/contracts";
-import { providerTurnCapabilities } from "../../orchestration-v2/CommandPolicy.ts";
+import type {
+  OrchestrationV2ConversationMessage,
+  OrchestrationV2Run,
+  OrchestrationV2ThreadProjection,
+} from "@lathe/contracts";
+import { modelSelectionsEqual } from "@lathe/shared/model";
+import { isActiveRun, providerTurnCapabilities } from "../../orchestration-v2/CommandPolicy.ts";
+import { queuedRunsInDeliveryOrder } from "../../orchestration-v2/QueuedRunOrder.ts";
 
-function pendingCommand(projection: OrchestrationV2ThreadProjection) {
+type ReviewRecords = Pick<OrchestrationV2ThreadProjection, "runtimeRequests" | "turnItems">;
+
+function pendingCommand(projection: ReviewRecords) {
   const request = projection.runtimeRequests.find(
     (r) =>
       r.status === "pending" &&
@@ -28,6 +36,14 @@ function pendingCommand(projection: OrchestrationV2ThreadProjection) {
   )
     return;
   return { requestId: request.id, prompt: item.prompt, reason: item.reason ?? null };
+}
+
+/** The review list never includes the command, working directory or request id. */
+export function reviewKind(projection: ReviewRecords) {
+  if (pendingCommand(projection)) return "command";
+  const pending = projection.runtimeRequests.find((r) => r.status === "pending");
+  if (!pending) return null;
+  return pending.kind === "file-change" ? "file-change" : "host";
 }
 
 export function interaction(projection: OrchestrationV2ThreadProjection, reviewCommands = false) {
@@ -89,31 +105,69 @@ export function answerFor(
   return { requestId: prompt.requestId, answers: { [prompt.questionId]: text } };
 }
 
-export function transcript(projection: OrchestrationV2ThreadProjection) {
-  // A pending turn has a message but no timeline item. Provider answers can have only an item.
-  const visible = new Map(
-    projection.messages
-      .filter(
-        (m) =>
-          m.role === "user" &&
-          // Direct CLI input arrives through MCP with agent attribution.
-          (m.createdBy === "user" || (m.createdBy === "agent" && m.creationSource === "mcp")) &&
-          !m.scheduledTaskId &&
-          !m.linkedSender &&
-          !m.notification &&
-          !m.workflowScript &&
-          !m.idleCompaction &&
-          !m.senderThreadId &&
-          !m.delegatedCompletion,
-      )
-      .map((m) => [m.id, m]),
+function visibleUserMessage(message: OrchestrationV2ConversationMessage) {
+  return (
+    message.role === "user" &&
+    // Direct CLI input arrives through MCP with agent attribution.
+    (message.createdBy === "user" ||
+      (message.createdBy === "agent" && message.creationSource === "mcp")) &&
+    !message.scheduledTaskId &&
+    !message.linkedSender &&
+    !message.notification &&
+    !message.workflowScript &&
+    !message.idleCompaction &&
+    !message.senderThreadId &&
+    !message.delegatedCompletion
   );
+}
+
+function heldAppMessage(
+  projection: OrchestrationV2ThreadProjection,
+  run: OrchestrationV2Run,
+  message: OrchestrationV2ConversationMessage,
+) {
+  return (
+    run.status === "queued" &&
+    run.queueHeld === true &&
+    run.userMessageId === message.id &&
+    message.runId === run.id &&
+    visibleUserMessage(message) &&
+    message.creationSource === "server" &&
+    /^[0-9a-f]{64}$/.test(message.id) &&
+    !message.context &&
+    message.attachments.length === 0 &&
+    message.text.length > 0 &&
+    message.text.length <= 12000 &&
+    !projection.thread.modelSelection.options?.length &&
+    modelSelectionsEqual(run.modelSelection, projection.thread.modelSelection)
+  );
+}
+
+export function heldRunFor(projection: OrchestrationV2ThreadProjection, id: string, text: string) {
+  const message = projection.messages.find((m) => m.id === id && m.text === text);
+  if (!message) return;
+  return projection.runs.find(
+    (run) => run.id === message.runId && heldAppMessage(projection, run, message),
+  );
+}
+
+export function transcript(projection: OrchestrationV2ThreadProjection, reviewQueue = false) {
+  // A pending turn has a message but no timeline item. Provider answers can have only an item.
+  const visible = new Map(projection.messages.filter(visibleUserMessage).map((m) => [m.id, m]));
   const answers = new Map(
     projection.runtimeRequests
       .filter((r) => r.kind === "user_input" && r.status === "resolved" && r.answers)
       .map((r) => [r.id, r.answers]),
   );
-  const messages = [];
+  const messages: Array<{
+    id: string;
+    role: "user" | "assistant";
+    text: string;
+    streaming: boolean;
+    queued: boolean;
+    held?: boolean;
+    queueAction?: "start-or-remove" | "remove";
+  }> = [];
   for (const item of projection.turnItems) {
     if (item.type === "user_message") {
       const message = visible.get(item.messageId);
@@ -160,15 +214,18 @@ export function transcript(projection: OrchestrationV2ThreadProjection) {
         });
     }
   }
-  const queued = new Set(projection.runs.filter((r) => r.status === "queued").map((r) => r.id));
-  for (const m of visible.values()) {
-    if (m.runId && queued.has(m.runId))
+  const action = projection.runs.some(isActiveRun) ? "remove" : "start-or-remove";
+  for (const run of queuedRunsInDeliveryOrder(projection)) {
+    const m = visible.get(run.userMessageId);
+    if (m?.runId === run.id)
       messages.push({
         id: m.id,
         role: "user",
         text: m.text.slice(0, 16000),
         streaming: false,
         queued: true,
+        held: run.queueHeld === true,
+        ...(reviewQueue && heldAppMessage(projection, run, m) ? { queueAction: action } : {}),
       });
   }
   const plan = projection.plans.findLast(

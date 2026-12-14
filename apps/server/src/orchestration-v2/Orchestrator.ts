@@ -1191,6 +1191,32 @@ function followsCurrentConversation(
   );
 }
 
+function matchesHeldMessage(
+  thread: OrchestrationV2ThreadProjection["thread"],
+  run: OrchestrationV2Run,
+  message: OrchestrationV2ConversationMessage | undefined,
+  reviewed: {
+    readonly id: MessageId;
+    readonly text: string;
+    readonly modelSelection: ModelSelection;
+    readonly runtimeMode: RuntimeMode;
+  },
+) {
+  return (
+    run.queueHeld === true &&
+    thread.runtimeMode === reviewed.runtimeMode &&
+    modelSelectionsEqual(thread.modelSelection, reviewed.modelSelection) &&
+    modelSelectionsEqual(run.modelSelection, reviewed.modelSelection) &&
+    message?.id === reviewed.id &&
+    message.text === reviewed.text &&
+    message.attachments.length === 0 &&
+    !message.context &&
+    !message.notification &&
+    !message.delegatedCompletion &&
+    message.createdBy === "user"
+  );
+}
+
 function queuedRunModelSelection(
   projection: Pick<OrchestrationV2ThreadProjection, "thread" | "messages">,
   run: OrchestrationV2Run,
@@ -13859,6 +13885,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     const queuedMessage = projection.messages.find(
       (candidate) => candidate.id === queuedRun.userMessageId,
     );
+    if (
+      command.onlyIfHeld &&
+      !matchesHeldMessage(projection.thread, queuedRun, queuedMessage, command.onlyIfHeld)
+    ) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "The held message changed.",
+      });
+    }
     const now = yield* DateTime.now;
     if (queuedMessage?.delegatedCompletion !== undefined) {
       yield* disposeDelegatedCompletionCohort({
@@ -18257,6 +18293,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           if (
             selectedRun === undefined ||
             selectedMessage === undefined ||
+            (command.type === "queued-run.start" &&
+              command.onlyIfHeld &&
+              !matchesHeldMessage(thread, selectedRun, selectedMessage, command.onlyIfHeld)) ||
             selectedMessage.delegatedCompletion !== undefined ||
             selectedMessage.notification !== undefined ||
             projection.runs.some(isActiveRun)
@@ -18346,7 +18385,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             occurredAt: now,
             payload: {
               ...run,
-              queueHeld: false,
+              queueHeld:
+                command.type === "queued-run.start" &&
+                command.onlyIfHeld &&
+                run.id !== selectedRunId
+                  ? run.queueHeld
+                  : false,
               ...(position === -1 ? {} : { queuePosition: position + 1 }),
             },
           });

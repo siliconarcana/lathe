@@ -11,7 +11,7 @@ import {
 } from "@lathe/contracts";
 import { assert, it } from "@effect/vitest";
 import { idleThreadProjection, liveThreadShell } from "../../mcp/McpToolAccess.testkit.ts";
-import { answerFor, interaction, transcript } from "./conversation.ts";
+import { answerFor, interaction, transcript, heldRunFor, reviewKind } from "./conversation.ts";
 
 const requestId = RuntimeRequestId.make("question");
 const nodeId = NodeId.make("node");
@@ -122,6 +122,22 @@ it("only shows a live command for explicit review and retires it after a native 
   assert.isTrue(interaction(command).needsHost);
   assert.isUndefined(interaction(command).commandApproval);
   const review = interaction(command, true);
+  assert.equal(reviewKind(command), "command");
+  assert.equal(
+    reviewKind({
+      ...command,
+      runtimeRequests: command.runtimeRequests.map((r) => ({ ...r, kind: "file-change" })),
+    }),
+    "file-change",
+  );
+  assert.equal(
+    reviewKind({
+      ...command,
+      runtimeRequests: command.runtimeRequests.map((r) => ({ ...r, status: "resolved" })),
+    }),
+    null,
+  );
+  assert.equal(reviewKind({ ...command, turnItems: [] }), "host");
   assert.deepEqual(review.commandApproval, { requestId, prompt, reason: null });
   assert.isFalse(review.needsHost);
   assert.isUndefined(
@@ -197,4 +213,71 @@ it("includes direct Lathe CLI messages and excludes internal and cross-thread in
     transcript(projection).messages.map((m) => m.text),
     ["Web correction", "CLI correction"],
   );
+});
+
+it("keeps paused app messages distinct from scheduled delivery and targets the reviewed text only", () => {
+  const base = fixture("resolved");
+  const messages = ["normal", "paused", "native"].map((text, index) => ({
+    id: MessageId.make(String(index).repeat(64)),
+    threadId: shell.id,
+    role: "user" as const,
+    createdBy: "user" as const,
+    creationSource: index === 2 ? ("web" as const) : ("server" as const),
+    text,
+    nodeId,
+    runId: RunId.make(text),
+    attachments: [],
+    streaming: false,
+    createdAt: now,
+    updatedAt: now,
+  }));
+  const runs = messages.map((message, index) => ({
+    id: message.runId,
+    ordinal: index + 1,
+    threadId: shell.id,
+    userMessageId: message.id,
+    modelSelection: shell.modelSelection,
+    providerInstanceId: shell.providerInstanceId,
+    status: "queued" as const,
+    queueHeld: index !== 0,
+    queuePosition: 3 - index,
+    requestedAt: now,
+    startedAt: null,
+    completedAt: null,
+    providerThreadId: null,
+    rootNodeId: null,
+    activeAttemptId: null,
+    checkpointId: null,
+    contextHandoffId: null,
+  }));
+  const projection = { ...base, messages, runs, turnItems: [] };
+  const rows = transcript(projection, true).messages;
+  assert.deepEqual(
+    rows.map((m) => [m.text, m.held === true, m.queueAction]),
+    [
+      ["native", true, undefined],
+      ["paused", true, "start-or-remove"],
+      ["normal", false, undefined],
+    ],
+  );
+  const paused = messages[1]!;
+  assert.equal(heldRunFor(projection, paused.id, paused.text)?.id, paused.runId);
+  assert.isUndefined(heldRunFor(projection, paused.id, "earlier version"));
+  const changed = {
+    ...projection,
+    runs: runs.map((run) => ({
+      ...run,
+      modelSelection: { ...run.modelSelection, options: [{ id: "fastMode", value: true }] },
+    })),
+  };
+  assert.isUndefined(heldRunFor(changed, paused.id, paused.text));
+  assert.isUndefined(transcript(changed, true).messages[1]?.queueAction);
+  assert.isUndefined(heldRunFor(projection, messages[0]!.id, "normal"));
+  assert.isUndefined(heldRunFor(projection, messages[2]!.id, "native"));
+  assert.isUndefined(transcript(projection).messages[1]?.queueAction);
+  const busy = {
+    ...projection,
+    runs: [...runs, { ...runs[0]!, id: RunId.make("busy"), status: "running" as const }],
+  };
+  assert.equal(transcript(busy, true).messages[1]?.queueAction, "remove");
 });

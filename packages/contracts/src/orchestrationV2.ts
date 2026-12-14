@@ -3699,6 +3699,13 @@ export const OrchestrationV2DomainEventJson = Schema.Union([
 ]);
 export type OrchestrationV2DomainEventJson = typeof OrchestrationV2DomainEventJson.Type;
 
+const ReviewedHeldMessage = Schema.Struct({
+  id: MessageId,
+  text: Schema.String,
+  modelSelection: ModelSelection,
+  runtimeMode: RuntimeMode,
+});
+
 export const OrchestrationV2Command = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("thread.stop"),
@@ -4137,6 +4144,8 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     runId: RunId,
+    /** Release just this reviewed message. Leave the rest of the queue on hold. */
+    onlyIfHeld: Schema.optional(ReviewedHeldMessage),
   }),
   Schema.Struct({
     type: Schema.Literal("queued-run.reorder"),
@@ -4150,6 +4159,7 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     runId: RunId,
+    onlyIfHeld: Schema.optional(ReviewedHeldMessage),
   }),
   Schema.Struct({
     type: Schema.Literal("queued-run.edit"),
