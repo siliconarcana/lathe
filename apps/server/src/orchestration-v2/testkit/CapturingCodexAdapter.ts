@@ -45,7 +45,7 @@ export const makeCapturingCodexAdapter = (
     readonly modelSelection: ModelSelection;
     /** Holds each turn open until this completes, so a test can act mid-turn. */
     readonly holdTurn?: Effect.Effect<void>;
-    readonly firstCommand?: string;
+    readonly firstApproval?: { readonly kind: "command" | "file-change"; readonly prompt: string };
   },
 ) =>
   ({
@@ -191,7 +191,7 @@ export const makeCapturingCodexAdapter = (
                   events,
                   providerTurnUpdate(turnInput, "running", yield* DateTime.now, null),
                 );
-                if (options.firstCommand && (yield* Ref.get(capturedTurns)).length === 1) {
+                if (options.firstApproval && (yield* Ref.get(capturedTurns)).length === 1) {
                   const requestId = RuntimeRequestId.make("first-command");
                   const nodeId = NodeId.make("first-command-approval");
                   const threadId = turnInput.threadId;
@@ -203,7 +203,7 @@ export const makeCapturingCodexAdapter = (
                     runId: turnInput.runId,
                     providerThreadId: turnInput.providerThread.id,
                     providerTurnId,
-                    nativeItemRef: null,
+                    nativeItemRef: { driver, nativeId: "exec", strength: "strong" as const },
                     status: "waiting" as const,
                     startedAt: now,
                     completedAt: null,
@@ -236,8 +236,8 @@ export const makeCapturingCodexAdapter = (
                         title: null,
                         updatedAt: now,
                         requestId,
-                        requestKind: "command",
-                        prompt: options.firstCommand,
+                        requestKind: options.firstApproval.kind,
+                        prompt: options.firstApproval.prompt,
                       },
                     },
                     {
@@ -248,7 +248,7 @@ export const makeCapturingCodexAdapter = (
                         id: requestId,
                         nodeId,
                         providerTurnId,
-                        kind: "command",
+                        kind: options.firstApproval.kind,
                         status: "pending",
                         nativeRequestRef: { driver, nativeId: "exec", strength: "strong" },
                         responseCapability: {

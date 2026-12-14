@@ -1,3 +1,4 @@
+import { pendingFile } from "./LiveFileReview.ts";
 import type {
   OrchestrationV2ThreadLinkMetadata,
   GuestShareId,
@@ -12972,6 +12973,33 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           commandType: command.type,
           cause: `Runtime request ${command.requestId} is ${runtimeRequest.status}.`,
         });
+      }
+      if (command.onlyIfFileReview) {
+        // Recheck inside thread dispatch. Another client can decide, change mode or
+        // switch provider between the Connect snapshot and this command.
+        const expected = command.onlyIfFileReview;
+        const shell = yield* projectionStore
+          .getThreadShell(command.threadId)
+          .pipe(mapDispatchError(command));
+        const file = pendingFile({
+          runtimeRequests: [runtimeRequest],
+          turnItems: context.item ? [context.item] : [],
+        });
+        if (
+          file?.digest !== expected.digest ||
+          shell?.runtimeMode !== "approval-required" ||
+          shell.archivedAt !== null ||
+          shell.deletedAt !== null ||
+          shell.modelSelection.instanceId !== expected.instanceId ||
+          shell.modelSelection.model !== expected.model ||
+          (command.decision !== "accept" && command.decision !== "cancel")
+        ) {
+          return yield* new OrchestratorDispatchError({
+            commandId: command.commandId,
+            commandType: command.type,
+            cause: "The pending file review changed.",
+          });
+        }
       }
       if (runtimeRequest.responseCapability.type === "not_resumable") {
         return yield* new OrchestratorDispatchError({

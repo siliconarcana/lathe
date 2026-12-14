@@ -27,6 +27,7 @@ import {
   resolveAttachmentPath,
 } from "../../attachmentStore.ts";
 import { matchesImageSignature } from "../../guest/guestAttachments.ts";
+import { pendingFile } from "../../orchestration-v2/LiveFileReview.ts";
 import { interaction, transcript, answerFor, heldRunFor, reviewKind } from "./conversation.ts";
 import * as Hex from "effect/encoding/Hex";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
@@ -45,7 +46,9 @@ const Grant = Schema.Struct({
   instanceId: ProviderInstanceId,
   model: Schema.NonEmptyString.check(Schema.isMaxLength(200)),
   baseRef: Schema.NonEmptyString,
-  permissions: Schema.Array(Schema.Literals(["observe", "launch", "interact", "approve-command"])),
+  permissions: Schema.Array(
+    Schema.Literals(["observe", "launch", "interact", "approve-command", "approve-file-change"]),
+  ),
 });
 const grantsFromJson = Schema.decodeUnknownOption(
   Schema.fromJsonString(Schema.Union([Grant, Schema.NonEmptyArray(Grant)])),
@@ -91,14 +94,18 @@ const handle = Effect.gen(function* () {
   const allows = (scope: (typeof grant.permissions)[number]) => grant.permissions.includes(scope);
   const reviewCommands =
     body.value.reviewCommands === true && allows("interact") && allows("approve-command");
+  const reviewFiles =
+    body.value.reviewFiles === true && allows("interact") && allows("approve-file-change");
   const writing =
     command.kind === "message" ||
     command.kind === "answer" ||
     command.kind === "command" ||
+    command.kind === "file-change" ||
     command.kind === "queue";
   if (
-    ((command.kind === "command" || command.kind === "queue" || command.kind === "reviews") &&
-      !reviewCommands) ||
+    ((command.kind === "command" || command.kind === "queue") && !reviewCommands) ||
+    (command.kind === "file-change" && !reviewFiles) ||
+    (command.kind === "reviews" && !reviewCommands && !reviewFiles) ||
     (writing && !allows("interact")) ||
     !allows("observe") ||
     (command.kind === "launch" && !allows("launch"))
@@ -149,7 +156,7 @@ const handle = Effect.gen(function* () {
         turnItemTypes: ["approval_request"],
         turnItemStatuses: ["waiting"],
       });
-      const kind = reviewKind(records);
+      const kind = reviewKind(records, reviewCommands);
       if (!kind) continue;
       const locked =
         shell.runtimeMode !== "approval-required" ||
@@ -158,6 +165,9 @@ const handle = Effect.gen(function* () {
       reviews.push({
         key: caseKey,
         kind: locked ? "host" : kind,
+        ...(!locked && kind === "file-change" && reviewFiles && pendingFile(records)
+          ? { canReviewFiles: true }
+          : {}),
         url: hostedThreadLink({ environmentId, threadId: shell.id }),
       });
     }
@@ -223,7 +233,10 @@ const handle = Effect.gen(function* () {
   }
   const app = {
     ...modelSelection,
-    permissions: grant.permissions.filter((p) => p !== "approve-command" || reviewCommands),
+    permissions: grant.permissions.filter(
+      (p) =>
+        (p !== "approve-command" || reviewCommands) && (p !== "approve-file-change" || reviewFiles),
+    ),
   };
   if (shell === null && writing) return response(409);
   if (shell === null) return response(200, { ...app, conversation: null });
@@ -246,11 +259,13 @@ const handle = Effect.gen(function* () {
     const action = Hex.encode(
       yield* hash(
         yield* encodeId(
-          command.kind === "command"
-            ? [id, command.kind, command.requestId, command.decision]
-            : command.kind === "queue"
-              ? [id, command.kind, command.messageId, command.decision, command.text]
-              : [id, command.kind, command.id],
+          command.kind === "file-change"
+            ? [id, command.kind, command.requestId, command.decision, command.digest]
+            : command.kind === "command"
+              ? [id, command.kind, command.requestId, command.decision]
+              : command.kind === "queue"
+                ? [id, command.kind, command.messageId, command.decision, command.text]
+                : [id, command.kind, command.id],
         ),
       ),
     );
@@ -300,10 +315,10 @@ const handle = Effect.gen(function* () {
       delivery = command.decision === "start" ? "released" : "removed";
     } else {
       const current = (yield* threads.getThreadSnapshot(threadId)).projection;
+      const file = command.kind === "file-change" ? pendingFile(current) : undefined;
+      if (command.kind === "file-change" && file?.digest !== command.digest) return response(409);
       const approval =
-        command.kind === "command"
-          ? interaction(current, reviewCommands).commandApproval
-          : undefined;
+        command.kind === "command" ? interaction(current, reviewCommands).commandApproval : file;
       const answer =
         command.kind === "answer"
           ? answerFor(current, command.requestId, command.text)
@@ -314,6 +329,7 @@ const handle = Effect.gen(function* () {
       const accepted = yield* threads
         .dispatch({
           type: "runtime-request.respond",
+          ...(file ? { onlyIfFileReview: { ...modelSelection, digest: file.digest } } : {}),
           threadId,
           commandId,
           ...answer,
@@ -337,7 +353,7 @@ const handle = Effect.gen(function* () {
     delivery,
     deliveryMessageId,
     conversation: {
-      ...interaction(projection, reviewCommands && !locked),
+      ...interaction(projection, reviewCommands && !locked, reviewFiles && !locked),
       locked,
       ...transcript(projection, reviewCommands && !locked),
       url: hostedThreadLink({ environmentId, threadId }),

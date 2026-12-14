@@ -8,6 +8,7 @@ const text = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(12000
 export const ConnectAppRequest = Schema.Struct({
   key: ConnectAppKey,
   reviewCommands: Schema.optional(Schema.Boolean),
+  reviewFiles: Schema.optional(Schema.Boolean),
   target: Schema.optional(
     Schema.Struct({ instanceId: ProviderInstanceId, model: Schema.NonEmptyString }),
   ),
@@ -22,6 +23,12 @@ export const ConnectAppRequest = Schema.Struct({
       messageId: Schema.String.check(Schema.isPattern(/^[0-9a-f]{64}$/)),
       decision: Schema.Literals(["start", "remove"]),
       text,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("file-change"),
+      requestId: Schema.NonEmptyString,
+      digest: Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/)),
+      decision: Schema.Literals(["accept", "cancel"]),
     }),
     Schema.Struct({
       kind: Schema.Literal("command"),

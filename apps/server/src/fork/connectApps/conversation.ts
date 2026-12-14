@@ -3,6 +3,7 @@ import type {
   OrchestrationV2Run,
   OrchestrationV2ThreadProjection,
 } from "@lathe/contracts";
+import { pendingFile } from "../../orchestration-v2/LiveFileReview.ts";
 import { modelSelectionsEqual } from "@lathe/shared/model";
 import { isActiveRun, providerTurnCapabilities } from "../../orchestration-v2/CommandPolicy.ts";
 import { queuedRunsInDeliveryOrder } from "../../orchestration-v2/QueuedRunOrder.ts";
@@ -39,14 +40,18 @@ function pendingCommand(projection: ReviewRecords) {
 }
 
 /** The review list never includes the command, working directory or request id. */
-export function reviewKind(projection: ReviewRecords) {
-  if (pendingCommand(projection)) return "command";
+export function reviewKind(projection: ReviewRecords, reviewCommands = true) {
+  if (reviewCommands && pendingCommand(projection)) return "command";
   const pending = projection.runtimeRequests.find((r) => r.status === "pending");
   if (!pending) return null;
   return pending.kind === "file-change" ? "file-change" : "host";
 }
 
-export function interaction(projection: OrchestrationV2ThreadProjection, reviewCommands = false) {
+export function interaction(
+  projection: OrchestrationV2ThreadProjection,
+  reviewCommands = false,
+  reviewFiles = false,
+) {
   const active = projection.runs.findLast(
     (run) =>
       run.status === "running" &&
@@ -82,11 +87,14 @@ export function interaction(projection: OrchestrationV2ThreadProjection, reviewC
         }
       : null;
   const commandApproval = reviewCommands ? pendingCommand(projection) : undefined;
+  const fileApproval = reviewFiles ? pendingFile(projection) : undefined;
   return {
     canSteer,
+    fileApproval,
     prompt,
     commandApproval,
-    needsHost: pending.length > Number(!!prompt) + Number(!!commandApproval),
+    needsHost:
+      pending.length > Number(!!prompt) + Number(!!commandApproval) + Number(!!fileApproval),
   };
 }
 

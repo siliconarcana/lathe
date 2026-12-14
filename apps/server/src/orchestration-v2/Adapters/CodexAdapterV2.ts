@@ -1,3 +1,4 @@
+import { registerFileReview } from "../LiveFileReview.ts";
 import { pipe } from "effect/Function";
 import * as DocumentText from "../../provider/DocumentText.ts";
 import { brokenRuntimeError } from "../../provider/providerCompatibility.ts";
@@ -234,6 +235,63 @@ function codexFileChangePatch(
     })
     .map((section) => (section.endsWith("\n") ? section : `${section}\n`))
     .join("");
+}
+
+// Codex supplies bare unified hunks for updates. Refuse incomplete or unfamiliar
+// previews instead of offering to approve a partial patch.
+function completeHunks(diff: string) {
+  let before = 0;
+  let after = 0;
+  let changed = false;
+  for (const line of diff.replace(/\n$/, "").split("\n")) {
+    const header = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/.exec(line);
+    if (header) {
+      if (before || after) return false;
+      before = Number(header[1] ?? 1);
+      after = Number(header[2] ?? 1);
+    } else if (line === "\\ No newline at end of file") {
+      continue;
+    } else {
+      if (line.startsWith("-") || line.startsWith(" ")) before--;
+      if (line.startsWith("+") || line.startsWith(" ")) after--;
+      if (!/^[ +-]/.test(line) || before < 0 || after < 0) return false;
+      if (!line.startsWith(" ")) changed = true;
+    }
+  }
+  return changed && before === 0 && after === 0;
+}
+
+function codexFileProposal(
+  changes: ReadonlyArray<CodexSchema.V2ItemStartedNotification__FileUpdateChange>,
+) {
+  const kinds: CodexFileChangeKinds = Object.fromEntries(
+    changes.map(({ path, kind }) => [path, kind]),
+  );
+  const eligible =
+    changes.length > 0 &&
+    changes.length <= 100 &&
+    changes.length === Object.keys(kinds).length &&
+    changes.reduce(
+      (total, c) =>
+        total +
+        c.diff.length +
+        c.path.length +
+        (c.kind.type === "update" ? (c.kind.move_path?.length ?? 0) : 0),
+      0,
+    ) <= 64000 &&
+    changes.every(
+      ({ path, kind, diff }) =>
+        path &&
+        !/[\r\n]/.test(path) &&
+        diff.length > 0 &&
+        (kind.type !== "update" || (!/[\r\n]/.test(kind.move_path ?? "") && completeHunks(diff))),
+    );
+  const patch = eligible ? codexFileChangePatch(changes) : undefined;
+  return {
+    kinds,
+    patch:
+      patch && patch.length <= 64000 && !/[\p{Bidi_Control}\0]/u.test(patch) ? patch : undefined,
+  };
 }
 
 // The prompt states the operation being approved; Codex's `reason` goes to the item's `reason`.
@@ -1586,8 +1644,8 @@ interface ActiveCodexTurnContext {
   readonly startedAt: DateTime.Utc;
   readonly runningCompactionItemIds: Set<string>;
   readonly runningWebSearchItems: Map<string, CodexWebSearchItem>;
-  // Modern approval requests omit paths; keep the kinds without retaining patch bodies.
-  readonly fileChangeKindsByItem: Map<string, CodexFileChangeKinds>;
+  // Modern approval requests carry only an item id. Drop each proposal on completion.
+  readonly fileProposalsByItem: Map<string, ReturnType<typeof codexFileProposal>>;
   readonly messagePhases: Map<string, "commentary" | "partial_answer" | "final_answer">;
   readonly asyncMessageIds: Set<string>;
   readonly itemPositions: Map<
@@ -3178,7 +3236,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             subagent: null,
             startedAt: input.startedAt,
             itemPositions: new Map(),
-            fileChangeKindsByItem: new Map(),
+            fileProposalsByItem: new Map(),
             messagePhases: new Map(),
             asyncMessageIds: new Set(),
             runningCompactionItemIds: new Set(),
@@ -3900,7 +3958,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               subagent,
               startedAt: turn.startedAt,
               itemPositions: new Map(),
-              fileChangeKindsByItem: new Map(),
+              fileProposalsByItem: new Map(),
               messagePhases: new Map(),
               asyncMessageIds: new Set(),
               runningCompactionItemIds: new Set(),
@@ -6335,6 +6393,13 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
           }),
         );
 
+        yield* client.handleServerNotification("item/fileChange/patchUpdated", (payload) =>
+          Effect.gen(function* () {
+            const context = yield* awaitActiveTurn(payload.turnId);
+            context?.fileProposalsByItem.set(payload.itemId, codexFileProposal(payload.changes));
+          }).pipe(Effect.orDie, turnTerminalizationPermit.withPermits(1)),
+        );
+
         yield* client.handleServerNotification("item/started", (payload) =>
           Effect.gen(function* () {
             const context = yield* awaitActiveTurn(payload.turnId);
@@ -6382,9 +6447,9 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             }
 
             if (payload.item.type === "fileChange") {
-              context.fileChangeKindsByItem.set(
+              context.fileProposalsByItem.set(
                 payload.item.id,
-                Object.fromEntries(payload.item.changes.map(({ path, kind }) => [path, kind])),
+                codexFileProposal(payload.item.changes),
               );
               return;
             }
@@ -6666,7 +6731,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             }
 
             if (payload.item.type === "fileChange") {
-              context.fileChangeKindsByItem.delete(payload.item.id);
+              context.fileProposalsByItem.delete(payload.item.id);
               const artifacts = yield* buildFileChangeArtifacts(context, payload.item);
               if (artifacts === null) {
                 return;
@@ -6978,18 +7043,37 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               } satisfies CodexSchema.FileChangeRequestApprovalResponse;
             }
 
+            const proposal = context.fileProposalsByItem.get(payload.itemId);
+            const prompt = codexFileChangeApprovalPrompt({
+              ...payload,
+              fileChanges: proposal?.kinds ?? {},
+            });
             const artifacts = yield* buildApprovalRequestArtifacts({
               context,
               nativeItemId: payload.itemId,
               nativeRequestId: payload.itemId,
               requestKind: "file-change",
-              prompt:
-                codexFileChangeApprovalPrompt({
-                  ...payload,
-                  fileChanges: context.fileChangeKindsByItem.get(payload.itemId) ?? {},
-                }) ?? null,
+              prompt: prompt ?? null,
               reason: payload.reason,
             });
+            if (
+              payload.grantRoot == null &&
+              proposal?.patch &&
+              prompt &&
+              prompt.length <= 16000 &&
+              !/[\p{Bidi_Control}\0]/u.test(prompt)
+            ) {
+              yield* registerFileReview(
+                {
+                  threadId: artifacts.node.threadId,
+                  request: artifacts.request,
+                  prompt,
+                  patch: proposal.patch,
+                  current: () => context.fileProposalsByItem.get(payload.itemId) === proposal,
+                },
+                digest,
+              );
+            }
             const decision = yield* Deferred.make<ProviderApprovalDecision, never>();
             yield* Ref.update(pendingRuntimeRequests, (current) => {
               const updated = new Map(current);
@@ -7032,7 +7116,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             return {
               decision: resolved === "acceptAlways" ? "acceptForSession" : resolved,
             } satisfies CodexSchema.FileChangeRequestApprovalResponse;
-          }).pipe(Effect.orDie),
+          }).pipe(Effect.scoped, Effect.orDie),
         );
 
         yield* client.handleServerRequest("item/permissions/requestApproval", (payload) =>
@@ -7848,7 +7932,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                   return false;
                 input.context.latestProviderFailure ??= input.stalledRetry.failure;
               }
-              input.context.fileChangeKindsByItem.clear();
+              input.context.fileProposalsByItem.clear();
               const providerRetry = yield* Ref.modify(providerRetries, (current) => {
                 const retry = current.get(input.context.providerTurnId);
                 if (retry === undefined) {
@@ -8472,7 +8556,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             subagent: null,
             startedAt: now,
             itemPositions: new Map(),
-            fileChangeKindsByItem: new Map(),
+            fileProposalsByItem: new Map(),
             messagePhases: new Map(),
             asyncMessageIds: new Set(),
             runningCompactionItemIds: new Set(),

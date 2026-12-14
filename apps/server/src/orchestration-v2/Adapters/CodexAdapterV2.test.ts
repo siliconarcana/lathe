@@ -1,3 +1,4 @@
+import { pendingFile } from "../LiveFileReview.ts";
 import { historyResponseItems } from "@lathe/provider-core/server/handoffBudget";
 import {
   makeProviderTextDeltaCoalescer,
@@ -13390,6 +13391,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       readonly id: number;
       readonly turnId: string;
       readonly itemId: string;
+      readonly grantRoot?: string;
     }): Array<CodexReplay.CodexAppServerReplayEntry> => [
       {
         type: "emit_inbound",
@@ -13403,7 +13405,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             itemId: input.itemId,
             startedAtMs: 2,
             reason: null,
-            grantRoot: null,
+            grantRoot: input.grantRoot ?? null,
           },
         },
       },
@@ -13453,6 +13455,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         );
         return {
           harness,
+          next: Queue.take(pending),
           answerNext: Queue.take(pending).pipe(
             Effect.tap((request) =>
               harness.runtime.respondToRuntimeRequest({
@@ -13507,6 +13510,89 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           harness.terminalEvents().map((event) => event.status),
           ["completed"],
         );
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(
+          Layer.mergeAll(
+            IdAllocator.layer,
+            McpProviderSessions.layer,
+            NodeServices.layer,
+            NodeCrypto.layer,
+          ),
+        ),
+      ),
+    );
+
+    it.effect("exposes only a complete live file patch for the matching one-time request", () =>
+      Effect.gen(function* () {
+        const update = { ...updateB, diff: "@@ -1 +1 @@\n-old\n+new\n" };
+        const changes = [
+          [addA, update, deleteE],
+          [update],
+          [addA, updateB],
+          [{ ...addA, diff: "x".repeat(65000) }],
+          [{ ...update, diff: "@@ -1,2 +1,2 @@\n-old\n+new\n" }],
+          [{ ...addA, diff: "unsafe\u202e" }],
+        ];
+        const { harness, next } = yield* startApprovalTurn("file-proposals", [
+          ...changes.flatMap((files, id) => [
+            fileChange("started", nativeTurnId, String(id), id === 0 ? [updateB] : files),
+            ...(id === 0
+              ? [
+                  {
+                    type: "emit_inbound" as const,
+                    label: "full proposal",
+                    frame: {
+                      method: "item/fileChange/patchUpdated",
+                      params: {
+                        threadId: nativeThreadId,
+                        turnId: nativeTurnId,
+                        itemId: String(id),
+                        changes: files,
+                      },
+                    },
+                  },
+                ]
+              : []),
+            ...approval({
+              id,
+              turnId: nativeTurnId,
+              itemId: String(id),
+              ...(id === 1 ? { grantRoot: "/w" } : {}),
+            }),
+            fileChange("completed", nativeTurnId, String(id), files),
+          ]),
+          turnCompleted(nativeTurnId),
+        ]);
+        const stale: (() => void)[] = [];
+        for (const [index] of changes.entries()) {
+          const request = yield* next;
+          const item = approvalItem(harness.events, request)!;
+          const records = { runtimeRequests: [request], turnItems: [item] };
+          const review = pendingFile(records);
+          if (index === 0) {
+            assert.include(review?.patch ?? "", "+export {};");
+            assert.include(review?.patch ?? "", update.diff);
+            assert.include(review?.patch ?? "", "-gone");
+            assert.match(review?.digest ?? "", /^[a-f0-9]{64}$/);
+            assert.isUndefined(
+              pendingFile({ ...records, turnItems: [{ ...item, prompt: "other" }] }),
+            );
+            assert.isUndefined(pendingFile({ ...records, turnItems: [{ ...item, options: [] }] }));
+            assert.isUndefined(
+              pendingFile({ ...records, runtimeRequests: [{ ...request, status: "resolved" }] }),
+            );
+          } else {
+            assert.isUndefined(review);
+          }
+          yield* harness.runtime.respondToRuntimeRequest({
+            requestId: request.id,
+            decision: "accept",
+          });
+          stale.push(() => assert.isUndefined(pendingFile(records)));
+        }
+        yield* harness.firstTerminal;
+        for (const verify of stale) verify();
       }).pipe(
         Effect.scoped,
         Effect.provide(

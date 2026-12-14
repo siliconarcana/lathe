@@ -4174,6 +4174,13 @@ export const OrchestrationV2Command = Schema.Union([
   }),
   Schema.Struct({
     type: Schema.Literal("runtime-request.respond"),
+    onlyIfFileReview: Schema.optional(
+      Schema.Struct({
+        digest: Schema.NonEmptyString,
+        instanceId: ProviderInstanceId,
+        model: Schema.NonEmptyString,
+      }),
+    ),
     commandId: CommandId,
     threadId: ThreadId,
     requestId: RuntimeRequestId,

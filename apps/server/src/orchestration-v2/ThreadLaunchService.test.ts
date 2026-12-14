@@ -1,3 +1,5 @@
+import { registerFileReview } from "./LiveFileReview.ts";
+import * as Digest from "effect/crypto/Digest";
 import { OrchestratorV2 } from "./Orchestrator.ts";
 import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
 import * as Context from "effect/Context";
@@ -3401,7 +3403,7 @@ it.effect.each([{ requested: "werkstatt/baseline", blocking: "werkstatt" }])(
     }),
 );
 
-it.live("a Connect application and a native operator use the same provider conversation", () =>
+const connectConversation = (fileDecision?: "accept" | "cancel") =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const dir = yield* fs.makeTempDirectoryScoped();
@@ -3413,7 +3415,9 @@ it.live("a Connect application and a native operator use the same provider conve
       yield* Deferred.make<ProviderAdapter.ProviderAdapterV2RuntimeRequestResponseInput>();
     const firstCommand = "git status --short\ncwd /work/feedback";
     const provider = makeCapturingCodexAdapter(captured, {
-      firstCommand,
+      firstApproval: fileDecision
+        ? { kind: "file-change", prompt: "update /w/file" }
+        : { kind: "command", prompt: firstCommand },
       response: "Verified the header.",
       modelSelection,
       holdTurn: Deferred.await(release),
@@ -3479,6 +3483,7 @@ it.live("a Connect application and a native operator use the same provider conve
       credential = "a".repeat(43),
       target: { instanceId: string; model: string } = modelSelection,
       reviewCommands = true,
+      reviewFiles = false,
     ) =>
       Effect.promise(async () => {
         const res = await handler(
@@ -3488,15 +3493,18 @@ it.live("a Connect application and a native operator use the same provider conve
               authorization: "Bearer " + credential,
               "content-type": "application/json",
             },
-            body: JSON.stringify({ key, target, command, reviewCommands }),
+            body: JSON.stringify({ key, target, command, reviewCommands, reviewFiles }),
           }),
         );
         assert.strictEqual(res.status, status);
         return (await res.json()) as {
           delivery: string | null;
+          permissions: string[];
+          reviews: object[];
           conversation: {
             url: string;
             canSteer: boolean;
+            fileApproval?: { requestId: string; patch: string; digest: string };
             commandApproval?: { requestId: string; prompt: string };
             needsHost: boolean;
             reviews: string[];
@@ -3548,6 +3556,81 @@ it.live("a Connect application and a native operator use the same provider conve
     yield* call(decision, 403);
     yield* save(["observe", "interact", "approve-command"]);
     yield* call(decision, 403, "test:case", "a".repeat(43), modelSelection, false);
+    if (fileDecision) {
+      const { projection } = yield* threads.getThreadSnapshot(threadId);
+      const patch = "@@ -1 +1 @@\n-old\n+new\n";
+      let current = true;
+      yield* registerFileReview(
+        {
+          threadId,
+          request: projection.runtimeRequests[0]!,
+          prompt: "update /w/file",
+          patch,
+          current: () => current,
+        },
+        yield* Digest.Digest,
+      );
+      const view = { kind: "observe" };
+      const review = (command: object, status = 200) =>
+        call(command, status, "test:case", "a".repeat(43), modelSelection, true, true);
+      assert.isUndefined((yield* review(view)).conversation.fileApproval);
+      yield* call(decision, 409);
+      const permissions = ["observe", "interact", "approve-file-change"];
+      yield* save(permissions);
+      const previous = yield* call(view);
+      assert.isUndefined(previous.conversation.fileApproval);
+      assert.notInclude(previous.permissions, "approve-file-change");
+      const file = (yield* review(view)).conversation.fileApproval!;
+      assert.strictEqual(file.patch, patch);
+      const list = { kind: "reviews", keys: ["test:case"] };
+      assert.deepEqual((yield* review(list)).reviews, [
+        {
+          kind: "file-change",
+          key: "test:case",
+          canReviewFiles: true,
+          url: opened.conversation.url,
+        },
+      ]);
+      const edit = {
+        kind: "file-change",
+        requestId: file.requestId,
+        digest: file.digest,
+        decision: fileDecision,
+      };
+      yield* call(edit, 403);
+      yield* review({ ...edit, digest: "0".repeat(64) }, 409);
+      yield* review({ ...edit, requestId: "other" }, 409);
+      yield* review({ ...edit, decision: "acceptForSession" }, 400);
+      const stale = yield* threads
+        .dispatch({
+          type: "runtime-request.respond",
+          threadId,
+          commandId: CommandId.make("stale-review"),
+          requestId: projection.runtimeRequests[0]!.id,
+          decision: fileDecision,
+          onlyIfFileReview: { ...modelSelection, digest: "0".repeat(64) },
+        })
+        .pipe(Effect.exit);
+      assert.isTrue(Exit.isFailure(stale));
+      yield* save(["observe", "interact", "approve-command"]);
+      yield* review(edit, 403);
+      yield* save(permissions);
+      current = false;
+      yield* review(edit, 409);
+      assert.isTrue((yield* review(view)).conversation.needsHost);
+      current = true;
+      assert.strictEqual(
+        (yield* review(edit)).delivery,
+        fileDecision === "accept" ? "approved" : "denied",
+      );
+      const response = yield* Deferred.await(decided).pipe(Effect.timeout("6 seconds"));
+      assert.strictEqual(response.requestId, edit.requestId);
+      assert.strictEqual(response.decision, fileDecision);
+      yield* review(edit, 409);
+      yield* Deferred.succeed(release, undefined);
+      yield* wait();
+      return;
+    }
     const commandReview = (yield* call({ kind: "observe" })).conversation;
     assert.strictEqual(commandReview.commandApproval?.prompt, firstCommand);
     assert.strictEqual(commandReview.commandApproval?.requestId, decision.requestId);
@@ -3663,5 +3746,12 @@ it.live("a Connect application and a native operator use the same provider conve
       ["Inspect the header", message.text, "Check landscape"],
     );
     assert.strictEqual(new Set(turns.map((turn) => turn.providerThreadId)).size, 1);
-  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  }).pipe(Effect.scoped, Effect.provide([NodeServices.layer, NodeCrypto.layer]));
+
+it.live("a Connect application and a native operator use the same provider conversation", () =>
+  connectConversation(),
+);
+it.live.each(["accept", "cancel"] as const)(
+  "a Connect application can %s only the exact pending patch once",
+  (decision) => connectConversation(decision),
 );
