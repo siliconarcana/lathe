@@ -37,19 +37,18 @@ import { ServerEnvironmentIdentity } from "../../environment/ServerEnvironment.t
 import { ThreadLaunchService } from "../../orchestration-v2/ThreadLaunchService.ts";
 import { ThreadManagementService } from "../../orchestration-v2/ThreadManagementService.ts";
 
-const grantFromJson = Schema.decodeUnknownOption(
-  Schema.fromJsonString(
-    Schema.Struct({
-      app: ConnectAppKey,
-      casePrefix: Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9_.-]{1,64}:$/)),
-      tokenHash: Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9_-]{43}$/)),
-      projectId: ProjectId,
-      instanceId: ProviderInstanceId,
-      model: Schema.NonEmptyString.check(Schema.isMaxLength(200)),
-      baseRef: Schema.NonEmptyString,
-      permissions: Schema.Array(Schema.Literals(["observe", "launch", "interact"])),
-    }),
-  ),
+const Grant = Schema.Struct({
+  app: ConnectAppKey,
+  casePrefix: Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9_.-]{1,64}:$/)),
+  tokenHash: Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9_-]{43}$/)),
+  projectId: ProjectId,
+  instanceId: ProviderInstanceId,
+  model: Schema.NonEmptyString.check(Schema.isMaxLength(200)),
+  baseRef: Schema.NonEmptyString,
+  permissions: Schema.Array(Schema.Literals(["observe", "launch", "interact"])),
+});
+const grantsFromJson = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Union([Grant, Schema.NonEmptyArray(Grant)])),
 );
 const decode = Schema.decodeUnknownEffect(ConnectAppRequest);
 const response = (status: number, body: unknown = {}) =>
@@ -62,17 +61,23 @@ const handle = Effect.gen(function* () {
   const config = yield* ServerConfig;
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  // Reload the grant even for reads so revocation takes effect on the next request.
+  // Reload even for reads so revoking one grant takes effect on the next request.
   const entry = yield* fs
     .readFileString(path.join(config.baseDir, "connect-app.json"))
-    .pipe(Effect.option, Effect.map(Option.flatMap(grantFromJson)));
+    .pipe(Effect.option, Effect.map(Option.flatMap(grantsFromJson)));
   if (Option.isNone(entry)) return response(404);
-  const grant = entry.value;
+  const grants = "app" in entry.value ? [entry.value] : entry.value;
+  // A credential selects exactly one grant. Two grants must never address the same cases.
+  const tokens = new Set(grants.map((g) => g.tokenHash));
+  const cases = new Set(grants.map((g) => [g.app, g.projectId, g.casePrefix].join("|")));
+  if (tokens.size !== grants.length || cases.size !== grants.length) return response(404);
   const digest = yield* Digest.Digest;
   const hash = (data: string) => digest.digest(Digest.sha256, new TextEncoder().encode(data));
   const token = request.headers.authorization?.match(/^Bearer ([a-zA-Z0-9_-]{43,128})$/)?.[1];
-  if (!token || !timingSafeEqualBase64Url(base64UrlEncode(yield* hash(token)), grant.tokenHash))
-    return response(401);
+  if (!token) return response(401);
+  const tokenHash = base64UrlEncode(yield* hash(token));
+  const grant = grants.find((g) => timingSafeEqualBase64Url(tokenHash, g.tokenHash));
+  if (!grant) return response(401);
   const body = yield* request.json.pipe(
     Effect.provideService(HttpIncomingMessage.MaxBodySize, ByteSize.bytes(3 * 1024 * 1024)),
     Effect.flatMap(decode),

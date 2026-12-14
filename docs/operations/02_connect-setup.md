@@ -80,7 +80,7 @@ VITE_DEV_SERVER_URL=http://127.0.0.1:5733 LATHE_PORT=13773 \
 
 ## Application grant for the Teeming pilot
 
-Connect supplies the environment's managed HTTPS hostname. Teeming calls the environment there. Lathe runs the thread on the selected project and provider, including an Iris route if configured. This pilot supports one manually provisioned application grant per host. Its credential is independent of browser sessions and device pairing.
+Connect supplies the environment's managed HTTPS hostname. Teeming calls the environment there. Lathe runs the thread on the selected project and provider, including an Iris route if configured. Application credentials are independent of browser sessions and device pairing.
 
 1. Use a dedicated test environment and a project with a Git origin. Verify the chosen provider instance and model in Lathe, including any routing and billing rules. For a zero-cost trial choose the local replay provider. On the running host, run `lathe connect status --json` with the same `--base-dir` as the server. Check that `reachability.status` is `reachable` and use `managedOrigin` as Teeming's HTTPS origin. The relay URL is shared across hosts. A publish-only link cannot receive application calls.
 2. Generate a random 32-byte application token encoded as unpadded base64url. Give the token only to the Teeming API secret store. Hash the UTF-8 token string with SHA-256 and encode the digest as unpadded base64url.
@@ -101,4 +101,8 @@ Connect supplies the environment's managed HTTPS hostname. Teeming calls the env
 
 The API at `POST /api/connect/apps/v1/conversation` authenticates this grant on each request. Observation is required for every command. Launch creates an isolated worktree and an approval-required thread. Interact covers queued messages, supported live steering and simple live questions. Approvals stay in Lathe. Native participants should expect the application to see their conversation text, the proposed plan and linked reviews.
 
-The app name, project and case key identify the conversation. The grant restricts all operations to case keys starting with its stage prefix. Use a separate environment for each trust boundary. Rotating the token hash preserves case links. Removing the file revokes new calls immediately and does not cancel work or delete history. To retire the integration, also remove the secret from the Teeming API and review any active threads.
+The app name, project and case key identify the conversation. The grant restricts all operations to case keys starting with its stage prefix. Use a separate environment for each trust boundary.
+
+When the same people administer both stages and may see both sets of threads in Lathe, the file can instead contain a JSON array of grants. Give each stage its own random token, project and prefix, such as `staging:` and `prod:`. The host rejects the whole file for repeated token hashes or duplicate combinations of app, project and prefix. The grants limit application calls. Native clients on this host share access to its projects.
+
+Replace the file atomically. Rotating a token hash preserves case links. Removing one entry revokes that grant on the next request. Removing the file revokes all grants. Neither action stops existing work or deletes history. To retire the integration, also remove the secret from the Teeming API and review any active threads.
