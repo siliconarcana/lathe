@@ -105,6 +105,7 @@ import * as CommandActivity from "./fork/readout/CommandActivity.ts";
 import * as CommandReadouts from "./fork/readout/CommandReadouts.ts";
 import * as ReadoutHub from "./fork/readout/ReadoutHub.ts";
 import * as ReadoutRuns from "./fork/readout/ReadoutRuns.ts";
+import * as ConnectApps from "./fork/connectApps/http.ts";
 // Fork: roadmap.
 import * as RoadmapService from "./fork/roadmap/RoadmapService.ts";
 import * as RoadmapTurnContext from "./fork/roadmap/RoadmapTurnContext.ts";
@@ -1052,6 +1053,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerAttachmentUploadRoute,
     // Fork: readouts.
     ReadoutFeedRoute.layer,
+    ConnectApps.layer,
     GuestHttp.layer,
     LinkThreadHttp.layer,
     DeviceHubProxy.layer,

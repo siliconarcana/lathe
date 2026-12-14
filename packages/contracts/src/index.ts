@@ -54,6 +54,7 @@ export * from "./threadTags.ts";
 export * from "./threadTitle.ts";
 export * from "./threadDependencies.ts";
 export * from "./forkOrchestration.ts";
+export * from "./connectApps.ts";
 export * from "./forkUsageAccountLogin.ts";
 export * from "./forkBackgroundUsage.ts";
 export * from "./readout.ts";

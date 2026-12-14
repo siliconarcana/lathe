@@ -96,6 +96,20 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
             const listening = NodeHttp.createServer((request, response) => {
               requests.push(`${request.method} ${request.url}`);
               response.writeHead(200, { "content-type": "application/json" });
+              if (request.url === "/api/connect/link-state") {
+                response.end(
+                  JSON.stringify({
+                    linked: true,
+                    cloudUserId: "user_app_linked",
+                    relayUrl: "https://relay.example.test",
+                    relayIssuer: null,
+                    managedTunnelActive: true,
+                    publishAgentActivity: false,
+                    tunnelHostname: "pilot.example.test",
+                  }),
+                );
+                return;
+              }
               response.end(JSON.stringify({ ok: true, endpointRuntimeStatus: null }));
             });
             listening.listen(0, "127.0.0.1", () => resume(Effect.succeed(listening)));
@@ -196,6 +210,17 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
         const { requests } = yield* runConnect(process.pid, { command: "status" });
 
         assert.deepEqual(requests, ["POST /api/connect/reachability"]);
+      }),
+    );
+
+    it.effect("status gives applications the managed HTTPS origin for a linked host", () =>
+      Effect.gen(function* () {
+        const { printed } = yield* runConnect(process.pid, {
+          command: "status",
+          linkedByApp: true,
+        });
+        assert.include(printed, "https://pilot.example.test");
+        assert.notInclude(printed, "relay_credential");
       }),
     );
 

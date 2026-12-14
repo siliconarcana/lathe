@@ -157,6 +157,7 @@ interface CloudCliStatus {
   readonly linkMode: CliState.CliDesiredLinkMode;
   /** `null` when no server answered the live check, or none ran because no tunnel is wanted. */
   readonly reachability: EnvironmentConnectReachability | null;
+  readonly managedOrigin: string | null;
 }
 
 function formatRelayClientStatus(executable: RelayClient.RelayClientStatus): ReadonlyArray<string> {
@@ -222,6 +223,7 @@ function formatCloudStatus(
     `  Environment link: ${provisioned}`,
     `  Relay: ${status.relayUrl ?? "not provisioned"}`,
     `  Publish agent activity: ${status.publishAgentActivity ? "enabled" : "disabled"}`,
+    ...(status.managedOrigin ? [`  Managed origin: ${status.managedOrigin}`] : []),
     ...formatRelayClientStatus(status.relayClient),
     ...(!status.desired
       ? []
@@ -341,6 +343,28 @@ const checkLiveReachability = Effect.fn("cloud.cli.check_live_reachability")(fun
   return yield* RunningServer.serverClient(runtimeState.value.origin, [AuthRelayReadScope]).pipe(
     Effect.flatMap((client) => client.connect.checkReachability({ headers: {} })),
     Effect.timeout(CLOUD_CLI_REACHABILITY_TIMEOUT),
+    Effect.scoped,
+    Effect.orElseSucceed(() => null),
+  );
+});
+
+/** Ask the running host for the managed origin, which can change when a tunnel is replaced. */
+const managedOrigin = Effect.fn("cloud.cli.managed_origin")(function* () {
+  const config = yield* ServerConfig.ServerConfig;
+  const state = yield* readLiveServerRuntimeState(config.serverRuntimeStatePath);
+  if (Option.isNone(state)) return null;
+  return yield* RunningServer.serverClient(state.value.origin, [AuthRelayReadScope]).pipe(
+    Effect.flatMap((client) => client.connect.linkState({ headers: {} })),
+    Effect.map(({ linked, linkRevoked, managedTunnelActive, tunnelHostname }) =>
+      linked &&
+      !linkRevoked &&
+      managedTunnelActive &&
+      tunnelHostname &&
+      /^[a-z0-9.-]+$/i.test(tunnelHostname)
+        ? `https://${tunnelHostname}`
+        : null,
+    ),
+    Effect.timeout(CLOUD_CLI_LIVE_SERVER_TIMEOUT),
     Effect.scoped,
     Effect.orElseSucceed(() => null),
   );
@@ -753,6 +777,13 @@ const connectStatusCommand = Command.make("status", {
           relayClient: executable,
           linkMode,
           reachability,
+          managedOrigin:
+            desired &&
+            linkMode === "managed" &&
+            Option.isSome(cloudUserId) &&
+            Option.isNone(revoked)
+              ? yield* managedOrigin()
+              : null,
         };
         const commands = {
           link: yield* resolveHostCliHint("connect link", flags.baseDir),
