@@ -3409,7 +3409,11 @@ it.live("a Connect application and a native operator use the same provider conve
     const release = yield* Deferred.make<void>();
     yield* Effect.addFinalizer(() => Deferred.succeed(release, undefined));
     const steered = yield* Deferred.make<string>();
+    const decided =
+      yield* Deferred.make<ProviderAdapter.ProviderAdapterV2RuntimeRequestResponseInput>();
+    const firstCommand = "git status --short\ncwd /work/feedback";
     const provider = makeCapturingCodexAdapter(captured, {
+      firstCommand,
       response: "Verified the header.",
       modelSelection,
       holdTurn: Deferred.await(release),
@@ -3425,6 +3429,8 @@ it.live("a Connect application and a native operator use the same provider conve
                 ...session,
                 steerTurn: ({ message }) =>
                   Deferred.succeed(steered, message.text).pipe(Effect.asVoid),
+                respondToRuntimeRequest: (response) =>
+                  Deferred.succeed(decided, response).pipe(Effect.asVoid),
               })),
             ),
         },
@@ -3472,6 +3478,7 @@ it.live("a Connect application and a native operator use the same provider conve
       key = "test:case",
       credential = "a".repeat(43),
       target: { instanceId: string; model: string } = modelSelection,
+      reviewCommands = true,
     ) =>
       Effect.promise(async () => {
         const res = await handler(
@@ -3481,7 +3488,7 @@ it.live("a Connect application and a native operator use the same provider conve
               authorization: "Bearer " + credential,
               "content-type": "application/json",
             },
-            body: JSON.stringify({ key, target, command }),
+            body: JSON.stringify({ key, target, command, reviewCommands }),
           }),
         );
         assert.strictEqual(res.status, status);
@@ -3490,6 +3497,8 @@ it.live("a Connect application and a native operator use the same provider conve
           conversation: {
             url: string;
             canSteer: boolean;
+            commandApproval?: { requestId: string; prompt: string };
+            needsHost: boolean;
             reviews: string[];
             messages: { text: string; queued: boolean }[];
           };
@@ -3529,6 +3538,28 @@ it.live("a Connect application and a native operator use the same provider conve
         Effect.timeout("6 seconds"),
       );
     assert.isTrue((yield* call({ kind: "observe" })).conversation.canSteer);
+    yield* Context.get(runtime, OrchestratorV2)
+      .streamStoredEventsFrom({ threadId, afterSequence: 0, eventType: "runtime-request.updated" })
+      .pipe(Stream.runHead, Effect.timeout("6 seconds"));
+    const decision = { kind: "command", requestId: "first-command", decision: "accept" };
+    const hidden = (yield* call({ kind: "observe" })).conversation;
+    assert.isTrue(hidden.needsHost);
+    assert.isUndefined(hidden.commandApproval);
+    yield* call(decision, 403);
+    yield* save(["observe", "interact", "approve-command"]);
+    yield* call(decision, 403, "test:case", "a".repeat(43), modelSelection, false);
+    const commandReview = (yield* call({ kind: "observe" })).conversation;
+    assert.strictEqual(commandReview.commandApproval?.prompt, firstCommand);
+    assert.strictEqual(commandReview.commandApproval?.requestId, decision.requestId);
+    yield* call({ ...decision, requestId: "other" }, 409);
+    yield* call({ ...decision, decision: "acceptForSession" }, 400);
+    yield* call(decision, 409, "test:other");
+    assert.strictEqual((yield* call(decision)).delivery, "approved");
+    const response = yield* Deferred.await(decided).pipe(Effect.timeout("6 seconds"));
+    assert.strictEqual(response.requestId, decision.requestId);
+    assert.strictEqual(response.decision, "accept");
+    yield* call({ ...decision, decision: "cancel" }, 409);
+    assert.isUndefined((yield* call({ kind: "observe" })).conversation.commandApproval);
     const steer = {
       kind: "message",
       id: "correction",

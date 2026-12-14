@@ -1,7 +1,36 @@
 import type { OrchestrationV2ThreadProjection } from "@lathe/contracts";
 import { providerTurnCapabilities } from "../../orchestration-v2/CommandPolicy.ts";
 
-export function interaction(projection: OrchestrationV2ThreadProjection) {
+function pendingCommand(projection: OrchestrationV2ThreadProjection) {
+  const request = projection.runtimeRequests.find(
+    (r) =>
+      r.status === "pending" &&
+      r.kind === "command" &&
+      r.nativeRequestRef?.driver === "codex" &&
+      r.responseCapability.type === "live",
+  );
+  if (!request) return;
+  const item = projection.turnItems.findLast(
+    (i) =>
+      i.type === "approval_request" && i.requestId === request.id && i.nodeId === request.nodeId,
+  );
+  // Keep the entire native Codex prompt, including cwd. Special permissions stay in Lathe.
+  if (
+    item?.type !== "approval_request" ||
+    item.requestKind !== "command" ||
+    item.status !== "waiting" ||
+    item.fullAccessOverride ||
+    item.pushHooks ||
+    item.options ||
+    !item.prompt ||
+    item.prompt.length > 16000 ||
+    !/\ncwd [^\r\n]+$/.test(item.prompt)
+  )
+    return;
+  return { requestId: request.id, prompt: item.prompt, reason: item.reason ?? null };
+}
+
+export function interaction(projection: OrchestrationV2ThreadProjection, reviewCommands = false) {
   const active = projection.runs.findLast(
     (run) =>
       run.status === "running" &&
@@ -26,7 +55,6 @@ export function interaction(projection: OrchestrationV2ThreadProjection) {
     item?.type === "user_input_request" && item.questions.length === 1 && !item.responseMode
       ? item.questions[0]
       : undefined;
-  // Approvals and compound questions stay on the host.
   const prompt =
     request && question && !question.multiSelect
       ? {
@@ -37,7 +65,13 @@ export function interaction(projection: OrchestrationV2ThreadProjection) {
           allowCustom: question.allowCustomAnswer ?? true,
         }
       : null;
-  return { canSteer, prompt, needsHost: pending.length > (prompt ? 1 : 0) };
+  const commandApproval = reviewCommands ? pendingCommand(projection) : undefined;
+  return {
+    canSteer,
+    prompt,
+    commandApproval,
+    needsHost: pending.length > Number(!!prompt) + Number(!!commandApproval),
+  };
 }
 
 export function answerFor(

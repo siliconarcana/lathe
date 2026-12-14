@@ -45,7 +45,7 @@ const Grant = Schema.Struct({
   instanceId: ProviderInstanceId,
   model: Schema.NonEmptyString.check(Schema.isMaxLength(200)),
   baseRef: Schema.NonEmptyString,
-  permissions: Schema.Array(Schema.Literals(["observe", "launch", "interact"])),
+  permissions: Schema.Array(Schema.Literals(["observe", "launch", "interact", "approve-command"])),
 });
 const grantsFromJson = Schema.decodeUnknownOption(
   Schema.fromJsonString(Schema.Union([Grant, Schema.NonEmptyArray(Grant)])),
@@ -88,8 +88,12 @@ const handle = Effect.gen(function* () {
   if (!key.startsWith(grant.casePrefix) || key.length === grant.casePrefix.length)
     return response(403);
   const allows = (scope: (typeof grant.permissions)[number]) => grant.permissions.includes(scope);
-  const writing = command.kind === "message" || command.kind === "answer";
+  const reviewCommands =
+    body.value.reviewCommands === true && allows("interact") && allows("approve-command");
+  const writing =
+    command.kind === "message" || command.kind === "answer" || command.kind === "command";
   if (
+    (command.kind === "command" && !reviewCommands) ||
     (writing && !allows("interact")) ||
     !allows("observe") ||
     (command.kind === "launch" && !allows("launch"))
@@ -162,7 +166,10 @@ const handle = Effect.gen(function* () {
     shell = yield* threads.getThreadShell(threadId);
     if (shell === null) return response(503);
   }
-  const app = { instanceId: grant.instanceId, model: grant.model, permissions: grant.permissions };
+  const app = {
+    ...modelSelection,
+    permissions: grant.permissions.filter((p) => p !== "approve-command" || reviewCommands),
+  };
   if (shell === null && writing) return response(409);
   if (shell === null) return response(200, { ...app, conversation: null });
   if (
@@ -180,7 +187,15 @@ const handle = Effect.gen(function* () {
     shell.modelSelection.model !== grant.model;
   if (writing) {
     if (locked) return response(403);
-    const action = Hex.encode(yield* hash(yield* encodeId([id, command.kind, command.id])));
+    const action = Hex.encode(
+      yield* hash(
+        yield* encodeId(
+          command.kind === "command"
+            ? [id, command.kind, command.requestId, command.decision]
+            : [id, command.kind, command.id],
+        ),
+      ),
+    );
     const commandId = CommandId.make(action);
     if (command.kind === "message") {
       if (
@@ -205,11 +220,17 @@ const handle = Effect.gen(function* () {
       if (Option.isNone(sent)) return response(409);
       delivery = sent.value.delivery;
     } else {
-      const answer = answerFor(
-        (yield* threads.getThreadSnapshot(threadId)).projection,
-        command.requestId,
-        command.text,
-      );
+      const current = (yield* threads.getThreadSnapshot(threadId)).projection;
+      const approval =
+        command.kind === "command"
+          ? interaction(current, reviewCommands).commandApproval
+          : undefined;
+      const answer =
+        command.kind === "answer"
+          ? answerFor(current, command.requestId, command.text)
+          : approval && approval.requestId === command.requestId
+            ? { requestId: approval.requestId, decision: command.decision }
+            : null;
       if (!answer) return response(409);
       const accepted = yield* threads
         .dispatch({
@@ -220,7 +241,12 @@ const handle = Effect.gen(function* () {
         })
         .pipe(Effect.option);
       if (Option.isNone(accepted)) return response(409);
-      delivery = "answered";
+      delivery =
+        command.kind === "answer"
+          ? "answered"
+          : command.decision === "accept"
+            ? "approved"
+            : "denied";
     }
     const updated = yield* threads.getThreadShell(threadId);
     if (!updated || updated.deletedAt !== null) return response(409);
@@ -231,7 +257,7 @@ const handle = Effect.gen(function* () {
     ...app,
     delivery,
     conversation: {
-      ...interaction(projection),
+      ...interaction(projection, reviewCommands && !locked),
       locked,
       ...transcript(projection),
       url: hostedThreadLink({ environmentId, threadId }),

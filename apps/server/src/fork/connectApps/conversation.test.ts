@@ -4,6 +4,7 @@ import {
   RunId,
   RuntimeRequestId,
   ProviderSessionId,
+  ProviderDriverKind,
   TurnItemId,
   ThreadId,
   type OrchestrationV2ThreadProjection,
@@ -91,6 +92,59 @@ it("a sensitive request stays in Lathe", () => {
   };
   assert.isTrue(interaction(restricted).needsHost);
   assert.isNull(answerFor(restricted, requestId, "keep"));
+});
+
+it("only shows a live command for explicit review and retires it after a native decision", () => {
+  const pending = fixture("pending");
+  const prompt = "git status --short\ncwd /work/feedback";
+  const command: OrchestrationV2ThreadProjection = {
+    ...pending,
+    runtimeRequests: pending.runtimeRequests.map((r) => ({
+      ...r,
+      kind: "command",
+      nativeRequestRef: {
+        driver: ProviderDriverKind.make("codex"),
+        nativeId: "exec",
+        strength: "strong",
+      },
+    })),
+    turnItems: pending.turnItems
+      .filter((item) => item.type === "user_input_request")
+      .map((item) => ({
+        ...item,
+        type: "approval_request",
+        status: "waiting",
+        requestId,
+        requestKind: "command",
+        prompt,
+      })),
+  };
+  assert.isTrue(interaction(command).needsHost);
+  assert.isUndefined(interaction(command).commandApproval);
+  const review = interaction(command, true);
+  assert.deepEqual(review.commandApproval, { requestId, prompt, reason: null });
+  assert.isFalse(review.needsHost);
+  assert.isUndefined(
+    interaction(
+      {
+        ...command,
+        runtimeRequests: command.runtimeRequests.map((r) => ({ ...r, status: "resolved" })),
+      },
+      true,
+    ).commandApproval,
+  );
+  assert.isTrue(
+    interaction(
+      {
+        ...command,
+        runtimeRequests: command.runtimeRequests.map((r) => ({
+          ...r,
+          responseCapability: { type: "not_resumable", reason: "closed" },
+        })),
+      },
+      true,
+    ).needsHost,
+  );
 });
 
 it("includes direct Lathe CLI messages and excludes internal and cross-thread input", () => {
