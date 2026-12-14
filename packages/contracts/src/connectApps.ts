@@ -7,11 +7,17 @@ export const ConnectAppKey = Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9_.
 const text = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(12000));
 export const ConnectAppRequest = Schema.Struct({
   key: ConnectAppKey,
+  reviewCommands: Schema.optional(Schema.Boolean),
   target: Schema.optional(
     Schema.Struct({ instanceId: ProviderInstanceId, model: Schema.NonEmptyString }),
   ),
   command: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("observe") }),
+    Schema.Struct({
+      kind: Schema.Literal("command"),
+      requestId: Schema.NonEmptyString,
+      decision: Schema.Literals(["accept", "cancel"]),
+    }),
     Schema.Struct({
       kind: Schema.Literal("launch"),
       title: Schema.NonEmptyString.check(Schema.isMaxLength(160)),

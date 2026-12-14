@@ -1,5 +1,7 @@
 import {
   MessageId,
+  NodeId,
+  RuntimeRequestId,
   type ModelSelection,
   type OrchestrationV2ProviderSession,
   type OrchestrationV2ProviderThread,
@@ -43,6 +45,7 @@ export const makeCapturingCodexAdapter = (
     readonly modelSelection: ModelSelection;
     /** Holds each turn open until this completes, so a test can act mid-turn. */
     readonly holdTurn?: Effect.Effect<void>;
+    readonly firstCommand?: string;
   },
 ) =>
   ({
@@ -188,6 +191,76 @@ export const makeCapturingCodexAdapter = (
                   events,
                   providerTurnUpdate(turnInput, "running", yield* DateTime.now, null),
                 );
+                if (options.firstCommand && (yield* Ref.get(capturedTurns)).length === 1) {
+                  const requestId = RuntimeRequestId.make("first-command");
+                  const nodeId = NodeId.make("first-command-approval");
+                  const threadId = turnInput.threadId;
+                  const providerTurnId = ProviderTurnId.make(
+                    `provider-turn:${threadId}:${turnInput.runOrdinal}`,
+                  );
+                  const base = {
+                    threadId,
+                    runId: turnInput.runId,
+                    providerThreadId: turnInput.providerThread.id,
+                    providerTurnId,
+                    nativeItemRef: null,
+                    status: "waiting" as const,
+                    startedAt: now,
+                    completedAt: null,
+                  };
+                  yield* PubSub.publishAll(events, [
+                    {
+                      type: "node.updated",
+                      driver,
+                      node: {
+                        ...base,
+                        id: nodeId,
+                        kind: "approval_request",
+                        parentNodeId: turnInput.rootNodeId,
+                        rootNodeId: turnInput.rootNodeId,
+                        runtimeRequestId: requestId,
+                        countsForRun: false,
+                        checkpointScopeId: null,
+                      },
+                    },
+                    {
+                      type: "turn_item.updated",
+                      driver,
+                      turnItem: {
+                        ...base,
+                        id: TurnItemId.make("first-command"),
+                        type: "approval_request",
+                        nodeId,
+                        ordinal: 1,
+                        parentItemId: null,
+                        title: null,
+                        updatedAt: now,
+                        requestId,
+                        requestKind: "command",
+                        prompt: options.firstCommand,
+                      },
+                    },
+                    {
+                      type: "runtime_request.updated",
+                      driver,
+                      threadId,
+                      runtimeRequest: {
+                        id: requestId,
+                        nodeId,
+                        providerTurnId,
+                        kind: "command",
+                        status: "pending",
+                        nativeRequestRef: { driver, nativeId: "exec", strength: "strong" },
+                        responseCapability: {
+                          type: "live",
+                          providerSessionId: sessionInput.providerSessionId,
+                        },
+                        createdAt: now,
+                        resolvedAt: null,
+                      },
+                    },
+                  ]);
+                }
                 yield* Effect.forkDetach(
                   options.holdTurn.pipe(Effect.andThen(finishTurn(turnInput))),
                 );
