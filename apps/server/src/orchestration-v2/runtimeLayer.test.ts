@@ -2265,11 +2265,43 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
         ],
       });
       yield* Deferred.await(captureSeenInFlight);
+      const reviewed = {
+        id: selectedRun.userMessageId,
+        text: "Queued selected.",
+        modelSelection,
+        runtimeMode: "full-access" as const,
+      };
+      const changedRoute = yield* orchestrator
+        .dispatch({
+          type: "queued-run.start",
+          commandId: CommandId.make(`${threadId}:route-changed`),
+          threadId,
+          runId: selectedRun.id,
+          onlyIfHeld: {
+            ...reviewed,
+            modelSelection: { ...modelSelection, instanceId: alternateInstanceId },
+          },
+        })
+        .pipe(Effect.result);
+      assert.isTrue(Result.isFailure(changedRoute));
+      for (const type of ["queued-run.start", "queued-run.cancel"] as const) {
+        const stale = yield* orchestrator
+          .dispatch({
+            type,
+            commandId: CommandId.make(`${threadId}:stale:${type}`),
+            threadId,
+            runId: selectedRun.id,
+            onlyIfHeld: { ...reviewed, text: "Before the edit" },
+          })
+          .pipe(Effect.result);
+        assert.isTrue(Result.isFailure(stale));
+      }
       yield* orchestrator.dispatch({
         type: "queued-run.start",
         commandId: CommandId.make(`${threadId}:send-now`),
         threadId,
         runId: selectedRun.id,
+        onlyIfHeld: reviewed,
       });
       const workerId = "runtime-capture-send-now-worker";
       const claimed = yield* outbox.claimNext({ workerId });
@@ -2282,6 +2314,25 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
       assert.equal(
         started?.type === "run.updated" ? started.payload.id : undefined,
         selectedRun.id,
+      );
+      const remaining = (yield* orchestrator.getThreadProjection(threadId)).runs.filter(
+        (candidate) => candidate.status === "queued",
+      );
+      assert.deepEqual(
+        remaining.map((candidate) => candidate.queueHeld),
+        [true],
+      );
+      yield* orchestrator.dispatch({
+        type: "queued-run.cancel",
+        commandId: CommandId.make(`${threadId}:remove-held`),
+        threadId,
+        runId: remaining[0]!.id,
+        onlyIfHeld: { ...reviewed, id: remaining[0]!.userMessageId, text: "Queued older." },
+      });
+      assert.isFalse(
+        (yield* orchestrator.getThreadProjection(threadId)).runs.some(
+          (candidate) => candidate.status === "queued",
+        ),
       );
     }),
   );
