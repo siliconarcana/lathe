@@ -3436,19 +3436,18 @@ it.live("a Connect application and a native operator use the same provider conve
     });
     const runtime = yield* Layer.build(harness.layer);
     const threads = Context.get(runtime, ThreadManagement.ThreadManagementService);
-    const save = (permissions: string[]) =>
-      fs.writeFileString(
-        dir + "/connect-app.json",
-        JSON.stringify({
-          app: "teeming",
-          casePrefix: "test:",
-          tokenHash: "ZtNPunH49FD35FWYhT5Tv8I7vRKQJ8uxMaL0_9eHjNA",
-          projectId,
-          ...modelSelection,
-          permissions,
-          baseRef: "origin/main",
-        }),
-      );
+    const grant = {
+      app: "teeming",
+      casePrefix: "test:",
+      tokenHash: "ZtNPunH49FD35FWYhT5Tv8I7vRKQJ8uxMaL0_9eHjNA",
+      projectId,
+      ...modelSelection,
+      permissions: ["observe", "launch", "interact"],
+      baseRef: "origin/main",
+    };
+    const configure = (value: unknown) =>
+      fs.writeFileString(dir + "/connect-app.json", JSON.stringify(value));
+    const save = (permissions: string[]) => configure({ ...grant, permissions });
     const { handler, dispose } = HttpRouter.toWebHandler(
       ConnectApps.layer.pipe(
         Layer.provideMerge(
@@ -3602,6 +3601,27 @@ it.live("a Connect application and a native operator use the same provider conve
     const projection = (yield* threads.getThreadSnapshot(threadId)).projection;
     assert.strictEqual(projection.thread.runtimeMode, "approval-required");
     assert.strictEqual(projection.messages[0]?.attachments[0]?.mimeType, "image/png");
+    const prod = {
+      ...grant,
+      casePrefix: "prod:",
+      tokenHash: "8BtXImJhrjdWuTk24cTmuEn5pbCTP6O5GEO_QZW52WQ",
+      permissions: ["observe"],
+    };
+    const second = "b".repeat(43);
+    const observe = { kind: "observe" };
+    yield* configure([grant, prod]);
+    assert.strictEqual((yield* call(observe)).conversation.url, opened.conversation.url);
+    assert.isNull((yield* call(observe, 200, "prod:case", second)).conversation);
+    yield* call(observe, 403, "test:case", second);
+    yield* call(observe, 403, "prod:case");
+    yield* call(launch, 403, "prod:case", second);
+    yield* configure([grant, { ...prod, tokenHash: grant.tokenHash }]);
+    yield* call(observe, 404);
+    yield* configure([grant, { ...prod, casePrefix: grant.casePrefix }]);
+    yield* call(observe, 404);
+    yield* configure([grant]);
+    yield* call(observe, 401, "prod:case", second);
+    assert.strictEqual((yield* call(observe)).conversation.url, opened.conversation.url);
     assert.strictEqual(harness.createWorktree.mock.calls.length, 1);
     yield* fs.remove(dir + "/connect-app.json");
     yield* call({ kind: "observe" }, 404);
