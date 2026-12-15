@@ -22,13 +22,14 @@ export function StandalonePageHeader({
 }) {
   return (
     <>
-      <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
-        <span className="flex items-baseline gap-1.5" role="img" aria-label="Lathe">
-          <LatheWordmark className="h-3 w-auto shrink-0 text-foreground" aria-hidden />
-          {/* oxlint-disable-next-line lathe/no-untranslated-copy -- product wordmark */}
-          <span className="text-lg font-medium tracking-tight">Code</span>
-        </span>
-        {context ? <span className="text-sm">{context}</span> : null}
+      <div className="flex items-center justify-between gap-3">
+        <LatheWordmark
+          aria-label="Lathe"
+          caretClassName="text-muted-foreground"
+          className="h-8 w-auto shrink-0"
+          role="img"
+        />
+        {context ? <span className="text-sm text-muted-foreground">{context}</span> : null}
       </div>
       <h1 className="mt-6 text-xl leading-tight font-semibold">{title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{description}</p>
