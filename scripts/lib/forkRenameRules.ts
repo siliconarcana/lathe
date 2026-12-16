@@ -1408,14 +1408,14 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     reason:
       "MCP server name (t3-code) and tool names (t3_*) agents call. Renamed to lathe and lathe_*; the old names stay recognised permanently, since stored tool calls and provider transcripts hold them.",
     token:
-      /mcp__t3[-_]code__|(?:^|[^A-Za-z0-9])t3_(?:workflow|thread|preview|worktree|device|project|environment|mcp|pending|queue|attachment|html|orchestrator|scheduled|delegate|task|document|link|unwatch|watch|find|read|create|list|request|resolve|background|theme|feedback|submit)[a-z_]*|^["'`]?t3-code["'`:]?$|^t3-code-\*|^mcp_servers\.t3-code$/,
+      /mcp__t3[-_]code__|(?:^|[^A-Za-z0-9])t3_(?:widget|workflow|thread|preview|worktree|device|project|environment|mcp|pending|queue|attachment|html|orchestrator|scheduled|delegate|task|document|link|unwatch|watch|find|read|create|list|request|resolve|background|theme|feedback|submit)[a-z_]*|^["'`]?t3-code["'`:]?$|^t3-code-\*|^mcp_servers\.t3-code$/,
   },
   {
     id: "agent-mcp-matchers",
     class: "agent-facing",
     reason:
       "Matchers that recognise the MCP server under its spellings (t3-code, t3_code, t3code) in stored tool names.",
-    line: /t3\[-_ \]\?code|t3-code MCP|\(t3\[-_ ]|t3-code\|t3_code\|t3code|T3_MCP_SERVER_ALIASES/,
+    line: /t3\.widget\.set|t3\[-_ \]\?code|t3-code MCP|\(t3\[-_ ]|t3-code\|t3_code\|t3code|T3_MCP_SERVER_ALIASES/,
   },
   {
     id: "agent-mcp-spellings",
@@ -1560,7 +1560,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     class: "display",
     reason: 'The short product name in prose: "T3 thread", "T3 home", "T3-owned".',
     test: (o) =>
-      /^T3(?:-(?:owned|managed|Code|code))?[.,:;)'"]*$/.test(o.token) &&
+      /^(?:.*\\n)?T3(?:-(?:owned|managed|Code|code))?[.,:;)'"]*$/.test(o.token) &&
       !/T3 (?:Tools|Chat)\b/.test(o.line),
   },
 
@@ -1578,7 +1578,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     reason:
       "Temp directory prefixes, CI temp files and keychains, dev-container volumes, and comment markers; nothing reads them across versions.",
     test: (o) =>
-      /^["'`(]?t3(?:code)?-[a-z0-9-]*-["'`]?\)?,?$|t3(?:code)?-[a-z0-9-]+-\$\{|t3code-(?:pnpm-store|node-modules|transfer-budget|android-|marketing)|t3-cli-signing|t3code\.provisionprofile|<!-- t3-|\.t3-refresh$/.test(
+      /^["'`(]?t3(?:code)?-[a-z0-9-]*-["'`]?\)?,?$|t3(?:code)?-[a-z0-9-]+-\$(?:\{|$)|t3code-(?:pnpm-store|node-modules|transfer-budget|android-|marketing)|t3-cli-signing|t3code\.provisionprofile|<!-- t3-|\.t3-refresh$/.test(
         o.token,
       ) ||
       (o.path.startsWith(".github/") && !/com\.t3tools/.test(o.token)),
@@ -1589,7 +1589,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     reason:
       "Dev replay names (agentInfo, window.t3dev, the t3/mcp_call request), test origins, secret separators, the agents' systemd slice and protection drop-in; Lathe names them for itself so it never shares them with upstream on one host.",
     token:
-      /t3-dev-replay|t3\/mcp_call|(?:^|\.)t3dev\b|t3-boot\.test|__t3-secret-|app-t3code\.slice|90-t3code-protect\.conf/,
+      /github\.com[/:]t3\/transfer-budget|t3-dev-replay|t3\/mcp_call|(?:^|\.)t3dev\b|t3-boot\.test|__t3-secret-|app-t3code\.slice|90-t3code-protect\.conf/,
   },
   {
     id: "id-eval-and-native-fixtures",
@@ -1609,7 +1609,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     reason:
       "Desktop internals rebuilt with the app: dev flags, build keys, Windows shim locals and types, CDP ids, icon files, the compile cache, the preview's certificate approvals file, the backend recovery directory, FFI library labels, and the AppImage mount prefix (named after the artifact).",
     token:
-      /--t3code-dev-root|t3code-(?:certificate-approvals|backend-recovery)|\.mount_T3-|t3code(?:CommitHash|WebAuthn)|t3_(?:codepage|exit)|T3\.Env|t3-(?:kernel32|user32|preview|black-windows|electron|macos-process-identity)|^["'`]t3code["'`],?$/,
+      /--t3code-dev-(?:root|supervised)|t3code-(?:certificate-approvals|backend-recovery)|\.mount_T3-|t3code(?:CommitHash|WebAuthn)|t3_(?:codepage|exit)|T3\.Env|t3-(?:kernel32|user32|preview|black-windows|electron|macos-process-identity)|^["'`]t3code["'`],?$/,
     path: /^apps\/desktop\/|^scripts\/|\.vscode\//,
   },
   {
@@ -1671,6 +1671,9 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
       "Runtime ids, temp and socket prefixes, log tags, MIME types, CSS transition, highlight and theme names, DOM ids, FFI library labels and symbols, OpenCode user MCP server prefixes, cache directories, AudioWorklet and IPC message names, headers between the server and its own provider sessions, asset files and test identities; nothing reads them across versions.",
     test: (o) =>
       /t3(?:code)?-\$|t3_\$|t3-(?:cli|token|math|bench-gone)-\$|t3-desktop-readiness|^t3-claude$|t3code-startup-warmup|t3-(?:host|mermaid|term|orchestrator-v2|preview|ghostty-input|permission-check|acp-cli|acp-mock|collab-mock|pi-mcp|markdown-inline-prefix|mobile-|draft-hero|snap-shot|agent|black-|iris|checkpoint-index|kde-bus|browser-launch|darwin|advapi32|kernel32|libsystem|pcm-capture|cut-line-note|speech-reply|tool-exposure|service-tier|prompt-\$|create-\$|epub-|handoff-index-\$|submodules-pending|syntax-\$|client-metrics|synthesis-|device-forwards-held|handoff-init|thread-popout:|direct-tools|fullscreen$|mcp-app-document-check|connect-host-requests)|t3u-|t3_process_identities|tmp_objdir-t3(?:code)?-|__t3codeStartupModuleProfiler|t3code-(?:desktop|git-trace2|review-index|ssh-askpass|pierre)|\.t3-(?:capture|icon-export|replaced-|rule-copies\.json|setup-|complete$|refresh-)|\/\.t3\.X{6}|t3_capture_|t3ssh-|\/tmp\/t3-|x-t3code-|t3continue-|t3-xai-prompt-|msg_t3_|refs\/t3code\/|\.cache\/t3code\/|^t3\.export\.|^\[t3-|^t3:jsonrpc|\$t3:|t3code_no_provider|t3_dev_session_|noreply@t3\.codes|t3code@users\.noreply|t3code-test@|-t3\.\d+|dist-exe\/t3|npm-launcher\/t3\.mjs|release\/t3-|\/t3\.tgz|^\/t3\/$|\.\{t3,lathe,t3f\}|\\\.t3\b|t3\/[a-z0-9-]+\/[A-Z]|^\/?t3-connect$|^\[t3-|^["'`]t3\/orchestration-v2\/|t3-page\.localhost|t3-sqlite-state|not-a-t3-server|app-t3code-agents|^t3code\/moved\/|^\/@t3code\/desktop-frontend$|^t3code-frontend-v1$|^\.\.\.t3\.export$/.test(
+        o.token,
+      ) ||
+      /^(?:t3-(?:(?:keep-awake|peb|process-name|process-table)-kernel32|peb-ntdll|tcp-iphlpapi|question-cursor|prepared-compaction|compaction-point)|t3_physical_footprint|application\/x-t3-project-folder|t3\.client\.surface)$|^t3\/resourceTelemetry\/|^\/tmp_t3code_/.test(
         o.token,
       ) ||
       (/^t3[.:]?$/.test(o.token) &&
@@ -1803,7 +1806,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     reason:
       "Bundled helper binaries, shell functions, DOM data attributes, generated id prefixes, and the MCP client names the CLI sends to its own server.",
     token:
-      /t3-resource-monitor|t3-browser-secret|t3-apple-speech|t3_fetch|\$__t3c|__t3(?:_command|[cf])(?![A-Za-z0-9_])|data-t3code-|data-t3-context|t3_\$\{|run-t3|t3-runtime|\.notarize-t3|t3-cli-archive|t3-screens|^t3-[a-z]+-cli$/,
+      /t3-resource-monitor|t3-browser-secret|t3-browser$|t3-apple-speech|t3_fetch|\$__t3c|__t3(?:_command|ok|[acefs])(?![A-Za-z0-9_])|data-t3code-|data-t3-context|data-t3-raw-br-|t3_\$\{|run-t3|t3-runtime|\.notarize-t3|t3-cli-archive|t3-screens|^t3-[a-z]+-cli$/,
   },
   {
     id: "kept-vcs-config-file",

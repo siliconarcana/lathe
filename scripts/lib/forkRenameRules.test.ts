@@ -29,6 +29,44 @@ describe("findRenameOccurrences", () => {
 
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
+    ["apps/desktop/scripts/dev-electron.mjs", '"--t3code-dev-supervised"', "identifier"],
+    [
+      "apps/server/benchmarks/TransferBudgetV2Fixture.integration.ts",
+      "github.com/t3/transfer-budget",
+      "identifier",
+    ],
+    [
+      "apps/server/benchmarks/WireTransferBenchmarkLayers.integration.ts",
+      "t3-wire-bench-cfg-$",
+      "identifier",
+    ],
+    ["apps/server/src/mcp/toolkits/homeWidgets/tools.ts", '"t3_widget_set"', "agent-facing"],
+    ["apps/server/src/orchestration-v2/ProjectionStore.ts", "t3.widget.set", "agent-facing"],
+    ["apps/server/src/mcp/McpInvocationContext.ts", '"t3-question-cursor"', "identifier"],
+    ["apps/server/src/process/windowsProcessEnvironment.ts", "t3-peb-ntdll", "identifier"],
+    ["apps/server/src/project/ProjectSetupScriptRunner.ts", "$global:__t3ok", "identifier"],
+    [
+      "apps/server/src/resourceTelemetry/HostResources.ts",
+      "t3/resourceTelemetry/HostResources/HostSystemProbes",
+      "identifier",
+    ],
+    ["apps/server/src/observability/RpcInstrumentation.ts", "t3.client.surface", "identifier"],
+    ["apps/server/src/terminal/browserCommand.ts", "t3-browser", "identifier"],
+    ["apps/server/src/vcs/GitVcsDriverCore.ts", "/tmp_t3code_", "identifier"],
+    [
+      "apps/web/src/components/sidebar/SidebarProjectFolderHeader.tsx",
+      "application/x-t3-project-folder",
+      "identifier",
+    ],
+    ["apps/web/src/markdown/wordsHast.ts", "data-t3-raw-br-$", "identifier"],
+    ["native/resource-monitor/src/main.rs", "t3_physical_footprint", "identifier"],
+    [
+      "packages/client-runtime/src/work-log/t3ToolSentences.ts",
+      "Write\\nWriting\\nWrote\\nT3 feedback",
+      "display",
+    ],
+    ["packages/provider-pi/src/server/mcpExtensionSource.ts", "t3-compaction-point", "identifier"],
+    ["packages/provider-testing/src/adapterContract.ts", "t3-contract-idle-$", "identifier"],
     ["packages/shared/src/imageDimensions.ts", "const n = data.getUint32(0);", "false-positive"],
     ["apps/web/src/a.ts", 'import { X } from "@t3tools/contracts";', "identifier"],
     ["apps/web/src/a.tsx", "export function T3ComposerEditorView() {}", "identifier"],
