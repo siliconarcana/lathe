@@ -74,6 +74,7 @@ describe("antigravityIrisBridge", () => {
           "oauth2.googleapis.com",
           "www.googleapis.com",
           "aicode.googleapis.com",
+          "play.googleapis.com",
         ]) {
           const refused = yield* Effect.promise(() =>
             connectThrough(bridge.endpoint, `${host}:443`),

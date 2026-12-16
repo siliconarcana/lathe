@@ -36,6 +36,7 @@ const REFUSED_TUNNEL_HOSTS = new Set([
   "oauth2.googleapis.com",
   "www.googleapis.com",
   "aicode.googleapis.com",
+  "play.googleapis.com",
 ]);
 
 const TOKEN_REFRESH_MARGIN_MS = 60_000;
