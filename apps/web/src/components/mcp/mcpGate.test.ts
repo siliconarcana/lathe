@@ -17,12 +17,12 @@ const tunnel: EnvironmentCloudLinkStateResult = {
   relayIssuer: "https://relay.example.test",
   managedTunnelActive: true,
   publishAgentActivity: true,
-  tunnelHostname: "prod-a1.latherelay.com",
+  tunnelHostname: "prod-a1.latheconnect.com",
 };
 
 const savedTunnel = {
-  httpBaseUrl: "https://prod-b2.latherelay.com",
-  wsBaseUrl: "wss://prod-b2.latherelay.com",
+  httpBaseUrl: "https://prod-b2.latheconnect.com",
+  wsBaseUrl: "wss://prod-b2.latheconnect.com",
   providerKind: "cloudflare_tunnel",
 } as const;
 
@@ -48,14 +48,14 @@ describe("resolveMcpGate", () => {
   it("opens on a fresh reachable check, at the tunnel's MCP URL", () => {
     expect(resolveMcpGate(open)).toEqual({
       kind: "open",
-      mcpUrl: "https://prod-a1.latherelay.com/mcp",
+      mcpUrl: "https://prod-a1.latheconnect.com/mcp",
     });
-    // A saved machine's address comes from T3 Connect, not from what it reports itself.
+    // A saved machine's address comes from Lathe Connect, not from what it reports itself.
     expect(resolveMcpGate(saved)).toEqual({
       kind: "open",
-      mcpUrl: "https://prod-b2.latherelay.com/mcp",
+      mcpUrl: "https://prod-b2.latheconnect.com/mcp",
     });
-    // A disconnected saved machine follows T3 Connect's list. Offline or an unreadable list keeps
+    // A disconnected saved machine follows Lathe Connect's list. Offline or an unreadable list keeps
     // a retry; only a list showing nothing wrong asks to reconnect.
     const away = { ...saved, connected: false };
     const listed = (
@@ -72,7 +72,7 @@ describe("resolveMcpGate", () => {
     expect(resolveMcpGate(listed("checking")).kind).toBe("checking");
     expect(resolveMcpGate(listed("offline"))).toEqual({ kind: "disconnected", relay: "offline" });
     expect(resolveMcpGate(listed("error"))).toEqual({ kind: "disconnected", relay: "failed" });
-    // T3 Connect refuses to check a publish-only link, so that failure says nothing.
+    // Lathe Connect refuses to check a publish-only link, so that failure says nothing.
     expect(resolveMcpGate(listed("error", "manual"))).toEqual({
       kind: "disconnected",
       relay: null,
@@ -92,7 +92,7 @@ describe("resolveMcpGate", () => {
   });
 
   it.each([
-    ["no T3 Connect sign-in", { ...open, signedIn: false }, "sign-in"],
+    ["no Lathe Connect sign-in", { ...open, signedIn: false }, "sign-in"],
     ["no tunnel", { ...open, linkState: { ...tunnel, managedTunnelActive: false } }, "turn-on"],
     [
       "an offline tunnel",

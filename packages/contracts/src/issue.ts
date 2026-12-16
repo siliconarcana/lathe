@@ -135,6 +135,17 @@ export const IssueSummary = Schema.Struct({
 });
 export type IssueSummary = typeof IssueSummary.Type;
 
+/** One bounded read for links in the same tracker project. A missing key stays unknown. */
+export const ISSUE_SUMMARY_BATCH_LIMIT = 64;
+export const IssueSummariesInput = Schema.Struct({
+  ...IssueScopeRef.fields,
+  keys: Schema.Array(TrimmedNonEmptyString.check(Schema.isMaxLength(128))).check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(ISSUE_SUMMARY_BATCH_LIMIT),
+  ),
+});
+export type IssueSummariesInput = typeof IssueSummariesInput.Type;
+
 export const IssueListEntry = Schema.Struct({
   ...IssueSummary.fields,
   projectId: ProjectId,
@@ -537,7 +548,7 @@ export class IssueOperationError extends Schema.TaggedError<IssueOperationError>
     retryAt: Schema.optional(Schema.Number),
     cause: Schema.optional(Schema.Defect()),
   },
-  // Not 502: Cloudflare, in front of T3 Connect, swaps an origin 502 for its own page.
+  // Not 502: Cloudflare, in front of Lathe Connect, swaps an origin 502 for its own page.
   { httpApiStatus: 503 },
 ) {
   [HttpServerRespondable.symbol]() {
@@ -746,7 +757,7 @@ export class IssueTrackerConnectionError extends Schema.TaggedError<IssueTracker
     detail: TrimmedNonEmptyString,
     cause: Schema.optional(Schema.Defect()),
   },
-  // Not 502: Cloudflare, in front of T3 Connect, swaps an origin 502 for its own page.
+  // Not 502: Cloudflare, in front of Lathe Connect, swaps an origin 502 for its own page.
   { httpApiStatus: 503 },
 ) {
   [HttpServerRespondable.symbol]() {

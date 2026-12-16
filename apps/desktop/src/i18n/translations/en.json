@@ -1,6 +1,21 @@
 {
   "2e654f8bab1e436e": "Lathe failed to start",
   "9ee95cc5a14b91bb": "This Lathe home is unavailable",
+  "a296e790f9a214aa": ["Switch to ", ["requestedApp"], "?"],
+  "0ce4afa127b42905": [
+    "Switching will close ",
+    ["runningApp"],
+    ". Commands in local terminals will stop, and running agents may be interrupted."
+  ],
+  "ca6445ddae9080f7": ["Switch to ", ["requestedApp"]],
+  "a1f25b9eb19f653d": ["Can't switch to ", ["requestedApp"]],
+  "e596d72661bcd5cc": "Check that the app is still installed and you have permission to open it.",
+  "bc6141a0927f0417": [
+    ["runningApp"],
+    " will close after this message. Open ",
+    ["requestedApp"],
+    " yourself to continue."
+  ],
   "7be1a26309f98916": "Enter the root URL of a running Lathe development server on this device, your LAN or your tailnet.",
   "be9c862bf6362cf6": "Enter the full path to a build folder containing index.html.",
   "2fcf62b16083c240": "Could not save the frontend preference",
@@ -8,27 +23,17 @@
   "0d4569fb5cff90e0": "Checking for a newer version…",
   "be924a534cb8ecc5": ["Version ", ["version"], " is available. It can contain a fix."],
   "72dea87608e4858d": ["Update to ", ["version"]],
-  "56f9a692bfc37e8e": ["Downloading ", ["version"], ". Lathe restarts when the download is done."],
-  "d0c5758e94ac1b39": [
-    "Downloading ",
-    ["version"],
-    " (",
-    ["percent"],
-    "%). Lathe restarts when the download is done."
-  ],
-  "bf2b26aeee1552f1": [
-    "Version ",
-    ["version"],
-    " started correctly on this computer. Download it and install it to go back."
-  ],
-  "518893f91e445430": ["Download ", ["version"]],
-  "60372d4553a730fd": "Get a different version from the releases page.",
+  "6c20f0e321c37953": ["Downloading ", ["version"], "."],
+  "c94fd55a1205c79a": ["Downloading ", ["version"], " (", ["percent"], "%)."],
+  "542df728e6d87def": "Check the releases page for updates.",
   "c53bda742e62e95f": "Open releases",
   "596c645e1665674c": "Your organization's managed policy stopped Lathe from starting. Send the details below to your IT administrator.",
+  "f4d9ddcd0a0fa703": "This version of Lathe does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
   "7baa6d3e2734d465": "Lathe could not start",
   "2a1bb6d6e945a5e9": "Copy details",
   "36376190a4b2e0fa": "Quit",
   "8ac85f6f6b935f15": "The server wrote no output.",
+  "4b99117c06a10209": ["Version ", ["version"], ". Logs: ", ["logDir"]],
   "fda8ed84e51f7d5c": [
     "Version ",
     ["version"],
@@ -40,21 +45,30 @@
   "1d2cdba7f33a334f": "WSL backend couldn't start",
   "f0f2266ca4d3b66d": "Falling back to the Windows backend so Lathe can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
   "98c04a4d4e5cf8cf": "Another Lathe server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `lathe update`. If the older launcher cannot update, run `lathe service uninstall` and optionally reinstall with `lathe service install` from a current CLI. Use `npx @jamesainslie/lathe@latest` if `lathe` is missing or outdated, and pass `--base-dir` with the service's Lathe home to each command. Then reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.",
-  "03d64838f41b9fb9": [
+  "68ea3e8b6f2c6a7b": [
+    "Another Lathe server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `lathe update`. If the older launcher cannot update, run `lathe service uninstall` and optionally reinstall with `lathe service install` from a current CLI. Use `npx @jamesainslie/lathe@latest` if `lathe` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server."
+  ],
+  "874539bfe2d2cec1": [
     "The Lathe background service is using this Lathe home (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Stop it with `lathe service uninstall`, passing `--base-dir` with this Lathe home, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server."
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server."
   ],
-  "816b6231de9fb2f6": [
+  "cc2fa800e778385e": [
     "The Lathe background service is using this Lathe home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stop it with `lathe service uninstall`, passing `--base-dir` with this Lathe home, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server."
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server."
   ],
   "d5bf1c4bb51b8762": [
     "Another Lathe server (for example `lathe serve`, or one started over SSH) is using this Lathe home (PID ",
@@ -118,6 +132,7 @@
   "5fc83e63e028cfed": "Browser preview",
   "9a977b37cce7d9ea": "Unnamed passkey",
   "8cfcc2b2943aae3e": "Choose a passkey",
+  "1cf3eda3c00343a1": "If you extracted an AppImage, point your shortcut to the original AppImage or install the .deb on Ubuntu or Debian. If you used a package manager, update through it.",
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "Stable",
   "401d077e95c45668": "You're up to date!",
@@ -213,5 +228,8 @@
   "699e785bd8e7ccee": "Copy Email Address",
   "7b82ecc522028dbb": "Copy Image",
   "a99041bf11de0677": "Desktop config",
-  "4188ef53a7b02ef1": "Images"
+  "4188ef53a7b02ef1": "Images",
+  "c38ec1ad5100c82e": "Manual update required",
+  "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
+  "9836bb67559ddebc": "Open downloads"
 }

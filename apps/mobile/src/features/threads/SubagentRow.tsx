@@ -60,7 +60,7 @@ export function SubagentRow(props: {
           <View className="min-w-0 flex-1 flex-row items-baseline gap-1.5">
             <Text
               numberOfLines={1}
-              className="min-w-0 shrink font-t3-medium text-sm text-foreground"
+              className="min-w-0 shrink font-lathe-medium text-sm text-foreground"
             >
               {presentation.title}
             </Text>
@@ -73,7 +73,7 @@ export function SubagentRow(props: {
             </Text>
             <Text
               className={cn(
-                "shrink-0 text-xs font-t3-medium",
+                "shrink-0 text-xs font-lathe-medium",
                 SUBAGENT_TONE_TEXT_CLASS[presentation.tone],
               )}
             >
@@ -155,29 +155,37 @@ export function useSubagentProvider(
 
 export type SubagentProvider = ReturnType<typeof useSubagentProvider>;
 
+export function SubagentProviderMark(props: {
+  readonly provider: SubagentProvider;
+  readonly size: number;
+}) {
+  const { provider, showBadge, driver } = props.provider;
+  return showBadge && provider ? (
+    <ProviderInstanceIcon
+      provider={provider.driver}
+      iconUrl={provider.iconUrl}
+      size={props.size}
+      displayName={resolveProviderInstanceDisplayName(provider)}
+      accentColor={provider.accentColor}
+      showBadge
+    />
+  ) : driver === undefined ? (
+    <SymbolView name="robot" size={props.size - 1} tintColorClassName="accent-icon-muted" />
+  ) : (
+    <ProviderIcon provider={driver} iconUrl={provider?.iconUrl} size={props.size} />
+  );
+}
+
 /** The provider's icon, then its name and the given labels as one truncating line. */
 export function SubagentProviderSegment(props: {
   readonly provider: SubagentProvider;
   readonly labels: ReadonlyArray<string>;
 }) {
-  const { provider, showBadge, driver } = props.provider;
+  const { provider } = props.provider;
   const name = provider ? resolveProviderInstanceDisplayName(provider) : null;
   return (
     <View className="min-w-0 shrink flex-row items-center gap-1.5">
-      {showBadge && provider ? (
-        <ProviderInstanceIcon
-          provider={provider.driver}
-          iconUrl={provider.iconUrl}
-          size={12}
-          displayName={resolveProviderInstanceDisplayName(provider)}
-          accentColor={provider.accentColor}
-          showBadge
-        />
-      ) : driver === undefined ? (
-        <SymbolView name="robot" size={11} tintColorClassName="accent-icon-muted" />
-      ) : (
-        <ProviderIcon provider={driver} iconUrl={provider?.iconUrl} size={12} />
-      )}
+      <SubagentProviderMark provider={props.provider} size={12} />
       <Text className="min-w-0 shrink text-xs text-foreground-muted" numberOfLines={1}>
         {[...(name === null ? [] : [name]), ...props.labels].join(" · ")}
       </Text>

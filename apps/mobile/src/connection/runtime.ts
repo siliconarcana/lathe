@@ -1,4 +1,5 @@
 import { Connection } from "@lathe/client-runtime/connection";
+import { ClientCapabilities } from "@lathe/client-runtime/platform";
 import { ShellSnapshotLoader } from "@lathe/client-runtime/state/shell";
 import { PullRequestDiffLoader } from "@lathe/client-runtime/state/pull-requests";
 import {
@@ -25,6 +26,7 @@ const layerSnapshotLoader = Layer.mergeAll(
   BoundedThreadSnapshotLoader.layer,
   ShellSnapshotLoader.layer,
   ThreadHistoryController.layer,
+  Layer.succeed(ClientCapabilities.TimelineHistoryGaps, true),
 );
 
 type ConnectionLayerSource =
@@ -71,7 +73,7 @@ export const connectionAtomRuntime: Atom.AtomRuntime<
   Layer.Success<ConnectionLayerSource>,
   Layer.Error<ConnectionLayerSource>
 > = hotSwappableAtomRuntime({
-  id: "t3.mobile.connection-runtime",
+  id: "lathe.mobile.connection-runtime",
   hotModule: typeof module === "undefined" ? undefined : module.hot,
   registry: appAtomRegistry,
   layer: layerConnection,

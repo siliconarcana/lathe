@@ -14,6 +14,7 @@ import { type ReactNode, useRef, useState } from "react";
 
 import { environmentCatalog } from "~/connection/catalog";
 import { cn } from "~/lib/utils";
+import { textDirection } from "~/textDirection";
 import type { EnvironmentPresentation } from "~/state/environments";
 import type { AddEnvironmentPrefill } from "~/state/linkedThreadView";
 import { peerLinkEnvironment } from "~/state/peerLinks";
@@ -122,7 +123,7 @@ export interface FleetDetailsProps {
   readonly graph: FleetGraph;
   readonly stacks: ReadonlyArray<FleetStack>;
   readonly environments: ReadonlyArray<EnvironmentPresentation>;
-  /** Why the account's T3 Connect machines are missing from the map, and how to ask again. */
+  /** Why the account's Lathe Connect machines are missing from the map, and how to ask again. */
   readonly connectProblem: { readonly message: string; readonly retry: () => void } | null;
   readonly selection: FleetFocus | null;
   /** The machine a map search landed on inside the selected stack. */
@@ -180,7 +181,7 @@ export function FleetDetails(props: FleetDetailsProps) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border/60 px-3 py-2 sm:px-4">
           <p className="min-w-0 flex-1 text-muted-foreground">
             <span className="font-medium text-destructive">
-              <T>Could not load T3 Connect environments</T>
+              <T>Could not load Lathe Connect environments</T>
             </span>{" "}
             {connectProblem.message}
           </p>
@@ -328,7 +329,9 @@ function LinkButton({
         onClick={() => onSelect({ kind: "edge", id: edge.id })}
       >
         <AccessMeter access={edge.link.access} className="text-foreground/80" />
-        <span className="truncate font-medium text-foreground">{label}</span>
+        <span className="truncate font-medium text-foreground" dir={textDirection(label)}>
+          {label}
+        </span>
         <span className="truncate text-foreground/80">
           {m(accessConfig[edge.link.access].label)}
         </span>
@@ -568,7 +571,9 @@ function MemberButton({
       className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md px-1.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:grid-cols-[minmax(0,12rem)_minmax(0,10rem)_minmax(0,1fr)_auto]"
       onClick={() => onSelect({ kind: "node", id: member.id })}
     >
-      <span className="truncate font-medium text-foreground">{member.label}</span>
+      <span className="truncate font-medium text-foreground" dir={textDirection(member.label)}>
+        {member.label}
+      </span>
       <span className="truncate text-foreground/80">{member.detail}</span>
       <span className="hidden truncate font-mono text-2xs text-muted-foreground lg:block">
         {member.address}
@@ -745,7 +750,9 @@ function NodeDetails({
     return (
       <div className={SECTION}>
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <Heading detail={gt`Known only through a link`}>{node.label}</Heading>
+          <Heading detail={gt`Known only through a link`}>
+            <span dir={textDirection(node.label)}>{node.label}</span>
+          </Heading>
           <Button
             size="xs"
             variant="outline"

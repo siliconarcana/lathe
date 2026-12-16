@@ -29,7 +29,7 @@ import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { ProviderIcon } from "../../components/ProviderIcon";
-import { m as resolveNow, type MessageResolver } from "../../i18n/messages";
+import { type MessageResolver } from "../../i18n/messages";
 import { environmentPresentations } from "../../state/presentation";
 import { serverEnvironment } from "../../state/server";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
@@ -102,7 +102,7 @@ function WindowRow(props: {
     <View className="gap-1">
       <View className="flex-row items-baseline justify-between gap-3">
         <Text className="text-sm text-foreground">{window.label}</Text>
-        <Text className="text-sm font-t3-medium tabular-nums text-foreground">
+        <Text className="text-sm font-lathe-medium tabular-nums text-foreground">
           {showUsed ? (
             <T>
               <Var>{displayed}</Var>% used
@@ -212,7 +212,7 @@ export function AccountLimits(props: {
       <View className="flex-row items-center gap-2">
         <ProviderIcon provider={props.driver} size={16} />
         <View className="min-w-0 flex-1 flex-row items-baseline gap-2">
-          <Text className="text-base font-t3-medium text-foreground">{props.label}</Text>
+          <Text className="text-base font-lathe-medium text-foreground">{props.label}</Text>
           {props.instanceLabel !== props.label ? (
             <AccountInstanceLabel key={props.instanceLabel} value={props.instanceLabel} />
           ) : null}
@@ -239,7 +239,7 @@ export function AccountLimits(props: {
           className="min-h-11 justify-center"
           onPress={() => void tryOpenExternalUrl(externalUsage.url)}
         >
-          <Text className="text-sm font-t3-medium text-primary">
+          <Text className="text-sm font-lathe-medium text-primary">
             <T>Manage usage</T>
           </Text>
         </Pressable>
@@ -281,17 +281,17 @@ export function ResetCredits(props: {
     const result = await consume({ environmentId, input: choice.input });
     setBusy(false);
     if (result._tag === "Success") {
-      setStatus(result.value.warning ?? resolveNow(OUTCOME_TEXT[result.value.outcome]));
+      setStatus(result.value.warning ?? m(OUTCOME_TEXT[result.value.outcome]));
       return;
     }
-    setStatus(resetCreditFailureText(result, resolveNow));
+    setStatus(resetCreditFailureText(result, m));
   };
 
   const confirm = (choice: ResetCreditChoice) => {
     if (!readEnvironmentScope(environmentId, AuthProvidersManageScope)) return;
-    Dialog.alert(resolveNow(msg("Use a reset credit?")), choice.confirmDescription, [
-      { text: resolveNow(msg("Cancel")), style: "cancel" },
-      { text: resolveNow(msg("Use credit")), onPress: () => void redeem(choice) },
+    Dialog.alert(m(msg("Use a reset credit?")), choice.confirmDescription, [
+      { text: m(msg("Cancel")), style: "cancel" },
+      { text: m(msg("Use credit")), onPress: () => void redeem(choice) },
     ]);
   };
 
@@ -315,8 +315,8 @@ export function ResetCredits(props: {
               <Text
                 className={
                   dense
-                    ? "text-xs font-t3-medium text-foreground"
-                    : "text-sm font-t3-medium text-foreground"
+                    ? "text-xs font-lathe-medium text-foreground"
+                    : "text-sm font-lathe-medium text-foreground"
                 }
               >
                 {busy ? gt({ context: "reset credit is being used" })`Using…` : choice.actionLabel}

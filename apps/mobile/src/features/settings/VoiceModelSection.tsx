@@ -1,5 +1,5 @@
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
-import { T, useGT, useLocale, Var } from "gt-react-native";
+import { useMessages, T, useGT, useLocale, Var } from "gt-react-native";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { useNavigation } from "@react-navigation/native";
 import {
@@ -18,7 +18,6 @@ import { AsyncResult } from "effect/reactivity";
 import { type ReactNode, useEffect, useState } from "react";
 import { Platform, Text as NativeText, View } from "react-native";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
-import { m } from "../../i18n/messages";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
@@ -42,6 +41,7 @@ const isDownloading = (model: EnvironmentSpeechModel) =>
   model.state === "downloading" || model.state === "verifying";
 
 export function useVoiceModels(environmentId: EnvironmentId, label: string) {
+  const m = useMessages();
   const gt = useGT();
   const connection = useAtomValue(voiceConnectionAtom(environmentId));
   const statusAtom = voiceSpeechStatusAtom(environmentId);
@@ -153,7 +153,7 @@ function ModelStats(props: { readonly model: EnvironmentSpeechModel; readonly la
             "score",
             <T key="score">
               <Var>{languageLabel(code, locale)}</Var>{" "}
-              <Text className="font-t3-medium text-foreground">
+              <Text className="font-lathe-medium text-foreground">
                 <Var>{score.grade}</Var>
               </Text>{" "}
               (<Var>{decimal.format(score.errorPercent)}</Var>% error)
@@ -166,7 +166,7 @@ function ModelStats(props: { readonly model: EnvironmentSpeechModel; readonly la
           [
             "speed",
             <>
-              <Text className="font-t3-medium text-foreground">
+              <Text className="font-lathe-medium text-foreground">
                 {decimal.format(data.secondsPer30s.accelerated)} s
               </Text>{" "}
               / 30 s

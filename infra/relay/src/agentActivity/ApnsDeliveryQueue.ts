@@ -1,5 +1,4 @@
-import * as Alchemy from "alchemy";
-import * as Cloudflare from "@alchemy.run/cloudflare";
+import type * as Cloudflare from "@alchemy.run/cloudflare";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -51,7 +50,7 @@ export class ApnsDeliveryQueueSender extends Context.Service<
       body: SignedApnsDeliveryJob,
     ) => Effect.Effect<void, Cloudflare.Queues.SendError>;
   }
->()("t3code-relay/agentActivity/ApnsDeliveryQueue/ApnsDeliveryQueueSender") {}
+>()("lathe-connect/agentActivity/ApnsDeliveryQueue/ApnsDeliveryQueueSender") {}
 
 export class ApnsDeliveryQueue extends Context.Service<
   ApnsDeliveryQueue,
@@ -75,7 +74,7 @@ export class ApnsDeliveryQueue extends Context.Service<
       readonly notification: NonNullable<ApnsDeliveryJobPayload["notification"]>;
     }) => Effect.Effect<RelayDeliveryResult, ApnsDeliveryQueueError>;
   }
->()("t3code-relay/agentActivity/ApnsDeliveryQueue") {}
+>()("lathe-connect/agentActivity/ApnsDeliveryQueue") {}
 
 const make = Effect.gen(function* () {
   const sender = yield* ApnsDeliveryQueueSender;
@@ -209,23 +208,3 @@ const make = Effect.gen(function* () {
 });
 
 export const layer = Layer.effect(ApnsDeliveryQueue, make);
-
-export const layerCloudflareQueues = (
-  sender: Cloudflare.Queues.WriteQueueClient,
-  alchemyRuntimeContext: Alchemy.BaseRuntimeContext,
-) =>
-  layer.pipe(
-    Layer.provide(
-      Layer.succeed(
-        ApnsDeliveryQueueSender,
-        ApnsDeliveryQueueSender.of({
-          send: Effect.fn("ApnsDeliveryQueueSender.send")(
-            function* (body) {
-              return yield* sender.send(body);
-            },
-            Effect.provideService(Alchemy.RuntimeContext, alchemyRuntimeContext),
-          ),
-        }),
-      ),
-    ),
-  );

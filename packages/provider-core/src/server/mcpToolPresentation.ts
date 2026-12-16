@@ -1,5 +1,8 @@
 import type { ToolActivityIcon, ToolActivitySource } from "@lathe/contracts";
-import { resolveLatheMcpToolDefinition } from "@lathe/shared/latheMcpToolPresentation";
+import {
+  isLatheMcpServerName,
+  resolveLatheMcpToolDefinition,
+} from "@lathe/shared/latheMcpToolPresentation";
 
 export function normalizeMcpText(value: unknown, maxLength = 160): string | undefined {
   if (typeof value !== "string") return undefined;
@@ -42,7 +45,8 @@ export function mcpToolPresentation(input: {
   const title =
     normalizeMcpText(input.title) ??
     (server && tool ? normalizeMcpText(tool.replace(/[_-]+/gu, " ")) : undefined);
-  if (!server) return title ? { title } : {};
+  // Lathe's own tools are never a third-party integration, even ones the summary registry lacks.
+  if (!server || isLatheMcpServerName(server)) return title ? { title } : {};
   const name =
     normalizeMcpText(input.serverDisplayName) ??
     normalizeMcpText(source && Reflect.get(source, "name")) ??

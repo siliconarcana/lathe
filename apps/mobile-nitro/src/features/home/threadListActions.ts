@@ -2,7 +2,7 @@ import { errorDisplayMessage } from "@lathe/client-runtime/errors";
 import { threadRuntimeCanArchive } from "@lathe/client-runtime/state/models";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import { getThreadListV2OrderedSection } from "@lathe/client-runtime/state/thread-list";
+import { getThreadListOrderedSection } from "@lathe/client-runtime/state/thread-list";
 import {
   createPendingThreadOrder,
   createThreadMovePlanner,
@@ -805,7 +805,7 @@ export async function moveThread(input: Thread, direction: ThreadMoveDestination
   const shells = appAtomRegistry.get(environmentThreadShells.threadShellsAtom);
   const loaded = new Set(configs.keys());
   const nowIso = new Date().toISOString();
-  const ordered = getThreadListV2OrderedSection({
+  const ordered = getThreadListOrderedSection({
     threads: appAtomRegistry.get(steadyNavigationThreadShellsAtom),
     section,
     now: nowIso,

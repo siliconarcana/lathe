@@ -4,6 +4,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
+import { environmentTurnedOff } from "@lathe/client-runtime/state/connections";
 import { threadAwaitsAdoption } from "@lathe/client-runtime/state/peerLinks";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
 import { useGT } from "gt-react-native";
@@ -13,6 +14,7 @@ import { View } from "react-native";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
+import { environmentCatalog } from "../../connection/catalog";
 import { cn } from "../../lib/cn";
 import { useEnvironments } from "../../state/environments";
 import { useConnectLinkedEnvironment } from "../../state/linkedThread";
@@ -50,7 +52,7 @@ function AdoptMovedThread(props: {
   };
   return (
     <View className="mx-3 mb-2 gap-2 rounded-xl border border-border-subtle bg-screen p-3">
-      <Text className="text-sm font-t3-bold text-foreground">
+      <Text className="text-sm font-lathe-bold text-foreground">
         {gt`This thread was moved here over a limited link`}
       </Text>
       <Text className="text-sm text-foreground-secondary">
@@ -86,6 +88,7 @@ export function ThreadHandoffCard({ thread }: { readonly thread: EnvironmentThre
     threadHandoffEnvironment.adopt.permissionAtom(thread.environmentId),
   );
   const { presentationById } = useEnvironments();
+  const catalog = useAtomValue(environmentCatalog.catalogValueAtom);
   const [cancelling, setCancelling] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
   const handoff = thread.handoff;
@@ -101,9 +104,11 @@ export function ThreadHandoffCard({ thread }: { readonly thread: EnvironmentThre
     title: thread.title,
   });
   const screenFocused = useIsFocused();
-  const follow = useEffectEvent((reachable: boolean, focused: boolean) => {
+  // A machine the user switched off is not followed; this copy stays.
+  const turnedOff = moved !== null && environmentTurnedOff(catalog, moved.environmentId);
+  const follow = useEffectEvent((reachable: boolean, focused: boolean, off: boolean) => {
     // Another screen the user opened on top is theirs to keep; coming back follows then.
-    if (moved === null || !focused) return;
+    if (moved === null || !focused || off) return;
     if (reachable) {
       navigation.dispatch(
         StackActions.replace("Thread", {
@@ -119,8 +124,8 @@ export function ThreadHandoffCard({ thread }: { readonly thread: EnvironmentThre
   });
   // oxlint-disable-next-line lathe/no-unreasoned-state-sync -- a move the server reports takes the screen to the thread it continues as, pairing over the network first
   useEffect(() => {
-    if (movedId !== undefined) follow(connectedThere, screenFocused);
-  }, [movedId, connectedThere, screenFocused]);
+    if (movedId !== undefined) follow(connectedThere, screenFocused, turnedOff);
+  }, [movedId, connectedThere, screenFocused, turnedOff]);
   if (handoff === null && threadAwaitsAdoption(thread)) {
     return <AdoptMovedThread thread={thread} canAdopt={canAdopt} />;
   }
@@ -181,7 +186,7 @@ export function ThreadHandoffCard({ thread }: { readonly thread: EnvironmentThre
     <View className="mx-3 mb-2 gap-2 rounded-xl border border-border-subtle bg-screen p-3">
       <Text
         className={cn(
-          "text-sm font-t3-bold",
+          "text-sm font-lathe-bold",
           handoff.state === "failed" ? "text-danger-foreground" : "text-foreground",
         )}
       >

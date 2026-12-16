@@ -19,8 +19,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
-import { m } from "~/i18n/messages";
+import { type M, msg, T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 
 import { checkReachability, readLinkState } from "~/cloud/linkEnvironmentAtoms";
@@ -81,7 +80,7 @@ export function UseInAnotherAppDialog({ requested }: { readonly requested: Envir
                 title={
                   environment === null
                     ? gt`Connect to an environment first.`
-                    : gt`T3 Connect is not available in this build.`
+                    : gt`Lathe Connect is not available in this build.`
                 }
               />
             </WizardPanel>
@@ -296,7 +295,7 @@ function useGate(environment: EnvironmentPresentation) {
   );
   const runReachabilityCheck = async () => {
     setCheck("running");
-    // A saved machine's address comes from T3 Connect's list, which can be stale.
+    // A saved machine's address comes from Lathe Connect's list, which can be stale.
     if (!thisMachine) void refreshDiscovery();
     const prior = readCachedCloudLinkState({ environmentId });
     const result = await runCheck({ target: { environmentId } });
@@ -328,11 +327,11 @@ function useGate(environment: EnvironmentPresentation) {
     // A tunnel that went away takes its check with it, so a new one is checked before it opens.
     else queueMicrotask(() => setCheck("idle"));
   }, [canCheck]);
-  // T3 Connect lists machines only once something asks, and a saved machine's gate reads that list.
+  // Lathe Connect lists machines only once something asks, and a saved machine's gate reads that list.
   const discoverIfUnasked = useEffectEvent(() => {
     if (!thisMachine && !discovery.listed && !discovery.refreshing) void refreshDiscovery();
   });
-  // oxlint-disable-next-line lathe/no-unreasoned-state-sync -- asks T3 Connect for its machine list once the wizard opens signed in
+  // oxlint-disable-next-line lathe/no-unreasoned-state-sync -- asks Lathe Connect for its machine list once the wizard opens signed in
   useEffect(() => {
     if (isSignedIn) discoverIfUnasked();
   }, [isSignedIn]);
@@ -384,24 +383,24 @@ function GateScreen({
       <T>Check again</T>
     </Button>
   );
-  const offlineTitle = gt`${{ environment: name }}'s T3 Connect is offline`;
-  const cannotCheckTitle = gt`Can't check T3 Connect on ${{ environment: name }}`;
+  const offlineTitle = gt`${{ environment: name }}'s Lathe Connect is offline`;
+  const cannotCheckTitle = gt`Can't check Lathe Connect on ${{ environment: name }}`;
   const checkAgain = retry(() => void check());
   switch (gate.kind) {
     case "checking":
       return (
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
           <Spinner size="sm" tone="muted" />
-          <T>Checking T3 Connect…</T>
+          <T>Checking Lathe Connect…</T>
         </p>
       );
     case "sign-in":
       return (
         <GateMessage
-          title={gt`Sign in to T3 Connect`}
+          title={gt`Sign in to Lathe Connect`}
           lines={[
             gt`Apps like Poke and Claude run in the cloud. They need a public address to reach ${{ environment: name }}.`,
-            gt`T3 Connect gives ${{ environment: name }} that address. Each app still needs your approval.`,
+            gt`Lathe Connect gives ${{ environment: name }} that address. Each app still needs your approval.`,
           ]}
         >
           {/* Clerk's sign-in is its own modal, so this dialog closes first. */}
@@ -411,7 +410,7 @@ function GateScreen({
               openAuthPrompt();
             }}
           >
-            <T>Sign in to T3 Connect</T>
+            <T>Sign in to Lathe Connect</T>
           </Button>
         </GateMessage>
       );
@@ -453,7 +452,7 @@ function GateScreen({
       }
       return (
         <GateMessage
-          title={gt`Turn on T3 Connect for ${{ environment: name }}`}
+          title={gt`Turn on Lathe Connect for ${{ environment: name }}`}
           lines={[
             gt`${{ environment: name }} gets a public https address, with no router setup.`,
             gt`Only apps you approve can use it. You can turn it off in Settings.`,
@@ -470,7 +469,7 @@ function GateScreen({
               {tunnelLimit !== null ? (
                 <>
                   <p className="text-sm text-destructive-foreground">
-                    <T>Your T3 Connect account is out of tunnels.</T>
+                    <T>Your Lathe Connect account is out of tunnels.</T>
                   </p>
                   <ManageAccessButton environment={environment} label={gt`Manage tunnels`} />
                 </>
@@ -585,8 +584,8 @@ function ConnectStep({
     access === null ? (
       <p className="text-sm text-muted-foreground">
         {app === null
-          ? gt`When the app opens the sign-in page, choose what it may do and approve with your T3 Connect account.`
-          : gt`When ${{ app: app.name }} opens the sign-in page, choose what it may do and approve with your T3 Connect account.`}
+          ? gt`When the app opens the sign-in page, choose what it may do and approve with your Lathe Connect account.`
+          : gt`When ${{ app: app.name }} opens the sign-in page, choose what it may do and approve with your Lathe Connect account.`}
       </p>
     ) : (
       <ApprovalCode
@@ -614,7 +613,7 @@ function ConnectStep({
             <T>Apps that require their own client ID cannot connect.</T>
           </p>
         ) : app.docs ? (
-          <TextButton onClick={() => openLink(app.docs ?? "")}>
+          <TextButton onClick={() => openLink(app.docs ?? "", m)}>
             {gt`${{ app: app.name }} help`}
           </TextButton>
         ) : null}
@@ -659,7 +658,7 @@ function TextButton({
   );
 }
 
-function openLink(url: string) {
+function openLink(url: string, m: M) {
   void readLocalApi()
     ?.shell.openExternal(url)
     .catch((error: unknown) =>
@@ -695,11 +694,11 @@ function PrimaryAction({ app, mcpUrl }: { readonly app: McpApp; readonly mcpUrl:
   // The desktop app reports a link nothing opens and falls back; a browser cannot tell, and
   // opens an app link in place (a new tab for it would stay blank), so its toast keeps the web.
   const openApp = () => {
-    if (appLink === null) return openLink(link);
+    if (appLink === null) return openLink(link, m);
     if (!isElectron) return window.location.assign(appLink);
     void readLocalApi()
       ?.shell.openExternal(appLink)
-      .catch(() => openLink(link));
+      .catch(() => openLink(link, m));
   };
   const handOff = async () => {
     if (copy !== null) {
@@ -726,7 +725,7 @@ function PrimaryAction({ app, mcpUrl }: { readonly app: McpApp; readonly mcpUrl:
               actionProps: {
                 children:
                   appLink === null ? gt`Open ${{ app: app.name }}` : gt`Get ${{ app: app.name }}`,
-                onClick: () => openLink(link),
+                onClick: () => openLink(link, m),
               },
             }),
       });
@@ -873,7 +872,7 @@ function LinkedLine({
   );
 }
 
-/** Opens Sharing & access on this environment, where its clients and T3 Connect tunnels live. */
+/** Opens Sharing & access on this environment, where its clients and Lathe Connect tunnels live. */
 function ManageAccessButton({
   environment,
   label,

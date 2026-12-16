@@ -11,8 +11,8 @@ import {
   CHATGPT_WORKSPACE_USAGE_LIMIT_CODE,
 } from "@lathe/shared/usageLimits";
 import * as Clipboard from "expo-clipboard";
-import { T, useGT } from "gt-react-native";
-import { m } from "../../i18n/messages";
+import { useMessages, T, useGT } from "gt-react-native";
+
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
@@ -30,6 +30,7 @@ export function UsageLimitRecoveryCard({
   thread: EnvironmentThreadShell;
   environmentId: EnvironmentId;
 }) {
+  const m = useMessages();
   const gt = useGT();
   const updateMetadata = useAtomCommand(threadEnvironment.updateMetadata);
   const [pending, setPending] = useState(false);
@@ -160,7 +161,7 @@ export function UsageLimitRecoveryCard({
       ) : null}
       <View className="min-w-0 flex-1 gap-1">
         {chatGptLimit ? (
-          <Text className="text-sm font-t3-medium text-foreground">
+          <Text className="text-sm font-lathe-medium text-foreground">
             <T>ChatGPT usage limit reached</T>
           </Text>
         ) : null}
@@ -217,7 +218,7 @@ export function UsageLimitRecoveryCard({
           </View>
         ) : null}
         {error ? (
-          <Text accessibilityRole="alert" className="text-sm text-destructive">
+          <Text accessibilityRole="alert" className="text-sm text-danger-foreground">
             {error}
           </Text>
         ) : null}
@@ -244,8 +245,8 @@ function RecoveryAction(props: {
       <Text
         className={
           props.disabled
-            ? "text-sm font-t3-medium text-foreground-muted"
-            : "text-sm font-t3-medium text-primary"
+            ? "text-sm font-lathe-medium text-foreground-muted"
+            : "text-sm font-lathe-medium text-primary"
         }
       >
         {props.label}

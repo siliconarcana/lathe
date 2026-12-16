@@ -368,6 +368,11 @@ describe("provider projection", () => {
     expect(projectComposerContextForProvider({ text: withControl, records: [] })).toBe(
       `${fenced}\n[File: example; ref=demo]\n\n<lathe_context version="1">\n<context kind="file" id="demo" unavailable="true"/>\n</lathe_context>`,
     );
+    const mixed = `${link}\n\n> ~~~md\n> ${link}\n> ~~~\n\n${link}`;
+    expect(collectComposerContextReferences(mixed).map((ref) => ref.start)).toEqual([
+      0,
+      mixed.lastIndexOf(link),
+    ]);
     // An unclosed fence ends with its list item, and a four-space indent opens no fence.
     for (const before of ["- ~~~md\n  example", "    ~~~"]) {
       expect(projectComposerContextForProvider({ text: `${before}\n\n${link}`, records: [] })).toBe(
@@ -513,9 +518,9 @@ describe("threadLinkContextReferences", () => {
   it("makes a chip of a copied link, a v2 link, and a labeled link, titled here", () => {
     const pasted = threadLinkContextReferences(
       [
-        "https://app.t3.codes/threads/env-1/t1",
+        "https://app.lathe.codes/threads/env-1/t1",
         "<lathe-thread://v2/env-1/t2>",
-        "[Written](https://app.t3.codes/threads/env-2/t3)",
+        "[Written](https://app.lathe.codes/threads/env-2/t3)",
       ].join(" "),
       [],
       ({ threadId }) => (threadId === "t3" ? undefined : `Title ${threadId}`),

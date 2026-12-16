@@ -79,7 +79,6 @@ vi.mock("../lib/composerImages", () => ({
 
 vi.mock("../lib/uuid", () => ({
   uuidv4: () => "00000000-0000-4000-8000-000000000000",
-  randomHex: () => "abcd",
 }));
 
 vi.mock("../lib/attachmentUpload", () => ({
@@ -230,7 +229,7 @@ describe("thread outbox attachment preparation", () => {
       const message = queuedMessage({
         messageId: "message-new-upload-revision",
         text: "upload this file",
-        fileUri: "file:///documents/t3-composer-attachments/new.pdf",
+        fileUri: "file:///documents/lathe-composer-attachments/new.pdf",
       });
       const uploadedAttachments = message.attachments.map((attachment) =>
         attachment.type === "file"
@@ -324,7 +323,7 @@ describe("thread outbox drain delivery cleanup", () => {
         const message = queuedMessage({
           messageId: "message-edited",
           text: "original",
-          fileUri: "file:///documents/t3-composer-attachments/report.pdf",
+          fileUri: "file:///documents/lathe-composer-attachments/report.pdf",
         });
         yield* Effect.promise(() => harness.manager.enqueue(message));
         const deliveryRevision = harness.manager.revisionOf(message.messageId);

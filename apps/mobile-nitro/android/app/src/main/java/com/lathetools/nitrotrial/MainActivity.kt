@@ -1,10 +1,11 @@
 package com.lathetools.nitrotrial
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.View
 import androidx.core.view.WindowCompat
-import com.margelo.nitro.app.latheclerk.HybridLatheClerk
 import com.margelo.nitro.app.latheplatform.HybridLathePlatform
 import com.margelo.nitro.app.latheuikit.HybridLatheUIKit
 import com.margelo.nitro.navigation.AndroidNavigationChrome
@@ -21,6 +22,11 @@ class MainActivity : NitroActivity() {
       clearNavigationIntent()
     }
     super.onCreate(savedInstanceState)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      // Tab and back swaps toggle large subtrees GONE/VISIBLE; skip AiAi ContentCapture walks on traversal.
+      window.decorView.importantForContentCapture =
+        View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+    }
     WindowCompat.setDecorFitsSystemWindows(window, false)
     AndroidNavigationChrome.applyWindowChrome(this)
     if (savedInstanceState == null && !launchedFromHistory) {
@@ -68,19 +74,12 @@ class MainActivity : NitroActivity() {
     val url = intent.dataString
     if (url != null) {
       if (
-        (url.startsWith("lathenitro://") || url.startsWith("lathenitro-dev://")) &&
-        HybridLatheClerk.handleOAuthCallback(url)
-      ) {
-        clearNavigationIntent()
-        return
-      }
-      if (
         url.startsWith("lathenitro://") ||
         url.startsWith("lathenitro-dev://") ||
-        url.startsWith("t3code://") ||
-        url.startsWith("t3code-dev://") ||
-        url.startsWith("t3code-preview://") ||
-        url.startsWith("https://app.t3.codes")
+        url.startsWith("lathe-mobile://") ||
+        url.startsWith("lathe-mobile-dev://") ||
+        url.startsWith("lathe-mobile-preview://") ||
+        url.startsWith("https://app.lathe.codes")
       ) {
         HybridLathePlatform.handleOpenURL(url)
         consumed = true

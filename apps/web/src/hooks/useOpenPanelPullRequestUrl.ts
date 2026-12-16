@@ -1,9 +1,9 @@
+import { pullRequestReferenceHostTarget } from "@lathe/client-runtime/change-request-links";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import { EnvironmentId, ProjectId, type ScopedThreadRef } from "@lathe/contracts";
 import { AsyncResult, type AtomRegistry } from "effect/reactivity";
 
 import {
-  pullRequestReferenceHostTarget,
   readPullRequestDetailSnapshot,
   resolvePullRequestReferenceHost,
 } from "../components/pullRequest/pullRequestDetail.logic";

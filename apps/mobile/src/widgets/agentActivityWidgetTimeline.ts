@@ -1,7 +1,7 @@
 import type { RelayAgentActivityAggregateState } from "@lathe/contracts/relay";
-import { msg, plural, part } from "gt-react-native";
+import { mSource, msg, plural, part } from "gt-react-native";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 
 import type { AgentActivityProps, AgentActivityText } from "./AgentActivity";
 
@@ -24,7 +24,7 @@ function countTable(maxCount: number, format: (count: number) => string) {
 /** Translated widget copy, with count tables for counts up to `maxCount`. */
 export function agentActivityText(
   maxCount: number,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): AgentActivityText {
   return {
     outOfDate: resolve(msg("Out of date")),
@@ -86,7 +86,7 @@ export function agentActivityText(
 export function agentActivityWidgetTimeline(
   source: AgentActivityWidgetSource,
   now: number,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ) {
   const updatedAt = new Date(now).toISOString();
   if (source.kind !== "snapshot" || !source.aggregate) {
@@ -95,9 +95,9 @@ export function agentActivityWidgetTimeline(
       title: "Lathe",
       subtitle:
         source.kind === "signed-out"
-          ? resolve(msg`Sign in to ${{ product: "T3 Connect" }} to see agents`)
+          ? resolve(msg`Sign in to ${{ product: "Lathe Connect" }} to see agents`)
           : source.kind === "unavailable"
-            ? resolve(msg`Couldn't reach ${{ product: "T3 Connect" }}`)
+            ? resolve(msg`Couldn't reach ${{ product: "Lathe Connect" }}`)
             : source.kind === "loading"
               ? resolve(msg("Loading agents…"))
               : resolve(msg("No active agents")),

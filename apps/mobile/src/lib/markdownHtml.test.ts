@@ -99,6 +99,42 @@ describe("HTML in native Markdown", () => {
     ]);
   });
 
+  it("reads a </br> end tag as a line break, as an HTML parser does", () => {
+    expect(markdownWithHtml("Line one</br>line two")).toBe("Line one  \nline two");
+    expect(markdownWithHtml("| Status |\n| --- |\n| A</BR >B |")).toBe(
+      "| Status |\n| --- |\n| A&#10;B |",
+    );
+    expect(markdownWithHtml("<br-label>New</br-label> release")).toBe("New release");
+  });
+
+  it.each([
+    ["Line 1<BR/>\r\nLine 2", ["Line 1", "LineBreak", "Line 2"]],
+    ["Line 1\n<br>Line 2", ["Line 1", "LineBreak", "Line 2"]],
+    ["Line 1<br><br>Line 2", ["Line 1", "LineBreak", "LineBreak", "Line 2"]],
+    ["Line 1<br> <br>Line 2", ["Line 1", "LineBreak", "LineBreak", "Line 2"]],
+    ["Line 1<br>\n  <br>\n  Line 2", ["Line 1", "LineBreak", "LineBreak", "Line 2"]],
+    ["<br>Line 2", ["LineBreak", "Line 2"]],
+  ])("keeps an HTML link whole when %j breaks its line", async (label, expected) => {
+    const link = `<a href="https://example.com">${label}</a>`;
+    for (const [markdown, links] of [
+      [`See ${link} and ${link}`, 2],
+      [`<a href="https://example.com">\n  ${label}\n</a>`, 1],
+      [`<div align="center">\n  ${link}\n</div>`, 1],
+    ] as const) {
+      const native = markdownForNativeRendering(markdown, ENRICHED_INLINE_FILE_LINK_REGEX);
+      const tree = await parseMarkdown(native);
+      expect(tree.children).toHaveLength(1);
+      const rendered = tree.children?.[0]?.children
+        ?.filter(({ type }) => type === "Link")
+        .map((node) =>
+          node.children
+            ?.filter(({ type }) => type !== "SoftBreak")
+            .map(({ type, content }) => (type === "Text" ? content : type)),
+        );
+      expect(rendered).toEqual(Array.from({ length: links }, () => expected));
+    }
+  });
+
   it("keeps anchor text unlinked for unsafe hrefs", () => {
     expect(markdownWithHtml('Run <a href="javascript:alert(1)">this</a> now')).toBe("Run this now");
   });
@@ -207,10 +243,10 @@ describe("file embeds in native thread and file Markdown", () => {
 });
 
 describe("Windows paths in native Markdown", () => {
-  // regression: #23722 Markdown escapes ate the separator before `.t3` and `_build`
+  // regression: #23722 Markdown escapes ate the separator before `.lathe` and `_build`
   it("keeps backslashes in Windows image and link destinations", async () => {
-    const image = String.raw`C:\work\.t3\_build\shot.png`;
-    const link = String.raw`\\server\share\.t3\notes.md`;
+    const image = String.raw`C:\work\.lathe\_build\shot.png`;
+    const link = String.raw`\\server\share\.lathe\notes.md`;
     const ampLeaf = String.raw`C:\work\&report.pdf`;
     const htmlAmpLeaf = String.raw`C:\work\&report.png`;
     const htmlLeadingNewlineAmp = String.raw`C:\work\a&b.png`;
@@ -220,8 +256,8 @@ describe("Windows paths in native Markdown", () => {
       `[notes](<${link}>)`,
       `[Report](${ampLeaf})`,
       `<img src="${image}">`,
-      String.raw`![amp](C:\R&D\.t3\a&amp;b.png)`,
-      String.raw`<img src="C:\R&amp;D\.t3\b.png">`,
+      String.raw`![amp](C:\R&D\.lathe\a&amp;b.png)`,
+      String.raw`<img src="C:\R&amp;D\.lathe\b.png">`,
       String.raw`<img src="C:\work\&amp;report.png">`,
       `<img src="\n${String.raw`C:\work\a&amp;b.png`}">`,
       "> ![quoted](\n> " + image + ")",
@@ -237,8 +273,8 @@ describe("Windows paths in native Markdown", () => {
     };
     collect(native);
     const paren = String.raw`C:\a\)b.png`;
-    const amp = String.raw`C:\R&D\.t3\a&b.png`;
-    const htmlAmp = String.raw`C:\R&D\.t3\b.png`;
+    const amp = String.raw`C:\R&D\.lathe\a&b.png`;
+    const htmlAmp = String.raw`C:\R&D\.lathe\b.png`;
     expect(urls).toEqual([
       image,
       paren,
@@ -263,7 +299,7 @@ describe("Windows paths in native Markdown", () => {
 });
 
 it("keeps backslashes in drive paths in mobile Markdown prose", () => {
-  const path = String.raw`Saved to C:\Users\me\.t3\_build\shot.png and C:/work\.config.`;
+  const path = String.raw`Saved to C:\Users\me\.lathe\_build\shot.png and C:/work\.config.`;
 
   expect(parseMarkdownDocument(String.raw`${path} Then \*this\*.`).children).toMatchObject([
     { type: "paragraph", children: [{ type: "text", value: `${path} Then *this*.` }] },

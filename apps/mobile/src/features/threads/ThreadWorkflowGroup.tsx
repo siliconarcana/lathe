@@ -2,13 +2,14 @@ import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import { resolveProviderInstanceDisplayName } from "@lathe/client-runtime/state/provider-instance-display";
 import {
   isActiveSubagentStatus,
+  workflowMemberCachedLabel,
   type RuntimeSubagent,
   type SubagentWorkflowGroup,
 } from "@lathe/client-runtime/state/subagentRuntime";
 import type { ThreadSubagentOverviewRow } from "@lathe/client-runtime/state/thread-subagents";
 import { ThreadId, type EnvironmentId, type OrchestrationV2Subagent } from "@lathe/contracts";
 import { deriveSubagentElapsedMs } from "@lathe/shared/orchestrationTiming";
-import { formatDuration } from "@lathe/shared/orchestrationTimingCopy";
+import { formatDuration, formatLiveDuration } from "@lathe/shared/orchestrationTimingCopy";
 import { T, useGT, useMessages, select } from "gt-react-native";
 import { useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -31,7 +32,7 @@ import {
   workflowRail,
   type WorkflowRailTone,
 } from "./threadAgentsPresentation";
-import { useVisibleSecondClock } from "./use-visible-second-clock";
+import { useVisibleElapsedClock } from "./use-visible-second-clock";
 import { useSubagentStop } from "./useSubagentStop";
 
 const RAIL_ICON = {
@@ -80,7 +81,7 @@ export function ThreadWorkflowGroup(props: {
           <>
             <Text
               textRole="label"
-              className={cn("shrink-0 font-t3-medium", SUBAGENT_TONE_TEXT_CLASS[tone])}
+              className={cn("shrink-0 font-lathe-medium", SUBAGENT_TONE_TEXT_CLASS[tone])}
             >
               {statusLabel}
             </Text>
@@ -217,6 +218,7 @@ function WorkflowMemberRow(props: {
   const providerName = props.provider.provider
     ? resolveProviderInstanceDisplayName(props.provider.provider)
     : null;
+  const cached = member.cached ? workflowMemberCachedLabel(m) : null;
   return (
     <TreeRow
       level={0}
@@ -227,11 +229,23 @@ function WorkflowMemberRow(props: {
         <>
           <Text
             textRole="label"
-            className={cn("shrink-0 font-t3-medium", SUBAGENT_TONE_TEXT_CLASS[presentation.tone])}
+            className={cn(
+              "shrink-0 font-lathe-medium",
+              SUBAGENT_TONE_TEXT_CLASS[presentation.tone],
+            )}
           >
             {presentation.statusLabel}
           </Text>
-          <WorkflowElapsed timing={member} />
+          {cached === null ? (
+            <WorkflowElapsed timing={member} />
+          ) : (
+            <>
+              <MetaSeparator />
+              <Text textRole="label" className="shrink-0 text-foreground-muted">
+                {cached}
+              </Text>
+            </>
+          )}
           {providerName !== null || labels.length > 0 ? (
             <>
               <MetaSeparator />
@@ -277,6 +291,7 @@ function WorkflowMemberRow(props: {
       accessibilityLabel={[
         presentation.title,
         presentation.statusLabel,
+        ...(cached === null ? [] : [cached]),
         ...(providerName === null ? [] : [providerName]),
         ...labels,
         ...(metadata.speed === null ? [] : [metadata.speed]),
@@ -317,8 +332,12 @@ function WorkflowElapsed(props: { readonly timing: ElapsedTiming }) {
 type ElapsedTiming = Parameters<typeof deriveSubagentElapsedMs>[0];
 
 function useElapsedLabel(timing: ElapsedTiming): string | null {
-  const nowMs = useVisibleSecondClock(isActiveSubagentStatus(timing.status));
+  const running = isActiveSubagentStatus(timing.status);
+  const nowMs = useVisibleElapsedClock(
+    running && timing.startedAt ? Date.parse(timing.startedAt) : null,
+  );
   const messages = useMessages();
   const elapsedMs = deriveSubagentElapsedMs(timing, nowMs);
-  return elapsedMs === null || elapsedMs === 0 ? null : formatDuration(elapsedMs, messages);
+  if (elapsedMs === null || (!running && elapsedMs === 0)) return null;
+  return running ? formatLiveDuration(elapsedMs, messages) : formatDuration(elapsedMs, messages);
 }

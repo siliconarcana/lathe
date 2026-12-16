@@ -122,7 +122,7 @@ function IssueStateControl(props: {
       className="min-h-8 flex-row items-center gap-1.5 active:opacity-70"
     >
       <SymbolView name={status.icon} size={14} tintColorClassName={status.tint} />
-      <Text className={`text-xs font-t3-medium ${status.text}`}>{status.label}</Text>
+      <Text className={`text-xs font-lathe-medium ${status.text}`}>{status.label}</Text>
       {moves.length ? (
         <SymbolView name="chevron.down" size={9} tintColorClassName="accent-icon-muted" />
       ) : null}
@@ -167,12 +167,12 @@ function IssueIdentity(props: {
         busy={props.busy}
         onMove={props.onMove}
       />
-      <Text selectable className="text-xl font-t3-bold leading-7">
+      <Text selectable className="text-xl font-lathe-bold leading-7">
         {issue.title}
       </Text>
       <View className="flex-row items-center gap-2">
         <PullRequestAvatar actor={issue.author} size={20} />
-        <Text className="min-w-0 flex-1 text-xs font-t3-medium" numberOfLines={1}>
+        <Text className="min-w-0 flex-1 text-xs font-lathe-medium" numberOfLines={1}>
           {issue.author?.login ?? gt`Unknown author`}
         </Text>
         <Text className="shrink text-right text-2xs text-foreground-muted" numberOfLines={1}>
@@ -225,7 +225,7 @@ function IssueIdentity(props: {
         {issue.assignees.map((actor) => (
           <View key={actor.login} className="flex-row items-center gap-1.5">
             <PullRequestAvatar actor={actor} size={18} />
-            <Text className="text-xs font-t3-medium">{actor.login}</Text>
+            <Text className="text-xs font-lathe-medium">{actor.login}</Text>
           </View>
         ))}
         {canAssign ? (
@@ -250,6 +250,7 @@ function LinkedPullRequests(props: {
   readonly params: IssueParams;
   readonly links: ReadonlyArray<IssueLinkedPullRequest>;
 }) {
+  const m = useMessages();
   const gt = useGT();
   const navigation = useNavigation();
   // Only a git host's tracker shares its host with the change request it links.
@@ -260,7 +261,7 @@ function LinkedPullRequests(props: {
         <T>Linked pull requests</T>
       </PullRequestSectionHeading>
       {props.links.map((link) => {
-        const status = pullRequestStatus(link);
+        const status = pullRequestStatus(link, m);
         return (
           <Pressable
             key={`${link.repository}#${link.number}`}
@@ -383,11 +384,11 @@ function IssueCommentCard(props: {
     >
       <View accessible accessibilityRole="header" className="flex-row items-center gap-2">
         <PullRequestAvatar actor={comment.author} size={22} />
-        <Text className="min-w-0 flex-1 text-sm font-t3-medium" numberOfLines={1}>
+        <Text className="min-w-0 flex-1 text-sm font-lathe-medium" numberOfLines={1}>
           {comment.author?.login ?? gt`Unknown author`}
         </Text>
         {comment.internal ? (
-          <Text className="text-2xs font-t3-medium text-warning-foreground">
+          <Text className="text-2xs font-lathe-medium text-warning-foreground">
             {gt`Internal note`}
           </Text>
         ) : null}
@@ -454,7 +455,7 @@ function IssueEventRow({
     <View className="flex-row items-center gap-2 px-1">
       <PullRequestAvatar actor={event.actor} size={18} />
       <Text className="min-w-0 flex-1 text-xs text-foreground-muted">
-        <Text className="text-xs font-t3-medium">
+        <Text className="text-xs font-lathe-medium">
           {event.actor?.login ?? gt({ context: "an unknown person" })`Someone`}
         </Text>{" "}
         {source === undefined || event.detail === null || at < 0 ? (
@@ -464,7 +465,7 @@ function IssueEventRow({
             {sentence.slice(0, at)}
             <Text
               accessibilityRole="link"
-              className="text-xs font-t3-medium text-primary-text"
+              className="text-xs font-lathe-medium text-primary-text"
               onPress={() => openSource(source)}
             >
               {event.detail}
@@ -515,6 +516,7 @@ export function IssueRouteScreen({ route }: StaticScreenProps<IssueParams>) {
 }
 
 function IssueRoute({ params }: { readonly params: IssueParams }) {
+  const m = useMessages();
   const gt = useGT();
   const identity = issueIdentity(params);
   const target = issueTarget(params);
@@ -574,7 +576,7 @@ function IssueRoute({ params }: { readonly params: IssueParams }) {
     if (busy !== null) return false;
     setBusy(kind);
     setMutationError(null);
-    const failure = issueCommandError(await command());
+    const failure = issueCommandError(await command(), m);
     setBusy(null);
     setMutationError(failure);
     // The list beside this issue shows its state and comment count, and reads only when asked.
@@ -756,7 +758,6 @@ function IssueRoute({ params }: { readonly params: IssueParams }) {
                     ) : null}
                     <LinkedThreads params={params} host={detail.host} />
                     <WorkflowRunsAbout
-                      environmentId={issueTarget(params).environmentId}
                       item={{
                         subject: detail.url,
                         issue: {

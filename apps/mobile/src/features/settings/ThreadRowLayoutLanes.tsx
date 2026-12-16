@@ -16,7 +16,7 @@ import Reanimated, { useAnimatedStyle, useSharedValue } from "react-native-reani
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
-import { threadRowItemNode, type ThreadRowItemContent } from "../threads/thread-list-v2-items";
+import { threadRowItemNode, type ThreadRowItemContent } from "../threads/thread-list-items";
 
 const LINES = ["top", "middle", "bottom", "hidden"] as const;
 // How far past the first or last line a drop still lands on it.
@@ -342,7 +342,7 @@ export function ThreadRowLayoutLanes(props: {
             <LayoutChip token={dragged} content={props.sample} />
           </View>
           <View className="rounded-full bg-foreground px-2.5 py-1 shadow-md">
-            <Text className="text-xs font-t3-bold text-screen">{itemLabel(dragged)}</Text>
+            <Text className="text-xs font-lathe-bold text-screen">{itemLabel(dragged)}</Text>
           </View>
         </Reanimated.View>
       ) : null}
@@ -412,6 +412,7 @@ function LayoutChip(props: {
   readonly token: SidebarRowToken;
   readonly content: ThreadRowItemContent;
 }) {
+  const m = useMessages();
   const gt = useGT();
   const { token, content } = props;
   if (token.id === "spacer") {
@@ -435,11 +436,11 @@ function LayoutChip(props: {
         style={{ maxWidth: token.id === "title" ? 170 : 150 }}
       >
         {token.id === "title" ? (
-          <Text className="shrink font-t3-medium text-foreground" numberOfLines={1}>
+          <Text className="shrink font-lathe-medium text-foreground" numberOfLines={1}>
             {content.title}
           </Text>
         ) : (
-          threadRowItemNode(token, content, { alignToTitleLine: false })
+          threadRowItemNode(token, content, m)
         )}
         {token.form ? (
           <SymbolView name="chevron.down" size={10} tintColorClassName="accent-foreground-muted" />

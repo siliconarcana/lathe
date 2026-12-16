@@ -12,9 +12,9 @@ import {
 import { deriveThreadTitleSeed, threadTitleTextFromPrompt } from "@lathe/client-runtime/operations";
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
 import { trimCutPrefix } from "@lathe/shared/String";
-import { msg, plural, part } from "gt-react-native";
+import { mSource, msg, plural, part } from "gt-react-native";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import type { UploadedMobileAttachment } from "./attachmentUpload";
 
 export interface ProjectThreadStartTurnSpec {
@@ -37,13 +37,15 @@ export interface ProjectThreadStartTurnSpec {
   readonly startFromOrigin: boolean;
   /** Tracked repositories a new worktree takes, by path; absent leaves the choice to the server. */
   readonly worktreeRepositories?: ReadonlyArray<string>;
-  readonly worktreeBranchName: string;
 }
 
-export function buildProjectThreadStartTurnInput(spec: ProjectThreadStartTurnSpec) {
+export function buildProjectThreadStartTurnInput(
+  spec: ProjectThreadStartTurnSpec,
+  resolve: MessageResolver = mSource,
+) {
   const title = deriveThreadTitleSeed(
     { text: spec.titleText ?? spec.text, attachments: spec.uploadedAttachments },
-    m,
+    resolve,
   );
   const isWorktree = spec.workspaceMode === "worktree";
   return {
@@ -78,7 +80,6 @@ export function buildProjectThreadStartTurnInput(spec: ProjectThreadStartTurnSpe
               projectCwd: spec.projectCwd,
               // The launch needs a base ref; the server ignores it for a plain project folder.
               baseBranch: spec.branch ?? "HEAD",
-              branch: spec.worktreeBranchName,
               ...(spec.startFromOrigin ? { startFromOrigin: true } : {}),
               ...(spec.worktreeRepositories === undefined
                 ? {}
@@ -92,7 +93,10 @@ export function buildProjectThreadStartTurnInput(spec: ProjectThreadStartTurnSpe
   };
 }
 
-export function deriveThreadTitleFromPrompt(value: string, resolve: MessageResolver = m): string {
+export function deriveThreadTitleFromPrompt(
+  value: string,
+  resolve: MessageResolver = mSource,
+): string {
   const title = threadTitleTextFromPrompt(value, resolve) || resolve(msg("New thread"));
   if (title.length <= 72) return title;
   const end = splitsSurrogatePair(title, 69) ? 68 : 69;
@@ -102,7 +106,7 @@ export function deriveThreadTitleFromPrompt(value: string, resolve: MessageResol
 /** Titles a new task the server has not created yet; one with only attachments shows their count. */
 export function deriveUnsentThreadTitle(
   input: { readonly text: string; readonly attachments: ReadonlyArray<unknown> },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   if (input.text.trim().length > 0 || input.attachments.length === 0) {
     return deriveThreadTitleFromPrompt(input.text, resolve);

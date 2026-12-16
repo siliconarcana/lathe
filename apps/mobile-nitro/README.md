@@ -1,14 +1,14 @@
 # Lathe on Nitro UI (trial)
 
-A trial port of the mobile client to [Nitro UI](https://github.com/margelo/nitro-ui) `0.4.0`, Margelo's
+A trial port of the mobile client to [Nitro UI](https://github.com/margelo/nitro-ui) `0.6.1`, Margelo's
 Hermes renderer with UIKit/AndroidX hosts. React Native is not involved. The app reuses
 `@lathe/client-runtime` unchanged. Only the host layers in `src/platform`, `src/connection` and
 `src/cloud` are Nitro-specific.
 
-Scope: pair by link or sign in to T3 Connect; a cross-environment thread list; a thread view with
+Scope: pair by link or sign in to Lathe Connect; a cross-environment thread list; a thread view with
 markdown, collapsed work and a keyboard-following, growing composer with dictation and a model picker;
 send a message; pull requests and issues across environments, with merge, approve, state actions and
-comments; usage (cost, tokens and limits); agent notifications through T3 Connect; `lathenitro://` links
+comments; usage (cost, tokens and limits); agent notifications through Lathe Connect; `lathenitro://` links
 (`lathenitro-dev://` for Debug) to the RN app's paths that have a screen here; and the RN app's Settings
 list, minus pages that need native work (keyboard, language). Layout follows `apps/mobile`, and the
 colors come from its generated theme. App preferences (theme, follow-up, project grouping) live in `preferences.json` in the
@@ -21,15 +21,15 @@ Native modules in `Modules/`:
   JavaScript listens so a cold-start link or tap still lands). The relay uses the bundle id this app
   registers as the APNs topic, so pushes need the Push Notifications capability on the
   `com.lathetools.nitrotrial` App IDs and a relay APNs key from the same team. Universal links are not
-  set up, since they need the `app.t3.codes` association file.
+  set up, since they need the `app.lathe.codes` association file.
   `src/connection/cache.ts` keeps client-runtime's shell, thread and server-config records as files
   under `Library/Caches` (the RN app keeps them in SQLite), so a thread opened after a relaunch
   paints from its cached snapshot during the push. Android stubs the files as empty.
 - `LatheVoice`: the composer's dictation, run by client-runtime's `VoiceInputController` like
   `apps/mobile`: an `AVAudioRecorder` (16 kHz mono AAC) and Apple's on-device `SpeechTranscriber`
-  (iOS 26+), copied from `apps/mobile/modules/t3-voice-transcription`. There is no server
+  (iOS 26+), copied from `apps/mobile/modules/lathe-voice-transcription`. There is no server
   transcription fallback yet, and pool simulators cannot record (the host has no microphone).
-- `LatheClerk`: clerk-ios 1.8.0, the version `@clerk/expo-native-components` pins, with its native
+- `LatheClerk`: clerk-ios 1.8.1, the version `@clerk/expo-native-components` pins, with its native
   `AuthView`.
 - `LatheUIKit`: keyboard avoidance, sheets and scroll edge effects, none of which alpha.17 exposes.
   `presentSheet` wraps a Nitro `ViewController` (a separate `renderRoot`, given the app's atom
@@ -56,17 +56,17 @@ Native modules in `Modules/`:
   prepare`. `native/` replaces the Fabric component with a plain `UIView` and shims the few React
   Native helpers the renderer calls. Highlighting compiles the fork's default languages, the set
   `apps/mobile` uses. Math, video, block slots, menus and press events are off.
-- `LatheReviewDiff`: `apps/mobile`'s review diff surface (`modules/t3-review-diff/ios`), its
+- `LatheReviewDiff`: `apps/mobile`'s review diff surface (`modules/lathe-review-diff/ios`), its
   drawing code copied unchanged behind a HybridView. It scrolls itself, so screens give it
   `flex: 1` rather than nesting it in a `List`; rows go through `setRowsJson`, not a prop. The
   PR "Files changed" screens and a thread's Review screen use it with `apps/mobile`'s row building
   (`src/features/review`), and its visible-range highlighting (`useNativeReviewDiffHighlighting`),
   fed by `setOnVisibleRowRange`. Android is a stub.
 - `LatheHighlights`: `apps/mobile`'s @pierre/highlights lexer as a C++ HybridObject. `lexer/` links
-  `apps/mobile/modules/t3-highlights`' C sources instead of copying them, and builds them with its
+  `apps/mobile/modules/lathe-highlights`' C sources instead of copying them, and builds them with its
   podspec's flags (`-O2` in every configuration, gnu99, the `WASM_RT_*` defines). iOS only; on
   Android code renders as plain text.
-- `LatheTerminal`: `apps/mobile`'s libghostty-vt terminal (`modules/t3-terminal/ios` and `android`) as a HybridView.
+- `LatheTerminal`: `apps/mobile`'s libghostty-vt terminal (`modules/lathe-terminal/ios` and `android`) as a HybridView.
   `Vendor` links that module's `ghostty-vt.xcframework` as a SwiftPM binary target, and `core/`
   holds the view, ported off Expo, in its own target without C++ interop. The xcframework has no
   x86_64 simulator slice, so the project excludes that architecture for the simulator. Output goes
@@ -104,14 +104,13 @@ Release builds compile part of the JavaScript into the binary, so they are not s
 - Swift receives JS callbacks as `any Callback<(Args), Return>` and calls them with
   `callAndForget`, not as closures. Don't name a spec parameter after a C++ keyword such as
   `template`.
-- Clerk needs iOS 17. `patches/nitro-ui-cli@0.4.0.patch` raises the iOS 16 that the
+- Clerk needs iOS 17. `patches/nitro-ui-cli@0.6.1.patch` raises the iOS 16 that the
   CLI writes into its generated app package.
-- `patches/nitro-ui-renderer@0.4.0.patch` makes `List` re-measure a cell whose
-  content changed height (flow layout keeps a cell's first size otherwise) and exports
-  `RootLayoutContext`. Layout only runs after a React commit, so a native view whose height
-  changes on its own (the markdown view after an image loads) asks for a pass through it.
-- A view that sizes itself sets `NLSetMeasureCallback` on its `LayoutNode` directly; the
-  renderer's measuring initializer is internal.
+- `patches/nitro-ui-renderer@0.6.1.patch` makes `List` re-measure a cell whose
+  content changed height (flow layout keeps a cell's first size otherwise) and caches text
+  measurement and cell portal updates. Native views whose height changes outside a React commit
+  (such as the markdown view after an image loads) call `View.invalidateLayout()` /
+  `ViewState.invalidateLayout()`.
 - Simulator builds: `nitro-ui ios --build-only` passes `CODE_SIGNING_ALLOWED=NO`. That drops
   the simulator's linked entitlements, and Keychain reads then fail with `-34018`. Build with
   xcodebuild instead:

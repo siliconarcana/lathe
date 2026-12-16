@@ -1,4 +1,6 @@
 import { promptLinkSearchFromQuery } from "../features/prompt-links/prompt-link-model.ts";
+import type { SourceControlProviderKind } from "@lathe/contracts";
+
 import type { ServerSettingsPage, SettingsRoutes } from "../routes.ts";
 
 /**
@@ -90,11 +92,17 @@ export type SettingsLinkScreen =
   | { readonly name: "ServerSettings"; readonly page: ServerSettingsPage }
   | { readonly name: "ScheduledTaskNew"; readonly environmentId?: string }
   | {
+      readonly name: "SourceControlProvider";
+      readonly environmentId: string;
+      readonly kind: SourceControlProviderKind;
+    }
+  | {
       readonly name: Exclude<
         keyof SettingsRoutes,
         | "Environment"
         | "AddEnvironment"
         | "ServerSettings"
+        | "SourceControlProvider"
         | "VoiceModels"
         | "CloudVoice"
         | "ScheduledTask"
@@ -109,9 +117,9 @@ export type SettingsLinkScreen =
       >;
     };
 
-/** Custom schemes (`lathenitro`, `lathenitro-dev`, `lathe`, `lathe-dev`, `lathe-preview`) and hosted universal links. */
-const APP_SCHEME = /^(?:lathenitro(?:-dev)?|t3code(?:-dev|-preview)?):\/*/i;
-const HOSTED_UNIVERSAL_LINK = /^https:\/\/app\.t3\.codes(?:\/|$|\?|#)/i;
+/** Custom schemes (`lathenitro`, `lathenitro-dev`, `lathe`, `lathe-mobile-dev`, `lathe-mobile-preview`) and hosted universal links. */
+const APP_SCHEME = /^(?:lathenitro(?:-dev)?|lathe-mobile(?:-dev|-preview)?):\/*/i;
+const HOSTED_UNIVERSAL_LINK = /^https:\/\/app\.lathe\.codes(?:\/|$|\?|#)/i;
 const IGNORED_LIFECYCLE_LINK =
   /:\/\/(?:expo-development-client|expo-sharing|incoming-share)(?:\/|$|\?|#)/i;
 
@@ -136,6 +144,7 @@ const SETTINGS_PAGES: Readonly<Record<string, SettingsLinkScreen>> = {
   worktrees: { name: "ServerSettings", page: "worktrees" },
   maintenance: { name: "ServerSettings", page: "maintenance" },
   "scheduled-tasks": { name: "ScheduledTasks" },
+  "home-widgets": { name: "HomeWidgets" },
   project: { name: "Projects" },
   about: { name: "About" },
   "client-storage": { name: "ClientStorage" },
@@ -171,7 +180,7 @@ function withHost<A extends object>(link: A, host: string | null): A & { readonl
 }
 
 /**
- * The screen `href` opens: a `lathenitro://`, `t3code://`, or `https://app.t3.codes/...` URL, or an
+ * The screen `href` opens: a `lathenitro://`, `lathe-mobile://`, or `https://app.lathe.codes/...` URL, or an
  * app path such as a notification's `/threads/<environmentId>/<threadId>`. `null` for unsupported URLs.
  */
 export function parseAppLink(href: string): AppLink | null {
@@ -183,18 +192,17 @@ export function parseAppLink(href: string): AppLink | null {
   if (APP_SCHEME.test(trimmed)) {
     rest = trimmed.replace(APP_SCHEME, "");
   } else if (HOSTED_UNIVERSAL_LINK.test(trimmed)) {
-    rest = trimmed.replace(/^https:\/\/app\.t3\.codes\/?/i, "");
+    rest = trimmed.replace(/^https:\/\/app\.lathe\.codes\/?/i, "");
   } else if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
     rest = trimmed.slice(1);
   } else {
     return null;
   }
 
-  const queryStart = rest.search(/[?#]/);
+  rest = rest.split("#")[0] ?? "";
+  const queryStart = rest.indexOf("?");
   const path = (queryStart === -1 ? rest : rest.slice(0, queryStart)).replace(/\/+$/, "");
-  const query = new URLSearchParams(
-    queryStart === -1 ? "" : rest.slice(queryStart + 1).replace(/#.*$/, ""),
-  );
+  const query = new URLSearchParams(queryStart === -1 ? "" : rest.slice(queryStart + 1));
   const segments = path === "" ? [] : path.split("/");
   const host = query.get("host");
 

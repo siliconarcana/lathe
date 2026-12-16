@@ -6,9 +6,10 @@ Connect external agents (Claude Code or Codex in your terminal, ChatGPT, or any 
 
 Open the command palette (`Cmd/Ctrl+K`) and run **Use Lathe in another app (MCP)** (or open **Settings → Sharing & access**), pick your app, and follow the prompts.
 
-- Cloud assistants (like ChatGPT or Claude) require **T3 Connect** enabled on the environment.
+- Cloud assistants (like ChatGPT or Claude) require **Lathe Connect** enabled on the environment.
 - To also reach other machines through the same connection, [link them](./remote-access.md#link-another-environment).
-- To copy the raw MCP endpoint (`https://<environment-address>/mcp`) of the machine you are on, use **MCP URL** in **Settings → Sharing & access**: it is the T3 Connect address when the tunnel is on, otherwise a `localhost` or `https://` address. For a saved remote environment, open its menu in **Settings → Environments → Copy MCP URL**. OAuth requires `https://` or `localhost` (plain `http://` LAN/Tailscale addresses cannot complete OAuth).
+- On a headless host, run `lathe mcp url` to print the running server's MCP endpoint. Use `lathe mcp url --json` to also see whether the URL uses Lathe Connect.
+- To copy the raw MCP endpoint (`https://<environment-address>/mcp`) of the machine you are on, use **MCP URL** in **Settings → Sharing & access**: it is the Lathe Connect address when the tunnel is on, otherwise a `localhost` or `https://` address. For a saved remote environment, open its menu in **Settings → Environments → Copy MCP URL**. OAuth requires `https://` or `localhost` (plain `http://` LAN/Tailscale addresses cannot complete OAuth).
 
 ### CLI clients and ChatGPT
 
@@ -26,7 +27,7 @@ Open the command palette (`Cmd/Ctrl+K`) and run **Use Lathe in another app (MCP)
 
 ## Approve access and permissions
 
-The first time an outside agent connects, approve its sign-in page (via your T3 Connect account, an already-authorized browser, or a one-time pairing code from **Settings → Sharing & access** / `lathe auth pairing create`).
+The first time an outside agent connects, approve its sign-in page (via your Lathe Connect account, an already-authorized browser, or a one-time pairing code from **Settings → Sharing & access** / `lathe auth pairing create`).
 
 - **Read only**: Inspect projects, threads, providers, and models.
 - **Supervised → Full access**: Also launch, message, and stop threads up to the granted permission mode. Managing [workflow runs](./workflows.md) or using approval-skipping agent modes requires **Full access** (or your policy's maximum mode).
@@ -48,9 +49,11 @@ On the server machine itself, drive threads directly without OAuth:
 id=$(lathe thread start . "Find why the tests are slow")
 lathe thread send "$id" "Now fix it" --wait
 lathe thread show "$id"
+lathe thread configure "$id" --provider codex --model gpt-5.5
 lathe thread list
 ```
 
 - Pass `--worktree <base-branch>`, `--title` / `--generate-title`, `--provider <id> --model <slug>`, `--option id=value` (e.g. `reasoningEffort=high` for Codex, `effort=high` for Claude), or `-` to read the prompt from stdin.
 - `--wait` prints the reply and exits `1` on failure/stop or `2` when waiting for user input. Add `--json` for structured output including the thread ID.
+- `lathe thread configure` prints a thread's provider and model. With `--provider` and `--model` (and `--option`), it saves them right away, as the `lathe_thread_configure` tool does. A running turn keeps its model, and the next turn uses the new one. A running turn blocks a provider change.
 - `lathe thread list` shows a thread that asked a question as `needs input`. `lathe thread send` answers that question instead of queuing a new turn.

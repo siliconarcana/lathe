@@ -340,7 +340,7 @@ function RouteRow(props: {
           isLearned(route) ? gt`Found automatically` : null,
           isPairedOverConnect(route) ? gt`Paired directly` : null,
           isPairedOverConnect(route)
-            ? gt`Removed when you sign out of T3 Connect or switch accounts.`
+            ? gt`Removed when you sign out of Lathe Connect or switch accounts.`
             : null,
           props.inUse ? gt`In use` : null,
           props.refused ? gt`Sign-in refused` : null,
@@ -368,10 +368,18 @@ function RouteRow(props: {
               {label}
             </Text>
             {props.inUse ? (
-              <StatusPill {...connectionTone("connected")} label={gt`In use`} size="compact" />
+              <StatusPill
+                {...connectionTone("connected", undefined, messages)}
+                label={gt`In use`}
+                size="compact"
+              />
             ) : null}
             {props.refused ? (
-              <StatusPill {...connectionTone("error")} label={gt`Sign-in refused`} size="compact" />
+              <StatusPill
+                {...connectionTone("error", undefined, messages)}
+                label={gt`Sign-in refused`}
+                size="compact"
+              />
             ) : null}
           </View>
           {address !== null ? (

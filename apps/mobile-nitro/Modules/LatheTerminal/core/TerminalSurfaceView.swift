@@ -1,7 +1,7 @@
 internal import Foundation
 public import UIKit
 
-// apps/mobile's LatheTerminalView (modules/t3-terminal/ios), off Expo: a plain UIView whose events
+// apps/mobile's LatheTerminalView (modules/lathe-terminal/ios), off Expo: a plain UIView whose events
 // are closures, fed only by streamed output (no initialBuffer prop), that keeps its own grid above
 // the keyboard and owns the keyboard accessory bar.
 
@@ -545,7 +545,9 @@ public final class TerminalSurfaceView: UIView, UITextFieldDelegate, UIEditMenuI
   private func handleViewportLongPress(_ gesture: UILongPressGestureRecognizer) {
     guard gesture.state == .began else { return }
     // Freeze the text the user pressed on; output keeps streaming while the menu is open.
-    menuText = readViewportText().flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+    menuText = terminalViewport.viewportText(unwrap: true).flatMap {
+      $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0
+    }
     guard menuText != nil || canPaste else { return }
     editMenuInteraction.presentEditMenu(
       with: UIEditMenuConfiguration(identifier: nil, sourcePoint: gesture.location(in: terminalViewport))

@@ -57,6 +57,9 @@ export type LatheMcpToolSummaryAction =
   | "environment-update"
   | "theme-read"
   | "theme-set"
+  | "widget-set"
+  | "widget-list"
+  | "widget-delete"
   | "mcp-server-list"
   | "mcp-server-update"
   | "mcp-server-remove"
@@ -92,7 +95,9 @@ export type LatheMcpToolSummaryAction =
   | "device"
   | "html-preview"
   | "html-render"
-  | "send-to-user";
+  | "send-to-user"
+  | "feedback"
+  | "tool-search";
 
 export interface LatheMcpToolDefinition {
   readonly displayName: string;
@@ -132,7 +137,7 @@ const PULL_REQUEST_SEARCH = tool(
   "pull-request",
 );
 
-const LATHE_MCP_TOOLS: Readonly<Record<string, LatheMcpToolDefinition>> = {
+const LATHE_MCP_TOOL_DEFINITIONS = {
   link_pull_request: tool(
     ["Link", "Linking", "Linked", "a pull request"],
     "link-pr",
@@ -258,6 +263,10 @@ const LATHE_MCP_TOOLS: Readonly<Record<string, LatheMcpToolDefinition>> = {
     "background-wait",
   ),
   lathe_thread_interrupt: tool(
+    ["Interrupt", "Interrupting", "Requested an interrupt of", "a Lathe thread"],
+    "thread-interrupt",
+  ),
+  lathe_thread_force_stop: tool(
     ["Interrupt", "Interrupting", "Requested an interrupt of", "a Lathe thread"],
     "thread-interrupt",
   ),
@@ -428,6 +437,7 @@ const LATHE_MCP_TOOLS: Readonly<Record<string, LatheMcpToolDefinition>> = {
     ["Organize", "Organizing", "Organized", "a thread"],
     "thread-organize",
   ),
+  lathe_thread_group: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
   lathe_thread_update: tool(
     ["Update", "Updating", "Updated", "Lathe thread metadata"],
     "thread-update",
@@ -461,6 +471,12 @@ const LATHE_MCP_TOOLS: Readonly<Record<string, LatheMcpToolDefinition>> = {
   ),
   lathe_theme_read: tool(["Read", "Reading", "Read", "themes"], "theme-read"),
   lathe_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
+  lathe_widget_set: tool(["Set", "Setting", "Set", "a Home Screen widget"], "widget-set"),
+  lathe_widget_list: tool(["List", "Listing", "Listed", "Home Screen widgets"], "widget-list"),
+  lathe_widget_delete: tool(
+    ["Delete", "Deleting", "Deleted", "a Home Screen widget"],
+    "widget-delete",
+  ),
   lathe_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
   lathe_mcp_server_update: tool(
     ["Set up", "Setting up", "Set up", "an MCP server"],
@@ -498,7 +514,15 @@ const LATHE_MCP_TOOLS: Readonly<Record<string, LatheMcpToolDefinition>> = {
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
-};
+  lathe_feedback: tool(["Write", "Writing", "Wrote", "Lathe feedback"], "feedback"),
+  tool_search: tool(["Search", "Searching", "Searched", "Lathe tools"], "tool-search"),
+} satisfies Record<string, LatheMcpToolDefinition>;
+
+/** Every Lathe MCP tool with row and summary copy; the server type-checks its toolkits against it. */
+export type LatheMcpToolId = keyof typeof LATHE_MCP_TOOL_DEFINITIONS;
+
+const LATHE_MCP_TOOLS: Readonly<Record<string, LatheMcpToolDefinition>> =
+  LATHE_MCP_TOOL_DEFINITIONS;
 
 export const LATHE_MCP_TOOL_NAMES: ReadonlySet<string> = new Set(Object.keys(LATHE_MCP_TOOLS));
 
@@ -555,6 +579,10 @@ function parseLatheMcpToolName(value: string): string | null {
     if (label.endsWith(`_${tool}`) && tool.length > (longest?.length ?? 0)) longest = tool;
   }
   return longest;
+}
+
+export function isLatheMcpServerName(server: string): boolean {
+  return LATHE_MCP_SERVER_ALIASES.has(server.toLowerCase());
 }
 
 export function resolveLatheMcpToolId(toolName: string | null | undefined): string | null {

@@ -1,3 +1,11 @@
+import {
+  changeThreadSwipe,
+  hasDefaultThreadSwipes,
+  DEFAULT_THREAD_SWIPES,
+  THREAD_SWIPE_ACTIONS,
+} from "@lathe/client-runtime/state/thread-list";
+import { Menu } from "../../components/ui/Menu";
+import { SettingsRow } from "./components/SettingsRow";
 import { useAtomValue } from "@effect/atom-react";
 import { resolveThreadActivityTimestamp } from "@lathe/client-runtime/state/thread-sort";
 import {
@@ -11,6 +19,7 @@ import {
   setSidebarRowLineKept,
   setSidebarRowTokenForm,
   sidebarRowItemForms,
+  sidebarRowLayoutEditedAt,
   storedSidebarRowLayout,
   withoutSidebarRowItem,
   type SidebarRowItemForm,
@@ -42,11 +51,11 @@ import type { ThreadListProvider } from "../../state/thread-list-environments";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
 import {
-  ThreadListV2Row,
+  ThreadListRow,
   threadRowItemNode,
   useThreadRowMetrics,
   type ThreadRowItemContent,
-} from "../threads/thread-list-v2-items";
+} from "../threads/thread-list-items";
 import { resolveThreadProviderInstance } from "../threads/thread-provider-instance";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
@@ -78,14 +87,14 @@ function useSampleChipContent(): ThreadRowItemContent {
   return {
     environmentId: SAMPLE_ENVIRONMENT_ID,
     title,
-    titleClassName: "text-base font-t3-medium text-foreground",
+    titleClassName: "text-base font-lathe-medium text-foreground",
     project: {
-      title: "t3code",
+      title: "lathe",
       projectIcon: { kind: "monogram", text: "Lathe", color: "blue" },
       workspaceRoot: null,
       faviconPath: null,
     },
-    branch: "t3/mobile-workflows",
+    branch: "lathe/mobile-workflows",
     isWorktree: true,
     issues: [{ displayKey: "#41" }, { displayKey: "#42" }],
     pr: presentThreadPr(
@@ -94,7 +103,7 @@ function useSampleChipContent(): ThreadRowItemContent {
         title,
         url: "https://example.com/pull/18642",
         baseRef: "main",
-        headRef: "t3/mobile-workflows",
+        headRef: "lathe/mobile-workflows",
         state: "merged",
       },
       null,
@@ -157,8 +166,8 @@ function PictureChoice(props: {
           className={cn(
             "shrink",
             props.selected
-              ? "font-t3-bold text-foreground"
-              : "font-t3-medium text-foreground-muted",
+              ? "font-lathe-bold text-foreground"
+              : "font-lathe-medium text-foreground-muted",
           )}
         >
           {props.label}
@@ -202,6 +211,9 @@ function HeightSketch(props: { readonly sameHeight: boolean }) {
   );
 }
 
+const editedAt = (current: { readonly threadRowLayoutSetAt?: string }) =>
+  sidebarRowLayoutEditedAt(current.threadRowLayoutSetAt ?? "", new Date().toISOString());
+
 export function SettingsThreadRowsRouteScreen() {
   const gt = useGT();
   const m = useMessages();
@@ -242,6 +254,22 @@ export function SettingsThreadRowsRouteScreen() {
     random: seed === null ? null : seededPreviewRandom(seed),
   });
 
+  const swipes = (ready ? preferences.value.threadSwipes : undefined) ?? DEFAULT_THREAD_SWIPES;
+  const swipeLabels = {
+    settle: gt({ context: "verb, thread action" })`Settle`,
+    pin: gt({ context: "verb, thread action" })`Pin`,
+    "copy-thread": gt`Copy thread`,
+    "mark-unread": gt`Mark unread`,
+    snooze: gt({ context: "verb, thread action" })`Snooze`,
+  };
+  const swipeRows = [
+    { slot: "full", title: gt`Full swipe`, choices: THREAD_SWIPE_ACTIONS },
+    {
+      slot: "secondary",
+      title: gt`Second button`,
+      choices: THREAD_SWIPE_ACTIONS.filter((id) => id !== swipes.full),
+    },
+  ] as const;
   const layout = resolveSidebarRowLayout(
     AsyncResult.isSuccess(preferences) ? (preferences.value.threadRowLayout ?? {}) : {},
     MOBILE_DEFAULT_STORED_LAYOUT,
@@ -258,6 +286,7 @@ export function SettingsThreadRowsRouteScreen() {
           ),
           MOBILE_DEFAULT_STORED_LAYOUT,
         ),
+        threadRowLayoutSetAt: editedAt(current),
       }),
     });
   };
@@ -279,7 +308,7 @@ export function SettingsThreadRowsRouteScreen() {
       >
         <View className="gap-2">
           <View className="flex-row items-center justify-between gap-2 px-2">
-            <Text textRole="footnote" className="font-t3-medium text-foreground-muted">
+            <Text textRole="footnote" className="font-lathe-medium text-foreground-muted">
               {gt({ context: "sample of how thread rows look" })`Preview`}
             </Text>
             <Pressable
@@ -295,7 +324,7 @@ export function SettingsThreadRowsRouteScreen() {
                 size={13}
                 tintColorClassName="accent-primary-text"
               />
-              <Text className="text-sm font-t3-medium text-primary-text">
+              <Text className="text-sm font-lathe-medium text-primary-text">
                 {gt({ context: "make a new random set of sample threads" })`Randomize`}
               </Text>
             </Pressable>
@@ -323,8 +352,8 @@ export function SettingsThreadRowsRouteScreen() {
                     className={cn(
                       "text-xs",
                       active
-                        ? "font-t3-bold text-foreground"
-                        : "font-t3-medium text-foreground-muted",
+                        ? "font-lathe-bold text-foreground"
+                        : "font-lathe-medium text-foreground-muted",
                     )}
                   >
                     {label}
@@ -342,7 +371,7 @@ export function SettingsThreadRowsRouteScreen() {
               showsVerticalScrollIndicator
             >
               {samples.map((sample, index) => (
-                <ThreadListV2Row
+                <ThreadListRow
                   key={sample.thread.id}
                   preview
                   thread={sample.thread}
@@ -419,7 +448,7 @@ export function SettingsThreadRowsRouteScreen() {
               style={{ opacity: ready ? 1 : 0.4 }}
             >
               <SymbolView name="plus" size={14} tintColorClassName="accent-primary-text" />
-              <Text className="font-t3-medium text-primary-text">
+              <Text className="font-lathe-medium text-primary-text">
                 {gt({ context: "flexible empty space in a layout" })`Spacer`}
               </Text>
             </Pressable>
@@ -436,7 +465,7 @@ export function SettingsThreadRowsRouteScreen() {
           />
         </SettingsSection>
         <View className="gap-2">
-          <Text textRole="footnote" className="px-2 font-t3-medium text-foreground-muted">
+          <Text textRole="footnote" className="px-2 font-lathe-medium text-foreground-muted">
             {gt`Row height`}
           </Text>
           <View className="flex-row gap-2.5">
@@ -463,10 +492,59 @@ export function SettingsThreadRowsRouteScreen() {
             fullWidth
             disabled={!ready || isDefaultSidebarRowLayout(layout, MOBILE_DEFAULT_STORED_LAYOUT)}
             onPress={() => {
-              void save({ threadRowLayout: {} });
+              void save({
+                transform: (current) => ({
+                  threadRowLayout: {},
+                  threadRowLayoutSetAt: editedAt(current),
+                }),
+              });
             }}
           />
         </View>
+        <SettingsSection
+          title={gt`Swipe actions`}
+          footer={gt`A full swipe runs the first button. Snooze opens a time picker.`}
+        >
+          {swipeRows.map(({ slot, title, choices }) => (
+            <Menu
+              key={slot}
+              title={title}
+              actions={choices.map((id) => ({
+                id,
+                title: swipeLabels[id],
+                state: id === swipes[slot] ? ("on" as const) : ("off" as const),
+              }))}
+              onPressAction={({ nativeEvent }) => {
+                const id = nativeEvent.event;
+                void save({
+                  transform: (current) => ({
+                    threadSwipes: changeThreadSwipe(
+                      current.threadSwipes ?? DEFAULT_THREAD_SWIPES,
+                      slot,
+                      id,
+                    ),
+                  }),
+                });
+              }}
+            >
+              <SettingsRow
+                disabled={!ready}
+                icon={slot === "full" ? "arrow.left" : "ellipsis"}
+                label={title}
+                valuePosition="trailing"
+                value={swipeLabels[swipes[slot]]}
+              />
+            </Menu>
+          ))}
+          {!hasDefaultThreadSwipes(swipes) ? (
+            <Button
+              label={gt`Reset swipe actions`}
+              tone="text"
+              fullWidth
+              onPress={() => void save({ threadSwipes: DEFAULT_THREAD_SWIPES })}
+            />
+          ) : null}
+        </SettingsSection>
       </ScreenScrollView>
       {formToken?.form ? (
         <ItemFormSheet
@@ -549,12 +627,10 @@ function ItemFormSheet(props: {
                   >
                     {props.token.id === "title" ? (
                       <View className="flex-1">
-                        {threadRowItemNode({ ...props.token, form }, props.content)}
+                        {threadRowItemNode({ ...props.token, form }, props.content, m)}
                       </View>
                     ) : (
-                      threadRowItemNode({ ...props.token, form }, props.content, {
-                        alignToTitleLine: false,
-                      })
+                      threadRowItemNode({ ...props.token, form }, props.content, m)
                     )}
                   </View>
                 </View>

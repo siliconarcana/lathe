@@ -60,7 +60,7 @@ describe("incoming native shares", () => {
     };
     const removeOwnedFile = vi.fn(() => Promise.resolve());
     const readBase64 = vi.fn(async () => "YWJj");
-    const persistedUri = "file:///documents/t3-composer-attachments/Screenshot.png";
+    const persistedUri = "file:///documents/lathe-composer-attachments/Screenshot.png";
     const persistFile = vi.fn(async () => persistedUri);
 
     const result = await buildIncomingShareDraft({
@@ -105,7 +105,7 @@ describe("incoming native shares", () => {
     header.set([0x49, 0x48, 0x44, 0x52], 12);
     header.writeUInt32BE(3000, 16);
     header.writeUInt32BE(1500, 20);
-    const persistedUri = "file:///documents/t3-composer-attachments/screenshot.png";
+    const persistedUri = "file:///documents/lathe-composer-attachments/screenshot.png";
     const persistFile = vi.fn(async () => persistedUri);
     const removeOwnedFile = vi.fn(async (_uri: string) => undefined);
 
@@ -139,6 +139,34 @@ describe("incoming native shares", () => {
     ]);
     expect(draft.warnings).toEqual([]);
     expect(removeOwnedFile).not.toHaveBeenCalledWith(persistedUri);
+  });
+
+  it("compresses oversized shared images without metadata when resizeImages is false", async () => {
+    nativeImage.resize.mockClear();
+    const oversizedBase64 = "A".repeat(Math.ceil((PROVIDER_SEND_TURN_MAX_IMAGE_BYTES + 1) / 3) * 4);
+    const persistedUri = "file:///documents/lathe-composer-attachments/large.jpg";
+    const persistFile = vi.fn(async () => persistedUri);
+
+    const draft = await buildIncomingShareDraft({
+      id: "share-oversized-no-resize",
+      createdAt: "2026-07-15T10:00:00.000Z",
+      payloads: [
+        { shareType: "image", value: "content://shared/large.jpg", mimeType: "image/jpeg" },
+      ],
+      resolvedPayloads: [],
+      resizeImages: false,
+      fileReader: {
+        readBase64: async () => oversizedBase64,
+        persistFile,
+        readSize: async () => 3,
+        removeOwnedFile: async () => undefined,
+      },
+    });
+
+    expect(nativeImage.resize).not.toHaveBeenCalled();
+    expect(persistFile).toHaveBeenCalledWith("file:///cache/resized.png", "large.jpg");
+    expect(draft.attachments).toHaveLength(1);
+    expect(draft.warnings).toEqual([]);
   });
 
   it("skips oversized images and releases the temporary native file", async () => {
@@ -384,7 +412,7 @@ describe("share cleanup ownership", () => {
   });
 
   it("deletes only the resolver's share copies on Android", () => {
-    const data = "file:///data/user/0/codes.t3.app";
+    const data = "file:///data/user/0/codes.lathe.app";
     const owned = (uri: string, platform = "android") =>
       isOwnedShareFileUri(uri, {
         platform,
@@ -395,11 +423,11 @@ describe("share cleanup ownership", () => {
     expect(owned(`file:${copy.slice("file://".length)}/report.pdf`)).toBe(true);
     expect(
       owned(
-        "file:///data/data/codes.t3.app/cache/expo-sharing/0b0e3f0c-6c1d-4b53-9d0a-2f6f1c3a9e11/a.png",
+        "file:///data/data/codes.lathe.app/cache/expo-sharing/0b0e3f0c-6c1d-4b53-9d0a-2f6f1c3a9e11/a.png",
       ),
     ).toBe(true);
     for (const uri of [
-      `${data}/files/t3-composer-attachments/id-report.pdf`,
+      `${data}/files/lathe-composer-attachments/id-report.pdf`,
       `${data}/files/SQLite/state.db`,
       `${data}/cache/http-cache/journal`,
       `${data}/cache/expo-sharing/notes/notes.txt`,

@@ -1994,4 +1994,38 @@ const LATHE_TOOL_SENTENCES: ReadonlyMap<string, LatheToolSentence> = new Map<
         )}`,
     },
   ],
+  [
+    "Write\nWriting\nWrote\nLathe feedback",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Writing Lathe feedback",
+            completed: "Wrote Lathe feedback",
+            failed: "Failed to write Lathe feedback",
+            declined: "Declined to write Lathe feedback",
+            stopped: "Stopped writing Lathe feedback",
+            other: "Writing Lathe feedback",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Search\nSearching\nSearched\nLathe tools",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Searching Lathe tools",
+            completed: "Searched Lathe tools",
+            failed: "Failed to search Lathe tools",
+            declined: "Declined to search Lathe tools",
+            stopped: "Stopped searching Lathe tools",
+            other: "Searching Lathe tools",
+          },
+        )}`,
+    },
+  ],
 ]);

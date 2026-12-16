@@ -11,9 +11,9 @@ import { cn } from "../../lib/cn";
 import { RelativeTime } from "../../components/RelativeTime";
 import {
   selectedThreadRowColors,
-  THREAD_LIST_V2_SIDEBAR_ROW_STYLE,
-  THREAD_LIST_V2_SIDEBAR_ROW_CONTAINER_STYLE,
-} from "../threads/thread-list-v2-row-appearance";
+  THREAD_LIST_SIDEBAR_ROW_STYLE,
+  THREAD_LIST_SIDEBAR_ROW_CONTAINER_STYLE,
+} from "../threads/thread-list-row-appearance";
 import {
   PullRequestAvatar,
   PullRequestConflictBadge,
@@ -47,7 +47,10 @@ export function ListRowLabel(props: {
       {color ? (
         <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: color }} />
       ) : null}
-      <Text className={cn("shrink text-2xs font-t3-medium", props.textClassName)} numberOfLines={1}>
+      <Text
+        className={cn("shrink text-2xs font-lathe-medium", props.textClassName)}
+        numberOfLines={1}
+      >
         {props.label.name}
       </Text>
     </View>
@@ -101,7 +104,7 @@ export const PullRequestListRow = memo(
       : undefined;
     const checks = item.checksState ? pullRequestChecksStatus(item.checksState) : null;
     return (
-      <View style={props.sidebar ? THREAD_LIST_V2_SIDEBAR_ROW_CONTAINER_STYLE : undefined}>
+      <View style={props.sidebar ? THREAD_LIST_SIDEBAR_ROW_CONTAINER_STYLE : undefined}>
         <Menu
           shouldOpenOnLongPress
           title={`#${item.number} · ${item.repository}`}
@@ -142,7 +145,7 @@ export const PullRequestListRow = memo(
             accessibilityHint={gt`Double tap to open. Touch and hold for quick actions.`}
             onPress={() => props.onSelect(item)}
             disabled={props.busy}
-            style={props.sidebar ? THREAD_LIST_V2_SIDEBAR_ROW_STYLE : undefined}
+            style={props.sidebar ? THREAD_LIST_SIDEBAR_ROW_STYLE : undefined}
             className={cn(
               "flex-row gap-3 overflow-hidden",
               !props.sidebar && "px-4 active:bg-row-hover",
@@ -211,13 +214,13 @@ export const PullRequestListRow = memo(
                 </Text>
               </View>
               <Text
-                className={cn("text-base leading-5 font-t3-medium", foreground)}
+                className={cn("text-base leading-5 font-lathe-medium", foreground)}
                 numberOfLines={2}
                 ellipsizeMode="tail"
               >
                 {item.title}
               </Text>
-              <View className="flex-row items-center gap-1.5">
+              <View className="min-h-[20px] flex-row items-center gap-1.5">
                 <View className="min-w-0 flex-1 flex-row items-center gap-1">
                   {item.labels.slice(0, 2).map((label) => (
                     <ListRowLabel key={label.name} label={label} textClassName={mutedForeground} />

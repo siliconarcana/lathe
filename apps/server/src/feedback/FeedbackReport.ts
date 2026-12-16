@@ -50,10 +50,16 @@ export const FeedbackReport = Schema.Struct({
   trace: Schema.NullOr(FeedbackTrace),
 });
 
-/** What `lathe_feedback` answers: the report, with only the size of what its trace attached. */
+export const automaticFeedbackNote = (sent: boolean) =>
+  sent
+    ? "Queued metadata for delivery, including kind and subject. The report text (expected, actual, workaround), threadId, id and createdAt stayed local. No conversation was sent."
+    : "Saved locally. Nothing was sent.";
+
+/** The local report and delivery status for automatic feedback. */
 export const FeedbackSubmitResult = Schema.Struct({
   ...reportFields,
   ...storedFields,
+  note: Schema.optionalKey(Schema.String),
   trace: Schema.NullOr(FeedbackTrace.mapFields(Struct.omit(["entries"]))),
 });
 
@@ -154,7 +160,10 @@ const LATHE_CLI_COMMANDS: ReadonlyArray<string> = [
   "lathe environment link",
   "lathe environment list",
   "lathe environment unlink",
+  "lathe mcp",
+  "lathe mcp url",
   "lathe browser",
+  "lathe browser open",
   "lathe browser setup",
   "lathe project",
   "lathe project add",
@@ -165,6 +174,7 @@ const LATHE_CLI_COMMANDS: ReadonlyArray<string> = [
   "lathe thread start",
   "lathe thread send",
   "lathe thread show",
+  "lathe thread configure",
   "lathe feedback",
   "lathe feedback list",
   "lathe workflow",

@@ -6,15 +6,15 @@ See [Install Lathe](./install.md#command-line) for installation (`curl -fsSL htt
 
 ## Running and connecting
 
-| Command                        | Description                                                                                                                      |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `lathe [path]` / `lathe start` | Start a foreground server and open the web app (optionally in a project directory).                                              |
-| `lathe serve`                  | Start the server without opening a browser (`--lan`, `--tailscale-serve`, `--host`, `--port`, `--base-dir`).                     |
-| `lathe app [path]`             | Open a directory as a project/thread in the running desktop app.                                                                 |
-| `lathe up`                     | Interactive setup for remote access (T3 Connect and/or LAN) plus background service (`--connect`, `--lan`, `--no-lan`, `--yes`). |
-| `lathe connect`                | Manage T3 Connect (`lathe connect`, `--for <email>`, `request`, `status`, `login`, `logout`, `link`, `unlink`).                  |
-| `lathe status`                 | Show how other devices can reach this host (`--json`).                                                                           |
-| `lathe pair`                   | Generate a one-time pairing URL / QR code (`--tailscale`, `--scope <scope>`).                                                    |
+| Command                        | Description                                                                                                                         |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `lathe [path]` / `lathe start` | Start a foreground server and open the web app (optionally in a project directory).                                                 |
+| `lathe serve`                  | Start the server without opening a browser (`--lan`, `--tailscale-serve`, `--host`, `--port`, `--base-dir`).                        |
+| `lathe app [path]`             | Open a directory as a project/thread in the running desktop app.                                                                    |
+| `lathe up`                     | Interactive setup for remote access (Lathe Connect and/or LAN) plus background service (`--connect`, `--lan`, `--no-lan`, `--yes`). |
+| `lathe connect`                | Manage Lathe Connect (`lathe connect`, `--for <email>`, `request`, `status`, `login`, `logout`, `link`, `unlink`).                  |
+| `lathe status`                 | Show how other devices can reach this host (`--json`).                                                                              |
+| `lathe pair`                   | Generate a one-time pairing URL / QR code (`--tailscale`, `--scope <scope>`).                                                       |
 
 ## Background service and updates
 
@@ -27,18 +27,18 @@ See [Install Lathe](./install.md#command-line) for installation (`curl -fsSL htt
 
 ## Threads, projects, and workflows
 
-| Command          | Description                                                                                                                                                                                                      |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lathe thread`   | Script threads on the host (`start`, `send`, `show`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-lathe-thread). |
-| `lathe project`  | Manage projects on the host (e.g. `lathe project add <path> --track <folder>`).                                                                                                                                  |
-| `lathe workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                           |
+| Command          | Description                                                                                                                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lathe thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-lathe-thread). |
+| `lathe project`  | Manage projects on the host (e.g. `lathe project add <path> --track <folder>`).                                                                                                                                               |
+| `lathe workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                        |
 
 ## Environments, auth, themes, and policy
 
 | Command             | Description                                                                                                                                                                              |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `lathe environment` | Name this environment on every device (`lathe environment name "Big Box"`, `--reset`), or link peer environments (`link <addr> --pairing-code <code> --access <mode>`, `--from <file>`). |
-| `lathe auth`        | Manage pairing codes, sessions, and T3 Connect device approvals (`pairing create`, `session list/revoke/issue`, `connect-device list/approve/revoke`).                                   |
+| `lathe auth`        | Manage pairing codes, sessions, and Lathe Connect device approvals (`pairing create`, `session list/revoke/issue`, `connect-device list/approve/revoke`).                                |
 | `lathe theme`       | Manage server-published themes (`set <id>`, `clear`, `show`). See [Appearance](./appearance.md#environment-themes).                                                                      |
 | `lathe policy`      | Validate, inspect, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`).                                                |
 
@@ -48,6 +48,7 @@ See [Install Lathe](./install.md#command-line) for installation (`curl -fsSL htt
 | --------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `lathe doctor`        | Inspect database size and reclaim disk space (`--dry-run`, `--fix`); names a settings file it cannot read. |
 | `lathe browser setup` | One-time Linux host setup (AppArmor sandbox profile, libraries, fonts) for the headless preview browser.   |
+| `lathe browser open`  | Open a URL in the thread's built-in browser or the default browser; Linux terminals use it as `BROWSER`.   |
 | `lathe trace summary` | Summarize local server trace latency and errors (`--since 30m`, `--limit 50`).                             |
 | `lathe triage`        | Launch Claude Code, Codex, or Antigravity in your terminal with the Lathe triage playbook.                 |
 | `lathe feedback`      | Send or inspect agent feedback reports (`list [--json]`, `--kind`, `--subject`, `--expected`, `--actual`). |

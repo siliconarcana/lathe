@@ -42,10 +42,7 @@ import {
   type HardwareKeyboardCommand,
 } from "../keyboard/hardwareKeyboardCommands";
 import { CustomSnoozeSheet } from "./CustomSnoozeSheet";
-import {
-  resolveThreadListV2SnoozeMenuSelection,
-  resolveThreadListV2SnoozePresets,
-} from "./threadListV2";
+import { resolveThreadListSnoozeMenuSelection, resolveThreadListSnoozePresets } from "./threadList";
 
 export interface BulkThreadListHandlers {
   readonly settleThreads: (threads: ReadonlyArray<EnvironmentThreadShell>) => Promise<number>;
@@ -203,7 +200,7 @@ export function useThreadListSelection(input: {
     snoozeEnvironmentId === undefined
       ? EMPTY_PRESETS
       : (input.resolvedSnoozePresets.get(snoozeEnvironmentId) ??
-        resolveThreadListV2SnoozePresets(
+        resolveThreadListSnoozePresets(
           { secondary: "snooze", now: input.now, presets: snoozePresetSettings },
           m,
         ));
@@ -323,6 +320,7 @@ function ThreadListSelectionBar(props: {
   readonly onArchive: () => void;
   readonly onDelete: () => void;
 }) {
+  const m = useMessages();
   const gt = useGT();
   const { colorScheme } = useControlTheme();
   const [customSnoozeOpen, setCustomSnoozeOpen] = useState(false);
@@ -346,12 +344,15 @@ function ThreadListSelectionBar(props: {
       setCustomSnoozeOpen(true);
       return;
     }
-    const selection = resolveThreadListV2SnoozeMenuSelection({
-      event,
-      displayedPresets: props.snoozePresets,
-      now: new Date(),
-      presets: props.snoozePresetSettings,
-    });
+    const selection = resolveThreadListSnoozeMenuSelection(
+      {
+        event,
+        displayedPresets: props.snoozePresets,
+        now: new Date(),
+        presets: props.snoozePresetSettings,
+      },
+      m,
+    );
     if (selection._tag === "selected") {
       props.onSnooze(selection.preset.snoozedUntil);
     } else if (selection._tag === "expired") {
@@ -510,7 +511,7 @@ function ThreadListSelectionBar(props: {
         textRole="footnote"
         numberOfLines={1}
         className={cn(
-          "min-w-0 shrink font-t3-medium",
+          "min-w-0 shrink font-lathe-medium",
           enabled ? "text-secondary-foreground" : "text-foreground-muted",
         )}
       >
@@ -567,7 +568,7 @@ function ThreadListSelectionBar(props: {
             <AppText
               textRole="footnote"
               numberOfLines={1}
-              className="font-t3-semibold text-foreground"
+              className="font-lathe-semibold text-foreground"
             >
               {countLabel}
             </AppText>
@@ -585,7 +586,7 @@ function ThreadListSelectionBar(props: {
             <AppText
               textRole="footnote"
               numberOfLines={1}
-              className="font-t3-medium text-primary-text"
+              className="font-lathe-medium text-primary-text"
             >
               {props.allVisibleSelected ? gt`Deselect all` : gt`Select all`}
             </AppText>
@@ -617,7 +618,7 @@ function ThreadListSelectionBar(props: {
               textRole="footnote"
               numberOfLines={1}
               className={cn(
-                "min-w-0 shrink font-t3-medium",
+                "min-w-0 shrink font-lathe-medium",
                 primaryMeta.disabled ? "text-foreground-muted" : "text-primary-foreground",
               )}
             >

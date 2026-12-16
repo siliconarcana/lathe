@@ -9,7 +9,11 @@ import { onAppStateChange } from "../../platform/deviceSignals.ts";
 import { lathePlatform } from "../../platform/native.ts";
 import { cloudAccountAtom, cloudAccountLoadedAtom } from "../../state/cloud.ts";
 import { environmentCatalog } from "../../state/environments.ts";
-import { preferencesAtom, preferencesLoadedAtom } from "../../state/preferences.ts";
+import {
+  preferencesAtom,
+  preferencesLoadedAtom,
+  savePreferences,
+} from "../../state/preferences.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { GroupedSection } from "../../ui/Grouped.tsx";
 import { showAlert } from "../../ui/uikit.ts";
@@ -22,6 +26,7 @@ import {
   pushRegistrationAtom,
   readNotificationPermission,
   readPushSessionClerkToken,
+  refreshPushRegistration,
   requestNotificationPermission,
 } from "../notifications/pushRegistration.ts";
 import { ActionRow, Note, SettingsPage, ToggleRow } from "./controls.tsx";
@@ -58,6 +63,7 @@ export function NotificationsScreen() {
   const [permission, setPermission] = useState<NotificationPermission | "checking">("checking");
   const [requesting, setRequesting] = useState(false);
   const [liveActivityUpdating, setLiveActivityUpdating] = useState(false);
+  const [savingOnlyWhenNeeded, setSavingOnlyWhenNeeded] = useState(false);
   const liveActivityWriteInFlight = useRef(false);
 
   const isAndroid = Platform.OS === "android";
@@ -83,9 +89,9 @@ export function NotificationsScreen() {
 
   const promptSignInForLiveActivities = async () => {
     const choice = await showAlert(
-      mNow(msg`Sign in to ${{ product: "T3 Connect" }}`),
+      mNow(msg`Sign in to ${{ product: "Lathe Connect" }}`),
       mNow(
-        msg`Live Activity updates require ${{ product: "T3 Connect" }} so relay can deliver updates to this device.`,
+        msg`Live Activity updates require ${{ product: "Lathe Connect" }} so relay can deliver updates to this device.`,
       ),
       [{ title: mNow(msg("Cancel")), style: "cancel" }, { title: mNow(msg("Continue")) }],
     );
@@ -95,9 +101,9 @@ export function NotificationsScreen() {
   const enableNotifications = async () => {
     if (!isSignedIn) {
       const choice = await showAlert(
-        mNow(msg`Sign in to ${{ product: "T3 Connect" }}`),
+        mNow(msg`Sign in to ${{ product: "Lathe Connect" }}`),
         mNow(
-          msg`Notifications require ${{ product: "T3 Connect" }} so the relay can deliver them to this device.`,
+          msg`Notifications require ${{ product: "Lathe Connect" }} so the relay can deliver them to this device.`,
         ),
         [{ title: mNow(msg("Cancel")), style: "cancel" }, { title: mNow(msg("Continue")) }],
       );
@@ -134,7 +140,7 @@ export function NotificationsScreen() {
       void showAlert(
         mNow(msg("Couldn't finish enabling notifications")),
         mNow(
-          msg`Notification access was granted, but this device could not be registered with ${{ product: "T3 Connect" }}. Notifications will start once registration succeeds.`,
+          msg`Notification access was granted, but this device could not be registered with ${{ product: "Lathe Connect" }}. Notifications will start once registration succeeds.`,
         ),
       );
     }
@@ -149,6 +155,24 @@ export function NotificationsScreen() {
       mNow(msg("Disable notifications")),
       mNow(msg`Open system Settings to disable notifications for ${{ product: "Lathe" }}.`),
     );
+  };
+
+  const onOnlyWhenNeededChange = async (notificationsOnlyWhenNeeded: boolean) => {
+    setSavingOnlyWhenNeeded(true);
+    try {
+      // The switch reads memory, so the relay follows it even if the file write fails.
+      await savePreferences({ notificationsOnlyWhenNeeded }).catch(() => undefined);
+      if (!(await refreshPushRegistration())) {
+        void showAlert(
+          mNow(msg("Couldn't update notifications")),
+          mNow(
+            msg`Your choice is saved, but this device could not reach ${{ product: "Lathe Connect" }}. It will apply the next time you open the app.`,
+          ),
+        );
+      }
+    } finally {
+      setSavingOnlyWhenNeeded(false);
+    }
   };
 
   const onLiveActivitiesChange = async (enabled: boolean) => {
@@ -219,7 +243,7 @@ export function NotificationsScreen() {
           void showAlert(
             mNow(msg("Couldn't finish enabling activity updates")),
             mNow(
-              msg`This device could not be registered with ${{ product: "T3 Connect" }}, so activity updates won't appear yet. They'll start once registration succeeds.`,
+              msg`This device could not be registered with ${{ product: "Lathe Connect" }}, so activity updates won't appear yet. They'll start once registration succeeds.`,
             ),
           );
         }
@@ -278,6 +302,13 @@ export function NotificationsScreen() {
           onChange={onNotificationsChange}
         />
         <ToggleRow
+          title={m(msg("Only when a thread needs you"))}
+          description={m(msg("Approvals, questions and failures. Finished turns stay quiet."))}
+          value={preferencesLoaded ? preferences.notificationsOnlyWhenNeeded : null}
+          disabled={savingOnlyWhenNeeded}
+          onChange={(value) => void onOnlyWhenNeededChange(value)}
+        />
+        <ToggleRow
           title={liveActivityTitle}
           description={liveActivityDescription}
           value={liveActivityChecked}
@@ -315,7 +346,9 @@ export function NotificationsScreen() {
       </GroupedSection>
       {!isSignedIn && accountLoaded ? (
         <Note>
-          {m(msg`Sign in to ${{ product: "T3 Connect" }} to receive notifications on this device.`)}
+          {m(
+            msg`Sign in to ${{ product: "Lathe Connect" }} to receive notifications on this device.`,
+          )}
         </Note>
       ) : null}
     </SettingsPage>

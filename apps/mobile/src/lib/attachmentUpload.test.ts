@@ -1,10 +1,13 @@
 import { EnvironmentId } from "@lathe/contracts";
+import { shouldRetryThreadOutboxDelivery } from "@lathe/client-runtime/state/thread-outbox";
 import * as Option from "effect/Option";
 import { describe, expect, it } from "@effect/vitest";
 import { beforeEach, vi } from "vite-plus/test";
 
 const mocks = vi.hoisted(() => ({
   canOperate: true,
+  fileExists: true,
+  fileReadable: true,
   checkHttpOrigin: Symbol("check-http-origin"),
   documentUri: "file:///documents",
   createAssetUrl: vi.fn(),
@@ -83,13 +86,14 @@ vi.mock("../state/session", () => ({
 // Cuts the expo-crypto -> react-native import chain out of the test graph.
 vi.mock("./uuid", () => ({
   uuidv4: () => "uuid",
-  randomHex: () => "0000",
 }));
 
 vi.mock("expo-file-system", () => ({
   File: class {
     readonly uri: string;
-    exists = true;
+    get exists() {
+      return mocks.fileExists;
+    }
     constructor(uri: string, name?: string) {
       this.uri = name ? `${uri}/${name}` : uri;
     }
@@ -108,6 +112,11 @@ vi.mock("expo-file-system", () => ({
     upload(url: string, options: unknown) {
       return mocks.upload(this.uri, url, options);
     }
+
+    open() {
+      if (!mocks.fileReadable) throw new Error("EACCES: permission denied");
+      return { close() {} };
+    }
   },
   Paths: {
     cache: "file:///cache",
@@ -115,6 +124,7 @@ vi.mock("expo-file-system", () => ({
       return { uri: mocks.documentUri };
     },
   },
+  FileMode: { ReadOnly: "r" },
   UploadType: { BINARY_CONTENT: 0 },
 }));
 
@@ -165,8 +175,8 @@ const fileBackedImage = {
   name: "photo.png",
   mimeType: "image/png",
   sizeBytes: 3,
-  fileUri: "file:///documents/t3-composer-attachments/photo.png",
-  previewUri: "file:///documents/t3-composer-attachments/photo.png",
+  fileUri: "file:///documents/lathe-composer-attachments/photo.png",
+  previewUri: "file:///documents/lathe-composer-attachments/photo.png",
 } as const satisfies DraftComposerAttachment;
 
 const file = {
@@ -189,6 +199,8 @@ function removeCallsFor(attachmentId: string): number {
 describe("prepareTurnAttachments", () => {
   beforeEach(() => {
     mocks.canOperate = true;
+    mocks.fileExists = true;
+    mocks.fileReadable = true;
     mocks.documentUri = "file:///documents";
     mocks.createAssetUrl.mockReset();
     mocks.createAssetUrl.mockImplementation((target: unknown) => target);
@@ -348,11 +360,11 @@ describe("prepareTurnAttachments", () => {
       const fileName = "33333333-3333-4333-8333-333333333333-report%20%23.pdf";
       const restoredFile = {
         ...file,
-        fileUri: `file:///private/var/mobile/Containers/Data/Application/11111111-1111-4111-8111-111111111111/Documents/t3-composer-attachments/${fileName}`,
+        fileUri: `file:///private/var/mobile/Containers/Data/Application/11111111-1111-4111-8111-111111111111/Documents/lathe-composer-attachments/${fileName}`,
       };
       mocks.documentUri =
         "file:///var/mobile/Containers/Data/Application/22222222-2222-4222-8222-222222222222/Documents";
-      const currentUri = `${mocks.documentUri}/t3-composer-attachments/${fileName}`;
+      const currentUri = `${mocks.documentUri}/lathe-composer-attachments/${fileName}`;
       mocks.upload.mockImplementation(async (uri: string) => {
         if (uri !== currentUri) {
           throw new Error("File does not exist in the previous application container.");
@@ -444,15 +456,15 @@ describe("prepareTurnAttachments", () => {
         supportsImageUploads: true,
         persistUploadedReferences: persisted,
       });
-      expect(mocks.writeFile).toHaveBeenCalledWith("file:///cache/t3-upload-uuid", "YWJj", {
+      expect(mocks.writeFile).toHaveBeenCalledWith("file:///cache/lathe-upload-uuid", "YWJj", {
         encoding: "base64",
       });
       expect(mocks.upload).toHaveBeenCalledWith(
-        "file:///cache/t3-upload-uuid",
+        "file:///cache/lathe-upload-uuid",
         "https://environment.example/api/attachments/upload/signed",
         expect.objectContaining({ headers: { "Content-Type": "image/png" } }),
       );
-      expect(mocks.deleteFile).toHaveBeenCalledExactlyOnceWith("file:///cache/t3-upload-uuid");
+      expect(mocks.deleteFile).toHaveBeenCalledExactlyOnceWith("file:///cache/lathe-upload-uuid");
       expect(prepared.status).toBe("ready");
       if (prepared.status !== "ready") return;
       expect(prepared.attachments).toEqual([
@@ -519,13 +531,36 @@ describe("prepareTurnAttachments", () => {
       }),
   );
 
-  it.effect("removes pending uploads when the native HTTP request fails", () =>
-    Effect.gen(function* () {
-      mocks.upload.mockResolvedValue({ status: 500, body: "failed", headers: {} });
+  it.effect.each([
+    { exists: true, readable: true, retry: true },
+    { exists: true, readable: false, retry: false },
+    { exists: false, readable: false, retry: false },
+  ])(
+    "retries a native transfer failure only while the local file is readable (exists: $exists, readable: $readable)",
+    ({ exists, readable, retry }) =>
+      Effect.gen(function* () {
+        mocks.fileExists = exists;
+        mocks.fileReadable = readable;
+        mocks.upload.mockRejectedValueOnce(new Error("Unable to upload a file: Connection reset"));
+        const failure = yield* Effect.flip(
+          prepare({ environmentId, attachments: [fileBackedImage], supportsImageUploads: true }),
+        );
+        expect(shouldRetryThreadOutboxDelivery(failure)).toBe(retry);
+        expect(removeCallsFor(MINTED_ID)).toBe(1);
+        expect(mocks.deleteFile).not.toHaveBeenCalled();
+      }),
+  );
 
-      expect(
-        (yield* Effect.flip(prepare({ environmentId, attachments: [file] }))).message,
-      ).toContain("Upload failed for 'report.pdf' (500).");
+  it.effect.each([
+    { status: 429, retry: true },
+    { status: 503, retry: true },
+    { status: 413, retry: false },
+  ])("cleans up the pending upload after HTTP $status (retry: $retry)", ({ status, retry }) =>
+    Effect.gen(function* () {
+      mocks.upload.mockResolvedValueOnce({ status, body: "failed", headers: {} });
+      const failure = yield* Effect.flip(prepare({ environmentId, attachments: [file] }));
+      expect(failure.message).toContain(`Upload failed for 'report.pdf' (${status}).`);
+      expect(shouldRetryThreadOutboxDelivery(failure)).toBe(retry);
       expect(removeCallsFor(MINTED_ID)).toBe(1);
       expect(mocks.runAtomCommand).not.toHaveBeenCalledWith(
         expect.anything(),

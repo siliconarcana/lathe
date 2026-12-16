@@ -1,22 +1,22 @@
-# T3 Connect Relay
+# Lathe Connect Relay
 
 > [!NOTE]
-> Sign in to T3 Connect from the app under Settings > Sharing & access.
+> Sign in to Lathe Connect from the app under Settings > Sharing & access.
 
-The relay is the hosted control plane for T3 Connect. It helps clients discover and connect to
+The relay is the hosted control plane for Lathe Connect. It helps clients discover and connect to
 remote environments, manages the cloud-side records needed for those connections, and delivers
 optional mobile notifications and Live Activities.
 
-The relay is intentionally not in the hot path for normal T3 Code traffic. After a client connects,
+The relay is intentionally not in the hot path for normal Lathe traffic. After a client connects,
 regular API and WebSocket traffic goes directly between that client and the selected environment.
-See the [T3 Connect architecture note](../../docs/internals/06_t3-connect.md) for the larger system
+See the [Lathe Connect architecture note](../../docs/internals/06_lathe-connect.md) for the larger system
 design.
 
 ## Responsibilities
 
 The relay currently owns:
 
-- Linking T3 Code environments to a cloud account.
+- Linking Lathe environments to a cloud account.
 - Provisioning and tracking managed environment endpoints.
 - Issuing short-lived credentials used to connect clients to linked environments.
 - Listing linked environments and registered mobile devices for an account.
@@ -60,8 +60,27 @@ vp test run
 To run a smaller test set while iterating:
 
 ```sh
-vp test run src/environments/EnvironmentLinker.test.ts
+vp test run stories/AuthAndLinking.story.ts
 ```
+
+Story suites (`stories/*.story.ts`) boot the real relay runtime (`src/runtime.ts`) via
+`testkit/story/Story.ts` against migrated in-memory Postgres (`PGlite`) and real SQLite
+`HookInboxStore`, faking only external boundaries (`IdentityProvider`, Cloudflare,
+APNs/FCM/T3 Chat/Axiom HTTP).
+
+To run the opt-in live E2E suite against a real deployed personal/preview stage (Cloudflare +
+PlanetScale + Clerk, hard-guarded against `prod`):
+
+```sh
+RELAY_LIVE_URL=https://relay-dev-$USER.<your-zone> CLERK_SECRET_KEY=sk_test_... \
+  vp run --filter lathe-connect test:live
+```
+
+Pass `RELAY_LIVE_CLERK_USER_ID` (required when `CLERK_SECRET_KEY` is a `sk_live_*` key, so live
+Clerk never receives ephemeral user create/delete webhooks) or `RELAY_LIVE_CLERK_TOKEN`. With a
+`sk_test_*` key, omitting both mints and deletes an ephemeral Clerk user. Set `RELAY_LIVE_DEPLOY=1`
+(with Alchemy stage env configured) to run a full Alchemy deploy → verify → destroy cycle
+(`NO_DESTROY=1` keeps the stage for debugging).
 
 Before considering a change complete, run the repository-wide checks from the root:
 
@@ -74,11 +93,11 @@ dependencies represented at their boundary rather than mocking internal behavior
 
 ## Deployment
 
-The relay deploys with the Alchemy CLI (`vp run --filter t3code-relay deploy` is `alchemy deploy`
+The relay deploys with the Alchemy CLI (`vp run --filter lathe-connect deploy` is `alchemy deploy`
 in this directory):
 
 ```sh
-vp run --filter t3code-relay deploy
+vp run --filter lathe-connect deploy
 ```
 
 The stack provisions the Cloudflare Worker and queues, managed endpoint resources, database
@@ -95,8 +114,8 @@ PlanetScale branch and runtime role for local development, so deploy `prod` befo
 developer stages:
 
 ```sh
-vp run --filter t3code-relay deploy -- --stage prod
-vp run --filter t3code-relay deploy -- --env-file .env.local
+vp run --filter lathe-connect deploy -- --stage prod
+vp run --filter lathe-connect deploy -- --env-file .env.local
 ```
 
 Alchemy defaults personal deployments to the `dev_$USER` stage. Relay custom domains apply the same
@@ -111,17 +130,19 @@ domain override.
 The stack's `PublishClientConfig` action ([`src/clientConfig.ts`](./src/clientConfig.ts)) writes the
 deployed relay URL and tracing configuration into the repository-root `.env`, so subsequent source
 builds point at the relay that was just deployed without copying values manually. It runs only when
-one of those outputs changed, and `T3CODE_RELAY_CLIENT_CONFIG_ENV` redirects it to another file.
+one of those outputs changed, and `LATHE_RELAY_CLIENT_CONFIG_ENV` redirects it to another file.
 
 ### Deployment CI
 
-The relay is versioned separately from client releases. `.github/workflows/deploy-relay.yml` deploys
-the shared Alchemy `prod` stage on every push to `main`. Stable and nightly release builds both
-resolve their static public config from the same
-`production` GitHub environment. Labeling a same-repository PR `relay:preview` deploys a `pr-<number>`
-stage, and the cleanup workflow tears it down; see
-[`relay-preview.yml`](../../.github/workflows/relay-preview.yml). Developers can
-deploy personal non-production stages locally with any stage name other than `prod`.
+The relay is versioned separately from client releases. `.github/workflows/deploy-relay.yml` plans
+the `prod` stage on every push to `main`; when Alchemy detects changes (or `force` is set on
+`workflow_dispatch`), it deploys the persistent `staging` stage (using the un-gated `relay-staging`
+GitHub environment) and runs `test:live` against it before deploying `prod`. Stable and nightly
+release builds both resolve their static public config from the `production` GitHub environment.
+Labeling a same-repository PR `relay:preview` deploys a `pr-<number>` stage, verifies it with
+`test:live`, and the cleanup workflow tears it down; see
+[`relay-preview.yml`](../../.github/workflows/relay-preview.yml). Developers can deploy personal
+non-production stages locally with any stage name other than `prod`.
 
 The repository must define these Actions variables shared by relay deployments:
 
@@ -170,6 +191,6 @@ and hosted web builds.
 
 See:
 
-- [T3 Connect setup](../../docs/operations/02_connect-setup.md) for Clerk keys, JWT templates, and sign-up restrictions.
+- [Lathe Connect setup](../../docs/operations/02_connect-setup.md) for Clerk keys, JWT templates, and sign-up restrictions.
 - [Relay Observability](../../docs/operations/05_relay-observability.md) for deployment tracing and diagnostics.
-- [T3 Connect architecture](../../docs/internals/06_t3-connect.md) for environment linking and trust boundaries.
+- [Lathe Connect architecture](../../docs/internals/06_lathe-connect.md) for environment linking and trust boundaries.

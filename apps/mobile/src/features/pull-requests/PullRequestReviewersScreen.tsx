@@ -39,7 +39,6 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { PullRequestAvatar } from "./PullRequestPresentation";
 import { pullRequestTarget, type PullRequestParams } from "./usePullRequestDiff";
 import type { MessageResolver } from "../../i18n/messages";
-import { m as resolveMessage } from "../../i18n/messages";
 
 const TRUNCATED_LABELS: Record<
   ReviewerTruncation,
@@ -148,7 +147,7 @@ export function PullRequestReviewersScreen({ route }: StaticScreenProps<PullRequ
       const cause = squashAtomCommandFailure(response);
       setError(
         cause instanceof Error
-          ? (errorDisplayMessage(cause, resolveMessage) ?? cause.message)
+          ? (errorDisplayMessage(cause, m) ?? cause.message)
           : gt`Couldn't update this review request. Try again.`,
       );
       return;
@@ -189,7 +188,7 @@ export function PullRequestReviewersScreen({ route }: StaticScreenProps<PullRequ
               ? gt`Couldn't request a review from ${{ logins }}`
               : gt`Couldn't remove the review request from ${{ logins }}`,
             cause instanceof Error
-              ? (errorDisplayMessage(cause, resolveMessage) ?? cause.message)
+              ? (errorDisplayMessage(cause, m) ?? cause.message)
               : gt`The provider refused the change.`,
           );
         };
@@ -207,7 +206,7 @@ export function PullRequestReviewersScreen({ route }: StaticScreenProps<PullRequ
           .then(() => send(add, true))
           .then(() => refreshSearch?.());
       }),
-    [navigation, draft, latest, request, target, hostQuery, searchResult.refresh, gt],
+    [navigation, draft, latest, request, target, hostQuery, searchResult.refresh, gt, m],
   );
   const reviewerSearch: AppBarSearch | undefined = listCandidates
     ? {
@@ -288,7 +287,7 @@ export function PullRequestReviewersScreen({ route }: StaticScreenProps<PullRequ
               >
                 <PullRequestAvatar actor={item} size={32} />
                 <View className="min-w-0 flex-1 gap-0.5">
-                  <Text className="text-sm font-t3-medium" numberOfLines={1}>
+                  <Text className="text-sm font-lathe-medium" numberOfLines={1}>
                     {item.name || item.login}
                   </Text>
                   <Text className="text-xs text-foreground-muted" numberOfLines={1}>
