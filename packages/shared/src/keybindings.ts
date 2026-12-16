@@ -173,7 +173,7 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
   {
     key: "escape",
     command: "thread.stop",
-    when: "!terminalFocus && !previewFocus && !modelPickerOpen",
+    when: "!terminalFocus && !previewFocus && !modelPickerOpen && (!editableFocus || (composerFocus && composerEmpty))",
   },
   { key: "mod+z", command: "thread.undo", when: "!terminalFocus && !editableFocus" },
   ...THREAD_JUMP_KEYBINDING_COMMANDS.map((command, index) => ({
