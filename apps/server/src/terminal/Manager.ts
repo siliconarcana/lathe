@@ -1991,7 +1991,8 @@ function createTerminalSpawnEnv(
   platform: NodeJS.Platform,
   home: string,
   threadId: string,
-  browserCommand?: string | null,
+  browserCommand?: string,
+  captureCommand?: string,
 ): NodeJS.ProcessEnv {
   const envName = (key: string) => (platform === "win32" ? key.toUpperCase() : key);
   const unset = new Set(runtimeUnsetEnv.map(envName));
@@ -2024,11 +2025,6 @@ function createTerminalSpawnEnv(
     }
   }
   spawnEnv[PortScanner.AGENT_THREAD_ENV] = threadId;
-  // A BROWSER the user or provider set, even an empty one, wins over Lathe's browser,
-  // and so does a provider instance that removes BROWSER.
-  if (browserCommand != null && !unset.has("BROWSER") && !Object.hasOwn(spawnEnv, "BROWSER")) {
-    spawnEnv.BROWSER = browserCommand;
-  }
   // launchd starts the background service with no locale; shells in the C locale mismeasure non-ASCII prompts.
   if (platform === "darwin" && !spawnEnv.LC_ALL && !spawnEnv.LC_CTYPE && !spawnEnv.LANG) {
     spawnEnv.LC_CTYPE = "en_US.UTF-8";
@@ -2039,10 +2035,12 @@ function createTerminalSpawnEnv(
   // The user is at a client, never at the environment, so a browser opened
   // here is always wrong even when the environment has a display. Lathe's
   // capture helper wins over any BROWSER the user's own environment sets.
-  if (browserCommand) {
+  if (captureCommand) {
     for (const key of Object.keys(spawnEnv)) {
       if (key.toUpperCase() === "BROWSER") delete spawnEnv[key];
     }
+    spawnEnv.BROWSER = captureCommand;
+  } else if (browserCommand && !unset.has("BROWSER") && !Object.hasOwn(spawnEnv, "BROWSER")) {
     spawnEnv.BROWSER = browserCommand;
   }
   // fish 4.1+ can wait 10s at startup for a DA1 reply before a renderer can answer.
@@ -3658,6 +3656,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
               platform,
               yield* HostProcess.HomeDirectory,
               session.threadId,
+              options.browserCommand,
               browserLaunch?.command,
             );
             // Append managed install directories so agent commands resolve without shadowing user/system tools.
