@@ -1109,11 +1109,11 @@ describe("depends on shelf", () => {
     });
 
     expect(items.map((item) => item.key)).toEqual([
-      `v2-thread:${environmentId}:active`,
+      `list-thread:${environmentId}:active`,
       "list-blocked-shelf",
-      `v2-thread:${environmentId}:blocked`,
+      `list-thread:${environmentId}:blocked`,
       "list-snoozed-shelf",
-      `v2-thread:${environmentId}:snoozed`,
+      `list-thread:${environmentId}:snoozed`,
     ]);
   });
 });

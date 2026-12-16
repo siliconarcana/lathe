@@ -1748,6 +1748,17 @@ function queuedRunEditThreadRef(draftId: string): ScopedThreadRef | null {
   return parseScopedThreadKey(rest.slice(0, rest.lastIndexOf(":")));
 }
 
+export function questionAttachmentDraftEnvironmentPrefix(environmentId: EnvironmentId): string {
+  return `${encodeURIComponent(JSON.stringify(environmentId))}:question-`;
+}
+
+function draftKeyBelongsToEnvironment(draftKey: string, environmentId: EnvironmentId): boolean {
+  return (
+    (queuedRunEditThreadRef(draftKey) ?? parseScopedThreadKey(draftKey))?.environmentId ===
+      environmentId || draftKey.startsWith(questionAttachmentDraftEnvironmentPrefix(environmentId))
+  );
+}
+
 function resolveComposerThreadId(
   state: ComposerThreadLookupState,
   target: ComposerThreadTarget,
@@ -5051,9 +5062,11 @@ export function clearComposerDraftsEnvironment(environmentId: EnvironmentId): vo
         removedThreadKeys.add(threadKey);
       }
     }
-    for (const threadKey of Object.keys(state.draftsByThreadKey)) {
-      const ref = queuedRunEditThreadRef(threadKey) ?? parseScopedThreadKey(threadKey);
-      if (ref?.environmentId === environmentId) {
+    for (const threadKey of [
+      ...Object.keys(state.draftsByThreadKey),
+      ...Object.keys(state.sendingDraftsByThreadKey),
+    ]) {
+      if (draftKeyBelongsToEnvironment(threadKey, environmentId)) {
         removedThreadKeys.add(threadKey);
       }
     }
@@ -5087,6 +5100,11 @@ export function clearComposerDraftsEnvironment(environmentId: EnvironmentId): vo
         return false;
       }),
     ) as Record<string, ComposerThreadDraftState>;
+    const nextSendingDrafts = Object.fromEntries(
+      Object.entries(state.sendingDraftsByThreadKey).filter(
+        ([threadKey]) => !removedThreadKeys.has(threadKey),
+      ),
+    ) as Record<string, ComposerThreadDraftState>;
     const nextBackgroundSubmissionThreadKeys = Object.fromEntries(
       Object.entries(state.backgroundSubmissionThreadKeys).filter(
         ([threadKey]) => parseScopedThreadKey(threadKey)?.environmentId !== environmentId,
@@ -5100,6 +5118,7 @@ export function clearComposerDraftsEnvironment(environmentId: EnvironmentId): vo
 
     return {
       draftsByThreadKey: nextDrafts,
+      sendingDraftsByThreadKey: nextSendingDrafts,
       draftThreadsByThreadKey: nextDraftThreads,
       logicalProjectDraftThreadKeyByLogicalProjectKey: nextLogicalMappings,
       backgroundSubmissionThreadKeys: nextBackgroundSubmissionThreadKeys,
@@ -5114,9 +5133,7 @@ export function clearComposerDraftsEnvironment(environmentId: EnvironmentId): vo
   // Undo history can outlive its store row (an emptied draft has none), so match keys directly.
   clearComposerDraftHistoryWhere(
     (draftKey) =>
-      removedThreadKeys.has(draftKey) ||
-      (queuedRunEditThreadRef(draftKey) ?? parseScopedThreadKey(draftKey))?.environmentId ===
-        environmentId,
+      removedThreadKeys.has(draftKey) || draftKeyBelongsToEnvironment(draftKey, environmentId),
   );
   composerDebouncedStorage.flush();
 }

@@ -85,6 +85,7 @@ The last matching rule in `keybindings.json` wins, even across different command
 - `thread.stop` (`Escape`): Interrupts the running turn. Escape is its default outside the terminal, the preview, and the model picker.
 - `thread.snoozeHour`: Snoozes the focused thread for one hour, the same as **Snooze → In 1 hour**; on a snoozed thread it wakes it (unbound by default).
 - `thread.regenerateTitle`: Regenerates the focused thread's title (unbound by default).
+- `thread.previousTurn` / `thread.nextTurn` (unbound by default): Jumps to the previous or next prompt in the open thread, like the minimap arrows.
 - `thread.toggleRead` (unbound by default): Marks the focused thread's latest result read or unread.
 - `chat.citeSelection`: Cites the text selected in an assistant message, like clicking **Cite** (unbound by default).
 - `thread.undo` (`mod+z`): Undoes recent sidebar actions (unpin, settle, snooze, archive, discard draft) within 5 seconds, including consecutive actions of the same kind.

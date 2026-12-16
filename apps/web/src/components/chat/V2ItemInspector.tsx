@@ -337,11 +337,10 @@ function WebSearchResultLink(props: {
  */
 function ToolCallBody(
   props: ToolOutputState & {
-    readonly args?: unknown;
-    readonly tool?: Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>;
+    readonly tool: Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>;
   },
 ) {
-  const call = toolCallLines({ args: props.args });
+  const call = toolCallLines({ args: props.tool.input });
   return (
     <div className={cn("space-y-1.5", monoClassName)}>
       <ToolOutputImages {...props} />
@@ -391,7 +390,7 @@ function StreamedTerminalCard(props: {
       exitCode={props.exitCode}
       className={monoClassName}
       {...outputState}
-      outputSlot={<CommandOutputPanel {...ids} />}
+      outputSlot={<CommandOutputPanel {...ids} resizable="full" />}
     />
   );
 }
@@ -422,7 +421,10 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
   const fileSearchFailure = item.type === "file_search" ? fileSearchFailureText(item) : null;
   const outputState = fetched.output;
   return (
-    <div className="space-y-2 text-xs" data-v2-item-inspector={item.type}>
+    <div
+      className={cn("space-y-2 text-xs", item.type === "command_execution" && "pt-1")}
+      data-v2-item-inspector={item.type}
+    >
       {item.type === "reasoning" && (item.text || outputState.pending || outputState.error) ? (
         <div className="space-y-1.5">
           {item.text ? (
@@ -567,12 +569,7 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
       ) : null}
 
       {item.type === "dynamic_tool" ? (
-        <ToolCallBody
-          tool={item}
-          args={item.input}
-          {...outputState}
-          onImageExpand={props.onImageExpand}
-        />
+        <ToolCallBody tool={item} {...outputState} onImageExpand={props.onImageExpand} />
       ) : null}
 
       {item.type === "approval_request" ? <StructuredValue value={item.prompt} /> : null}

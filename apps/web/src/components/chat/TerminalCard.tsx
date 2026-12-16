@@ -5,12 +5,13 @@ import {
   terminalTranscript,
   type TerminalSegment,
 } from "@lathe/client-runtime/work-log/terminal";
+import { withVisibleControlCharacters } from "@lathe/client-runtime/work-log/command-label";
 import { memo, type ReactNode } from "react";
 
 import { useTheme } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
 import { MessageCopyButton } from "./MessageCopyButton";
-import { ShellCommandBlock } from "./ShellCommandBlock";
+import { CollapsibleCommand } from "./ShellCommandBlock";
 
 export interface TerminalOutputState {
   readonly output: string | null;
@@ -107,7 +108,7 @@ export const TerminalCard = memo(function TerminalCard(
             $
           </span>
           <div className="min-w-0 flex-1">
-            <ShellCommandBlock command={props.command} />
+            <CollapsibleCommand code={withVisibleControlCharacters(props.command.trim())} />
           </div>
         </div>
         {props.outputSlot ? (

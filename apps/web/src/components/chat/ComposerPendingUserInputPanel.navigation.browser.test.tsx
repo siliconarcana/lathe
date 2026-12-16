@@ -50,6 +50,7 @@ import { formatInlineContextReference } from "../../lib/composerContextReference
 import { questionAttachmentDraftId } from "../../questionAttachments";
 import { makeThreadProjectionFixture } from "../../test-fixtures";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
+import { pendingDraftWork } from "./pendingDraftWork";
 import { usePendingThreadRequests, usePendingUserInputDraft } from "./usePendingThreadRequests";
 
 const registry = AtomRegistry.make();
@@ -214,15 +215,13 @@ function QuestionPositionProbe(props: ProbeProps) {
   );
 }
 
-it("stays on an unanswered question when the composer submits", async () => {
+it("stays on an unanswered question or one with pending draft work when the composer submits", async () => {
+  const environmentId = EnvironmentId.make("unanswered-environment");
   const projection = questionProjection(threadRef.threadId);
   await using screen = await render(
     withProjection(
       projection,
-      <QuestionPositionProbe
-        environmentId={EnvironmentId.make("unanswered-environment")}
-        projection={projection}
-      />,
+      <QuestionPositionProbe environmentId={environmentId} projection={projection} />,
     ),
   );
   const submit = screen.getByRole("button", { name: "Submit" });
@@ -230,6 +229,20 @@ it("stays on an unanswered question when the composer submits", async () => {
   await expect.element(screen.getByRole("status")).toHaveTextContent("Question 1");
 
   await userEvent.click(screen.getByRole("button", { name: "Choose Incremental" }));
+  const questionKey = questionAttachmentDraftId(
+    environmentId,
+    threadRef.threadId,
+    "first",
+    "question-0",
+  );
+  pendingDraftWork.begin(questionKey);
+  try {
+    await userEvent.click(submit);
+    await expect.element(screen.getByRole("status")).toHaveTextContent("Question 1");
+  } finally {
+    pendingDraftWork.end(questionKey);
+  }
+
   await userEvent.click(submit);
   await expect.element(screen.getByRole("status")).toHaveTextContent("Question 2");
 });
@@ -255,11 +268,15 @@ function PanelProbe(props: ProbeProps) {
 }
 
 it("keeps keyboard focus on the options when an answer moves to the next question", async () => {
+  const projection = questionProjection(threadRef.threadId);
   await using screen = await render(
-    <PanelProbe
-      environmentId={EnvironmentId.make("focus-environment")}
-      projection={questionProjection(threadRef.threadId)}
-    />,
+    withProjection(
+      projection,
+      <PanelProbe
+        environmentId={EnvironmentId.make("focus-environment")}
+        projection={projection}
+      />,
+    ),
   );
   using _timers = fakeTimers();
   const option = screen.getByRole("button", { name: /Incremental/ });

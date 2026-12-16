@@ -49,6 +49,7 @@ const processOutput = (stdout: string): VcsProcess.VcsProcessOutput => ({
 });
 
 function makeSelector(input: {
+  readonly unavailableRoot?: string;
   readonly identities: Readonly<Record<string, RepositoryIdentity>>;
   readonly settings?: Partial<
     Pick<ServerSettings, "gitHubAccountRules" | "projectSettingsOverrides">
@@ -106,7 +107,12 @@ function makeSelector(input: {
     Effect.provide(
       Layer.mergeAll(
         Layer.mock(RepositoryIdentityResolver.RepositoryIdentityResolver)({
-          resolve: (cwd) => Effect.succeed(input.identities[cwd] ?? null),
+          resolve: (cwd) =>
+            cwd === input.unavailableRoot
+              ? Effect.fail(
+                  new RepositoryIdentityResolver.RepositoryIdentityUnavailableError({ cwd }),
+                )
+              : Effect.succeed(input.identities[cwd] ?? null),
         }),
         ServerSettingsService.layerTest({
           gitHubAccountRules: input.settings?.gitHubAccountRules ?? [],
@@ -182,6 +188,7 @@ it.effect("derives the project from the shell snapshot when no project id is giv
 it.effect("returns null for non-GitHub identities, unknown checkouts, and unmatched owners", () =>
   Effect.gen(function* () {
     const selector = yield* makeSelector({
+      unavailableRoot: "/unavailable",
       identities: {
         "/gitlab": identity({ rootPath: "/gitlab", owner: "geico-private", provider: "gitlab" }),
         "/other": identity({ rootPath: "/other", owner: "pingdotgg" }),
@@ -197,6 +204,7 @@ it.effect("returns null for non-GitHub identities, unknown checkouts, and unmatc
     assert.isNull(yield* selector.forCheckout({ cwd: "/other" }));
     assert.isNull(yield* selector.forCheckout({ cwd: "/enterprise" }));
     assert.isNull(yield* selector.forCheckout({ cwd: "/nowhere" }));
+    assert.isNull(yield* selector.forCheckout({ cwd: "/unavailable" }));
     assert.isNull(yield* selector.pinFor({ cwd: "/other" }));
   }),
 );

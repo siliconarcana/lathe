@@ -122,7 +122,7 @@ export const make = Effect.gen(function* () {
   const forCheckout: GitHubAccountSelector["Service"]["forCheckout"] = Effect.fn(
     "GitHubAccountSelector.forCheckout",
   )(function* (input) {
-    const identity = yield* identities.resolve(input.cwd);
+    const identity = yield* identities.resolve(input.cwd).pipe(Effect.orElseSucceed(() => null));
     if (identity === null || identity.provider !== "github" || identity.owner === undefined) {
       return null;
     }

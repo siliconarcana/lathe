@@ -15,7 +15,7 @@ import { it } from "@effect/vitest";
 import { afterEach, describe, expect, vi } from "vite-plus/test";
 
 import packageJson from "../package.json" with { type: "json" };
-import { cli } from "./binCli.ts";
+import { makeCli } from "./binCli.ts";
 import { cliEntryLoaders, runCliEntry } from "./cliEntry.ts";
 
 const fullCliMustNotLoad = () =>
@@ -48,6 +48,7 @@ describe("runCliEntry", () => {
       const fastOutput = stdoutText(stdout);
       vi.restoreAllMocks();
 
+      const cli = yield* makeCli({ args: ["--version"] });
       const logged = yield* Command.runWith(cli, { version: packageJson.version })([
         "--version",
       ]).pipe(
@@ -113,6 +114,7 @@ describe("runCliEntry", () => {
         runtimeFile,
         JSON.stringify({ pid: process.pid, port: 4773, origin: "http://localhost:4773" }),
       );
+      const cli = yield* makeCli({ args: ["__ssh-helper"] });
       const runFull = (args: ReadonlyArray<string>) =>
         Command.runWith(cli, { version: packageJson.version })(args).pipe(
           Effect.provide(

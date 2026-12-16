@@ -485,6 +485,8 @@ final class HybridLatheUIKit: HybridLatheUIKitSpec {
     }
   }
 
+  func androidBottomChromeLine() throws -> Double { 0 }
+
   func isListScrolling() throws -> Bool {
     MainActor.assumeIsolated { ListScrollActivity.phase != nil }
   }
