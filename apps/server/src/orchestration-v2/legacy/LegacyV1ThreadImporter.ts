@@ -473,14 +473,12 @@ const make = Effect.gen(function* () {
         thread.active_order_key,
         thread.deleted_at,
         projection.payload_json
-      -- Read markers in import order to keep V2 lookups near each other. CROSS JOIN
-      -- checks only imported shells and reads V1 metadata only for repairs.
-      FROM orchestration_v2_legacy_imports AS legacy_import NOT INDEXED
-      CROSS JOIN orchestration_v2_projection_threads AS projection
-        ON projection.thread_id = legacy_import.thread_id
-      CROSS JOIN projection_threads AS thread
+      FROM orchestration_v2_legacy_imports AS legacy_import
+      INNER JOIN projection_threads AS thread
         ON thread.thread_id = legacy_import.thread_id
-            -- Fork: lathe_threads_legacy_repair_idx's predicate, so a boot reads only threads that still
+      INNER JOIN orchestration_v2_projection_threads AS projection
+        ON projection.thread_id = legacy_import.thread_id
+      -- Fork: lathe_threads_legacy_repair_idx's predicate, so a boot reads only threads that still
       -- miss a field instead of every imported payload. Add a field there too, or this scans again.
       WHERE CASE WHEN json_valid(projection.payload_json) THEN
         json_type(projection.payload_json, '$.pinnedAt') IS NULL

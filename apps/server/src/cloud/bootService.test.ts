@@ -1,6 +1,7 @@
 import { DESKTOP_UPDATE_RESTART_MARKER_FILE } from "@lathe/contracts";
 import * as NodeSqlite from "node:sqlite";
 import * as NodeServices from "@effect/platform-node/NodeServices";
+import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
 import { expect, it } from "@effect/vitest";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Clock from "effect/Clock";
@@ -31,6 +32,11 @@ import {
   SERVICE_RESTART_PENDING_FILE,
   serviceStateHasPendingUpdate,
 } from "./serviceProtocol.ts";
+
+const UNIT_FILE = `${FORK_IDENTITY.bootService.systemdName}.service`;
+const TASK_FILE = `${FORK_IDENTITY.bootService.systemdName}-task.xml`;
+const LAUNCHD_LABEL = FORK_IDENTITY.bootService.launchdLabel;
+const LAUNCHD_PLIST_FILE = `${LAUNCHD_LABEL}.plist`;
 
 const SCHTASKS = "D:\\WinNT\\System32\\schtasks.exe";
 
@@ -125,9 +131,9 @@ const makeHarness = Effect.fn("test.make_boot_service_harness")(function* (
       commands.push(command);
       const marker = path.join(baseDir, "runtime", DESKTOP_UPDATE_RESTART_MARKER_FILE);
       if (
-        command === "systemctl --user stop lathe.service" ||
-        command === "systemctl --user disable --now lathe.service" ||
-        command === "systemctl --user restart --no-block lathe.service" ||
+        command === `systemctl --user stop ${UNIT_FILE}` ||
+        command === `systemctl --user disable --now ${UNIT_FILE}` ||
+        command === `systemctl --user restart --no-block ${UNIT_FILE}` ||
         command.startsWith("launchctl bootout --wait ") ||
         (input.command === SCHTASKS && input.args[0] === "/End")
       ) {
@@ -149,7 +155,7 @@ const makeHarness = Effect.fn("test.make_boot_service_harness")(function* (
       }
       if (
         !failed &&
-        (command === "systemctl --user enable lathe.service" ||
+        (command === `systemctl --user enable ${UNIT_FILE}` ||
           command.startsWith("launchctl enable "))
       ) {
         control.enabled = true;
@@ -176,18 +182,18 @@ const makeHarness = Effect.fn("test.make_boot_service_harness")(function* (
       }
       // The manager loads units only from its own unit directory.
       const unitOutsideManager =
-        command === "systemctl --user enable lathe.service" &&
-        !(yield* fs.exists(path.join(managerUnitDir, "lathe.service")));
+        command === `systemctl --user enable ${UNIT_FILE}` &&
+        !(yield* fs.exists(path.join(managerUnitDir, UNIT_FILE)));
       // A timed-out stop may still stop the service.
       if (
-        command === "systemctl --user stop lathe.service" ||
+        command === `systemctl --user stop ${UNIT_FILE}` ||
         command.startsWith("launchctl bootout --wait ")
       ) {
         control.active = false;
       }
       if (
         control.stateAfterStop !== undefined &&
-        (command === "systemctl --user stop lathe.service" ||
+        (command === `systemctl --user stop ${UNIT_FILE}` ||
           command.startsWith("launchctl bootout --wait "))
       ) {
         yield* fs.writeFileString(statePath, control.stateAfterStop);
@@ -298,8 +304,7 @@ const makeHarness = Effect.fn("test.make_boot_service_harness")(function* (
                   : { PATH: environmentPath }),
                 ...(insideService
                   ? {
-                      T3_BOOT_SERVICE_UNIT:
-                        platform === "win32" ? "t3code-task.xml" : "lathe.service",
+                      T3_BOOT_SERVICE_UNIT: platform === "win32" ? TASK_FILE : UNIT_FILE,
                     }
                   : {}),
                 ...(underSudo ? { SUDO_USER: "julius" } : {}),
@@ -508,7 +513,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
           : path.join(home, ".config"),
         "systemd",
         "user",
-        "lathe.service",
+        UNIT_FILE,
       );
       expect(yield* service.status).toMatchObject({ installed: false, unitPath });
       const plan = yield* service.install();
@@ -555,7 +560,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       expect(yield* fs.exists(unitPath)).toBe(false);
       expect((yield* discoveredService.status).installed).toBe(false);
       // systemd can take 90s to stop, exceeding the runner's 60s default.
-      expect(timeouts.get("systemctl --user disable --now lathe.service")).toEqual(
+      expect(timeouts.get(`systemctl --user disable --now ${UNIT_FILE}`)).toEqual(
         Duration.seconds(120),
       );
     }),
@@ -628,9 +633,9 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
           (command) => command.startsWith("systemctl ") && !command.includes("show-environment"),
         ),
       ).toEqual([
-        "systemctl --user stop lathe.service",
-        "systemctl --user reset-failed lathe.service",
-        "systemctl --user restart lathe.service",
+        `systemctl --user stop ${UNIT_FILE}`,
+        `systemctl --user reset-failed ${UNIT_FILE}`,
+        `systemctl --user restart ${UNIT_FILE}`,
       ]);
     }),
   );
@@ -700,7 +705,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       expect(markersAtStop).toEqual([false]);
       expect(control.active).toBe(true);
 
-      control.failCommand = "systemctl --user stop lathe.service";
+      control.failCommand = `systemctl --user stop ${UNIT_FILE}`;
       let ran = false;
       const stopFailure = yield* service
         .withStopped(
@@ -721,12 +726,12 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       commands.length = 0;
       yield* service.withStopped(Effect.sync(() => commands.push("repair")));
       expect(commands).toEqual([
-        "systemctl --user is-enabled lathe.service",
-        "systemctl --user is-active lathe.service",
-        "systemctl --user stop lathe.service",
+        `systemctl --user is-enabled ${UNIT_FILE}`,
+        `systemctl --user is-active ${UNIT_FILE}`,
+        `systemctl --user stop ${UNIT_FILE}`,
         "repair",
-        "systemctl --user reset-failed lathe.service",
-        "systemctl --user restart lathe.service",
+        `systemctl --user reset-failed ${UNIT_FILE}`,
+        `systemctl --user restart ${UNIT_FILE}`,
       ]);
       expect(control.active).toBe(true);
       control.enabled = false;
@@ -736,8 +741,8 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       control.enabled = false;
       commands.length = 0;
       yield* service.withStopped(Effect.sync(() => commands.push("repair")));
-      expect(commands).toContain("systemctl --user stop lathe.service");
-      expect(commands).not.toContain("systemctl --user restart lathe.service");
+      expect(commands).toContain(`systemctl --user stop ${UNIT_FILE}`);
+      expect(commands).not.toContain(`systemctl --user restart ${UNIT_FILE}`);
       expect(control.active).toBe(false);
       control.enabled = true;
       control.active = true;
@@ -799,7 +804,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
 
       expect(yield* fs.readFileString(statePath)).toBe(state);
       expect(yield* fs.readFileString(plan.unitPath)).toBe(unit);
-      expect(commands).not.toContain("systemctl --user stop lathe.service");
+      expect(commands).not.toContain(`systemctl --user stop ${UNIT_FILE}`);
       expect(result).toMatchObject({ handedOff: true, logPath: plan.logPath });
       const handoffs = invocations.filter(({ command }) => command === "systemd-run");
       expect(handoffs).toHaveLength(1);
@@ -825,7 +830,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       expect(yield* fs.readFileString(statePath)).toBe(state);
       expect(yield* fs.readFileString(plan.unitPath)).toBe(unit);
       expect(control.active).toBe(true);
-      expect(commands).not.toContain("systemctl --user stop lathe.service");
+      expect(commands).not.toContain(`systemctl --user stop ${UNIT_FILE}`);
     }),
   );
 
@@ -860,7 +865,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
         expect(markersAtPreparation.at(-1)).toBe(false);
         expect(markersAtStop).toEqual([]);
 
-        const queueCommand = "systemctl --user restart --no-block lathe.service";
+        const queueCommand = `systemctl --user restart --no-block ${UNIT_FILE}`;
         control.failCommand = queueCommand;
         expect((yield* inside.restart.pipe(Effect.flip))._tag).toBe("BootServiceCommandError");
         expect(markersAtStop).toEqual([true]);
@@ -880,9 +885,9 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
         expect(commands).toEqual([
           "systemctl --user daemon-reload",
           `/bin/sh -c ${RESTORE_OOMD_WATCH_SCRIPT}`,
-          "systemctl --user enable lathe.service",
-          "systemctl --user reset-failed lathe.service",
-          "systemctl --user restart --no-block lathe.service",
+          `systemctl --user enable ${UNIT_FILE}`,
+          `systemctl --user reset-failed ${UNIT_FILE}`,
+          `systemctl --user restart --no-block ${UNIT_FILE}`,
         ]);
         expect(outcome).toBe("queued");
         expect(markersAtStop).toEqual([true, true, true]);
@@ -920,9 +925,9 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
             (command) => command.startsWith("systemctl ") && !command.includes("show-environment"),
           ),
         ).toEqual([
-          "systemctl --user stop lathe.service",
-          "systemctl --user reset-failed lathe.service",
-          "systemctl --user restart lathe.service",
+          `systemctl --user stop ${UNIT_FILE}`,
+          `systemctl --user reset-failed ${UNIT_FILE}`,
+          `systemctl --user restart ${UNIT_FILE}`,
         ]);
       }
     }),
@@ -936,11 +941,9 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       const launcherDir = path.join(baseDir, "runtime", "launcher");
       const plan = yield* service.install();
 
-      expect(
-        plan.unitPath.endsWith(
-          path.join("Library", "LaunchAgents", "com.t3tools.t3code.service.plist"),
-        ),
-      ).toBe(true);
+      expect(plan.unitPath.endsWith(path.join("Library", "LaunchAgents", LAUNCHD_PLIST_FILE))).toBe(
+        true,
+      );
       expect(yield* fs.readFileString(plan.unitPath)).toContain(
         `    <key>PATH</key>\n    <string>${macInstallerPath}:/usr/local/bin:/usr/sbin:/sbin</string>`,
       );
@@ -977,7 +980,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       expect((yield* service.status).installed).toBe(false);
       expect(commands.some((command) => command.startsWith("systemctl "))).toBe(false);
       // launchd can take 90s to bootout; the runner's 60s default could let bootstrap race it.
-      expect(timeouts.get("launchctl bootout --wait gui/501/com.t3tools.t3code.service")).toEqual(
+      expect(timeouts.get(`launchctl bootout --wait gui/501/${LAUNCHD_LABEL}`)).toEqual(
         Duration.seconds(120),
       );
     }),
@@ -1018,7 +1021,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       const task = decodeServiceUnit(yield* fs.readFile(plan.unitPath));
 
       expect(plan.unitPath).toBe(
-        path.join(path.dirname(plan.baseDir), "AppData", "Local", "t3code", "t3code-task.xml"),
+        path.join(path.dirname(plan.baseDir), "AppData", "Local", "t3code", TASK_FILE),
       );
       expect(BootService.bootServiceProgramOf(task)).toBe(runtime.entryPath);
       expect(BootService.bootServiceBaseDirOf(task)).toBe(plan.baseDir);
@@ -1289,7 +1292,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
     Effect.gen(function* () {
       const { service, control } = yield* makeHarness("darwin");
       yield* service.install();
-      control.failCommand = "launchctl bootout --wait gui/501/com.t3tools.t3code.service";
+      control.failCommand = `launchctl bootout --wait gui/501/${LAUNCHD_LABEL}`;
 
       yield* service.install();
       expect((yield* service.status).current).toBe(true);
