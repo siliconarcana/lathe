@@ -2363,7 +2363,11 @@ describe("SSH launch during desktop update", () => {
         recordedKind: "managed",
         initialPort: 5999,
       });
-      assert.deepEqual(result.output, { remotePort: 5999, serverKind: "managed" });
+      assert.deepEqual(result.output, {
+        remotePort: 5999,
+        serverKind: "managed",
+        action: "reused",
+      });
       assert.lengthOf(
         result.events.filter((event) => event.startsWith("probe ")),
         1,
@@ -2509,7 +2513,11 @@ describe("SSH launch during desktop update", () => {
       // A sentinel after the script makes an extra read fail without a wall-clock timeout.
       const result = runLauncher(`${yield* captureLauncher}\nexit 86\n`, { allowFailure: true });
       assert.equal(result.status, 0);
-      assert.deepEqual(result.output, { remotePort: 5999, serverKind: "managed" });
+      assert.deepEqual(result.output, {
+        remotePort: 5999,
+        serverKind: "managed",
+        action: "started",
+      });
     }),
   );
 

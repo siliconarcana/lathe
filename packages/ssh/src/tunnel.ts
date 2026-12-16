@@ -2388,7 +2388,6 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
     if (!pending.retained && tunnels.get(entry.key) === entry) {
       // An alias can move during onboarding. Close this forward without dialing the alias again.
       tunnels.delete(entry.key);
-      preferredPorts.delete(entry.key);
       yield* closeTunnelEntry(entry);
     }
   });
