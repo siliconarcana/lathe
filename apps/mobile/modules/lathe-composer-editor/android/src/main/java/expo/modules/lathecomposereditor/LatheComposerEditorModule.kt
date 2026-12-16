@@ -236,6 +236,9 @@ class LatheComposerEditorModule : Module() {
       AsyncFunction("blur") { view: LatheComposerEditorView ->
         view.blurEditor()
       }
+      AsyncFunction("readState") { view: LatheComposerEditorView ->
+        view.readState()
+      }
       AsyncFunction("setSelection") { view: LatheComposerEditorView, start: Int, end: Int ->
         view.setSelection(start, end)
       }

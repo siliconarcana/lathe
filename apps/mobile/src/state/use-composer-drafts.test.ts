@@ -153,7 +153,7 @@ vi.mock("../lib/composerImages", async (importOriginal) => ({
   removePersistedComposerAttachmentFile: composerAttachmentCleanupMocks.remove,
 }));
 
-vi.mock("../lib/uuid", () => ({ uuidv4: () => "uuid", randomHex: () => "0000" }));
+vi.mock("../lib/uuid", () => ({ uuidv4: () => "uuid" }));
 vi.mock("./assets", () => ({ assetEnvironment: {} }));
 vi.mock("./attachments", () => ({ attachmentEnvironment: {} }));
 vi.mock("./session", () => ({ environmentSession: {} }));
@@ -334,6 +334,8 @@ function modelReconciliationHarness(
     catalogValueAtom,
     connectionPhaseAtom: () => Atom.make("connected" as const),
     snapshotAtom: () => snapshotAtom,
+    shellStateAtom: () => Atom.make({ status: "live" as const, removedAt: new Map() }),
+    threadFamilyAtom: () => Atom.make(AsyncResult.initial()),
     hiddenThreadTagsAtom: () => Atom.make(null),
     threadGroupsEnabledAtom: () => Atom.make(true),
   });
@@ -964,7 +966,6 @@ describe("mobile composer drafts", () => {
       branch: creation.branch,
       worktreePath: creation.worktreePath,
       startFromOrigin: false,
-      worktreeBranchName: "unused",
       continuedFromThreadId: creation.continuedFromThreadId,
     });
 

@@ -245,8 +245,18 @@ function wrapCommandForCompletion(
 ): string {
   const body = command.replace(/\r?\n/g, "\r");
   switch (shell) {
-    case "powershell":
-      return `$global:LASTEXITCODE = $null; & {\r${body}\r}; if ($null -ne $LASTEXITCODE) { $__lathec = $LASTEXITCODE } elseif ($?) { $__lathec = 0 } else { $__lathec = 1 }; Write-Host "${sentinel}$__lathec"`;
+    case "powershell": {
+      // PowerShell also reads typographic apostrophes as single quotes.
+      const script = `\r${body}\r`.replace(/['\u2018-\u201b]/g, "$&$&");
+      return [
+        `$global:LASTEXITCODE = $null; $global:__latheok = $null; $__lathes = '${script}'`,
+        // Parse the script at run time: a syntax error or a throw would otherwise drop the sentinel.
+        // Only the script itself sees its `$?`: record it at the end of its last block, inside a named block's braces.
+        // A native success leaves `$LASTEXITCODE` at 0 through a later cmdlet failure, so a zero code defers to `$?`.
+        "try { $__lathea = [scriptblock]::Create($__lathes).Ast; $__lathee = @($__lathea.EndBlock, $__lathea.ProcessBlock, $__lathea.BeginBlock) | Where-Object { $_ } | Select-Object -First 1; if ($__lathee) { $__lathes = $__lathes.Insert($__lathee.Extent.EndOffset - [int](-not $__lathee.Unnamed), [char]13 + '$global:__latheok = $?' + [char]13) }; & ([scriptblock]::Create($__lathes)); $__lathec = if ($LASTEXITCODE) { $LASTEXITCODE } elseif ($false -eq $__latheok) { 1 } else { 0 } } catch { $_ | Out-Host; $__lathec = 1 }",
+        `Write-Host "${sentinel}$__lathec"`,
+      ].join("; ");
+    }
     case "fish":
       return `begin\r${body}\rend; printf '\\n${sentinel}%s\\n' $status`;
     case "nushell": {
@@ -646,12 +656,12 @@ export const make = Effect.gen(function* () {
             terminalId,
             // A shell that exited before this write would otherwise drop it without an error.
             ...(shellPid === null ? {} : { expectedPid: shellPid }),
-            // macOS zsh garbles long typed-ahead multiline input; a live line editor takes it as one paste.
-            data: projectScriptTerminalInput(
-              shell === "ready" && completionShell === "posix" && commandLine.includes("\r")
-                ? `\x1b[200~${commandLine.replaceAll("\r", "\n")}\x1b[201~`
-                : commandLine,
-            ),
+            // A live line editor takes the whole line as one paste, so line-editor plugins
+            // (zsh-autopair) cannot rewrite typed keys and macOS zsh cannot garble long multiline input.
+            data:
+              shell === "ready" && completionShell === "posix"
+                ? `\x1b[200~ ${commandLine.replaceAll("\r", "\n")}\x1b[201~\r`
+                : projectScriptTerminalInput(commandLine),
           };
           if (input.canWriteCommand === undefined) {
             yield* terminalManager.write(writeInput);

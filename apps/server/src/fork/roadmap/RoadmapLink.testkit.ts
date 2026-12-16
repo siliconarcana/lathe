@@ -96,7 +96,7 @@ export const makeInProcessHome = Effect.fn("makeInProcessHome")(function* (
         Layer.provide(
           Layer.mergeAll(
             layerNotLinked,
-            IdAllocator.layer,
+            IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layer)),
             ServerSettingsService.layerTest({
               roadmap: { homeEnvironmentId: options.homeEnvironmentId ?? null },
             }),
@@ -193,7 +193,7 @@ export const layerLinkedEnvironment = (
     ),
     Layer.provideMerge(
       Layer.mergeAll(
-        IdAllocator.layer,
+        IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layer)),
         ServerSettingsService.layerTest({
           roadmap: { homeEnvironmentId: options.homeEnvironmentId },
         }),

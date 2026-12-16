@@ -8,10 +8,9 @@ import {
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentId, ScopedThreadRef } from "@lathe/contracts";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
-import { m } from "../i18n/messages";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { environmentServerConfigsAtom } from "../state/server";
 import { threadEnvironment } from "../state/threads";
@@ -26,6 +25,7 @@ export function readEnvironmentSupportsDoneHighlightMute(environmentId: Environm
 }
 
 export function useDoneHighlightMuteActions() {
+  const m = useMessages();
   const setMuted = useOrchestrationCommand(threadEnvironment.setDoneHighlightMuted, {
     reportFailure: false,
   });

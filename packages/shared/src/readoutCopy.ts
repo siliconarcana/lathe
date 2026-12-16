@@ -1,5 +1,5 @@
 import type { Readout, ReadoutProgress } from "@lathe/contracts";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import { formatDuration } from "./orchestrationTimingCopy.ts";
@@ -67,7 +67,7 @@ export function readoutClock(
   readout: Readout,
   pace: ReadoutPace | undefined,
   nowMs: number,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadoutClock {
   const elapsed = formatReadoutSeconds(nowMs - Date.parse(readout.startedAt), resolve);
   const silentMs = nowMs - Date.parse(readout.updatedAt);
@@ -93,7 +93,7 @@ export function readoutClock(
 /** The frozen second line of a settled readout: count, how long it took, its pace, and detail. */
 export function settledReadoutSummary(
   readout: Readout,
-  resolve: M = mFallback,
+  resolve: M = mSource,
   locale?: string,
 ): string {
   const { progress } = readout;

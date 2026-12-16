@@ -1,3 +1,4 @@
+import { FetchHttpClient } from "effect/http";
 // oxlint-disable effecttsgo/node-builtin-import -- the entry writes straight to process stdout.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
@@ -55,6 +56,7 @@ describe("runCliEntry", () => {
           Layer.mergeAll(
             NodeServices.layer,
             NodeCrypto.layer,
+            FetchHttpClient.layer,
             NetService.layer,
             TestConsole.layer,
             // effect/cli only colors a TTY stdout; the launch script captures it.
@@ -117,6 +119,7 @@ describe("runCliEntry", () => {
             Layer.mergeAll(
               NodeServices.layer,
               NodeCrypto.layer,
+              FetchHttpClient.layer,
               NetService.layer,
               TestConsole.layer,
             ),

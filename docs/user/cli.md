@@ -27,11 +27,11 @@ See [Install Lathe](./install.md#command-line) for installation (`curl -fsSL htt
 
 ## Threads, projects, and workflows
 
-| Command          | Description                                                                                                                                                                                                      |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lathe thread`   | Script threads on the host (`start`, `send`, `show`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-lathe-thread). |
-| `lathe project`  | Manage projects on the host (e.g. `lathe project add <path> --track <folder>`).                                                                                                                                  |
-| `lathe workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                           |
+| Command          | Description                                                                                                                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lathe thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-lathe-thread). |
+| `lathe project`  | Manage projects on the host (e.g. `lathe project add <path> --track <folder>`).                                                                                                                                               |
+| `lathe workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                        |
 
 ## Environments, auth, themes, and policy
 
@@ -48,6 +48,7 @@ See [Install Lathe](./install.md#command-line) for installation (`curl -fsSL htt
 | --------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `lathe doctor`        | Inspect database size and reclaim disk space (`--dry-run`, `--fix`); names a settings file it cannot read. |
 | `lathe browser setup` | One-time Linux host setup (AppArmor sandbox profile, libraries, fonts) for the headless preview browser.   |
+| `lathe browser open`  | Open a URL in the thread's built-in browser or the default browser; Linux terminals use it as `BROWSER`.   |
 | `lathe trace summary` | Summarize local server trace latency and errors (`--since 30m`, `--limit 50`).                             |
 | `lathe triage`        | Launch Claude Code, Codex, or Antigravity in your terminal with the Lathe triage playbook.                 |
 | `lathe feedback`      | Send or inspect agent feedback reports (`list [--json]`, `--kind`, `--subject`, `--expected`, `--actual`). |

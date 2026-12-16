@@ -11,7 +11,7 @@ import { LATHE_COPIES_HOSTED_THREAD_LINKS } from "@lathe/shared/forkThreadLinks"
 import { hostedThreadLink } from "@lathe/shared/threadLinks";
 
 import { resolveThreadCurrentPullRequestLink } from "./threadPullRequests.ts";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 export interface ThreadReferenceCopyTarget {
@@ -35,7 +35,7 @@ export function threadChipCopyTarget(
   threadRef: ScopedThreadRef,
   title: string,
   hostedAppUrl?: string,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ThreadReferenceCopyTarget {
   const record = threadContextRecord(threadRef, title);
   return {
@@ -61,7 +61,7 @@ export function resolveThreadReferenceCopyTarget(
     readonly linkedPullRequestUrl?: string | null;
     readonly hostedAppUrl?: string;
   },
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ThreadReferenceCopyTarget | null {
   if (input.openPanelPullRequestUrl === null) return null;
   const pullRequestUrl =

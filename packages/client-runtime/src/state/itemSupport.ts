@@ -1,6 +1,8 @@
-import type { OrchestrationV2ThreadProjection, TurnItemId } from "@lathe/contracts";
+import type { TurnItemId } from "@lathe/contracts";
+import type { ThreadStructure } from "./models.ts";
 
-type Projection = OrchestrationV2ThreadProjection;
+// Support never needs streamed text, so the structure that holds through it is enough.
+type Projection = ThreadStructure;
 
 export interface V2ItemSupport {
   readonly item: Projection["turnItems"][number] | null;

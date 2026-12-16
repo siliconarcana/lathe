@@ -1,6 +1,22 @@
 {
   "2e654f8bab1e436e": "Échec du démarrage de Lathe",
   "9ee95cc5a14b91bb": "Ce home Lathe n’est pas disponible",
+  "a296e790f9a214aa": ["Passer à ", ["requestedApp"], " ?"],
+  "0ce4afa127b42905": [
+    "Le changement fermera ",
+    ["runningApp"],
+    ". Les commandes des terminaux locaux s’arrêteront et les agents en cours d’exécution pourraient être interrompus."
+  ],
+  "ca6445ddae9080f7": ["Passer à ", ["requestedApp"]],
+  "a1f25b9eb19f653d": ["Impossible de passer à ", ["requestedApp"]],
+  "e596d72661bcd5cc": "Vérifiez que l’application est toujours installée et que vous avez l’autorisation de l’ouvrir.",
+  "bc6141a0927f0417": [
+    "Après ce message, ",
+    ["runningApp"],
+    " se fermera. Ouvrez ",
+    ["requestedApp"],
+    " vous-même pour continuer."
+  ],
   "7be1a26309f98916": "Saisissez l’URL racine d’un serveur de développement Lathe actif sur cet appareil, votre réseau local ou votre tailnet.",
   "be9c862bf6362cf6": "Saisissez le chemin complet du dossier de compilation contenant index.html.",
   "2fcf62b16083c240": "Impossible d’enregistrer le choix de l’interface",
@@ -12,31 +28,17 @@
     " est disponible. Elle peut contenir un correctif."
   ],
   "72dea87608e4858d": ["Mettre à jour vers ", ["version"]],
-  "56f9a692bfc37e8e": [
-    "Téléchargement de ",
-    ["version"],
-    ". Lathe redémarrera une fois le téléchargement terminé."
-  ],
-  "d0c5758e94ac1b39": [
-    "Téléchargement de ",
-    ["version"],
-    " (",
-    ["percent"],
-    " %). Lathe redémarrera une fois le téléchargement terminé."
-  ],
-  "bf2b26aeee1552f1": [
-    "La version ",
-    ["version"],
-    " a démarré correctement sur cet ordinateur. Téléchargez-la et installez-la pour y revenir."
-  ],
-  "518893f91e445430": ["Télécharger ", ["version"]],
-  "60372d4553a730fd": "Obtenez une autre version depuis la page des versions.",
+  "6c20f0e321c37953": ["Téléchargement de ", ["version"], "."],
+  "c94fd55a1205c79a": ["Téléchargement de ", ["version"], " (", ["percent"], " %)."],
+  "542df728e6d87def": "Consultez la page des versions pour trouver une mise à jour.",
   "c53bda742e62e95f": "Ouvrir les versions",
   "596c645e1665674c": "La politique gérée de votre organisation a empêché Lathe de démarrer. Envoyez les détails ci-dessous à votre administrateur informatique.",
+  "f4d9ddcd0a0fa703": "Cette version de Lathe ne prend pas en charge l’historique des migrations de la base de données. Utilisez la version qui a écrit en dernier dans la base ou installez une mise à jour compatible.",
   "7baa6d3e2734d465": "Lathe n’a pas pu démarrer",
   "2a1bb6d6e945a5e9": "Copier les détails",
   "36376190a4b2e0fa": "Quitter",
   "8ac85f6f6b935f15": "Le serveur n’a écrit aucune sortie.",
+  "4b99117c06a10209": ["Version ", ["version"], ". Journaux : ", ["logDir"]],
   "fda8ed84e51f7d5c": [
     "Version ",
     ["version"],
@@ -48,21 +50,30 @@
   "1d2cdba7f33a334f": "Le backend WSL n’a pas pu démarrer",
   "f0f2266ca4d3b66d": "Retour au backend Windows pour que Lathe puisse s’ouvrir. Réactivez le backend WSL depuis Paramètres > Partage et accès une fois la distribution WSL réparée.",
   "98c04a4d4e5cf8cf": "Un autre serveur Lathe, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `lathe update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `lathe service uninstall` puis, si besoin, réinstallez avec `lathe service install` depuis une CLI à jour. Utilisez `npx @jamesainslie/lathe@latest` si `lathe` est absent ou obsolète, et passez `--base-dir` avec le home Lathe du service à chaque commande. Rouvrez ensuite Lathe. Vous pouvez aussi définir un LATHE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
-  "03d64838f41b9fb9": [
+  "68ea3e8b6f2c6a7b": [
+    "Un autre serveur Lathe, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `lathe update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `lathe service uninstall` puis, si besoin, réinstallez avec `lathe service install` depuis une CLI à jour. Utilisez `npx @jamesainslie/lathe@latest` si `lathe` est absent ou obsolète, et passez `",
+    ["flag"],
+    "` à chaque commande. Rouvrez ensuite Lathe. Vous pouvez aussi définir un LATHE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+  ],
+  "874539bfe2d2cec1": [
     "Le service en arrière-plan de Lathe utilise ce home Lathe (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Arrêtez-le avec `lathe service uninstall` en passant `--base-dir` avec ce home Lathe, puis rouvrez Lathe. Vous pouvez aussi définir un LATHE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Arrêtez-le avec `",
+    ["command"],
+    "`, puis rouvrez Lathe. Vous pouvez aussi définir un LATHE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "816b6231de9fb2f6": [
+  "cc2fa800e778385e": [
     "Le service en arrière-plan de Lathe utilise ce home Lathe (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Arrêtez-le avec `lathe service uninstall` en passant `--base-dir` avec ce home Lathe, puis rouvrez Lathe. Vous pouvez aussi définir un LATHE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Arrêtez-le avec `",
+    ["command"],
+    "`, puis rouvrez Lathe. Vous pouvez aussi définir un LATHE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
   "d5bf1c4bb51b8762": [
     "Un autre serveur Lathe (par exemple `lathe serve`, ou un serveur démarré via SSH) utilise ce home Lathe (PID ",
@@ -129,6 +140,7 @@
   "5fc83e63e028cfed": "Aperçu du navigateur",
   "9a977b37cce7d9ea": "Clé d’accès sans nom",
   "8cfcc2b2943aae3e": "Choisir une clé d’accès",
+  "1cf3eda3c00343a1": "Si vous avez extrait une AppImage, faites pointer votre raccourci vers le fichier AppImage d’origine ou installez le paquet .deb sous Ubuntu ou Debian. Si vous avez utilisé un gestionnaire de paquets, passez par celui-ci pour les mises à jour.",
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "Stable",
   "401d077e95c45668": "Vous êtes à jour !",
@@ -224,5 +236,8 @@
   "699e785bd8e7ccee": "Copier l’adresse e-mail",
   "7b82ecc522028dbb": "Copier l’image",
   "a99041bf11de0677": "Configuration du bureau",
-  "4188ef53a7b02ef1": "Images"
+  "4188ef53a7b02ef1": "Images",
+  "c38ec1ad5100c82e": "Mise à jour manuelle requise",
+  "50423d47fe8e463f": "Cette copie ne peut pas installer les mises à jour. Lancez directement l’AppImage ou installez le paquet .deb sous Ubuntu ou Debian.",
+  "9836bb67559ddebc": "Voir les téléchargements"
 }

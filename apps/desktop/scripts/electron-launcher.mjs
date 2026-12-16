@@ -18,7 +18,7 @@ const APP_BUNDLE_ID = isDevelopment
   ? `us.ainslies.t3code.dev.${devBundleIdSuffix || "local"}` // Fork: FORK_IDENTITY.desktop.development.appId
   : "us.ainslies.t3code"; // Fork: FORK_IDENTITY.desktop.production.appId
 const APP_PROTOCOL_SCHEMES = isDevelopment ? ["lathe-dev"] : ["lathe"]; // Fork: FORK_IDENTITY.desktop.*.scheme
-const LAUNCHER_VERSION = 20;
+const LAUNCHER_VERSION = 21;
 const developmentMacIconPngPath = NodePath.join(
   repoRoot,
   "assets/lathe", // Fork: FORK_IDENTITY.assetsDir
@@ -273,7 +273,9 @@ export function resolveMacBundleInfoPlistStrings(executableName) {
     CFBundleExecutable: executableName,
     CFBundleIconFile: "icon.icns",
     NSScreenCaptureUsageDescription:
-      "Lathe captures the active window when you use the snapshot shortcut.",
+      "Lathe uses screen access for window snapshots and to start chat minimap audio sync. Sync stops video immediately.",
+    NSAudioCaptureUsageDescription:
+      "The chat minimap reacts to system audio, including calls and alerts. Audio stays on this Mac and is never saved.",
     NSDocumentsFolderUsageDescription: "Lathe reads project files you open in the desktop app.",
   };
 }

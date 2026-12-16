@@ -659,6 +659,10 @@ describe("DesktopBackendConfiguration", () => {
           ),
         ),
         Layer.provideMerge(layerEnvironment("/tmp/lathe-wsl-isavailable", { platform: "win32" })),
+        // A WINDIR with no wsl.exe keeps the probe off the host's real System32 on Windows.
+        Layer.provideMerge(
+          Layer.succeed(HostProcess.Environment, { WINDIR: "/tmp/lathe-wsl-isavailable/Windows" }),
+        ),
         Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
       ),
     );

@@ -53,7 +53,7 @@ const state = (sequence: number, title: string): RoadmapLiveState => ({
   sprints: [],
 });
 
-function store(records = new Map<EnvironmentId, string>()) {
+function store(records = new Map<EnvironmentId, string>(), maxBytes = Infinity) {
   return {
     records,
     service: {
@@ -61,6 +61,8 @@ function store(records = new Map<EnvironmentId, string>()) {
         Effect.sync(() => Option.fromUndefinedOr(records.get(environmentId))),
       save: (environmentId: EnvironmentId, payload: string) =>
         Effect.sync(() => {
+          if (new TextEncoder().encode(payload).byteLength > maxBytes)
+            throw new Error("quota exceeded");
           records.set(environmentId, payload);
         }),
     },
@@ -111,12 +113,7 @@ describe("withRoadmapCache", () => {
         ["live", "one"],
         ["live", "two"],
       ]);
-    }).pipe(
-      Effect.provideService(RoadmapCacheStore, {
-        load: () => Effect.succeedNone,
-        save: () => Effect.die("quota exceeded"),
-      }),
-    ),
+    }).pipe(Effect.provideService(RoadmapCacheStore, store(new Map(), 0).service)),
   );
 
   it.effect("passes the live roadmap through on platforms without a cache", () =>

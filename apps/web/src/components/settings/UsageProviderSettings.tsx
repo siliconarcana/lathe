@@ -12,6 +12,7 @@ import { useState } from "react";
 import { useUpdateEnvironmentSettings } from "../../hooks/useSettings";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { textDirection } from "../../textDirection";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -78,7 +79,9 @@ export function UsageProviderSettings({
             return (
               <SettingsRow
                 key={id}
-                title={label}
+                title={
+                  <span dir={label === source.url ? undefined : textDirection(label)}>{label}</span>
+                }
                 description={
                   <span className="break-all">
                     {source.enabled

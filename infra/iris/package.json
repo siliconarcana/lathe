@@ -33,7 +33,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260601.1",
+    "@cloudflare/workers-types": "catalog:",
     "@effect/vitest": "catalog:",
     "@lathe/iris-egress": "workspace:*",
     "@lathe/shared": "workspace:*",

@@ -11,9 +11,9 @@ import {
 } from "@lathe/contracts";
 import { CheckIcon, ChevronRightIcon, LayersIcon } from "lucide-react";
 import * as Equal from "effect/Equal";
-import { msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
+import { mSource, msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
 
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import type { EnvironmentPresentation } from "../../state/environments";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
@@ -65,7 +65,11 @@ const BACKGROUND_ACTIVITY_PROFILE_LABELS: Record<string, string | Msg> = {
   custom: msg({ context: "background activity power profile" })`Advanced`,
 };
 
-function formatValue(key: ScopedSettingKey, value: unknown, resolve: MessageResolver = m): string {
+function formatValue(
+  key: ScopedSettingKey,
+  value: unknown,
+  resolve: MessageResolver = mSource,
+): string {
   if (value === null || value === undefined) {
     return key === "pullRequestMergeMethod"
       ? resolve(msg("Last selected"))
@@ -178,7 +182,7 @@ export function settingInheritanceLayers(
   target: ScopedSettingsTarget,
   environmentSettings: ServerSettings,
   key: ScopedSettingKey,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
   field?: SettingField,
 ): readonly InheritanceLayer[] {
   const pick = (value: unknown): unknown => pickSettingField(value, field);

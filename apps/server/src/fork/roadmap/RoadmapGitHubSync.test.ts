@@ -149,7 +149,7 @@ const makeLayer = (
 ) => {
   const services = Layer.mergeAll(
     RoadmapLinkTestkit.layerNotLinked,
-    IdAllocator.layer,
+    IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layer)),
     NodeCrypto.layer,
     ServerSettingsService.layerTest({
       roadmap: { homeEnvironmentId: options.home ?? null, areaByLogin: { "jane-work": "work" } },

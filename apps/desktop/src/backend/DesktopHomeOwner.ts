@@ -223,14 +223,26 @@ export const awaitHomeAvailable = Effect.fn("DesktopHomeOwner.awaitHomeAvailable
   return true;
 });
 
-export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
-  Option.match(owner, {
-    onNone: () =>
-      m(
+/**
+ * For a home whose owner is unknown. `baseDir` is the Lathe home itself (not its `userdata`), or null
+ * when the backend's home is not known here, as for a WSL distro without an absolute LATHE_HOME.
+ */
+export const unknownHomeOwnerMessage = (baseDir: string | null): string =>
+  baseDir === null
+    ? m(
         msg(
           "Another Lathe server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `lathe update`. If the older launcher cannot update, run `lathe service uninstall` and optionally reinstall with `lathe service install` from a current CLI. Use `npx @jamesainslie/lathe@latest` if `lathe` is missing or outdated, and pass `--base-dir` with the service's Lathe home to each command. Then reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.",
         ),
-      ),
+      )
+    : m(
+        msg`Another Lathe server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`lathe update\`. If the older launcher cannot update, run \`lathe service uninstall\` and optionally reinstall with \`lathe service install\` from a current CLI. Use \`npx @jamesainslie/lathe@latest\` if \`lathe\` is missing or outdated, and pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.`,
+      );
+
+/** `baseDir` is the Lathe home itself, not its `userdata` state directory. */
+export const homeOwnedMessage = (owner: Option.Option<HomeOwner>, baseDir: string): string => {
+  const uninstallCommand = `lathe service uninstall --base-dir "${baseDir}"`;
+  return Option.match(owner, {
+    onNone: () => unknownHomeOwnerMessage(baseDir),
     onSome: (owner) => {
       const variables = {
         pid: String(owner.pid),
@@ -240,10 +252,10 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
       if (owner.serviceManaged) {
         return owner.serverVersion
           ? m(
-              msg`The Lathe background service is using this Lathe home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`lathe service uninstall\`, passing \`--base-dir\` with this Lathe home, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.`,
+              msg`The Lathe background service is using this Lathe home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.`,
             )
           : m(
-              msg`The Lathe background service is using this Lathe home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`lathe service uninstall\`, passing \`--base-dir\` with this Lathe home, and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.`,
+              msg`The Lathe background service is using this Lathe home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Lathe. You can also set a separate LATHE_HOME and pair with the running server.`,
             );
       }
       return owner.serverVersion
@@ -255,3 +267,4 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
           );
     },
   });
+};

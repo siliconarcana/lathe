@@ -55,7 +55,7 @@ vi.mock("../../state/entities", () => ({
       },
       () => state.configs,
     ),
-  useThreadShell: () => null,
+  useQuietThreadShell: () => null,
 }));
 vi.mock("../chat/useForceStopThread", () => ({
   useForceStopThread: () => ({

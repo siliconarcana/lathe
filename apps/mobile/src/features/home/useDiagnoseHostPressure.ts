@@ -19,10 +19,9 @@ import {
   resolveHostPressureDiagnosisModelSelection,
 } from "@lathe/shared/hostPressureDiagnosis";
 import { Atom } from "effect/reactivity";
-import { msg } from "gt-react-native";
+import { msg, useMessages } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { m } from "../../i18n/messages";
 import { uuidv4 } from "../../lib/uuid";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { useEnvironmentServerConfig } from "../../state/entities";
@@ -42,6 +41,7 @@ const diagnosisInFlightAtom = Atom.family((_environmentId: EnvironmentId) =>
 );
 
 export function useDiagnoseHostPressure(environmentId: EnvironmentId) {
+  const m = useMessages();
   const config = useEnvironmentServerConfig(environmentId);
   const permitted = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const openScratch = useAtomCommand(projectEnvironment.openScratch, { reportFailure: false });

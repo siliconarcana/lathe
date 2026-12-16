@@ -119,6 +119,7 @@ describe("DesktopPreReadyPlatform", () => {
               DesktopConfig.layerTest({
                 XDG_DATA_HOME: "/xdg",
                 APPIMAGE: "/Applications/current.AppImage",
+                LATHE_HOME: " /home/alice/.lathe-desktop ",
               }),
             ),
           ),
@@ -127,6 +128,7 @@ describe("DesktopPreReadyPlatform", () => {
         assert.equal(identity.desktopName, "lathe.desktop");
         assert.include(identity.desktopEntry ?? "", "Exec=/xdg/lathe/open-url %U");
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
+        assert.include(identity.handler ?? "", "LATHE_HOME='/home/alice/.lathe-desktop'");
         assert.include(identity.desktopEntry ?? "", "Name=Lathe (Beta)");
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/lathe;");
         assert.include(identity.desktopEntry ?? "", "Icon=/xdg/icons/lathe.desktop.png");

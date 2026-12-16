@@ -58,7 +58,7 @@ const environmentLayer = (home: string) =>
     ),
     Layer.provideMerge(ServerConfig.layerTest(process.cwd(), home)),
     Layer.provideMerge(NodeServices.layer),
-    Layer.provideMerge(NodeCrypto.layerDigest),
+    Layer.provideMerge(NodeCrypto.layer),
   );
 
 const runtimeLayer = (home: string) =>

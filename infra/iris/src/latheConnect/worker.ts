@@ -13,7 +13,6 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
-import * as Stream from "effect/Stream";
 import * as Unify from "effect/Unify";
 import * as HttpMiddleware from "effect/http/HttpMiddleware";
 
@@ -282,14 +281,23 @@ export const layer = LatheConnect.make(
         clear: ({ endpointKey }) =>
           hookInboxes.getByName(endpointKey).clear().pipe(inboxCall("clear", endpointKey)),
       },
-      managedEndpointProvider: ManagedEndpointProvider.layerCloudflareBindings(
-        cloudflare.tunnels,
-        cloudflare.dns,
-        alchemyRuntimeContext,
+      managedEndpointProvider: ManagedEndpointProvider.layer.pipe(
+        Layer.provideMerge(
+          ManagedEndpointProvider.layerCloudflareClients(
+            cloudflare.tunnels,
+            cloudflare.dns,
+            alchemyRuntimeContext,
+          ),
+        ),
       ),
-      apnsDeliveryQueue: ApnsDeliveryQueue.layerCloudflareQueues(
-        apnsDeliveryQueueSender,
-        alchemyRuntimeContext,
+      apnsDeliveryQueue: ApnsDeliveryQueue.layer.pipe(
+        Layer.provide(
+          Layer.succeed(ApnsDeliveryQueue.ApnsDeliveryQueueSender, {
+            send: Effect.fn("ApnsDeliveryQueue.ApnsDeliveryQueueSender.send")((body) =>
+              inRuntime(apnsDeliveryQueueSender.send(body)),
+            ),
+          }),
+        ),
       ),
       fcmDeliveryQueueSender: { send: (body) => inRuntime(fcmDeliveryQueueSender.send(body)) },
       allow: {
@@ -331,11 +339,7 @@ export const layer = LatheConnect.make(
         deadLetterQueue: fcmDeliveryDeadLetterQueue.queueName as unknown as string,
       },
       (stream) =>
-        stream.pipe(
-          Stream.withSpan("relay.fcm_delivery_queue.process_batch"),
-          Stream.runForEach(FcmDeliveryQueueConsumer.processMessage),
-          Effect.provide(runtime.layerRuntime),
-        ),
+        FcmDeliveryQueueConsumer.processBatch(stream).pipe(Effect.provide(runtime.layerRuntime)),
     );
 
     // Upstream's five-minute sweep, minus its PlanetScale CPU sampling.

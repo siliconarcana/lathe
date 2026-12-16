@@ -39,6 +39,7 @@ import * as DpopProofs from "../../../relay/src/auth/DpopProofs.ts";
 import * as RelayTokens from "../../../relay/src/auth/RelayTokens.ts";
 import * as RelayConfiguration from "../../../relay/src/Config.ts";
 import * as RelayDb from "../../../relay/src/db.ts";
+import * as IdentityProvider from "../../../relay/src/auth/IdentityProvider.ts";
 import * as CloudflareApiPause from "../../../relay/src/environments/CloudflareApiPause.ts";
 import * as EnvironmentConnector from "../../../relay/src/environments/EnvironmentConnector.ts";
 import * as EnvironmentCredentials from "../../../relay/src/environments/EnvironmentCredentials.ts";
@@ -63,7 +64,7 @@ export interface LatheConnectPlatform<EP, RP, EA, RA> {
   readonly settings: Effect.Effect<RelayConfiguration.RelayConfiguration["Service"]>;
   readonly accountEmail: Parameters<typeof AccountEmails.layer>[0];
   readonly hookInbox: HookInbox.HookInbox["Service"];
-  /** `ManagedEndpointProvider.layerCloudflareBindings(...)` in the Worker, which also exposes its clients. */
+  /** `ManagedEndpointProvider.layerCloudflareClients(...)` in the Worker, which also exposes its clients. */
   readonly managedEndpointProvider: Layer.Layer<
     | ManagedEndpointProvider.ManagedEndpointProvider
     | ManagedEndpointProvider.ManagedEndpointTunnelClient
@@ -71,7 +72,6 @@ export interface LatheConnectPlatform<EP, RP, EA, RA> {
     EP,
     RP
   >;
-  /** `ApnsDeliveryQueue.layerCloudflareQueues(...)` in the Worker. */
   readonly apnsDeliveryQueue: Layer.Layer<ApnsDeliveryQueue.ApnsDeliveryQueue, EA, RA>;
   readonly fcmDeliveryQueueSender: FcmDeliveryQueueSender.FcmDeliveryQueueSender["Service"];
   readonly allow: {
@@ -115,74 +115,80 @@ export const layerMobileTelemetryDisabled = HttpApiBuilder.group(
 export const makeLatheConnectRuntime = <EP, RP, EA, RA>(
   platform: LatheConnectPlatform<EP, RP, EA, RA>,
 ) => {
-  const layerRuntime = Layer.empty.pipe(
-    Layer.provideMerge(MobileRegistrations.layer),
-    Layer.provideMerge(AgentActivityPublisher.layer),
-    Layer.provideMerge(EnvironmentConnector.layer),
-    Layer.provideMerge(
-      HostRequests.layer.pipe(
-        Layer.provideMerge(EnvironmentLinker.layer),
-        Layer.provideMerge(
-          Layer.mergeAll(HostRequests.layerStore, HostRequests.layerClerkAccountAddresses),
-        ),
-      ),
-    ),
-    Layer.provideMerge(
-      Layer.mergeAll(
-        EnvironmentPublishSignatures.layer,
-        ManagedEndpointReaper.layer,
-        HeldHooks.layer,
-        AccountDeletion.layer.pipe(Layer.provide(AccountEmails.layer(platform.accountEmail))),
-      ),
-    ),
-    Layer.provideMerge(platform.managedEndpointProvider),
-    Layer.provideMerge(DpopProofs.layer),
-    Layer.provideMerge(ApnsDeliveries.layer),
-    Layer.provideMerge(
-      FcmDeliveries.layer.pipe(
-        Layer.provide(
-          Layer.succeed(
-            FcmDeliveryQueueSender.FcmDeliveryQueueSender,
-            platform.fcmDeliveryQueueSender,
-          ),
-        ),
-        Layer.provideMerge(
-          FcmClient.layer.pipe(
-            Layer.provide(FcmAssertionSigner.layer),
-            Layer.provide(Layer.succeed(WebCrypto.WebCrypto, { subtle: globalThis.crypto.subtle })),
+  const layerRuntime = Layer.empty
+    .pipe(
+      Layer.provideMerge(MobileRegistrations.layer),
+      Layer.provideMerge(AgentActivityPublisher.layer),
+      Layer.provideMerge(EnvironmentConnector.layer),
+      Layer.provideMerge(
+        HostRequests.layer.pipe(
+          Layer.provideMerge(EnvironmentLinker.layer),
+          Layer.provideMerge(
+            Layer.mergeAll(HostRequests.layerStore, HostRequests.layerAccountAddresses),
           ),
         ),
       ),
-    ),
-    Layer.provideMerge(ApnsClient.layer.pipe(Layer.provideMerge(ApnsProviderTokens.layer))),
-    Layer.provideMerge(platform.apnsDeliveryQueue),
-    Layer.provideMerge(
-      Layer.mergeAll(
-        AgentActivityRows.layer,
-        Devices.layer,
-        Layer.succeed(HookInbox.HookInbox, platform.hookInbox),
+      Layer.provideMerge(
+        Layer.mergeAll(
+          EnvironmentPublishSignatures.layer,
+          ManagedEndpointReaper.layer,
+          HeldHooks.layer,
+          AccountDeletion.layer.pipe(Layer.provide(AccountEmails.layer(platform.accountEmail))),
+        ),
       ),
-    ),
-    Layer.provideMerge(EnvironmentCredentials.layer),
-    Layer.provideMerge(
-      Layer.mergeAll(
-        CloudflareApiPause.layer,
-        EnvironmentLinks.layer,
-        ManagedEndpointAllocations.layer,
-        ManagedTunnelLimits.layer,
+      Layer.provideMerge(platform.managedEndpointProvider),
+      Layer.provideMerge(DpopProofs.layer),
+      Layer.provideMerge(ApnsDeliveries.layer),
+      Layer.provideMerge(
+        FcmDeliveries.layer.pipe(
+          Layer.provide(
+            Layer.succeed(
+              FcmDeliveryQueueSender.FcmDeliveryQueueSender,
+              platform.fcmDeliveryQueueSender,
+            ),
+          ),
+          Layer.provideMerge(
+            FcmClient.layer.pipe(
+              Layer.provide(FcmAssertionSigner.layer),
+              Layer.provide(
+                Layer.succeed(WebCrypto.WebCrypto, { subtle: globalThis.crypto.subtle }),
+              ),
+            ),
+          ),
+        ),
       ),
-    ),
-    Layer.provideMerge(Layer.mergeAll(LiveActivities.layer, T3ChatAccounts.layer)),
-    Layer.provideMerge(DeliveryAttempts.layer),
-    Layer.provideMerge(RelayTokens.layer.pipe(Layer.provideMerge(CloudMintSigner.layer))),
-    Layer.provideMerge(
-      RelayDb.RelayTransactions.layer.pipe(
-        Layer.provideMerge(Layer.succeed(RelayDb.RelayDb, platform.db)),
+      Layer.provideMerge(ApnsClient.layer.pipe(Layer.provideMerge(ApnsProviderTokens.layer))),
+      Layer.provideMerge(platform.apnsDeliveryQueue),
+      Layer.provideMerge(
+        Layer.mergeAll(
+          AgentActivityRows.layer,
+          Devices.layer,
+          Layer.succeed(HookInbox.HookInbox, platform.hookInbox),
+        ),
       ),
-    ),
-    Layer.provideMerge(Layer.effect(RelayConfiguration.RelayConfiguration, platform.settings)),
-    Layer.provideMerge(layerWebcrypto),
-  );
+      Layer.provideMerge(EnvironmentCredentials.layer),
+      Layer.provideMerge(
+        Layer.mergeAll(
+          CloudflareApiPause.layer,
+          EnvironmentLinks.layer,
+          ManagedEndpointAllocations.layer,
+          ManagedTunnelLimits.layer,
+        ),
+      ),
+      Layer.provideMerge(Layer.mergeAll(LiveActivities.layer, T3ChatAccounts.layer)),
+      Layer.provideMerge(DeliveryAttempts.layer),
+      Layer.provideMerge(RelayTokens.layer.pipe(Layer.provideMerge(CloudMintSigner.layer))),
+      Layer.provideMerge(
+        RelayDb.RelayTransactions.layer.pipe(
+          Layer.provideMerge(Layer.succeed(RelayDb.RelayDb, platform.db)),
+        ),
+      ),
+      Layer.provideMerge(IdentityProvider.layerClerk),
+    )
+    .pipe(
+      Layer.provideMerge(Layer.effect(RelayConfiguration.RelayConfiguration, platform.settings)),
+      Layer.provideMerge(layerWebcrypto),
+    );
 
   const layerApp = Layer.mergeAll(
     Layer.mergeAll(

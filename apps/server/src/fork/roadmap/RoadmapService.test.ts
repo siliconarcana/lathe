@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, describe, it } from "@effect/vitest";
 import {
   CommandId,
@@ -34,7 +35,7 @@ const testLayer = (homeEnvironmentId: EnvironmentId | null) =>
     Layer.provide(
       Layer.mergeAll(
         RoadmapLinkTestkit.layerNotLinked,
-        IdAllocator.layer,
+        IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layer)),
         ServerSettingsService.layerTest({ roadmap: { homeEnvironmentId } }),
         Layer.succeed(ServerEnvironment.ServerEnvironmentIdentity, {
           getEnvironmentId: Effect.succeed(HOME),

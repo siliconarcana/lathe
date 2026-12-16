@@ -59,7 +59,7 @@ const roadmapLayer = (homeEnvironmentId: EnvironmentId | null) =>
     Layer.provideMerge(
       Layer.mergeAll(
         RoadmapLinkTestkit.layerNotLinked,
-        IdAllocator.layer,
+        IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layer)),
         ServerSettingsService.layerTest({ roadmap: { homeEnvironmentId } }),
         Layer.succeed(ServerEnvironment.ServerEnvironmentIdentity, {
           getEnvironmentId: Effect.succeed(ENVIRONMENT_ID),

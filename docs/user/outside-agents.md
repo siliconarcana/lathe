@@ -8,6 +8,7 @@ Open the command palette (`Cmd/Ctrl+K`) and run **Use Lathe in another app (MCP)
 
 - Cloud assistants (like ChatGPT or Claude) require **Lathe Connect** enabled on the environment.
 - To also reach other machines through the same connection, [link them](./remote-access.md#link-another-environment).
+- On a headless host, run `lathe mcp url` to print the running server's MCP endpoint. Use `lathe mcp url --json` to also see whether the URL uses Lathe Connect.
 - To copy the raw MCP endpoint (`https://<environment-address>/mcp`) of the machine you are on, use **MCP URL** in **Settings → Sharing & access**: it is the Lathe Connect address when the tunnel is on, otherwise a `localhost` or `https://` address. For a saved remote environment, open its menu in **Settings → Environments → Copy MCP URL**. OAuth requires `https://` or `localhost` (plain `http://` LAN/Tailscale addresses cannot complete OAuth).
 
 ### CLI clients and ChatGPT
@@ -48,9 +49,11 @@ On the server machine itself, drive threads directly without OAuth:
 id=$(lathe thread start . "Find why the tests are slow")
 lathe thread send "$id" "Now fix it" --wait
 lathe thread show "$id"
+lathe thread configure "$id" --provider codex --model gpt-5.5
 lathe thread list
 ```
 
 - Pass `--worktree <base-branch>`, `--title` / `--generate-title`, `--provider <id> --model <slug>`, `--option id=value` (e.g. `reasoningEffort=high` for Codex, `effort=high` for Claude), or `-` to read the prompt from stdin.
 - `--wait` prints the reply and exits `1` on failure/stop or `2` when waiting for user input. Add `--json` for structured output including the thread ID.
+- `lathe thread configure` prints a thread's provider and model. With `--provider` and `--model` (and `--option`), it saves them right away, as the `lathe_thread_configure` tool does. A running turn keeps its model, and the next turn uses the new one. A running turn blocks a provider change.
 - `lathe thread list` shows a thread that asked a question as `needs input`. `lathe thread send` answers that question instead of queuing a new turn.

@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, describe, it } from "@effect/vitest";
 import {
   CommandId,
@@ -151,7 +152,7 @@ const testLayer = (harness: Harness, settings: DeepPartial<ServerSettings> = ste
         Layer.provide(
           Layer.mergeAll(
             RoadmapLinkTestkit.layerNotLinked,
-            IdAllocator.layer,
+            IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layer)),
             settingsLayer,
             identity,
           ),

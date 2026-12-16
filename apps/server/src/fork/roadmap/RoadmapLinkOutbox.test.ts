@@ -213,13 +213,10 @@ describe("RoadmapLinkOutbox worker", () => {
     Effect.gen(function* () {
       const attempts: Array<number> = [];
       const failures = 4;
+      const home = yield* RoadmapLinkTestkit.makeInProcessHome();
+      const { link: linked } = yield* makeLinkedOutbox(home);
       const link = RoadmapLink.RoadmapLink.of({
-        isLinked: Effect.succeed(true),
-        status: Effect.succeed({ homeUrl: RoadmapLinkTestkit.HOME_URL, unreachableSince: null }),
-        configure: () => Effect.void,
-        snapshot: Effect.die("unused"),
-        item: () => Effect.die("unused"),
-        threadContext: () => Effect.die("unused"),
+        ...linked,
         dispatch: (command) =>
           Effect.gen(function* () {
             attempts.push(yield* Clock.currentTimeMillis);
@@ -256,13 +253,10 @@ describe("RoadmapLinkOutbox worker", () => {
   it.effect("rejects a refused row without waiting and moves to the next", () =>
     Effect.gen(function* () {
       const sent: Array<string> = [];
+      const home = yield* RoadmapLinkTestkit.makeInProcessHome();
+      const { link: linked } = yield* makeLinkedOutbox(home);
       const link = RoadmapLink.RoadmapLink.of({
-        isLinked: Effect.succeed(true),
-        status: Effect.succeed({ homeUrl: RoadmapLinkTestkit.HOME_URL, unreachableSince: null }),
-        configure: () => Effect.void,
-        snapshot: Effect.die("unused"),
-        item: () => Effect.die("unused"),
-        threadContext: () => Effect.die("unused"),
+        ...linked,
         dispatch: (command) =>
           Effect.gen(function* () {
             sent.push(command.commandId);

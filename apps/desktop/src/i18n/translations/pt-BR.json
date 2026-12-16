@@ -1,6 +1,22 @@
 {
   "2e654f8bab1e436e": "O Lathe não conseguiu iniciar",
   "9ee95cc5a14b91bb": "Este Lathe home não está disponível",
+  "a296e790f9a214aa": ["Mudar para ", ["requestedApp"], "?"],
+  "0ce4afa127b42905": [
+    "Ao mudar, ",
+    ["runningApp"],
+    " será fechado. Os comandos nos terminais locais vão parar, e os agentes em execução podem ser interrompidos."
+  ],
+  "ca6445ddae9080f7": ["Mudar para ", ["requestedApp"]],
+  "a1f25b9eb19f653d": ["Não é possível mudar para ", ["requestedApp"]],
+  "e596d72661bcd5cc": "Verifique se o aplicativo ainda está instalado e se você tem permissão para abri-lo.",
+  "bc6141a0927f0417": [
+    "Depois desta mensagem, ",
+    ["runningApp"],
+    " será fechado. Abra ",
+    ["requestedApp"],
+    " manualmente para continuar."
+  ],
   "7be1a26309f98916": "Digite a URL raiz de um servidor de desenvolvimento do Lathe ativo neste dispositivo, na sua rede local ou na sua tailnet.",
   "be9c862bf6362cf6": "Digite o caminho completo de uma pasta de compilação com index.html.",
   "2fcf62b16083c240": "Não foi possível salvar a preferência da interface",
@@ -8,27 +24,17 @@
   "0d4569fb5cff90e0": "Verificando se há uma versão mais recente…",
   "be924a534cb8ecc5": ["A versão ", ["version"], " está disponível. Ela pode conter uma correção."],
   "72dea87608e4858d": ["Atualizar para ", ["version"]],
-  "56f9a692bfc37e8e": ["Baixando ", ["version"], ". O Lathe reinicia quando o download terminar."],
-  "d0c5758e94ac1b39": [
-    "Baixando ",
-    ["version"],
-    " (",
-    ["percent"],
-    "%). O Lathe reinicia quando o download terminar."
-  ],
-  "bf2b26aeee1552f1": [
-    "A versão ",
-    ["version"],
-    " iniciou corretamente neste computador. Baixe e instale-a para voltar."
-  ],
-  "518893f91e445430": ["Baixar ", ["version"]],
-  "60372d4553a730fd": "Obtenha outra versão na página de versões.",
+  "6c20f0e321c37953": ["Baixando ", ["version"], "."],
+  "c94fd55a1205c79a": ["Baixando ", ["version"], " (", ["percent"], "%)."],
+  "542df728e6d87def": "Confira se há atualizações na página de versões.",
   "c53bda742e62e95f": "Abrir versões",
   "596c645e1665674c": "A política gerenciada da sua organização impediu o Lathe de iniciar. Envie os detalhes abaixo para o administrador de TI.",
+  "f4d9ddcd0a0fa703": "Esta versão do Lathe não é compatível com o histórico de migrações do banco de dados. Use a versão que gravou dados nele pela última vez ou instale uma atualização compatível.",
   "7baa6d3e2734d465": "O Lathe não pôde iniciar",
   "2a1bb6d6e945a5e9": "Copiar detalhes",
   "36376190a4b2e0fa": "Sair",
   "8ac85f6f6b935f15": "O servidor não gerou saída.",
+  "4b99117c06a10209": ["Versão ", ["version"], ". Logs: ", ["logDir"]],
   "fda8ed84e51f7d5c": [
     "Versão ",
     ["version"],
@@ -40,21 +46,30 @@
   "1d2cdba7f33a334f": "O backend do WSL não pôde iniciar",
   "f0f2266ca4d3b66d": "Usando o backend do Windows para que o Lathe possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
   "98c04a4d4e5cf8cf": "Outro servidor do Lathe, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `lathe update`. Se o inicializador mais antigo não conseguir atualizar, execute `lathe service uninstall` e, se quiser, reinstale com `lathe service install` a partir de uma CLI atual. Use `npx @jamesainslie/lathe@latest` se o `lathe` estiver ausente ou desatualizado e passe `--base-dir` com o Lathe home do serviço em cada comando. Depois, reabra o Lathe. Você também pode definir um LATHE_HOME separado e parear com o servidor em execução.",
-  "03d64838f41b9fb9": [
+  "68ea3e8b6f2c6a7b": [
+    "Outro servidor do Lathe, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `lathe update`. Se o inicializador mais antigo não conseguir atualizar, execute `lathe service uninstall` e, se quiser, reinstale com `lathe service install` a partir de uma CLI atual. Use `npx @jamesainslie/lathe@latest` se o `lathe` estiver ausente ou desatualizado e passe `",
+    ["flag"],
+    "` em cada comando. Depois, reabra o Lathe. Você também pode definir um LATHE_HOME separado e parear com o servidor em execução."
+  ],
+  "874539bfe2d2cec1": [
     "O serviço em segundo plano do Lathe está usando este Lathe home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
     ", versão ",
     ["version"],
-    "). Pare-o com `lathe service uninstall`, passando `--base-dir` com este Lathe home, e reabra o Lathe. Você também pode definir um LATHE_HOME separado e parear com o servidor em execução."
+    "). Pare-o com `",
+    ["command"],
+    "` e reabra o Lathe. Você também pode definir um LATHE_HOME separado e parear com o servidor em execução."
   ],
-  "816b6231de9fb2f6": [
+  "cc2fa800e778385e": [
     "O serviço em segundo plano do Lathe está usando este Lathe home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
-    "). Pare-o com `lathe service uninstall`, passando `--base-dir` com este Lathe home, e reabra o Lathe. Você também pode definir um LATHE_HOME separado e parear com o servidor em execução."
+    "). Pare-o com `",
+    ["command"],
+    "` e reabra o Lathe. Você também pode definir um LATHE_HOME separado e parear com o servidor em execução."
   ],
   "d5bf1c4bb51b8762": [
     "Outro servidor do Lathe (por exemplo, `lathe serve` ou um iniciado por SSH) está usando este Lathe home (PID ",
@@ -121,6 +136,7 @@
   "5fc83e63e028cfed": "Pré-visualização do navegador",
   "9a977b37cce7d9ea": "Chave de acesso sem nome",
   "8cfcc2b2943aae3e": "Escolha uma chave de acesso",
+  "1cf3eda3c00343a1": "Se você extraiu um AppImage, altere o atalho para abrir o AppImage original ou instale o pacote .deb no Ubuntu ou Debian. Se usou um gerenciador de pacotes, atualize por ele.",
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "Estável",
   "401d077e95c45668": "Você está atualizado!",
@@ -216,5 +232,8 @@
   "699e785bd8e7ccee": "Copiar endereço de e-mail",
   "7b82ecc522028dbb": "Copiar imagem",
   "a99041bf11de0677": "Configuração do desktop",
-  "4188ef53a7b02ef1": "Imagens"
+  "4188ef53a7b02ef1": "Imagens",
+  "c38ec1ad5100c82e": "Atualização manual necessária",
+  "50423d47fe8e463f": "Esta cópia não pode instalar atualizações. Execute o AppImage diretamente ou instale o pacote .deb no Ubuntu ou Debian.",
+  "9836bb67559ddebc": "Abrir página de downloads"
 }

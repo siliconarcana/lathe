@@ -10,7 +10,7 @@ import * as HttpServer from "effect/http/HttpServer";
 import * as ApnsDeliveryQueue from "../../../relay/src/agentActivity/ApnsDeliveryQueue.ts";
 import * as RelayDb from "../../../relay/src/db.ts";
 import * as ManagedEndpointProvider from "../../../relay/src/environments/ManagedEndpointProvider.ts";
-import { makePgliteRelayDb } from "../../../relay/src/persistence/pgliteTestDb.ts";
+import { makePgliteRelayDb } from "../../../relay/testkit/PGliteRelayDb.ts";
 import { makeLatheConnectRuntime } from "./runtime.ts";
 
 const unreachable = (what: string) => () => Effect.die(`${what} is not reachable in this test`);

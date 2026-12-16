@@ -576,6 +576,7 @@ function probe() {
       },
       (response) => {
         response.resume();
+        response.once("close", () => resolve("not-ready"));
         response.once("end", () => {
           resolve(response.statusCode >= 200 && response.statusCode < 300 ? "ready" : "not-ready");
         });
@@ -884,6 +885,8 @@ fi`;
 
 // The desktop app on the host also takes .launch.lock while it takes the home back from a managed server (DesktopHomeOwner.ts).
 const REMOTE_LAUNCH_SCRIPT = `set -eu
+# Parse the launch as a unit so sh -s can exit before SSH sends EOF.
+{
 @@LATHE_NODE_ENV_SCRIPT@@
 READY_TIMEOUT_MS=@@LATHE_READY_TIMEOUT_MS@@
 RESTART_WAIT_SECONDS=@@LATHE_SERVER_RESTART_WAIT_SECONDS@@
@@ -1086,6 +1089,7 @@ keeps_running_server() {
 # has published and now refuses every connection has closed its listener to
 # shut down; a starting server has not published yet. Exit 2 means refused.
 managed_server_stopping() {
+  READY_STATUS=1
   [ "$DEFAULT_RUNTIME_PID" = "$REMOTE_PID" ] || return 1
   READY_STATUS=0
   wait_ready "@@LATHE_REUSE_READY_TIMEOUT_MS@@" || READY_STATUS=$?
@@ -1332,8 +1336,10 @@ elif [ -n "$REMOTE_PORT" ] && managed_server_running "$REMOTE_PID"; then
     REMOTE_PORT=""
     REMOTE_MANAGED=""
   else
-    READY_STATUS=0
-    wait_server_ready "$REMOTE_PID" "$READY_TIMEOUT_MS" || READY_STATUS=$?
+    if [ "$READY_STATUS" -ne 0 ]; then
+      READY_STATUS=0
+      wait_server_ready "$REMOTE_PID" "$READY_TIMEOUT_MS" || READY_STATUS=$?
+    fi
     if [ "$READY_STATUS" -eq 0 ]; then
       LAUNCH_ACTION="reused"
       # A server another desktop launched is borrowed: never replaced or stopped from here.
@@ -1494,6 +1500,8 @@ if [ "$REMOTE_HOST" = "::1" ]; then
   REMOTE_HOST_FIELD='"remoteHost":"::1",'
 fi
 printf '{"remotePort":%s,%s"serverKind":"%s","action":"%s"}\\n' "$REMOTE_PORT" "$REMOTE_HOST_FIELD" "\${REMOTE_MANAGED:-managed}" "$LAUNCH_ACTION"
+exit 0
+}
 `;
 
 const REMOTE_PAIRING_SCRIPT = `set -eu

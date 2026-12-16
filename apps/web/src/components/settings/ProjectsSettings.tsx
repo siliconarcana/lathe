@@ -18,6 +18,7 @@ import {
   projectScopeMenuGroups,
   selectEnvironmentAxis,
 } from "./settingsScopeAxis";
+import { textDirection } from "~/textDirection";
 
 /**
  * Sync imports into one environment's database, so it needs exactly one
@@ -155,7 +156,7 @@ function ImportProjectsSection() {
     <SettingsSection title={title} hideTitle>
       <SettingsRow
         title={title}
-        description={environment.label}
+        description={<span dir={textDirection(environment.label)}>{environment.label}</span>}
         control={
           <Button
             size="sm"
