@@ -149,6 +149,19 @@ describe("VcsProcess.run", () => {
       }),
   );
 
+  it("stops Git discovery at the Lathe home and keeps the user's own ceilings", () => {
+    expect(VcsProcess.ceilingDirectoriesEnv({}, "/home/me/.lathe", "linux")).toEqual({
+      GIT_CEILING_DIRECTORIES: "/home/me/.lathe",
+    });
+    expect(
+      VcsProcess.ceilingDirectoriesEnv(
+        { GIT_CEILING_DIRECTORIES: "D:\\work" },
+        "C:\\lathe",
+        "win32",
+      ),
+    ).toEqual({ GIT_CEILING_DIRECTORIES: "C:\\lathe;D:\\work" });
+  });
+
   // Without LANG, macOS Git follows the system language, as in an app launched from Finder.
   it.effect("reads Git failures in English when Git would follow the system language", () =>
     Effect.gen(function* () {

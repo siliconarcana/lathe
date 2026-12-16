@@ -7,6 +7,7 @@ import {
 } from "@lathe/client-runtime/state/runtime";
 import { voiceMessageDuration } from "@lathe/shared/speech";
 import { formatMessageTimestamp } from "@lathe/shared/messageTimestamp";
+import { commandNotificationLabel } from "@lathe/shared/toolActivity";
 import { notificationChildThreadId } from "@lathe/client-runtime/state/thread-execution";
 import {
   type SubagentThreadTarget,
@@ -1495,6 +1496,10 @@ const WorkRow = memo(function WorkRow(props: {
     : null;
   const label =
     readTitle || (row.groupStandIn?.label ?? workEntryRowLabel(row.workEntry, expanded, m));
+  const commandNotice =
+    !expanded && item.type === "notification" && item.summary === label
+      ? commandNotificationLabel(item)
+      : undefined;
   const usageLimit =
     item.type === "error" && item.failure.class === "usage_limit" && item.status !== "completed";
   const destructive =
@@ -1563,7 +1568,21 @@ const WorkRow = memo(function WorkRow(props: {
               color={tone ?? (failed ? `${theme.danger}66` : theme.iconSubtle)}
             />
           </View>
-          {answerPreview ? (
+          {commandNotice ? (
+            <View layout={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
+              <Text
+                fontSize={14}
+                color={tone ?? theme.muted}
+                numberOfLines={1}
+                layout={FLEX_SHRINK}
+              >
+                {commandNotice.label}
+              </Text>
+              <Text fontSize={14} color={tone ?? theme.muted} numberOfLines={1}>
+                {commandNotice.suffix}
+              </Text>
+            </View>
+          ) : answerPreview ? (
             <View layout={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Text fontSize={14} color={theme.muted} numberOfLines={1} layout={FLEX_SHRINK}>
                 {label}

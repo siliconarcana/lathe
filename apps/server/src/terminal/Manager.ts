@@ -51,7 +51,7 @@ import { stripAppImageRuntimeEnv } from "@lathe/shared/appImageRuntimeEnv";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { SpawnExecutableResolution, mergePathEntries } from "@lathe/shared/shell";
 
-import { acpRegistryManagedBinaryDirectories } from "@lathe/provider-acp-registry/server";
+import { acpRegistryManagedBinaryDirectories } from "@lathe/provider-acp-registry/server/AcpRegistrySupport";
 import { getTerminalLabel } from "@lathe/shared/terminalLabels";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";

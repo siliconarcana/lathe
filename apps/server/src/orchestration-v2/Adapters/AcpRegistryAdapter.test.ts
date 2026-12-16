@@ -10,7 +10,8 @@ import {
 } from "@lathe/contracts";
 import * as AcpRegistryRuntimeCoordinator from "@lathe/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import * as AcpRegistrySupport from "@lathe/provider-acp-registry/server/AcpRegistrySupport";
-import { AcpRegistryAdapterDriver, AcpRegistryDriver } from "@lathe/provider-acp-registry/server";
+import { AcpRegistryAdapterDriver } from "@lathe/provider-acp-registry/server";
+import { AcpRegistryDriver } from "@lathe/provider-acp-registry/server/driver";
 import {
   ACP_REGISTRY_PROVIDER,
   makeAcpRegistryAdapter,

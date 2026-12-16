@@ -18,7 +18,7 @@ import {
 } from "@lathe/contracts";
 import { AsyncResult, Atom } from "effect/reactivity";
 
-import { connectionAtomRuntime, serverConfigOptions } from "../connection/runtime.ts";
+import { connectionAtomRuntime } from "../connection/runtime.ts";
 import { appAtomRegistry } from "./registry.ts";
 
 export const environmentSession = createEnvironmentSessionAtoms(connectionAtomRuntime);
@@ -29,7 +29,6 @@ export const environmentSession = createEnvironmentSessionAtoms(connectionAtomRu
  */
 export const serverEnvironment = createServerEnvironmentAtoms(connectionAtomRuntime, {
   initialConfigValueAtom: environmentSession.initialConfigValueAtom,
-  ...serverConfigOptions,
   omitRefreshedProviders: true,
 });
 

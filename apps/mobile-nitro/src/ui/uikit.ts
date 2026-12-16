@@ -13,6 +13,11 @@ export function dismissKeyboard(): void {
   native.dismiss();
 }
 
+export function androidBottomChromeLine(): number {
+  native ??= new LatheUIKit();
+  return native.androidBottomChromeLine();
+}
+
 export function isListScrolling(): boolean {
   native ??= new LatheUIKit();
   return native.isListScrolling();

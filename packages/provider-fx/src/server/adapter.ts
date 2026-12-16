@@ -1,6 +1,5 @@
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { resolveSelfInvocation, type SelfInvocation } from "@lathe/shared/nodeRuntime";
-import { type OrchestrationV2ProviderCapabilities } from "@lathe/contracts";
 import type { FxSettings } from "../settings.ts";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -39,7 +38,6 @@ import {
   type ProviderAdapterDriverCreateInput,
 } from "@lathe/provider-core/server/adapterDriver";
 import {
-  AcpProviderCapabilities,
   makeAcpAdapter,
   type AcpAdapterFlavor,
   type AcpAdapterRuntimeInput,
@@ -47,37 +45,8 @@ import {
 } from "@lathe/provider-acp/server/adapter";
 import type { AcpToolCallState } from "@lathe/provider-acp/server/runtimeModel";
 
-export { FX_DRIVER_KIND } from "./acpSupport.ts";
-
-const FxProviderCapabilities = {
-  ...AcpProviderCapabilities,
-  sessions: {
-    ...AcpProviderCapabilities.sessions,
-    supportsModelSwitchInSession: true,
-  },
-  threads: {
-    ...AcpProviderCapabilities.threads,
-    canReadThreadSnapshot: true,
-  },
-  tools: {
-    ...AcpProviderCapabilities.tools,
-    supportsMcpTools: true,
-  },
-  turns: {
-    ...AcpProviderCapabilities.turns,
-    // fx steers with text only; a steer with attachments restarts the turn.
-    activeSteeringAcceptsAttachments: false,
-  },
-  checkpointing: {
-    ...AcpProviderCapabilities.checkpointing,
-    providerCanReadConversationSnapshot: true,
-  },
-  subagents: {
-    ...AcpProviderCapabilities.subagents,
-    supportsSubagents: true,
-    emitsSubagentLifecycle: true,
-  },
-} satisfies OrchestrationV2ProviderCapabilities;
+import { FxProviderCapabilities } from "./constants.ts";
+export { FX_DRIVER_KIND } from "./constants.ts";
 
 const decodeFxSteeringCapability = Schema.decodeUnknownOption(
   Schema.Struct({ fx: Schema.Struct({ steering: Schema.Literal(true) }) }),

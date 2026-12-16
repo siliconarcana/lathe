@@ -254,7 +254,7 @@ import * as ResourceMonitorBinary from "./resourceTelemetry/ResourceMonitorBinar
 import * as ProcessGroupMetrics from "./resourceTelemetry/ProcessGroupMetrics.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
 import * as AntigravityUsage from "./provider/Drivers/AntigravityUsage.ts";
-import { MuseUsageHome } from "@lathe/provider-muse/server";
+import * as MuseUsageHome from "@lathe/provider-muse/server/MuseUsageHome";
 import * as CursorAccountReader from "@lathe/provider-cursor/server/CursorAccountReader";
 import * as CursorUsageAccounts from "@lathe/provider-cursor/server/CursorUsageAccounts";
 import * as UsageService from "./usage/UsageService.ts";

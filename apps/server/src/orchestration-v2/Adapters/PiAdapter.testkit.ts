@@ -22,7 +22,8 @@ import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import { ProviderAdapterDriverCreateError } from "@lathe/provider-core/server/adapterDriver";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 import type { OrchestratorV2ProviderReplayHarness } from "../../../testkit/ProviderReplayHarness.ts";
-import { PI_PROVIDER, PiAdapterDriver, PiDriver } from "@lathe/provider-pi/server";
+import { PI_PROVIDER, PiAdapterDriver } from "@lathe/provider-pi/server";
+import { PiDriver } from "@lathe/provider-pi/server/driver";
 
 export const PI_RPC_REPLAY_PROTOCOL = "pi.rpc-jsonl";
 export const PI_REPLAY_ANY = "<any>";

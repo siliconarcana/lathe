@@ -1,3 +1,4 @@
+import { threadErrorText } from "@lathe/client-runtime/state/threads";
 import { useAtomValue } from "@effect/atom-react";
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import { formatAttachmentSize } from "@lathe/client-runtime/state/attachments";
@@ -144,7 +145,9 @@ function PendingRecording(
     (localUrl === null && pending && "commandId" in pending);
   const failure = deleted
     ? m(msg("This thread was deleted."))
-    : (pending?.failure ?? error ?? (unavailable ? m(msg("File unavailable")) : null));
+    : (pending?.failure ??
+      (error === null ? null : threadErrorText(error, m)) ??
+      (unavailable ? m(msg("File unavailable")) : null));
   return (
     <View layout={{ flex: 1 }} style={{ background: theme.screen }}>
       <NavigationBar title={{ text: m(msg("Audio")) }} />
