@@ -1595,8 +1595,9 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     id: "id-eval-and-native-fixtures",
     class: "identifier",
     reason:
-      "Locals and prompt text in the MCP tool-use evals, and the Hyprland window event in the snap-shot helper's tests.",
+      "Eval fixtures, including the prompt suggestion session originator, and the Hyprland window event in the snap-shot helper's tests.",
     test: (o) =>
+      (o.path === "evals/prompt-suggestions/run.ts" && o.token === "t3_eval") ||
       (o.path === "evals/mcp-tool-use/run.ts" &&
         /^(?:\.\.\.)?(?:base\.)?t3(?:\.map|\.filter)?,?$/.test(o.token)) ||
       (o.path === "evals/mcp-tool-use/secret-grading.ts" && /^`?T3SECRET`?$/.test(o.token)) ||

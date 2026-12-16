@@ -29,6 +29,7 @@ describe("findRenameOccurrences", () => {
 
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
+    ["evals/prompt-suggestions/run.ts", 'originator: "t3_eval",', "identifier"],
     ["apps/desktop/scripts/dev-electron.mjs", '"--t3code-dev-supervised"', "identifier"],
     [
       "apps/server/benchmarks/TransferBudgetV2Fixture.integration.ts",
