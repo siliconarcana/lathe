@@ -7,6 +7,7 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Drizzle from "@alchemy.run/drizzle/Postgres";
 import * as zeroTrust from "@distilled.cloud/cloudflare/zero-trust";
 import * as Alchemy from "alchemy";
+import * as Arr from "effect/Array";
 import * as Cause from "effect/Cause";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
@@ -36,7 +37,7 @@ import * as EnvironmentCredentials from "../../../relay/src/environments/Environ
 import * as EnvironmentLinks from "../../../relay/src/environments/EnvironmentLinks.ts";
 import * as HostRequests from "../../../relay/src/environments/HostRequests.ts";
 import * as ManagedEndpointProvider from "../../../relay/src/environments/ManagedEndpointProvider.ts";
-import * as ManagedEndpointReaper from "../../../relay/src/environments/ManagedEndpointReaper.ts";
+import * as ManagedEndpointReleaseQueue from "../../../relay/src/environments/ManagedEndpointReleaseQueue.ts";
 import type * as ManagedTunnelBinding from "../../../relay/src/environments/ManagedTunnelBinding.ts";
 import * as HookForwarder from "../../../relay/src/hooks/HookForwarder.ts";
 import * as HookInbox from "../../../relay/src/hooks/HookInbox.ts";
@@ -47,7 +48,10 @@ import {
   RelayApnsDeliveryQueue,
   RelayFcmDeliveryDeadLetterQueue,
   RelayFcmDeliveryQueue,
+  RelayTunnelReleaseQueue,
+  RelayTunnelReleaseDeadLetterQueue,
 } from "../../../relay/src/queues.ts";
+import * as RelayRuntime from "../../../relay/src/runtime.ts";
 import { LatheConnectDeploymentConfig, LatheConnectZone } from "./config.ts";
 import { LatheConnectHyperdrive } from "./database.ts";
 import { makeLatheConnectRuntime } from "./runtime.ts";
@@ -122,6 +126,8 @@ export const layer = LatheConnect.make(
     const zone = yield* LatheConnectZone;
     const apnsDeliveryQueue = yield* RelayApnsDeliveryQueue;
     const apnsDeliveryDeadLetterQueue = yield* RelayApnsDeliveryDeadLetterQueue;
+    const tunnelReleaseQueue = yield* RelayTunnelReleaseQueue;
+    const tunnelReleaseDeadLetterQueue = yield* RelayTunnelReleaseDeadLetterQueue;
     const fcmDeliveryQueue = yield* RelayFcmDeliveryQueue;
     const fcmDeliveryDeadLetterQueue = yield* RelayFcmDeliveryDeadLetterQueue;
     const cloudMintKeyPair = yield* CloudMintKeyPair;
@@ -155,6 +161,7 @@ export const layer = LatheConnect.make(
 
     const apnsDeliveryJobSigningSecret = yield* randomApnsDeliveryJobSigningSecret;
     const apnsDeliveryQueueSender = yield* Cloudflare.Queues.WriteQueue(apnsDeliveryQueue);
+    const tunnelReleaseQueueSender = yield* Cloudflare.Queues.WriteQueue(tunnelReleaseQueue);
     const fcmDeliveryQueueSender = yield* Cloudflare.Queues.WriteQueue(fcmDeliveryQueue);
     const cloudMintPrivateKey = yield* cloudMintKeyPair.privateKey;
     const cloudMintPublicKey = yield* cloudMintKeyPair.publicKey;
@@ -299,6 +306,15 @@ export const layer = LatheConnect.make(
           }),
         ),
       ),
+      tunnelReleaseQueueSender: {
+        sendBatch: (jobs) =>
+          Effect.forEach(
+            Arr.chunksOf(jobs, 100),
+            (chunk) =>
+              inRuntime(tunnelReleaseQueueSender.sendBatch(chunk.map((body) => ({ body })))),
+            { discard: true },
+          ),
+      },
       fcmDeliveryQueueSender: { send: (body) => inRuntime(fcmDeliveryQueueSender.send(body)) },
       allow: {
         hook: allowWith(hookRateLimit, "relay.hook.rate_limiter_failed_open"),
@@ -340,6 +356,28 @@ export const layer = LatheConnect.make(
       },
       (stream) =>
         FcmDeliveryQueueConsumer.processBatch(stream).pipe(Effect.provide(runtime.layerRuntime)),
+    );
+
+    yield* Cloudflare.Queues.consumeQueueMessages<unknown>(
+      tunnelReleaseQueue,
+      {
+        batchSize: 20,
+        maxConcurrency: 3,
+        maxRetries: 5,
+        maxWaitTime: "5 seconds",
+        retryDelay: "60 seconds",
+        deadLetterQueue: tunnelReleaseDeadLetterQueue,
+      },
+      (stream) =>
+        ManagedEndpointReleaseQueue.processBatch(stream).pipe(Effect.provide(runtime.layerRuntime)),
+    );
+
+    yield* Cloudflare.Workers.cron("* * * * *", () =>
+      RelayRuntime.runRelayCronTunnelReaper.pipe(
+        Effect.withSpan("relay.cron.tunnel_reaper"),
+        Observability.withSchemaErrorSpanAttributes,
+        Effect.provide(runtime.layerRuntime),
+      ),
     );
 
     // Upstream's five-minute sweep, minus its PlanetScale CPU sampling.
@@ -386,19 +424,6 @@ export const layer = LatheConnect.make(
               Cause.hasInterrupts(cause)
                 ? Effect.interrupt
                 : Effect.logError("Failed to process account deletions", { cause }),
-            ),
-          ),
-          ManagedEndpointReaper.ManagedEndpointReaper.pipe(
-            Effect.flatMap((reaper) => reaper.sweep.pipe(Effect.timeout("2 minutes"))),
-            Effect.tap((result) =>
-              result.scanned > 0
-                ? Effect.logInfo("Finished managed tunnel cleanup", result)
-                : Effect.void,
-            ),
-            Effect.catchCause((cause) =>
-              Cause.hasInterrupts(cause)
-                ? Effect.interrupt
-                : Effect.logWarning("Failed to clean up inactive managed tunnels", { cause }),
             ),
           ),
           AgentActivityPublisher.AgentActivityPublisher.pipe(

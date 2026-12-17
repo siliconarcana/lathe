@@ -93,6 +93,9 @@ const makeApp = Effect.gen(function* () {
       ),
     ),
     fcmDeliveryQueueSender: { send: unreachable("FcmDeliveryQueueSender.send") },
+    tunnelReleaseQueueSender: {
+      sendBatch: unreachable("ManagedEndpointReleaseQueueSender.sendBatch"),
+    },
     allow: {
       hook: () => Effect.succeed(true),
       hookEndpoint: () => Effect.succeed(true),

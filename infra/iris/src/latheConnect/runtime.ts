@@ -50,6 +50,7 @@ import * as HostRequests from "../../../relay/src/environments/HostRequests.ts";
 import * as ManagedEndpointAllocations from "../../../relay/src/environments/ManagedEndpointAllocations.ts";
 import type * as ManagedEndpointProvider from "../../../relay/src/environments/ManagedEndpointProvider.ts";
 import * as ManagedEndpointReaper from "../../../relay/src/environments/ManagedEndpointReaper.ts";
+import * as ManagedEndpointReleaseQueue from "../../../relay/src/environments/ManagedEndpointReleaseQueue.ts";
 import * as ManagedTunnelLimits from "../../../relay/src/environments/ManagedTunnelLimits.ts";
 import * as HeldHooks from "../../../relay/src/hooks/HeldHooks.ts";
 import * as HookForwarder from "../../../relay/src/hooks/HookForwarder.ts";
@@ -73,6 +74,7 @@ export interface LatheConnectPlatform<EP, RP, EA, RA> {
     RP
   >;
   readonly apnsDeliveryQueue: Layer.Layer<ApnsDeliveryQueue.ApnsDeliveryQueue, EA, RA>;
+  readonly tunnelReleaseQueueSender: ManagedEndpointReleaseQueue.ManagedEndpointReleaseQueueSender["Service"];
   readonly fcmDeliveryQueueSender: FcmDeliveryQueueSender.FcmDeliveryQueueSender["Service"];
   readonly allow: {
     readonly hook: (key: string) => Effect.Effect<boolean>;
@@ -131,7 +133,14 @@ export const makeLatheConnectRuntime = <EP, RP, EA, RA>(
       Layer.provideMerge(
         Layer.mergeAll(
           EnvironmentPublishSignatures.layer,
-          ManagedEndpointReaper.layer,
+          ManagedEndpointReaper.layer.pipe(
+            Layer.provide(
+              Layer.succeed(
+                ManagedEndpointReleaseQueue.ManagedEndpointReleaseQueueSender,
+                platform.tunnelReleaseQueueSender,
+              ),
+            ),
+          ),
           HeldHooks.layer,
           AccountDeletion.layer.pipe(Layer.provide(AccountEmails.layer(platform.accountEmail))),
         ),

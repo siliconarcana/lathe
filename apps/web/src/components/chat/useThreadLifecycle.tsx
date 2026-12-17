@@ -32,9 +32,7 @@ import {
   dependencyWaitLabel,
   effectiveBlocked,
   effectiveSnoozed,
-  isIndefiniteSnooze,
   resolveSnoozePresets,
-  snoozeWakeLabel,
   threadUnblockedAt,
 } from "@lathe/client-runtime/state/thread-settled";
 import {
@@ -58,7 +56,7 @@ import {
 } from "@lathe/client-runtime/state/runtime";
 import { useUiStateStore } from "../../uiStateStore";
 import { type ChatMessage, DEFAULT_INTERACTION_MODE } from "../../types";
-import { AlarmClockIcon, CheckCircle2Icon } from "lucide-react";
+import { AlarmClockIcon } from "lucide-react";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { titleRegenerationToast } from "../threadTitleRegenerationToast";
@@ -75,8 +73,11 @@ import { vcsEnvironment } from "../../state/vcs";
 import { useChildThreadInputs, readThreadShell, waitForThreadShell } from "../../state/entities";
 import { serverEnvironment } from "../../state/server";
 import { environmentShell } from "../../state/shell";
-import { ThreadStatusLine } from "./ThreadStatusLine";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import {
+  SettledThreadStatusLine,
+  SnoozedThreadStatusLine,
+  ThreadStatusLine,
+} from "./ThreadStatusLine";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { readEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -143,7 +144,6 @@ interface ThreadLifecycleInput {
     readonly currentBranch: string;
   } | null;
   readonly gitStatusQuery: { readonly refresh: () => void };
-  readonly nowMinute: string;
   readonly composerRef: ComposerHandleRef;
   readonly composerDraftTarget: ComposerThreadTarget;
   readonly sendInFlightRef: { current: boolean };
@@ -194,7 +194,6 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     activePendingUserInput,
     localCheckoutBranchMismatch,
     gitStatusQuery,
-    nowMinute,
     composerRef,
     composerDraftTarget,
     sendInFlightRef,
@@ -735,27 +734,12 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
         messages,
       )
     : null;
-  // The relative times read the clock; nowMinute re-renders them on the minute.
   const snoozedUntil = activeThreadShell?.snoozedUntil ?? null;
   const settledAt = activeThreadShell?.settledAt ?? null;
-  // Same rounding as the sidebar's snoozed shelf, so both read the same hour.
-  const snoozeNow = `${nowMinute}:00.000Z`;
-  const snoozeWake =
-    snoozedUntil &&
-    !isIndefiniteSnooze(snoozedUntil) &&
-    Date.parse(snoozedUntil) > Date.parse(snoozeNow)
-      ? snoozeWakeLabel(snoozedUntil, { now: snoozeNow }, messages)
-      : null;
   const snoozedLine = limitRecoveryHoldsSnooze ? null : (
-    <ThreadStatusLine
-      icon={<AlarmClockIcon />}
-      label={
-        snoozeWake
-          ? gt`Snoozed, ${{ remaining: snoozeWake }} left`
-          : gt({ context: "thread status" })`Snoozed`
-      }
-      clockMinute={nowMinute}
-      actionLabel={isUnsnoozing ? gt`Waking...` : gt`Wake now`}
+    <SnoozedThreadStatusLine
+      snoozedUntil={snoozedUntil}
+      isUnsnoozing={isUnsnoozing}
       actionDisabled={!canTriageThread || isUnsnoozing}
       onAction={() => void handleUnsnoozeActiveThreadStable()}
     />
@@ -808,15 +792,9 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       </Tooltip>
     )
   ) : activeThreadSettled ? (
-    <ThreadStatusLine
-      icon={<CheckCircle2Icon />}
-      label={
-        settledAt
-          ? gt`Settled ${{ time: formatRelativeTimeLabel(settledAt, undefined, messages) }}`
-          : gt({ context: "thread status" })`Settled`
-      }
-      clockMinute={nowMinute}
-      actionLabel={isUnsettling ? gt`Un-settling...` : gt`Un-settle`}
+    <SettledThreadStatusLine
+      settledAt={settledAt}
+      isUnsettling={isUnsettling}
       actionDisabled={!canTriageThread || isUnsettling}
       onAction={() => void handleUnsettleActiveThreadStable()}
     />

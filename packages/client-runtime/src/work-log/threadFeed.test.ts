@@ -152,6 +152,19 @@ it("keeps historical plan detail accessible from its paged turn item", () => {
   expect(messageFoldRunId(entries, item.id, presented)).toBe(runId);
 });
 
+it("finds text an agent sent with send_to_user by its item id", () => {
+  const item: OrchestrationV2TurnItem = {
+    ...base("sent-draft", "2026-08-29T00:00:00.000Z", 1),
+    type: "dynamic_tool",
+    toolName: "mcp__lathe__send_to_user",
+    input: {},
+    output: { sentMessage: "Draft plan" },
+  };
+  const feed = buildThreadFeed([projected(item, 0)]);
+  expect(feed).toMatchObject([{ type: "sent-message", itemId: item.id, text: "Draft plan" }]);
+  expect(feed.some((entry) => threadFeedEntryMatchesSource(entry, item.id))).toBe(true);
+});
+
 it("shows a compact command as one mobile divider before, during, and after compaction", () => {
   const startedAt = "2026-06-20T00:00:01.000Z";
   const prompt = projected({ ...userMessage(), text: "/compact", idleCompaction: "onReturn" }, 0);
@@ -415,7 +428,7 @@ it("folds settled subagent wakes into the response that launched them", () => {
     deriveThreadFeedPresentation(feed, latestRun("completed"), new Set()).find(
       (entry) => entry.id === "run-fold:run-1",
     ),
-  ).toMatchObject({ label: "Worked for 20s" });
+  ).toMatchObject({ label: "Worked for 4s" });
   // Expanded, the fold shows every row it hid.
   const expanded = rowIds("completed", new Set([runId]));
   for (const shown of ["launched", "ack-a", "wake-a", "wake-b", "final"]) {
@@ -3110,6 +3123,112 @@ it("caps live thought previews while preserving reasoning detail", () => {
   expect(activity.detail).toBe(text);
   expect(JSON.parse(activity.getFullDetail()!).item).toMatchObject({ text });
   expect(activity.getCopyText()).toContain(text);
+});
+
+it("keeps live streaming subscriptions when a reasoning or assistant preview starts formatting-only", () => {
+  const at = "2026-06-20T00:00:02.000Z";
+  const latestRun: ThreadFeedLatestRun = {
+    runId,
+    status: "running",
+    startedAt: at,
+    completedAt: null,
+  };
+  const olderReasoning: OrchestrationV2TurnItem = {
+    ...base("older-reasoning", at, 1),
+    type: "reasoning",
+    text: "Checking the feed",
+    streaming: false,
+  };
+  const formattingOnlyReasoning: OrchestrationV2TurnItem = {
+    ...base("formatting-only-reasoning", at, 2),
+    type: "reasoning",
+    status: "running",
+    completedAt: null,
+    text: "```",
+    streaming: true,
+  };
+  const emptyReasoning: OrchestrationV2TurnItem = {
+    ...base("empty-reasoning", at, 2),
+    type: "reasoning",
+    status: "running",
+    completedAt: null,
+    text: "",
+    streaming: true,
+  };
+  const formattingOnlyReply: OrchestrationV2TurnItem = {
+    ...assistantMessage(at),
+    id: TurnItemId.make("formatting-only-reply"),
+    ordinal: 3,
+    status: "running",
+    completedAt: null,
+    text: "```",
+    streaming: true,
+  };
+  const present = (
+    items: ReadonlyArray<OrchestrationV2TurnItem>,
+    toolCallVisibility: "showAll" | "zen",
+  ) =>
+    deriveThreadFeedPresentation(
+      buildThreadFeed(items.map((item, position) => projected(item, position))),
+      latestRun,
+      new Set(),
+      new Set(),
+      at,
+      false,
+      undefined,
+      { toolCallVisibility, revealedMessageId: null },
+    );
+
+  const zenAlone = present([userMessage(), formattingOnlyReasoning], "zen").find(
+    (row) => row.type === "thinking",
+  );
+  expect(zenAlone).toMatchObject({
+    type: "thinking",
+    streamingSource: { type: "reasoning", itemId: formattingOnlyReasoning.id },
+  });
+  expect(zenAlone?.type === "thinking" ? zenAlone.label : "missing").toBeUndefined();
+
+  const zenAfterVisible = present(
+    [userMessage(), olderReasoning, formattingOnlyReasoning],
+    "zen",
+  ).find((row) => row.type === "thinking");
+  expect(zenAfterVisible).toMatchObject({
+    type: "thinking",
+    label: "Checking the feed",
+    streamingSource: { type: "reasoning", itemId: formattingOnlyReasoning.id },
+  });
+
+  const zenReplyAfterVisible = present(
+    [userMessage(), olderReasoning, formattingOnlyReply],
+    "zen",
+  ).find((row) => row.type === "thinking");
+  expect(zenReplyAfterVisible).toMatchObject({
+    type: "thinking",
+    label: "Checking the feed",
+    streamingSource: { type: "assistant_message", itemId: formattingOnlyReply.id },
+  });
+
+  const groupAlone = present([userMessage(), formattingOnlyReasoning], "showAll").find(
+    (row) => row.type === "work-toggle",
+  );
+  expect(groupAlone).toMatchObject({
+    type: "work-toggle",
+    summary: "Thinking",
+    streamingThoughtItemId: formattingOnlyReasoning.id,
+  });
+  expect(groupAlone?.type === "work-toggle" ? groupAlone.thought : "missing").toBeUndefined();
+
+  // Lathe keeps the previous thought in its own row while the new one streams.
+  for (const streaming of [formattingOnlyReasoning, emptyReasoning]) {
+    const groups = present([userMessage(), olderReasoning, streaming], "showAll").filter(
+      (row) => row.type === "work-toggle",
+    );
+    expect(groups).toMatchObject([
+      { summary: "Checking the feed" },
+      { summary: "Thinking", streamingThoughtItemId: streaming.id },
+    ]);
+    expect(groups[1]?.thought).toBeUndefined();
+  }
 });
 
 it("marks compacted reasoning as expandable detail-fetch and preserves checkpoint changed-file counts", () => {

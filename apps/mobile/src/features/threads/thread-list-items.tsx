@@ -37,6 +37,7 @@ import {
 } from "@lathe/contracts";
 import { toServerClock } from "@lathe/client-runtime/clock";
 import type { SnoozePresetSetting } from "@lathe/contracts/settings";
+import { canMarkThreadUnread } from "@lathe/client-runtime/state/thread-selection";
 import {
   canAddDependency,
   canSnooze,
@@ -1850,9 +1851,10 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       ...(grouped ? [{ id: "group:remove", title: gt`Remove from group`, image: "minus" }] : []),
     ];
   }, [gt, props.canGroupThreads, props.threadGroups, thread.group]);
+  const canMarkUnread = canMarkThreadUnread(thread);
   const secondaryMetaItems = useMemo<MenuAction[]>(
     () => [
-      ...(thread.latestRun?.completedAt != null && threadCanArchive(thread.runtime)
+      ...(canMarkUnread
         ? [{ id: "mark-unread", title: gt`Mark unread`, image: "envelope.badge" }]
         : []),
       ...buildThreadTitleRegenerationMenuItems(
@@ -1863,14 +1865,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         m,
       ),
     ],
-    [
-      gt,
-      m,
-      props.titleRegenerationSupported,
-      thread.latestRun,
-      thread.runtime,
-      isRegeneratingTitle,
-    ],
+    [canMarkUnread, gt, m, props.titleRegenerationSupported, isRegeneratingTitle],
   );
   // Both entry points sit beside Snooze: parking on a thread and parking on
   // a time are the same kind of decision. Disabled rather than hidden so the

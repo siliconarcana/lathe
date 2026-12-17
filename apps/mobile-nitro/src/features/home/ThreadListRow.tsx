@@ -8,6 +8,7 @@ import {
   workingDurationShownMs,
 } from "@lathe/client-runtime/state/models";
 import { threadCanStartHandoff } from "@lathe/client-runtime/state/peerLinks";
+import { canMarkThreadUnread } from "@lathe/client-runtime/state/thread-selection";
 import type { EnvironmentProject, EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
 import {
   layoutThreadListRowMenuActions,
@@ -2042,7 +2043,7 @@ function threadRowMenu(input: {
       ]
     : [];
   const secondaryMeta: RowMenuAction[] = [
-    ...(thread.latestRun?.completedAt != null && threadRuntimeCanArchive(thread.runtime)
+    ...(canMarkThreadUnread(thread)
       ? [{ id: "mark-unread", title: m(msg("Mark unread")), image: "envelope.badge" }]
       : []),
     ...(context.titleRegenerationSupported

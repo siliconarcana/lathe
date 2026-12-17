@@ -129,6 +129,27 @@ it.effect.each([
     }).pipe(Effect.scoped, Effect.provide(layerGitContract)),
 );
 
+it.effect("repository detection waits as long as any other Git command for a slow Git", () =>
+  Effect.gen(function* () {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "lathe-detect-timeout-" });
+    const process = yield* VcsProcess.VcsProcess;
+    const timeouts: Array<number | undefined> = [];
+    const driver = yield* GitVcsDriver.makeVcsDriverShape().pipe(
+      Effect.provideService(VcsProcess.VcsProcess, {
+        run: (input) => {
+          if (input.operation === "GitVcsDriver.detectRepository") timeouts.push(input.timeoutMs);
+          return process.run(input);
+        },
+      }),
+    );
+    yield* runGit(cwd, ["init"]);
+
+    assert.notStrictEqual(yield* driver.detectRepository(cwd), null);
+    assert.deepStrictEqual(timeouts, [undefined]);
+  }).pipe(Effect.scoped, Effect.provide(layerGitContract)),
+);
+
 // Forking the server for every git call stalls its event loop in proportion to its RSS.
 it.live.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
   "runs git from the process launcher instead of forking the server",
@@ -1286,8 +1307,8 @@ it.effect.each(
       for (const name of [
         "scope/in/edit",
         "scope/in/delete",
-        "scope/out/deep/absent",
-        "scope/out/present",
+        "scope/excluded/deep/absent",
+        "scope/excluded/present",
         "elsewhere/file",
       ]) {
         yield* write(name, "original\n");
@@ -1306,8 +1327,8 @@ it.effect.each(
         yield* git(["update-index", "--skip-worktree", "scope/in/delete"]);
       yield* git(["config", "sparse.expectFilesOutsideOfPatterns", "true"]);
       yield* write("scope/in/edit", "working\n");
-      yield* write("scope/out/present", "modified skipped\n");
-      yield* write("scope/out/new file", "new outside cone\n");
+      yield* write("scope/excluded/present", "modified skipped\n");
+      yield* write("scope/excluded/new file", "new outside cone\n");
       yield* write("elsewhere/file", "working outside\n");
       yield* fs.remove(path.join(cwd, "scope/in/delete"));
       const indexPath = path.join(cwd, ".git/index");
@@ -1318,8 +1339,8 @@ it.effect.each(
         const ref = CheckpointRef.make(`refs/t3/checkpoints/sparse/${turn}`);
         if (turn === 2) {
           yield* write("scope/in/edit", "second\n");
-          yield* fs.remove(path.join(cwd, "scope/out/new file"));
-          yield* write("scope/out/second", "second addition\n");
+          yield* fs.remove(path.join(cwd, "scope/excluded/new file"));
+          yield* write("scope/excluded/second", "second addition\n");
         }
         const capture = driver.checkpoints.captureCheckpoint({
           cwd: captureCwd,
@@ -1335,12 +1356,12 @@ it.effect.each(
         }
         yield* capture;
         for (const [name, content] of [
-          ["scope/out/deep/absent", "original\n"],
-          ["scope/out/present", "modified skipped\n"],
+          ["scope/excluded/deep/absent", "original\n"],
+          ["scope/excluded/present", "modified skipped\n"],
           ["scope/in/edit", turn === 1 ? "working\n" : "second\n"],
           ["elsewhere/file", nested ? "original\n" : "working outside\n"],
           [
-            turn === 1 ? "scope/out/new file" : "scope/out/second",
+            turn === 1 ? "scope/excluded/new file" : "scope/excluded/second",
             turn === 1 ? "new outside cone\n" : "second addition\n",
           ],
         ]) {
@@ -1348,12 +1369,12 @@ it.effect.each(
         }
         const files = (yield* git(["ls-tree", "-rz", "--name-only", ref])).stdout.split("\0");
         assert.notInclude(files, "scope/in/delete");
-        if (turn === 2) assert.notInclude(files, "scope/out/new file");
+        if (turn === 2) assert.notInclude(files, "scope/excluded/new file");
         assert.deepEqual(
           yield* fs.readFile(indexPath).pipe(Effect.orElseSucceed(() => null)),
           originalIndex,
         );
-        assert.isFalse(yield* fs.exists(path.join(cwd, "scope/out/deep/absent")));
+        assert.isFalse(yield* fs.exists(path.join(cwd, "scope/excluded/deep/absent")));
         assert.strictEqual(
           yield* fs.readFileString(path.join(cwd, "elsewhere/file")),
           "working outside\n",
@@ -1382,12 +1403,18 @@ it.effect.each([1_700_000_000])(
       yield* fileSystem.utimes(indexPath, timestamp, timestamp);
       const originalIndex = yield* fileSystem.readFile(indexPath);
       const originalIndexMtime = (yield* fileSystem.stat(indexPath)).mtime;
+      yield* driver.checkpoints.prepareCheckpoint!(cwd);
+      yield* fileSystem.writeFileString(path.join(cwd, "new.txt"), "during draft\n");
       yield* fileSystem.writeFileString(filePath, "after!\n");
       yield* fileSystem.utimes(filePath, timestamp, timestamp);
 
       yield* driver.checkpoints.captureCheckpoint({ cwd, checkpointRef });
 
       assert.strictEqual((yield* git(["show", `${checkpointRef}:file.txt`])).stdout, "after!\n");
+      assert.strictEqual(
+        (yield* git(["show", `${checkpointRef}:new.txt`])).stdout,
+        "during draft\n",
+      );
       assert.deepEqual(yield* fileSystem.readFile(indexPath), originalIndex);
       assert.deepEqual((yield* fileSystem.stat(indexPath)).mtime, originalIndexMtime);
     }).pipe(Effect.scoped, Effect.provide(layerGitContract)),
@@ -1695,50 +1722,63 @@ it.effect.each(
 const captureRecordingGitCommands = Effect.fn("test.captureRecordingGitCommands")(function* (
   cwd: string,
   checkpointRef: CheckpointRef,
+  preparation: "prepared" | "configured hook" | "committed" | "unborn",
 ) {
   const liveProcess = yield* VcsProcess.VcsProcess;
   const commands: Array<string | undefined> = [];
+  const operations = new Set<string>();
   const driver = yield* GitVcsDriver.makeVcsDriverShape().pipe(
     Effect.provideService(VcsProcess.VcsProcess, {
       run: (input) => {
         let index = 0;
         while (input.args[index] === "-C" || input.args[index] === "-c") index += 2;
         commands.push(input.args[index]);
+        operations.add(input.operation);
         return liveProcess.run(input);
       },
     }),
   );
+  if (preparation === "prepared" || preparation === "configured hook") {
+    yield* driver.checkpoints.prepareCheckpoint!(cwd);
+    assert.deepStrictEqual([...operations], ["GitVcsDriver.checkpoints.prepareCheckpoint"]);
+    assert.strictEqual(commands.includes("read-tree"), preparation === "prepared");
+    commands.length = 0;
+  }
   yield* driver.checkpoints.captureCheckpoint({ cwd, checkpointRef });
   return commands;
 });
 
-it.effect.each(["committed", "unborn"] as const)(
+it.effect.each(["committed", "prepared", "configured hook", "unborn"] as const)(
   "checkpoint capture reads the repository with one rev-parse (HEAD=%s)",
   (head) =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const driver = yield* GitVcsDriver.makeVcsDriverShape();
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "lathe-checkpoint-processes-",
-      });
+      const cwd = yield* fileSystem
+        .makeTempDirectoryScoped({ prefix: "lathe-checkpoint-processes-" })
+        .pipe(Effect.flatMap(fileSystem.realPath));
       const git = (args: ReadonlyArray<string>) =>
         driver.execute({ operation: "checkpoint-test", cwd, args });
       const checkpointRef = CheckpointRef.make("refs/t3/checkpoints/test");
-      if (head === "committed") {
+      if (head !== "unborn") {
         yield* makeCheckpointFixture(driver, cwd);
       } else {
         yield* git(["init"]);
         yield* fileSystem.writeFileString(path.join(cwd, "file.txt"), "unstaged\n");
       }
 
-      const commands = yield* captureRecordingGitCommands(cwd, checkpointRef);
+      if (head === "configured hook") {
+        yield* git(["config", "hook.example.event", "post-index-change"]);
+        yield* git(["config", "hook.example.command", "true"]);
+      }
+      const commands = yield* captureRecordingGitCommands(cwd, checkpointRef, head);
 
       assert.deepStrictEqual(commands, [
         "rev-parse",
-        ...(head === "committed" ? ["log"] : []),
+        ...(head !== "unborn" ? ["log"] : []),
         "config",
-        ...(head === "committed" ? ["read-tree", "ls-files"] : []),
+        ...(head === "committed" || head === "configured hook" ? ["read-tree", "ls-files"] : []),
         "add",
         "write-tree",
         "commit-tree",
@@ -1756,7 +1796,7 @@ it.effect.each(["committed", "unborn"] as const)(
         .split(" ");
       assert.deepStrictEqual(
         parents,
-        head === "committed" ? [(yield* git(["rev-parse", "HEAD"])).stdout.trim()] : [],
+        head !== "unborn" ? [(yield* git(["rev-parse", "HEAD"])).stdout.trim()] : [],
       );
     }).pipe(Effect.scoped, Effect.provide(layerGitContract)),
 );
@@ -2061,7 +2101,13 @@ it.effect("sparse restore rewrites manual skip-worktree files and keeps exclusio
     );
     const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "lathe-sparse-restore-" });
     const { git, checkpointRef } = yield* makeCheckpointFixture(driver, cwd);
-    for (const name of ["in/normal", "in/skipped", "in/s space", "out/deep/absent", "out/stray"]) {
+    for (const name of [
+      "in/normal",
+      "in/skipped",
+      "in/s space",
+      "excluded/deep/absent",
+      "excluded/stray",
+    ]) {
       yield* fs.makeDirectory(path.dirname(path.join(cwd, name)), { recursive: true });
       yield* fs.writeFileString(path.join(cwd, name), "original\n");
     }
@@ -2088,7 +2134,7 @@ it.effect("sparse restore rewrites manual skip-worktree files and keeps exclusio
       assert.strictEqual(yield* fs.readFileString(path.join(cwd, "in/skipped")), "original\n");
       assert.strictEqual(yield* fs.readFileString(path.join(cwd, "in/s space")), "original\n");
       assert.strictEqual(yield* fs.readFileString(path.join(cwd, "in/normal")), "original\n");
-      assert.isFalse(yield* fs.exists(path.join(cwd, "out")));
+      assert.isFalse(yield* fs.exists(path.join(cwd, "excluded")));
     }
   }).pipe(Effect.scoped, Effect.provide(layerGitContract)),
 );

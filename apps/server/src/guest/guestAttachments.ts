@@ -1,9 +1,9 @@
 import {
   GUEST_MESSAGE_MAX_ATTACHMENT_BYTES,
   GUEST_MESSAGE_MAX_ATTACHMENTS,
-  isProviderSendTurnSupportedImageMimeType,
 } from "@lathe/contracts";
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
+import { imageMimeType } from "@lathe/shared/image";
 import { markdownDestinationHostPath } from "@lathe/shared/markdownLinks";
 import { isAbsolutePath, isNetworkPath } from "@lathe/shared/path";
 
@@ -117,16 +117,14 @@ export function classifyGuestUploads(
       upload.contentType.split(";", 1)[0]!.trim().toLowerCase() || "application/octet-stream";
     if (upload.sizeBytes === 0) return { ok: false, reason: "unsupported_file" };
     if (mimeType.startsWith("image/")) {
-      if (
-        !isProviderSendTurnSupportedImageMimeType(mimeType) ||
-        !matchesImageSignature(mimeType, upload.header)
-      ) {
+      const imageType = imageMimeType({ name: upload.name, mimeType });
+      if (imageType === null || !matchesImageSignature(imageType, upload.header)) {
         return { ok: false, reason: "unsupported_file" };
       }
       attachments.push({
         type: "image",
         name: safeName(upload.name, "image"),
-        mimeType,
+        mimeType: imageType,
         sizeBytes: upload.sizeBytes,
       });
       continue;

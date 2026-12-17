@@ -12,6 +12,11 @@ import { cliReleaseDownloadBaseUrl } from "@lathe/shared/cliRelease";
 import { FORK_HOME_SHELL } from "@lathe/shared/forkBaseDir";
 import { forkCliArchiveShell, forkCliExecutableShell } from "@lathe/shared/forkCliArtifacts";
 import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
+import {
+  DATABASE_MIGRATION_PROGRESS_MESSAGE,
+  DATABASE_MIGRATIONS_FINISHED_MESSAGE,
+  DATABASE_MIGRATIONS_STARTED_MESSAGE,
+} from "@lathe/shared/databaseMigrationLog";
 import { redactConfiguredUrl } from "@lathe/shared/httpObservability";
 import * as KeyedLock from "@lathe/shared/KeyedLock";
 import * as NetService from "@lathe/shared/Net";
@@ -75,6 +80,7 @@ const SSH_TUNNEL_READY_PROBE_TIMEOUT_MS = 5_000;
 const TUNNEL_SHUTDOWN_TIMEOUT_MS = 2_000;
 const TUNNEL_STDERR_TAIL_CHARS = 16_384;
 const REMOTE_READY_TIMEOUT_MS = 60_000;
+const REMOTE_MIGRATION_GRACE_MS = 120_000;
 const REMOTE_LAUNCH_BASE_TIMEOUT_MS = 90_000;
 // Matches the node-script launch command's ssh run without the launch lock wait.
 const SSH_TUNNEL_CONNECT_TIMEOUT_MS = REMOTE_LAUNCH_BASE_TIMEOUT_MS;
@@ -107,16 +113,17 @@ const REMOTE_UPDATE_WAIT_MS =
 // last poll adds a reuse probe.
 const REMOTE_OWNER_WAIT_MS =
   REMOTE_READY_TIMEOUT_MS + REMOTE_REUSE_READY_TIMEOUT_MS + SSH_READY_PROBE_TIMEOUT_MS;
-// A launch holds the home lock through up to two reuse probes, readiness, a
+// A launch holds the home lock through up to two reuse probes, readiness, migration grace, a
 // stop wait and a restart wait for an old server, the runtime record wait, the
 // update wait, and the owner wait; each probe may overrun its deadline by one
 // request.
 const REMOTE_LAUNCH_LOCK_WAIT_SECONDS = Math.ceil(
   (REMOTE_READY_TIMEOUT_MS +
+    REMOTE_MIGRATION_GRACE_MS +
     2 * REMOTE_REUSE_READY_TIMEOUT_MS +
     (REMOTE_SERVER_STOP_WAIT_SECONDS + REMOTE_SERVER_RESTART_WAIT_SECONDS) * 1000 +
     REMOTE_RUNTIME_RECORD_WAIT_SECONDS * 1000 +
-    4 * SSH_READY_PROBE_TIMEOUT_MS +
+    5 * SSH_READY_PROBE_TIMEOUT_MS +
     REMOTE_UPDATE_WAIT_MS +
     REMOTE_OWNER_WAIT_MS) /
     1000,
@@ -127,6 +134,7 @@ const REMOTE_LAUNCH_TIMEOUT_MS =
   REMOTE_LAUNCH_LOCK_WAIT_SECONDS * 1000 +
   REMOTE_UPDATE_WAIT_MS +
   REMOTE_OWNER_WAIT_MS +
+  REMOTE_MIGRATION_GRACE_MS +
   REMOTE_LAUNCH_BASE_TIMEOUT_MS +
   REMOTE_SERVER_RESTART_WAIT_SECONDS * 1000;
 
@@ -1079,6 +1087,12 @@ server_running() {
     *Z*) return 1 ;;
   esac
 }
+# Only a fresh launch owns this log. A migration can take minutes before HTTP starts.
+server_migrating() {
+  server_running "$REMOTE_PID" &&
+    grep -Fq -e ${shellSingleQuote(DATABASE_MIGRATIONS_STARTED_MESSAGE)} -e ${shellSingleQuote(DATABASE_MIGRATION_PROGRESS_MESSAGE)} "$LOG_FILE" &&
+    ! grep -Fq ${shellSingleQuote(DATABASE_MIGRATIONS_FINISHED_MESSAGE)} "$LOG_FILE"
+}
 # An older client replacing a same-or-newer server would run below the database's migrations.
 keeps_running_server() {
   [ "$LATHE_ARCHIVE_MODE" = "1" ] &&
@@ -1455,6 +1469,14 @@ if [ -z "$REMOTE_PORT" ]; then
   fi
   READY_STATUS=0
   wait_server_ready "$REMOTE_PID" "$READY_TIMEOUT_MS" || READY_STATUS=$?
+  if [ "$READY_STATUS" -eq 1 ] && server_migrating; then
+    READY_STATUS=0
+    wait_server_ready "$REMOTE_PID" "@@LATHE_MIGRATION_GRACE_MS@@" || READY_STATUS=$?
+    if [ "$READY_STATUS" -eq 1 ] && server_migrating; then
+      printf 'The remote Lathe server is still upgrading its database. It was left running. Retry the connection later.\\n' >&2
+      exit 1
+    fi
+  fi
   if [ "$READY_STATUS" -eq 1 ]; then
     # Killing it would discard a migration in progress and leave the home
     # locked for the next attempt; the next launch waits for it instead.
@@ -1665,6 +1687,7 @@ export function buildRemoteLaunchScript(input?: RemoteLatheRunnerOptions): strin
     LATHE_DEFAULT_REMOTE_PORT: String(DEFAULT_REMOTE_PORT),
     LATHE_REMOTE_PORT_SCAN_WINDOW: String(REMOTE_PORT_SCAN_WINDOW),
     LATHE_READY_TIMEOUT_MS: String(REMOTE_READY_TIMEOUT_MS),
+    LATHE_MIGRATION_GRACE_MS: String(REMOTE_MIGRATION_GRACE_MS),
     LATHE_READY_TIMEOUT_SECONDS: String(REMOTE_READY_TIMEOUT_MS / 1000),
     LATHE_REUSE_READY_TIMEOUT_MS: String(REMOTE_REUSE_READY_TIMEOUT_MS),
     LATHE_READY_PROBE_TIMEOUT_MS: String(SSH_READY_PROBE_TIMEOUT_MS),
@@ -1760,9 +1783,10 @@ export const launchOrReuseRemoteServer = Effect.fn("ssh/tunnel.launchOrReuseRemo
     const result = yield* runSshCommand(target, {
       remoteCommandArgs: remoteLoginShellArgs(launchArgs),
       stdin: buildRemoteLaunchScript(runner),
+      // The fixed archive budget must cover migration grace for the lock holder and our launch.
       timeoutMs: isNodeScriptRunner(runner)
         ? REMOTE_LAUNCH_TIMEOUT_MS
-        : REMOTE_ARCHIVE_LAUNCH_TIMEOUT_MS,
+        : REMOTE_ARCHIVE_LAUNCH_TIMEOUT_MS + 2 * REMOTE_MIGRATION_GRACE_MS,
       // The launch answers with its port, server kind and action, never a credential.
       observe: { source: "launch", stdout: true },
       purpose: "launch",

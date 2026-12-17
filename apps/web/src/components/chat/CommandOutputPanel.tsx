@@ -1,6 +1,8 @@
 import type { CommandOutputView } from "@lathe/client-runtime/state/command-output";
 import type { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts";
 import { TERMINAL_PALETTES, terminalOutputSpans } from "@lathe/shared/terminalOutput";
+import { useAtomValue } from "@effect/atom-react";
+import { Atom } from "effect/reactivity";
 import { T, Var, useGT } from "gt-react";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 
@@ -8,7 +10,7 @@ import { useViewportSize } from "../../hooks/useViewportSize";
 import { cn } from "../../lib/utils";
 import { observeResize } from "../../lib/observeResize";
 import { useTheme } from "../../hooks/useTheme";
-import { useServerConfigs } from "../../state/entities";
+import { serverEnvironment } from "../../state/server";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
 import type { TerminalOutputState } from "./TerminalCard";
@@ -16,10 +18,16 @@ import type { TurnItemSource } from "./timelineRowContext";
 
 const FOLLOW_SLACK_PX = 8;
 
+const commandOutputStreamingAtomFamily = Atom.family((environmentId: EnvironmentId) =>
+  Atom.make(
+    (get) =>
+      get(serverEnvironment.configValueAtom(environmentId))?.environment.capabilities
+        .commandOutputStreaming === true,
+  ).pipe(Atom.withLabel(`web-command-output-streaming:${environmentId}`)),
+);
+
 export function useCommandOutputStreaming(environmentId: EnvironmentId): boolean {
-  return (
-    useServerConfigs().get(environmentId)?.environment.capabilities.commandOutputStreaming === true
-  );
+  return useAtomValue(commandOutputStreamingAtomFamily(environmentId));
 }
 
 /**

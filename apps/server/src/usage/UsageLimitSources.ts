@@ -24,7 +24,7 @@ import {
   type UsageLimitSourceSnapshot,
 } from "@lathe/contracts";
 import { resolveServerBackgroundActivitySettings } from "@lathe/shared/backgroundActivitySettings";
-import { hubRoutes } from "@lathe/shared/usageLimits";
+import { hubRoutes, windowLimitsModel } from "@lathe/shared/usageLimits";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -47,7 +47,6 @@ import * as SecretResolver from "@lathe/secret-provider-core/server/SecretResolv
 import * as SecretResolverLayer from "../secrets/SecretResolver.ts";
 import { resolveSettingsSecrets } from "../secrets/settingsSecretValue.ts";
 import * as Settings from "../serverSettings.ts";
-import { windowLimitsModel } from "../provider/claudeUsageLimits.ts";
 import type { GatewaySnapshot } from "@lathe/iris-contract/status";
 import { makeCliproxyApi } from "./cliproxyApi.ts";
 import { makeIrisAccountLogin } from "./irisAccountLogin.ts";
@@ -271,6 +270,9 @@ const GATEWAY_REDEEM_REFUSALS: Record<string, string> = {
   unconfirmed:
     "The provider could not confirm the reset. If the account is still limited in a moment, try again.",
 };
+
+// Each hub read makes management calls for every account, so minute-long health checks read it less often.
+const HUB_AUTOMATIC_READ_INTERVAL_MS = 5 * 60_000;
 
 /** @public */
 export const make = Effect.gen(function* () {
@@ -502,37 +504,52 @@ export const make = Effect.gen(function* () {
 
   // Serialize refreshes so slow old-settings reads cannot resurrect removed sources after newer refreshes.
   const refreshLock = yield* Semaphore.make(1);
-  const refresh = Effect.gen(function* () {
-    const settings = yield* settingsService.getSettings.pipe(
-      Effect.orElseSucceed((): ServerSettings | null => null),
-    );
-    const entries = Object.entries(settings?.usageLimitSources ?? {}).filter(
-      ([, config]) => config.enabled,
-    );
-    // A removed or disabled gateway takes its sign-in with it; a session
-    // nobody lists must not outlive its client secret in the store.
-    const listed = new Set(entries.map(([id]) => id));
-    const previous = yield* Ref.get(stateRef);
-    yield* Effect.forEach(
-      previous.filter((source) => source.kind === "iris" && !listed.has(source.id)),
-      (source) => Effect.andThen(irisAuth.forget(source.id), accountLogins.forget(source.id)),
-    );
-    const reads = yield* Effect.forEach(
-      entries,
-      ([id, config]) => readSource(id as UsageLimitSourceId, config),
-      { concurrency: "unbounded" },
-    );
-    const settle = {
-      nowMs: DateTime.toEpochMillis(yield* DateTime.now),
-      intervalMs: yield* intervalMs,
-    };
-    yield* publish(
-      keepLastGoodReadings(
-        previous,
-        reads.map((read) => settleRead(read, previous, settle)),
-      ),
-    );
-  }).pipe(refreshLock.withPermits(1), Effect.ignoreCause({ log: true }));
+  const refreshSources = Effect.fn("UsageLimitSources.refresh")(
+    function* (automatic: boolean) {
+      const settings = yield* settingsService.getSettings.pipe(
+        Effect.orElseSucceed((): ServerSettings | null => null),
+      );
+      const entries = Object.entries(settings?.usageLimitSources ?? {}).filter(
+        ([, config]) => config.enabled,
+      );
+      // A removed or disabled gateway takes its sign-in with it; a session
+      // nobody lists must not outlive its client secret in the store.
+      const listed = new Set(entries.map(([id]) => id));
+      const previous = yield* Ref.get(stateRef);
+      yield* Effect.forEach(
+        previous.filter((source) => source.kind === "iris" && !listed.has(source.id)),
+        (source) => Effect.andThen(irisAuth.forget(source.id), accountLogins.forget(source.id)),
+      );
+      const now = DateTime.toEpochMillis(yield* DateTime.now);
+      const reads = yield* Effect.forEach(
+        entries,
+        ([id, config]) => {
+          const last =
+            automatic && config.kind === "cliproxy"
+              ? previous.find((source) => source.id === id)
+              : undefined;
+          return last && now - Date.parse(last.checkedAt) < HUB_AUTOMATIC_READ_INTERVAL_MS
+            ? Effect.succeed({ snapshot: last })
+            : readSource(id as UsageLimitSourceId, config);
+        },
+        { concurrency: "unbounded" },
+      );
+      const settle = {
+        nowMs: DateTime.toEpochMillis(yield* DateTime.now),
+        intervalMs: yield* intervalMs,
+      };
+      yield* publish(
+        keepLastGoodReadings(
+          previous,
+          reads.map((read) => settleRead(read, previous, settle)),
+        ),
+      );
+    },
+    refreshLock.withPermits(1),
+    Effect.ignoreCause({ log: true }),
+  );
+  const refresh = refreshSources(false);
+  const automaticRefresh = refreshSources(true);
 
   const auth = Effect.fn("UsageLimitSources.auth")(function* (input: UsageLimitSourceAuthInput) {
     const settings = yield* settingsService.getSettings.pipe(
@@ -906,7 +923,7 @@ export const make = Effect.gen(function* () {
           ? backgroundPolicy.shouldRunScopeWork({ type: "provider-status" })
           : Effect.succeed(false),
       ),
-      Effect.flatMap((shouldRun) => (shouldRun ? refresh : Effect.void)),
+      Effect.flatMap((shouldRun) => (shouldRun ? automaticRefresh : Effect.void)),
       Effect.ignoreCause({ log: true }),
     ),
   ).pipe(Effect.forkScoped);

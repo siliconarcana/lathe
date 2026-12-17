@@ -37,7 +37,7 @@ test(
       }),
     );
 
-    await lathe.open(thread);
+    await lathe.open(thread, { threadDetailsItems: { gitActions: true } });
     const openCommit = async () => {
       await screen.getByRole("button", "Git action options").tap();
       await screen.getByRole("menuitem", "Commit", { exact: true }).tap();
