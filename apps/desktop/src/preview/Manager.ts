@@ -28,7 +28,7 @@ import type {
   PreviewAutomationLoadError,
 } from "@lathe/contracts";
 import * as HostProcess from "@lathe/shared/HostProcess";
-import { matchesKeybindingShortcut } from "@lathe/shared/keybindings";
+import { matchesKeybindingShortcut, resolveEventKeys } from "@lathe/shared/keybindings";
 import { normalizePreviewUrl } from "@lathe/shared/preview";
 import {
   BrowserWindow,
@@ -530,10 +530,18 @@ export const previewWindowOpenAction = (details: {
 
 const isPreviewRefreshShortcut = (input: Electron.Input, platform: NodeJS.Platform): boolean =>
   input.type === "keyDown" &&
-  input.key.toLowerCase() === "r" &&
   (platform === "darwin" ? input.meta && !input.control : input.control && !input.meta) &&
   !input.shift &&
-  !input.alt;
+  !input.alt &&
+  /^\p{L}$/u.test(input.key) &&
+  resolveEventKeys({
+    key: input.key,
+    code: input.code,
+    metaKey: input.meta,
+    ctrlKey: input.control,
+    shiftKey: input.shift,
+    altKey: input.alt,
+  }).has("r");
 
 const isPreviewEditingShortcut = (input: Electron.Input, platform: NodeJS.Platform): boolean => {
   const isMac = platform === "darwin";

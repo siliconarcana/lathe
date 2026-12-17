@@ -436,6 +436,7 @@ const serviceProtectCommand = Command.make("protect", {
             return yield* Console.log(unsupported);
           }
           const userUnitDir = (yield* Path.Path).dirname(unitPath);
+          const restart = yield* resolveHostCliHint("service restart", flags.baseDir);
 
           if (flags.undo) {
             const installed = yield* ServiceProtection.installedProtection(
@@ -460,7 +461,7 @@ const serviceProtectCommand = Command.make("protect", {
             if (!(yield* confirm(flags.yes, "Remove Lathe service protection?"))) return;
             yield* ServiceProtection.removeProtection(installed);
             return yield* Console.log(
-              "Removed Lathe service protection. The server's OOM score returns to normal after `lathe service restart`.",
+              `Removed Lathe service protection. The server's OOM score returns to normal after \`${restart}\`.`,
             );
           }
 
@@ -500,8 +501,8 @@ const serviceProtectCommand = Command.make("protect", {
           yield* ServiceProtection.applyProtection(plan);
           yield* Console.log(
             memoryController
-              ? "Protected Lathe. Memory protection applies now; the server takes its OOM score after `lathe service restart`. Undo with `lathe service protect --undo`."
-              : "Protected Lathe's OOM score; the server takes it after `lathe service restart`. Memory protection applies once the kernel's memory controller is enabled. Undo with `lathe service protect --undo`.",
+              ? `Protected Lathe. Memory protection applies now; the server takes its OOM score after \`${restart}\`. Undo with \`lathe service protect --undo\`.`
+              : `Protected Lathe's OOM score; the server takes it after \`${restart}\`. Memory protection applies once the kernel's memory controller is enabled. Undo with \`lathe service protect --undo\`.`,
           );
         }).pipe(Effect.provide(ProcessRunner.layer)),
       );

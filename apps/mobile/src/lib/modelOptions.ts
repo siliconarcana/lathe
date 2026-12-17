@@ -16,7 +16,7 @@ import type {
 import {
   isManagedDriverAllowed,
   isProviderDriverKind,
-  resolveProjectProviderInstanceEnabled,
+  resolveReportedProviderEnabled,
 } from "@lathe/contracts";
 import { normalizeSelectionOptions } from "@lathe/shared/model";
 import { resolveModelShortName } from "@lathe/client-runtime/provider-clients";
@@ -85,16 +85,14 @@ function providerDisplayLabel(provider: {
 
 function isProviderEnabledForProject(
   config: LatheServerConfig | null | undefined,
-  provider:
-    | { readonly instanceId: ModelSelection["instanceId"]; readonly enabled: boolean }
-    | undefined,
+  provider: LatheServerConfig["providers"][number] | undefined,
   projectId: ProjectId | null,
 ): boolean {
   if (!provider) {
     return false;
   }
   return config?.settings
-    ? resolveProjectProviderInstanceEnabled(config.settings, projectId, provider.instanceId)
+    ? resolveReportedProviderEnabled(config.settings, projectId, provider)
     : provider.enabled;
 }
 
@@ -114,9 +112,7 @@ function isProjectDisabledOverride(
 
 function isDisabledForProject(
   config: LatheServerConfig | null | undefined,
-  provider:
-    | { readonly instanceId: ModelSelection["instanceId"]; readonly enabled: boolean }
-    | undefined,
+  provider: LatheServerConfig["providers"][number] | undefined,
   instanceId: ModelSelection["instanceId"],
   projectId: ProjectId | null,
 ): boolean {

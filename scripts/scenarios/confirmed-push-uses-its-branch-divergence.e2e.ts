@@ -40,7 +40,7 @@ test(
         throw error;
       return lathe.thread(input);
     });
-    await lathe.open(thread);
+    await lathe.open(thread, { threadDetailsItems: { gitActions: true } });
     await screen.getByRole("button", "Git action options").tap();
     await screen.getByRole("menuitem", "Push", { exact: true }).tap();
     const confirm = screen.getByRole("button", "Push to main", { exact: true });

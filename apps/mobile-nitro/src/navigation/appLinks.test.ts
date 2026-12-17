@@ -63,6 +63,10 @@ describe("parseAppLink", () => {
       kind: "settings",
       screen: { name: "NavigationTabs" },
     });
+    expect(parseAppLink("lathe-mobile://settings/navigation-tabs")).toEqual({
+      kind: "settings",
+      screen: { name: "NavigationTabs" },
+    });
     expect(parseAppLink("lathenitro://settings/diagnostics")).toEqual({
       kind: "settings",
       screen: { name: "Diagnostics" },
@@ -203,6 +207,7 @@ describe("parseAppLink", () => {
     expect(parseAppLink("lathenitro://unknown/env/run")).toBeNull();
     expect(parseAppLink("lathenitro://workflows/env")).toBeNull();
     expect(parseAppLink("lathenitro://pull-requests/env/proj/repo/abc")).toBeNull();
+    expect(parseAppLink("lathe-mobile://settings/constructor")).toBeNull();
   });
 });
 
