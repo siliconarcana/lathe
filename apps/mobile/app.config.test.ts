@@ -104,3 +104,23 @@ it.each([
     expect.objectContaining({ color: "#FF5A1F" }),
   ]);
 });
+
+it("ships a light and dark launch image on both native platforms", async () => {
+  const config = await loadConfig("production");
+  const splash = config.plugins?.find(
+    (plugin) => Array.isArray(plugin) && plugin[0] === "expo-splash-screen",
+  );
+  const themedImages = expect.objectContaining({
+    image: expect.stringMatching(/light\.png$/),
+    dark: expect.objectContaining({ image: expect.stringMatching(/dark\.png$/) }),
+  });
+  expect(splash).toEqual([
+    "expo-splash-screen",
+    expect.objectContaining({
+      backgroundColor: "#ffffff",
+      dark: expect.objectContaining({ backgroundColor: "#000000" }),
+      android: themedImages,
+      ios: themedImages,
+    }),
+  ]);
+});

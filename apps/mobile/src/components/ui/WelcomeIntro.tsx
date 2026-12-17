@@ -24,6 +24,7 @@ import {
   maxLoadWait,
   motion,
   splashLift,
+  welcomeLayout,
 } from "@lathe/client-runtime/welcome-motion";
 
 import { useLaunchSplashHidden } from "../../lib/launch-splash";
@@ -33,20 +34,18 @@ type Scheme = "light" | "dark";
 type LayerName = (typeof layers)[number]["name"];
 const sources = {
   dark: {
-    horizon: require("../../../assets/welcome-motion/horizon.jpg"),
-    orbits: require("../../../assets/welcome-motion/orbits.png"),
-    mark: require("../../../assets/welcome-motion/mark.png"),
-    light: require("../../../assets/welcome-motion/light.png"),
-    trail: require("../../../assets/welcome-motion/trail.png"),
-    spark: require("../../../assets/welcome-motion/spark.png"),
+    steel: require("../../../assets/welcome-motion/steel.jpg"),
+    sparks: require("../../../assets/welcome-motion/sparks.png"),
+    embers: require("../../../assets/welcome-motion/embers.png"),
+    flash: require("../../../assets/welcome-motion/flash.png"),
+    glint: require("../../../assets/welcome-motion/glint.png"),
   },
   light: {
-    horizon: require("../../../assets/welcome-motion/light/horizon.jpg"),
-    orbits: require("../../../assets/welcome-motion/light/orbits.png"),
-    mark: require("../../../assets/welcome-motion/light/mark.png"),
-    light: require("../../../assets/welcome-motion/light/light.png"),
-    trail: require("../../../assets/welcome-motion/light/trail.png"),
-    spark: require("../../../assets/welcome-motion/light/spark.png"),
+    steel: require("../../../assets/welcome-motion/light/steel.jpg"),
+    sparks: require("../../../assets/welcome-motion/light/sparks.png"),
+    embers: require("../../../assets/welcome-motion/light/embers.png"),
+    flash: require("../../../assets/welcome-motion/flash.png"),
+    glint: require("../../../assets/welcome-motion/light/glint.png"),
   },
 } satisfies Record<Scheme, Record<LayerName, number>>;
 
@@ -89,8 +88,7 @@ function LayerImage({
         { translateX: frame.x * unit },
         { translateY: frame.y * unit },
         { rotate: frame.rotation + "rad" },
-        { scaleX: frame.scaleX },
-        { scaleY: frame.scaleY },
+        { scale: frame.scale },
       ],
     };
   });
@@ -146,17 +144,15 @@ export function WelcomeIntro({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const availableHeight = window.height - insets.top - insets.bottom;
-  const width = Math.max(
-    0,
-    Math.min(window.width, 600, (Math.max(140, availableHeight - 322) * 640) / 380),
-  );
+  const { layout, unit } = welcomeLayout(window.width, availableHeight);
+  const { width } = layout;
   const reduced = useReducedMotion();
   const clock = useSharedValue(reduced ? duration : 0);
   const { colorScheme } = useControlTheme();
   const waiting = useRef(layers.length);
   const [ready, setReady] = useState(() => decoded[colorScheme] !== undefined);
   const art = useRef<ComponentRef<typeof View>>(null);
-  // Where the iOS launch splash drew frame 0: full window width, centred in the window.
+  // Where the iOS launch splash drew frame 0: centred and aspect-fit in the window.
   const [fromSplash, setFromSplash] = useState<Placement | null>(null);
   const contentStyle = useAnimatedStyle(() => ({ opacity: contentOpacity(clock.get()) }));
   const splashHidden = useLaunchSplashHidden();
@@ -167,10 +163,10 @@ export function WelcomeIntro({ children }: { children: ReactNode }) {
     // during presentation, so only measure the vertical distance to the slot.
     if (reduced || width <= 0 || clock.get() > 0) return;
     art.current?.measureInWindow((_, y, w, h) => {
-      if (w <= 0) return;
+      if (w <= 0 || h <= 0) return;
       setFromSplash({
         y: window.height / 2 - (y + h / 2),
-        scale: window.width / w,
+        scale: Math.min(window.width / w, window.height / h),
       });
     });
   }, [clock, reduced, width, window.height, window.width]);
@@ -192,18 +188,18 @@ export function WelcomeIntro({ children }: { children: ReactNode }) {
 
   const artLayers = layers.map((layer) => (
     <LayerImage
-      key={"index" in layer ? `${layer.name}-${layer.index}` : layer.name}
+      key={layer.name}
       layer={layer}
       scheme={colorScheme}
       clock={clock}
-      unit={width / 640}
+      unit={unit}
       ready={onLayerLoaded}
     />
   ));
   return (
     <>
       {/* Measured untransformed: measureInWindow reports transformed bounds. */}
-      <View ref={art} pointerEvents="none" style={{ width, height: (width * 380) / 640 }}>
+      <View ref={art} pointerEvents="none" style={layout}>
         {reduced ? (
           <View style={{ flex: 1, overflow: "hidden" }}>{artLayers}</View>
         ) : fromSplash ? (
