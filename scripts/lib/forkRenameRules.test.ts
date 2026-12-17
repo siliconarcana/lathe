@@ -29,6 +29,8 @@ describe("findRenameOccurrences", () => {
 
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
+    ["infra/state-key/alchemy.run.ts", '"alias/t3code-alchemy-state"', "identifier"],
+    ["infra/state-key/alchemy.run.ts", 'const REPOSITORY = "pingdotgg/t3code";', "identifier"],
     ["evals/prompt-suggestions/run.ts", 'originator: "t3_eval",', "identifier"],
     ["apps/desktop/scripts/dev-electron.mjs", '"--t3code-dev-supervised"', "identifier"],
     [

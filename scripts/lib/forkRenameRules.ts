@@ -636,6 +636,26 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
   // names, writers and readers together. This replaced the byte-identical rule of
   // jamesainslie/t3code#71. The relay keeps only what it shares with upstream or T3 Chat.
   {
+    id: "id-state-key-alias",
+    class: "identifier",
+    reason: "Lathe's Alchemy stacks use their own KMS key alias.",
+    path: /^infra\/state-key\//,
+    token: /^alias\/t3code-alchemy-state$/,
+  },
+  {
+    id: "id-state-key-repository",
+    class: "identifier",
+    reason:
+      "Only the fork's GitHub environments may assume the roles that decrypt its Alchemy state.",
+    path: /^infra\/state-key\/alchemy\.run\.ts$/,
+    token: /^pingdotgg\/t3code$/,
+    rewrite: () => ({
+      before: "pingdotgg/".length,
+      length: "t3code".length,
+      text: "siliconarcana/t3code",
+    }),
+  },
+  {
     id: "kept-relay-migrations",
     class: "kept",
     reason:

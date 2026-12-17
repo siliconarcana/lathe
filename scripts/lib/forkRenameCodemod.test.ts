@@ -12,6 +12,16 @@ const rename = (path: string, text: string) => renameForkText(path, text).text;
 describe("renameForkText", () => {
   it.each<readonly [string, string, string]>([
     [
+      "infra/state-key/alchemy.run.ts",
+      'const REPOSITORY = "pingdotgg/t3code";',
+      'const REPOSITORY = "siliconarcana/t3code";',
+    ],
+    [
+      "infra/state-key/alchemy.run.ts",
+      'export const STATE_KEY_ALIAS = "alias/t3code-alchemy-state";',
+      'export const STATE_KEY_ALIAS = "alias/lathe-alchemy-state";',
+    ],
+    [
       "apps/web/src/a.ts",
       'import { X } from "@t3tools/contracts";',
       'import { X } from "@lathe/contracts";',
