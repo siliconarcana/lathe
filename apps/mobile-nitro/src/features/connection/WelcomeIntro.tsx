@@ -6,66 +6,48 @@ import {
   layers,
   maxLoadWait,
   motion,
+  splashLift,
+  welcomeLayout,
 } from "@lathe/client-runtime/welcome-motion";
-import horizon from "../../../../mobile/assets/welcome-motion/horizon.jpg";
-import orbits from "../../../../mobile/assets/welcome-motion/orbits.png";
-import mark from "../../../../mobile/assets/welcome-motion/mark.png";
-import light from "../../../../mobile/assets/welcome-motion/light.png";
-import trail from "../../../../mobile/assets/welcome-motion/trail.png";
-import spark from "../../../../mobile/assets/welcome-motion/spark.png";
-import lightHorizon from "../../../../mobile/assets/welcome-motion/light/horizon.jpg";
-import lightOrbits from "../../../../mobile/assets/welcome-motion/light/orbits.png";
-import lightMark from "../../../../mobile/assets/welcome-motion/light/mark.png";
-import lightLight from "../../../../mobile/assets/welcome-motion/light/light.png";
-import lightTrail from "../../../../mobile/assets/welcome-motion/light/trail.png";
-import lightSpark from "../../../../mobile/assets/welcome-motion/light/spark.png";
-import welcome from "../../../../mobile/assets/welcome.jpg";
+import steel from "../../../../mobile/assets/welcome-motion/steel.jpg";
+import sparks from "../../../../mobile/assets/welcome-motion/sparks.png";
+import embers from "../../../../mobile/assets/welcome-motion/embers.png";
+import flash from "../../../../mobile/assets/welcome-motion/flash.png";
+import glint from "../../../../mobile/assets/welcome-motion/glint.png";
+import lightSteel from "../../../../mobile/assets/welcome-motion/light/steel.jpg";
+import lightSparks from "../../../../mobile/assets/welcome-motion/light/sparks.png";
+import lightEmbers from "../../../../mobile/assets/welcome-motion/light/embers.png";
+import lightGlint from "../../../../mobile/assets/welcome-motion/light/glint.png";
 
 type Scheme = "light" | "dark";
 const sources = {
-  dark: { horizon, orbits, mark, light, trail, spark },
-  light: {
-    horizon: lightHorizon,
-    orbits: lightOrbits,
-    mark: lightMark,
-    light: lightLight,
-    trail: lightTrail,
-    spark: lightSpark,
-  },
+  dark: { steel, sparks, embers, flash, glint },
+  light: { steel: lightSteel, sparks: lightSparks, embers: lightEmbers, flash, glint: lightGlint },
 };
+
 async function loadLayers(scheme: Scheme) {
-  const art = sources[scheme];
-  const [horizon, orbits, mark, light, trail, spark] = await Promise.all(
-    [art.horizon, art.orbits, art.mark, art.light, art.trail, art.spark].map((source) =>
-      source.loadImage(),
-    ),
-  );
-  return { horizon, orbits, mark, light, trail, spark };
+  return Promise.all(layers.map((layer) => sources[scheme][layer.name].loadImage()));
 }
 
 type Images = Awaited<ReturnType<typeof loadLayers>>;
 
-// The shared motion keeps the mark opaque from frame 0 for apps/mobile's launch splash. There is
-// no splash here, so the mark fades in with the rest of the artwork.
-function markFade(ms: number) {
-  const t = Math.min(1, Math.max(0, (ms - 135) / 550));
-  return t * t * (3 - 2 * t);
-}
-
 export function WelcomeIntro({
   width,
+  availableHeight,
   scheme,
   children,
 }: {
   width: number;
+  availableHeight: number;
   scheme: Scheme;
   children: ReactNode;
 }) {
   const [images, setImages] = useState<Images | null>();
+  const art = useRef<ViewRef>(null);
   const content = useRef<ViewRef>(null);
   const refs = useRef<(ViewRef | null)[]>([]);
   const start = useRef<number | undefined>(undefined);
-  const unit = width / 640;
+  const { layout, unit } = welcomeLayout(width, availableHeight);
   useEffect(() => {
     let active = true;
     const timeout = setTimeout(() => finish(null), maxLoadWait);
@@ -88,15 +70,16 @@ export function WelcomeIntro({
       const now = performance.now();
       start.current ??= now;
       const elapsed = Math.min(now - start.current, duration);
+      art.current?.setTranslation(0, (layout.height / 2) * splashLift(elapsed), 0);
       if (content.current) content.current.opacity = contentOpacity(elapsed);
       layers.forEach((layer, index) => {
         const view = refs.current[index];
         if (!view) return;
         const frame = motion(layer, elapsed);
         view.setTranslation(frame.x * unit, frame.y * unit, 0);
-        view.setScale(frame.scaleX, frame.scaleY, 1);
+        view.setScale(frame.scale, frame.scale, 1);
         view.setRotation((frame.rotation * 180) / Math.PI);
-        view.opacity = layer.name === "mark" ? markFade(elapsed) : frame.opacity;
+        view.opacity = frame.opacity;
       });
       if (elapsed < duration) id = requestAnimationFrame(tick);
     }
@@ -106,18 +89,21 @@ export function WelcomeIntro({
       clearTimeout(entry);
       cancelAnimationFrame(id);
     };
-  }, [images, unit]);
+  }, [images, layout.height, unit]);
   return (
     <>
-      <View layout={{ width, height: 380 * unit, overflow: "hidden" }}>
-        {/* The still is dark artwork; the light screen shows its text alone. */}
-        {images === null && scheme === "dark" ? (
-          <Image image={welcome} resizeMode="contain" layout={{ width, height: 380 * unit }} />
+      <View ref={art} layout={{ ...layout, overflow: "hidden" }}>
+        {images === null ? (
+          <Image
+            image={sources[scheme].steel}
+            resizeMode="contain"
+            layout={{ width: "100%", height: "100%" }}
+          />
         ) : null}
         {images &&
           layers.map((layer, index) => (
             <View
-              key={"index" in layer ? `${layer.name}-${layer.index}` : layer.name}
+              key={layer.name}
               ref={(node) => {
                 refs.current[index] = node;
               }}
@@ -131,7 +117,7 @@ export function WelcomeIntro({
               }}
             >
               <Image
-                image={images[layer.name]}
+                image={images[index]}
                 resizeMode="stretch"
                 layout={{ width: "100%", height: "100%" }}
               />

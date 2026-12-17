@@ -38,7 +38,6 @@ export function WelcomeScreen(props: {
   const { width, height } = useViewControllerSize(useRootContext());
   const insets = useSafeArea("top", "bottom", "left", "right");
   const availableHeight = Math.max(0, height - insets.top - insets.bottom);
-  const artWidth = Math.min(600, Math.max(0, width - insets.left - insets.right));
   return (
     <ScrollView
       style={{ background: colors.background }}
@@ -58,7 +57,8 @@ export function WelcomeScreen(props: {
       >
         <WelcomeIntro
           scheme={appearance}
-          width={Math.min(artWidth, (Math.max(140, availableHeight - 322) * 640) / 380)}
+          width={width - insets.left - insets.right}
+          availableHeight={availableHeight}
         >
           <Text
             fontSize={32}

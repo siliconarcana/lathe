@@ -446,7 +446,13 @@ const config: ExpoConfig = {
       {
         backgroundColor: "#ffffff",
         dark: {
-          backgroundColor: "#0a0a0a",
+          backgroundColor: "#000000",
+        },
+        // The rim fades inside Android's circular mask on its 288 dp splash canvas.
+        android: {
+          imageWidth: 288,
+          image: "./assets/splash/android-light.png",
+          dark: { image: "./assets/splash/android-dark.png" },
         },
         // The welcome animation starts from this exact frame (WelcomeIntro). The legacy
         // full-screen mode is the only way to fit it to the screen width.
@@ -456,7 +462,6 @@ const config: ExpoConfig = {
           enableFullScreenImage_legacy: true,
           dark: {
             image: "./assets/splash/welcome-dark.png",
-            backgroundColor: "#000000",
           },
         },
       },
