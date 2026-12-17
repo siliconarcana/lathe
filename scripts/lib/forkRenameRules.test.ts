@@ -366,6 +366,11 @@ describe("FORK_RENAME_RULES", () => {
       'binding: { owner: "t3" as const, key },',
       "wire-peer",
     ],
+    [
+      "apps/server/src/orchestration-v2/DelegateLaunches.ts",
+      'if (binding.owner === "t3")',
+      "wire-peer",
+    ],
     ["README.md", "Fork of https://github.com/pingdotgg/t3code", "upstream-reference"],
     ["infra/iris/site/index.html", "        open source T3 Code project.", "upstream-reference"],
     // Dotted uses of kept names keep them too.

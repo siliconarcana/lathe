@@ -819,7 +819,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
       'The credential owner literal "t3" in provider auth state and bindings, which upstream clients decode.',
     test: (o) =>
       o.token === "t3" &&
-      /(?:\bowner|credentialOwner)\??:/.test(o.line) &&
+      /(?:\bowner|credentialOwner)\??:|\bbinding\.owner\s*[!=]==/.test(o.line) &&
       /["'`]t3["'`]/.test(o.line),
   },
   {
