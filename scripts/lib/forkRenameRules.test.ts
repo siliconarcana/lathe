@@ -29,6 +29,10 @@ describe("findRenameOccurrences", () => {
 
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
+    ["apps/desktop/src/wsl/wslCliCommand.ts", 'runtime="$runtime_dir/t3"', "identifier"],
+    ["apps/desktop/src/wsl/wslCliCommand.ts", 'candidate="$local_bin/t3"', "identifier"],
+    ["apps/desktop/src/wsl/wslCliCommand.ts", 'printf "%s" \\"${entry%/}/t3\\"', "identifier"],
+    ["patches/app-builder-lib@26.16.1.patch", "+    # such as t3code-tools", "identifier"],
     ["infra/state-key/alchemy.run.ts", '"alias/t3code-alchemy-state"', "identifier"],
     ["infra/state-key/alchemy.run.ts", 'const REPOSITORY = "pingdotgg/t3code";', "identifier"],
     ["evals/prompt-suggestions/run.ts", 'originator: "t3_eval",', "identifier"],

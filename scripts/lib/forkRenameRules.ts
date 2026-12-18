@@ -1195,6 +1195,20 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
   },
 
   {
+    id: "id-wsl-cli-path",
+    class: "identifier",
+    reason: "The WSL shell shim installs, locates and launches the Lathe command.",
+    path: /^apps\/desktop\/src\/wsl\/wslCliCommand\.ts$/,
+    token: /\/t3\\?$/,
+  },
+  {
+    id: "id-installer-sibling",
+    class: "identifier",
+    reason: "The installer patch illustrates a sibling directory sharing the product name.",
+    path: /^patches\/app-builder-lib@[^/]+\.patch$/,
+    token: /^t3code-tools$/,
+  },
+  {
     id: "id-cli-archive-build-input",
     class: "identifier",
     reason:
