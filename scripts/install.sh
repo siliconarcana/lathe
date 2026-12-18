@@ -18,7 +18,7 @@
 # instead of fetching the release again.
 set -eu
 
-repo="siliconarcana/t3code"
+repo="siliconarcana/lathe"
 base_url="${LATHE_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
 # A pre-rename ~/.t3f keeps serving while ~/.lathe is absent, like the app
 # itself (packages/shared/src/forkBaseDir.ts).

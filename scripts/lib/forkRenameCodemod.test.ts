@@ -14,7 +14,7 @@ describe("renameForkText", () => {
     [
       "infra/state-key/alchemy.run.ts",
       'const REPOSITORY = "pingdotgg/t3code";',
-      'const REPOSITORY = "siliconarcana/t3code";',
+      'const REPOSITORY = "siliconarcana/lathe";',
     ],
     [
       "infra/state-key/alchemy.run.ts",

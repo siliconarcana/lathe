@@ -635,7 +635,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
   // Lathe Connect: the fork's own deployment of infra/relay. Lathe clients and servers speak only to
   // it, never to upstream's relay, so the relay, its protocol and its deployed resources take Lathe
   // names, writers and readers together. This replaced the byte-identical rule of
-  // jamesainslie/t3code#71. The relay keeps only what it shares with upstream or T3 Chat.
+  // siliconarcana/lathe#71. The relay keeps only what it shares with upstream or T3 Chat.
   {
     id: "id-state-key-alias",
     class: "identifier",
@@ -653,7 +653,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     rewrite: () => ({
       before: "pingdotgg/".length,
       length: "t3code".length,
-      text: "siliconarcana/t3code",
+      text: "siliconarcana/lathe",
     }),
   },
   {
@@ -1604,7 +1604,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     id: "kept-repo-slug",
     class: "kept",
     reason:
-      "The GitHub repo slug siliconarcana/t3code: installed desktops, the CLI updater and npm publishing are bound to it.",
+      "The repository's names before it became siliconarcana/lathe, in links GitHub still redirects.",
     token: /(?:jamesainslie|siliconarcana)\/t3code/,
   },
   {

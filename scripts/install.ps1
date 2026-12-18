@@ -17,7 +17,7 @@
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$repo = "siliconarcana/t3code"
+$repo = "siliconarcana/lathe"
 $baseUrl = if ($env:LATHE_RELEASE_BASE_URL) { $env:LATHE_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases/download" }
 # A pre-rename ~\.t3f keeps serving while ~\.lathe is absent, like the app
 # itself (packages/shared/src/forkBaseDir.ts).
