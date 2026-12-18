@@ -71,7 +71,7 @@ describe("FORK_IDENTITY", () => {
   // npm rejects a provenance-signed publish whose package.json repository URL
   // differs from the repo GitHub's OIDC token names, so this must track renames.
   it("names the repository GitHub serves the fork from", () => {
-    expect(FORK_IDENTITY.releaseRepository).toBe("siliconarcana/t3code");
+    expect(FORK_IDENTITY.releaseRepository).toBe("siliconarcana/lathe");
   });
 
   it("is branded Lathe, with the T3 Code Fork names kept only as migration sources", () => {

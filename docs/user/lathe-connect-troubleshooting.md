@@ -77,7 +77,7 @@ After fixing a permanent error, restart the host (`lathe service restart` or res
 
 ## Report a problem
 
-Open an issue on [GitHub](https://github.com/jamesainslie/t3code/issues) with:
+Open an issue on [GitHub](https://github.com/siliconarcana/lathe/issues) with:
 
 - **Copy diagnostics** from the environment's **Details**
 - Output of `lathe connect status` on the host

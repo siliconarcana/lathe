@@ -84,7 +84,7 @@ line in the fork.
   upstream's relay. The relay keeps only what it shares with others: its SQL migrations, which
   are applied by hash and grow with every sync, and T3 Chat's link. Its account email ends with a
   plain Lathe footer, with no legal links until Lathe publishes its own pages. This replaced the
-  byte-identical rule of [#71](https://github.com/jamesainslie/t3code/issues/71).
+  byte-identical rule of [#71](https://github.com/siliconarcana/lathe/issues/71).
 - Lathe's clients use Lathe Connect's hosts: `relay.lathe.codes`, the Clerk instance at
   `clerk.lathe.codes` and the hosted web app at `app.lathe.codes`. Lathe hosts one web channel,
   so upstream's `nightly.app` and `latest.app` hosts also become `app.lathe.codes`. The Clerk
