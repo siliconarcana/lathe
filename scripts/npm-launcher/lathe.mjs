@@ -160,13 +160,16 @@ async function install(dir, key) {
 
 const isComplete = (dir) => {
   try {
-    return fs.readFileSync(path.join(dir, ".install-complete"), "utf8").trim() === version;
+    return (
+      fs.readFileSync(path.join(dir, ".install-complete"), "utf8").trim() === version &&
+      fs.statSync(runtimeExecutable(dir)).isFile()
+    );
   } catch {
     return false;
   }
 };
 
-/** Preserve concurrently published complete installs; replace only incomplete folders without the completion marker. */
+/** Preserve concurrently published complete installs; replace only incomplete folders. */
 function publish(staging, dir) {
   try {
     fs.renameSync(staging, dir);

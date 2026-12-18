@@ -273,6 +273,13 @@ describe("toggle roadmap shortcut", () => {
         }),
         "roadmap.toggle",
       );
+      assert.equal(
+        resolveShortcutCommand(event({ key: "Tab", ctrlKey: true }), DEFAULT_RESOLVED_KEYBINDINGS, {
+          platform,
+          context: { terminalFocus: false, isDesktop: true },
+        }),
+        "thread.next",
+      );
     }
   });
 

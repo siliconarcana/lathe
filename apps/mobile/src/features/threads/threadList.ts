@@ -1,5 +1,6 @@
 import {
   adjacentGroupMembers,
+  threadGroupIcons,
   groupRowsEqual,
   type ThreadGroupRow,
 } from "@lathe/client-runtime/state/thread-groups";
@@ -948,6 +949,7 @@ export function buildThreadListItems(input: {
 
   const items: ThreadListItem[] = [];
   const groupHeadings: ThreadListGroupHeadingPlacement[] = [];
+  const groupIcons = threadGroupIcons(input.threads);
   const push = (
     section: ThreadListSection,
     listed: ReadonlyArray<EnvironmentThreadShell>,
@@ -960,6 +962,7 @@ export function buildThreadListItems(input: {
         ? { threads: listed, outlines: null, headings: [], ends: null, activeIds: null }
         : layoutThreadGroupSection({
             threads: listed,
+            groupIcons,
             loaded,
             section,
             startIndex: items.length,

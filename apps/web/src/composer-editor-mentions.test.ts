@@ -1,3 +1,4 @@
+import { pastedSecretReference } from "@lathe/client-runtime/secret-request";
 import { EnvironmentId, MessageId, ThreadId, type AssistantCitation } from "@lathe/contracts";
 import { serializeCitation } from "@lathe/shared/assistantCitations";
 import { composerMathRanges } from "@lathe/shared/composerInlineTokens";
@@ -6,7 +7,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   selectionTouchesMentionBoundary,
   splitPromptIntoComposerSegments,
-} from "./composer-editor-mentions";
+} from "@lathe/client-runtime/composer-editor/mentions";
 import { formatTerminalContextReference } from "./lib/terminalContext";
 import { markdownMathRanges } from "./markdown/wordsHast";
 
@@ -53,6 +54,22 @@ describe("splitPromptIntoComposerSegments", () => {
       },
       { type: "text", text: " before continuing" },
     ]);
+  });
+
+  it("collapses the entire saved key reference without turning the file into a link", () => {
+    const file = "/home/me/.lathe/userdata/secrets/files/0439a05833b753350439a05833b75335";
+    const prompt = `Use ${pastedSecretReference("OPENROUTER_API_KEY", file)} and ${pastedSecretReference("EXAMPLE", "/etc/hosts")}`;
+    const segments = splitPromptIntoComposerSegments(prompt);
+    expect(segments.filter((segment) => segment.type !== "text")).toEqual([
+      {
+        type: "secret",
+        name: "OPENROUTER_API_KEY",
+        source: pastedSecretReference("OPENROUTER_API_KEY", file),
+      },
+    ]);
+    expect(
+      segments.map((segment) => (segment.type === "text" ? segment.text : segment.source)).join(""),
+    ).toBe(prompt);
   });
 
   it("does not turn normal web links into file mention segments", () => {

@@ -67,6 +67,10 @@ describe("parseAppLink", () => {
       kind: "settings",
       screen: { name: "NavigationTabs" },
     });
+    expect(parseAppLink("lathe-mobile://settings/organization")).toEqual({
+      kind: "settings",
+      screen: { name: "General" },
+    });
     expect(parseAppLink("lathenitro://settings/diagnostics")).toEqual({
       kind: "settings",
       screen: { name: "Diagnostics" },

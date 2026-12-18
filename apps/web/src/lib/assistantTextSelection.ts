@@ -1,6 +1,6 @@
 import { type Citation } from "@lathe/contracts";
 
-import { MARKDOWN_CHROME_SELECTOR, mathWrapperOf } from "../markdown-clipboard";
+import { MARKDOWN_CHROME_SELECTOR, mathWrapperOf } from "@lathe/shared/markdownClipboard";
 
 export {
   createAssistantTextSelector,
@@ -18,6 +18,8 @@ export type AssistantCitationSourceAnchor = {
   source: HTMLElement;
   range: Range;
   viewport: HTMLElement;
+  /** Where Cite was clicked, relative to `source`. */
+  clickedAt?: { x: number; y: number };
 };
 
 /** Rendered text a citation can quote: an assistant message, or a rendered file in the file panel. */

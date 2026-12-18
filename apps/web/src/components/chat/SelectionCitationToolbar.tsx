@@ -10,7 +10,15 @@ import {
 import { isDocumentCitation } from "@lathe/shared/assistantCitations";
 import { useGT } from "gt-react";
 import { MessageSquarePlusIcon, MessagesSquareIcon, QuoteIcon, Volume2Icon } from "lucide-react";
-import { use, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import {
+  type MouseEvent as ReactMouseEvent,
+  use,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   captureAssistantTextSelection,
@@ -22,6 +30,7 @@ import {
   observeSelectionActions,
   resolveSelectionToolbarMaxWidth,
   resolveSelectionToolbarPosition,
+  type SelectionPoint,
 } from "~/lib/selectionActions";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { readLocalApi } from "../../localApi";
@@ -125,7 +134,7 @@ export function SelectionCitationToolbar({
     citation: Citation;
     placement: Pick<
       Parameters<typeof resolveSelectionToolbarPosition>[0],
-      "bounds" | "selection" | "anchorLeft"
+      "bounds" | "selection" | "anchorLeft" | "release"
     >;
     sourceAnchor: AssistantCitationSourceAnchor;
   } | null>(null);
@@ -184,6 +193,7 @@ export function SelectionCitationToolbar({
     toolbar.style.maxWidth = `${resolveSelectionToolbarMaxWidth({ bounds: selection.placement.bounds, viewport })}px`;
     const position = resolveSelectionToolbarPosition({
       ...selection.placement,
+      release: onCite ? (selection.placement.release ?? null) : null,
       size: { width: toolbar.offsetWidth, height: toolbar.offsetHeight },
       viewport,
     });
@@ -195,8 +205,9 @@ export function SelectionCitationToolbar({
   useEffect(() => {
     if (!viewport) return;
     const clear = () => setSelection(null);
-    const update = () => {
-      const captured = captureAssistantTextSelection(viewport, view.getSelection(), sourceSelector);
+    const update = (release: SelectionPoint | null) => {
+      const nativeSelection = view.getSelection();
+      const captured = captureAssistantTextSelection(viewport, nativeSelection, sourceSelector);
       const citation = captured ? toCitation(captured) : null;
       if (!captured || !citation) {
         clear();
@@ -262,6 +273,7 @@ export function SelectionCitationToolbar({
           selection: rect,
           // The source's own edge, so every selection in it shows the actions in one column.
           anchorLeft: captured.source.getBoundingClientRect().left,
+          release,
         },
       });
     };
@@ -290,8 +302,20 @@ export function SelectionCitationToolbar({
     actionsRef.current?.cancel();
     setSelection(null);
   };
-  const cite = () => {
-    if (tooLong || !onCite?.(selection.citation, selection.sourceAnchor)) return false;
+  const cite = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    let { sourceAnchor } = selection;
+    // Keyboard activation reports detail 0. Keep the editor clear of a tapping finger.
+    if (
+      event.detail > 0 &&
+      !("pointerType" in event.nativeEvent && event.nativeEvent.pointerType === "touch")
+    ) {
+      const source = sourceAnchor.source.getBoundingClientRect();
+      sourceAnchor = {
+        ...sourceAnchor,
+        clickedAt: { x: event.clientX - source.left, y: event.clientY - source.top },
+      };
+    }
+    if (tooLong || !onCite?.(selection.citation, sourceAnchor)) return false;
     view.getSelection()?.removeAllRanges();
     dismiss();
     return true;

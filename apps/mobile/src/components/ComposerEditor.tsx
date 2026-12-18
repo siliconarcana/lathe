@@ -247,9 +247,10 @@ export function ComposerEditor({
     const range = liveRange();
     if (!range || !selectedCitation) return null;
     const next = serializeAssistantCitation(withCitationComment(selectedCitation, comment));
+    const hasTrailingSpace = range.current[range.end] === " ";
     return {
       text: range.current.slice(0, range.start) + next + range.current.slice(range.end),
-      cursor: range.start + next.length,
+      cursor: range.start + next.length + (hasTrailingSpace ? 1 : 0),
     };
   };
   const commentSelectedCitation =

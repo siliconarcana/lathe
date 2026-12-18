@@ -17,7 +17,7 @@ import { mermaidRepairPrompt } from "@lathe/client-runtime/mermaid";
 import { Button } from "../ui/button";
 import { Dialog, DialogPopup, DialogTrigger } from "../ui/dialog";
 import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
-import { serializeCodeBlockToMarkdown } from "../../markdown-clipboard";
+import { serializeCodeBlockToMarkdown } from "@lathe/shared/markdownClipboard";
 import { findRevealRef, MarkdownFindContext } from "./markdownFindContext";
 
 type DiagramTheme = "dark" | "light";

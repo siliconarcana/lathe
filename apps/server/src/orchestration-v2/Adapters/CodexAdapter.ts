@@ -1903,6 +1903,13 @@ function codexThreadRuntimeParams(input: {
                 ([name, value]) => [`shell_environment_policy.set.${name}`, value],
               ),
             ),
+            // The workspace's own variables, such as the GitHub login for its repository. Protocol
+            // logging redacts keys that end in a secret's name, as `GH_TOKEN` does.
+            ...Object.fromEntries(
+              Object.entries(ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy)).map(
+                ([name, value]) => [`shell_environment_policy.set.${name}`, value],
+              ),
+            ),
             // Codex starts the user's stdio MCP servers per thread, outside the shell policy.
             ...Object.fromEntries(
               (input.mcpServerNames?.stdio ?? [])
@@ -9954,6 +9961,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               }
             }),
           resumeTurn: (input) => runtime.startTurn(ProviderAdapter.resumeTurnInput(input)),
+          prefersMessageReferences: true,
           supportsRestartSteerReceipts: () => supportsRestartSteerReceipts,
           startTurn: (turnInput) => {
             const continuation =

@@ -74,15 +74,22 @@ export const make = Effect.gen(function* () {
   // Both media hosts are served by github.com's account, which is the host `gh` stores it under.
   // Read on every fetch, so media loads as soon as the user signs in. A caller that pinned the
   // checkout's account (fork: per-repo GitHub accounts) reads private media as that login.
-  const credential = Effect.gen(function* () {
+  const credential = Effect.fn("GitHubMediaFetch.credential")(function* (
+    repository: string | undefined,
+  ) {
     const pinned = yield* PinnedGitHubCredential;
     if (pinned !== null && pinned.host === "github.com") {
       return { token: pinned.token, fingerprint: pinned.credentialFingerprint };
     }
-    return yield* credentials.get("github.com").pipe(
-      Effect.map((saved) => ({ token: saved.token, fingerprint: saved.fingerprint })),
-      Effect.orElseSucceed(() => null),
-    );
+    return yield* credentials
+      .get(
+        "github.com",
+        repository !== undefined && REPOSITORY_PATTERN.test(repository) ? repository : null,
+      )
+      .pipe(
+        Effect.map((saved) => ({ token: saved.token, fingerprint: saved.fingerprint })),
+        Effect.orElseSucceed(() => null),
+      );
   });
 
   const fetchFollowingRedirects = Effect.fnUntraced(function* (
@@ -127,14 +134,17 @@ export const make = Effect.gen(function* () {
   // page. Rendering the link as markdown in the repository's context hands back a signed URL.
   const renderSignedUrl = Effect.fnUntraced(function* (url: string, repository: string) {
     const rendered = yield* rest
-      .rest({
-        host: "github.com",
-        operation: "renderMarkdown",
-        method: "POST",
-        path: "markdown",
-        accept: "text/html",
-        body: { text: `![](${url})`, mode: "gfm", context: repository },
-      })
+      .withRepositoryAccount(
+        { host: "github.com", repository },
+        rest.rest({
+          host: "github.com",
+          operation: "renderMarkdown",
+          method: "POST",
+          path: "markdown",
+          accept: "text/html",
+          body: { text: `![](${url})`, mode: "gfm", context: repository },
+        }),
+      )
       .pipe(Effect.orElseSucceed(() => null));
     if (rendered === null || rendered.status !== 200 || rendered.truncated) return null;
     for (const match of rendered.body.matchAll(/<img\b[^>]*\ssrc\s*=\s*(["'])(.*?)\1/giu)) {
@@ -154,8 +164,10 @@ export const make = Effect.gen(function* () {
   });
 
   return Effect.fn("GitHubMediaFetch.fetchMedia")(function* (request: SourceControlMediaRequest) {
-    const signedIn = yield* credential;
-    const repository = signedIn === null ? undefined : uploadRepository(request);
+    const upload = uploadRepository(request);
+    const account = upload ?? request.repository;
+    const signedIn = yield* credential(account);
+    const repository = signedIn === null ? undefined : upload;
     const cacheKey =
       signedIn === null || repository === undefined
         ? null
@@ -201,7 +213,7 @@ export const make = Effect.gen(function* () {
       MEDIA_CONTENT_TYPE_PATTERN.test(contentTypeOf(media))
     ) {
       // The render can run under another account if the user switched mid-request.
-      const current = yield* credential;
+      const current = yield* credential(account);
       if (current?.fingerprint === signedIn.fingerprint) {
         if (signedUrls.size >= SIGNED_URL_CACHE_MAX_ENTRIES) {
           const oldest = signedUrls.keys().next().value;

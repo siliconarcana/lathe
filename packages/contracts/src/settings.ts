@@ -681,6 +681,7 @@ export const ClientSettingsSchema = Schema.Struct({
   persistComposerContextStrip: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
+  sharedPanelWidth: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
 
   favorites: ModelFavorites.pipe(Schema.withDecodingDefault(Effect.succeed([]))),
   providerModelPreferences: ProviderModelPreferences.pipe(
@@ -802,6 +803,7 @@ export const ClientSettingsSchema = Schema.Struct({
   snapShotFlash: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   snapShotAnimations: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   wordWrap: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  broadcastMode: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   // Copy text to the clipboard as soon as it is selected (fork).
   copyOnSelectEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   commandDisplayMode: CommandDisplayMode.pipe(
@@ -816,12 +818,10 @@ export const ClientSettingsSchema = Schema.Struct({
 });
 export type ClientSettings = typeof ClientSettingsSchema.Type;
 export const ClientSettingsPatch = Schema.Struct({
-  labsWarningAccepted: Schema.optionalKey(ClientSettingsSchema.fields.labsWarningAccepted),
-  openThreadsAtLastUserMessage: Schema.optionalKey(
-    ClientSettingsSchema.fields.openThreadsAtLastUserMessage,
-  ),
-  sidebarRowLayoutSetAt: Schema.optionalKey(ClientSettingsSchema.fields.sidebarRowLayoutSetAt),
-  sidebarThreadGroupTint: Schema.optionalKey(ClientSettingsSchema.fields.sidebarThreadGroupTint),
+  labsWarningAccepted: Schema.optionalKey(Schema.Boolean),
+  openThreadsAtLastUserMessage: Schema.optionalKey(Schema.Boolean),
+  sidebarRowLayoutSetAt: Schema.optionalKey(Schema.String),
+  sidebarThreadGroupTint: Schema.optionalKey(Schema.Boolean),
   notificationMode: Schema.optionalKey(NotificationMode),
   inAppNotificationsEnabled: Schema.optionalKey(Schema.Boolean),
   diffColorScheme: Schema.optionalKey(DiffColorScheme),
@@ -878,6 +878,7 @@ export const ClientSettingsPatch = Schema.Struct({
   threadHighlightPalette: Schema.optionalKey(ThreadHighlightPalette),
   fontSmoothing: Schema.optionalKey(Schema.Boolean),
   persistComposerContextStrip: Schema.optionalKey(Schema.Boolean),
+  sharedPanelWidth: Schema.optionalKey(Schema.Boolean),
   favorites: Schema.optionalKey(ModelFavorites),
   providerModelPreferences: Schema.optionalKey(ProviderModelPreferences),
   pullRequestMergeMethodOverrides: Schema.optionalKey(
@@ -932,6 +933,7 @@ export const ClientSettingsPatch = Schema.Struct({
   snapShotFlash: Schema.optionalKey(Schema.Boolean),
   snapShotAnimations: Schema.optionalKey(Schema.Boolean),
   wordWrap: Schema.optionalKey(Schema.Boolean),
+  broadcastMode: Schema.optionalKey(Schema.Boolean),
   copyOnSelectEnabled: Schema.optionalKey(Schema.Boolean),
   commandDisplayMode: Schema.optionalKey(CommandDisplayMode),
   proxyLedgerSummaryStyle: Schema.optionalKey(ProxyLedgerSummaryStyle),

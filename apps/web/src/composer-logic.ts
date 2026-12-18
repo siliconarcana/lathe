@@ -1,12 +1,14 @@
+import "./composer-markdown-math";
 import type { ClientSettings } from "@lathe/contracts/settings";
 import type { Citation, EnvironmentId, ResolvedKeybindingsConfig } from "@lathe/contracts";
+import { composerRequiresModifier } from "@lathe/client-runtime/composer-shortcut-context";
 import type { ComposerPathSearchTarget } from "@lathe/client-runtime/state/threads";
 import { serializeCitation, withCitationComment } from "@lathe/shared/assistantCitations";
 import { detectComposerTrigger, type ComposerTrigger } from "@lathe/shared/composerTrigger";
 import {
   splitPromptIntoComposerSegments,
   type ComposerPromptSegment,
-} from "./composer-editor-mentions";
+} from "@lathe/client-runtime/composer-editor/mentions";
 
 import {
   resolveShortcutCommand,
@@ -38,16 +40,6 @@ export function isPathSuggestionCurrent(
 
 export function formatCitationForComposer(citation: Citation, comment = "") {
   return `${serializeCitation(withCitationComment(citation, comment))} `;
-}
-
-export function composerRequiresModifier(
-  sendShortcut: ClientSettings["sendShortcut"] | undefined,
-  prompt: string,
-) {
-  return (
-    sendShortcut === "mod-enter" ||
-    (sendShortcut === "mod-enter-multiline" && /[\r\n]/.test(prompt))
-  );
 }
 
 export function composerSubmissionIntentForKey(input: {
@@ -139,20 +131,7 @@ export function expandCollapsedComposerCursor(
   let expandedCursor = 0;
 
   for (const segment of segments) {
-    if (
-      segment.type === "mention" ||
-      segment.type === "citation" ||
-      segment.type === "context-reference"
-    ) {
-      const expandedLength = segment.source.length;
-      if (remaining <= 1) {
-        return expandedCursor + (remaining === 0 ? 0 : expandedLength);
-      }
-      remaining -= 1;
-      expandedCursor += expandedLength;
-      continue;
-    }
-    if (segment.type === "skill" || segment.type === "model") {
+    if (segment.type !== "text") {
       const expandedLength = segment.source.length;
       if (remaining <= 1) {
         return expandedCursor + (remaining === 0 ? 0 : expandedLength);
@@ -222,23 +201,7 @@ export function collapseExpandedComposerCursor(
   let collapsedCursor = 0;
 
   for (const segment of segments) {
-    if (
-      segment.type === "mention" ||
-      segment.type === "citation" ||
-      segment.type === "context-reference"
-    ) {
-      const expandedLength = segment.source.length;
-      if (remaining === 0) {
-        return collapsedCursor;
-      }
-      if (remaining <= expandedLength) {
-        return collapsedCursor + 1;
-      }
-      remaining -= expandedLength;
-      collapsedCursor += 1;
-      continue;
-    }
-    if (segment.type === "skill" || segment.type === "model") {
+    if (segment.type !== "text") {
       const expandedLength = segment.source.length;
       if (remaining === 0) {
         return collapsedCursor;

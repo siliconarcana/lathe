@@ -504,6 +504,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
             // PortScanner.AGENT_THREAD_ENV, as a literal because this package cannot reach apps/server.
             environment: {
               ...options.environment,
+              ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
               LATHE_THREAD_ID: input.threadId,
               // Fork: readouts.
               ...readoutFeedEnvironment(mcpSession?.readoutFeed),

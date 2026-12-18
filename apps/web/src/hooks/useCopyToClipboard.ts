@@ -231,6 +231,9 @@ export async function writeTextToClipboard(
     }
     return true;
   } catch (cause) {
+    if (!options?.requireHtml && writeTextWithExecCommand(value, extraFlavors)) {
+      return true;
+    }
     throw new ClipboardWriteError({ ...clipboardTargetFields(target, "failure"), cause });
   }
 }

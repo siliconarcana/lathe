@@ -259,6 +259,11 @@ describe("ClaudeSettings gateway routed models", () => {
   });
 });
 
+it("keeps broadcast mode and panel width changes in client patches", () => {
+  const patch = { broadcastMode: true, sharedPanelWidth: true };
+  expect(decodeClientSettingsPatch(patch)).toEqual(patch);
+});
+
 describe("ClientSettings notifications", () => {
   it.each([true, false])(
     "round-trips in-app notifications set to %s",
