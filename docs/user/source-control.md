@@ -42,6 +42,12 @@ Update the server and every connected client before using these choices: an olde
 - **Per project**: Choose the project and set **GitHub account** under its Source control settings, or leave it on **Inherit** to follow the rules. Without a match, Lathe uses the account `gh` has active.
 - **Scope**: The choice covers what Lathe itself does with the repository: reading and creating pull requests, and fetching, pulling, and pushing over HTTPS, including the fetch that starts a new worktree. SSH remotes use your SSH keys, and Git commands an agent runs in its terminal still use Git's own credential helper.
 
+## Project languages
+
+On web and desktop, hover over a segment of **Languages** in thread details to see its language, percentage, and size. Click **Languages** to collapse the legend. The bar still works when collapsed.
+
+Percentages use source file sizes in the current Git commit under the project folder. Staged and uncommitted edits appear after you commit. Lathe identifies languages by filename and extension and skips common generated and vendored paths, including files marked `linguist-generated` or `linguist-vendored` in `.gitattributes`.
+
 ## Show Git actions
 
 Web and desktop hide **Git actions** by default, even after an update if you have no saved preference. To show the row, turn on **Git actions** in the thread details card's right-click menu or in **Settings → Appearance → Thread details**.

@@ -6,6 +6,8 @@ import * as FileSystem from "effect/FileSystem";
 import {
   GitManagerError,
   GitCommandError,
+  type GitLanguagesInput,
+  type GitLanguagesResult,
   type VcsSwitchRefInput,
   type VcsSwitchRefResult,
   type VcsCreateRefInput,
@@ -39,6 +41,9 @@ export class GitWorkflowService extends Context.Service<
   GitWorkflowService,
   {
     readonly repositoryRoot: (cwd: string) => Effect.Effect<string | null, GitManagerServiceError>;
+    readonly languages: (
+      input: GitLanguagesInput,
+    ) => Effect.Effect<GitLanguagesResult, GitCommandError>;
     readonly hasCommit: (input: {
       readonly cwd: string;
       readonly refName: string;
@@ -346,6 +351,39 @@ const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(fu
             }),
         ),
       );
+    }),
+    languages: Effect.fn("GitWorkflowService.languages")(function* ({ cwd, headSha }) {
+      const operation = "GitWorkflowService.languages";
+      yield* ensureGitCommand(operation, cwd);
+      const { sourceFiles, languageTotals } = yield* Effect.promise(
+        () => import("./projectLanguages.ts"),
+      );
+      const options = {
+        cwd,
+        operation,
+        env: { GIT_NO_LAZY_FETCH: "1", GIT_ATTR_SOURCE: headSha },
+        maxOutputBytes: 16 * 1024 * 1024,
+        timeoutMs: 10_000,
+      };
+      const tree = yield* git.execute({
+        ...options,
+        args: [
+          "ls-tree",
+          "-rz",
+          "--format=%(objectmode) %(objectsize) %(path)",
+          headSha,
+          "--",
+          ".",
+        ],
+      });
+      const files = sourceFiles(tree.stdout);
+      if (files.size === 0) return [];
+      const attributes = yield* git.execute({
+        ...options,
+        args: ["check-attr", "-z", "--stdin", "linguist-generated", "linguist-vendored"],
+        stdin: [...files.keys()].join("\0") + "\0",
+      });
+      return languageTotals(files, attributes.stdout);
     }),
     hasCommit: Effect.fn("GitWorkflowService.hasCommit")(function (input) {
       return ensureGitCommand("GitWorkflowService.hasCommit", input.cwd).pipe(

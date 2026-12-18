@@ -113,6 +113,21 @@ export const VcsStatusInput = Schema.Struct({
 });
 export type VcsStatusInput = typeof VcsStatusInput.Type;
 
+export const GitLanguagesInput = Schema.Struct({
+  cwd: NonBlankString,
+  headSha: Schema.String.check(Schema.isPattern(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/)),
+});
+export type GitLanguagesInput = typeof GitLanguagesInput.Type;
+
+export const GitLanguagesResult = Schema.Array(
+  Schema.Struct({
+    name: TrimmedNonEmptyString,
+    color: Schema.String.check(Schema.isPattern(/^#[0-9a-f]{6}$/i)),
+    bytes: PositiveInt,
+  }),
+);
+export type GitLanguagesResult = typeof GitLanguagesResult.Type;
+
 export const VcsBranchStatus = Schema.Struct({
   refName: Schema.NullOr(Schema.String),
   /** Absent from older servers, where a removed checkout looks like a detached HEAD. */

@@ -1,3 +1,4 @@
+import "~/index.css";
 import { RegistryContext } from "@effect/atom-react";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import {
@@ -15,7 +16,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { expect, it, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 
 const decodeIssueLink = Schema.decodeUnknownSync(ThreadIssueLink);
 const SCRATCH_ROOT = "/home/user/.lathe/scratch";
@@ -188,6 +189,17 @@ vi.mock(import("~/state/vcs"), async (importOriginal) => {
   };
 });
 
+vi.mock(import("~/state/git"), async (importOriginal) => {
+  const actual = await importOriginal();
+  const languages = Atom.make(
+    AsyncResult.success([
+      { name: "Rust", color: "#dea584", bytes: 750 },
+      { name: "Go", color: "#00add8", bytes: 250 },
+    ]),
+  );
+  return { gitEnvironment: { ...actual.gitEnvironment, languages: () => languages } };
+});
+
 import { render } from "../../../test/render";
 import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
@@ -350,6 +362,7 @@ function Panel({
           showOpenInPicker={false}
           openInShortcutEnabled={false}
           gitCwd={state.folder}
+          gitHeadSha={isGitRepo ? "a".repeat(40) : undefined}
           workspaceMutationId={null}
           isGitRepo={isGitRepo}
           offersWorkspaceModes={offersWorkspaceModes}
@@ -425,6 +438,26 @@ it("updates the draft base branch instead of checking out a previous worktree wh
     worktreePath: null,
     envMode: "worktree",
   });
+});
+
+it("identifies language segments on hover even with the legend collapsed", async () => {
+  using fixture = setup({
+    workspaceRoot: "/work/repo",
+    folder: "/work/repo",
+    repo: { currentBranch: "feature", refs: [] },
+  });
+  await using screen = await render(<Panel fixture={fixture} isGitRepo />);
+  const toggle = screen.getByRole("button", { name: "Languages", exact: true });
+  await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
+  await userEvent.hover(screen.getByRole("button", { name: "Go 25% 250 B", exact: true }));
+  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Go 25% 250 B");
+  await toggle.click();
+  await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect.element(screen.getByText("Go", { exact: true })).not.toBeInTheDocument();
+  await userEvent.hover(screen.getByRole("button", { name: "Rust 75% 750 B", exact: true }));
+  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Rust 75% 750 B");
+  await toggle.click();
+  await expect.element(screen.getByText("Go", { exact: true })).toBeVisible();
 });
 
 it("names the Changes row's line counts in words for screen readers", async () => {

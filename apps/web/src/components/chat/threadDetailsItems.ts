@@ -16,6 +16,7 @@ export const THREAD_DETAILS_ITEMS = [
     label: msg({ context: "thread details item: version control changes" })`Changes`,
     defaultVisible: true,
   },
+  { id: "languages", label: msg("Languages"), defaultVisible: true },
   {
     id: "servers",
     label: msg({ context: "thread details item: running dev servers" })`Servers`,
@@ -98,6 +99,7 @@ export const THREAD_DETAILS_BLOCKS = [
   { id: "branch", group: "versionControl", label: msg("Branch and pull request") },
   { id: "git", group: "versionControl", label: msg("Git actions") },
   { id: "repositories", group: "versionControl", label: msg("Repositories") },
+  { id: "languages", group: null, label: msg("Languages") },
   {
     id: "servers",
     group: null,

@@ -4962,6 +4962,7 @@ const layerWsRpc = (
                 ),
               ),
             ),
+          [WS_METHODS.gitLanguages]: (input) => gitWorkflow.languages(input),
           [WS_METHODS.gitResolvePullRequest]: (input) => gitWorkflow.resolvePullRequest(input),
           [WS_METHODS.gitPreparePullRequestThread]: (input) =>
             (input.mode === "local"
