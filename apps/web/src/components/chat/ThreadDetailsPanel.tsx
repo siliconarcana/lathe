@@ -20,6 +20,7 @@ import { T } from "gt-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { ThreadDetailsCard } from "./ThreadDetailsCard";
 import { OpenInPicker } from "./OpenInPicker";
+import { ThreadDetailsLanguages } from "./ThreadDetailsLanguages";
 import { ThreadDetailsMachineLoad } from "./ThreadDetailsMachineLoad";
 import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
@@ -78,6 +79,7 @@ interface ThreadDetailsPanelProps extends Pick<
   showOpenInPicker: boolean;
   openInShortcutEnabled: boolean;
   gitCwd: string | null;
+  gitHeadSha: string | undefined;
   workspaceMutationId: string | null;
   isGitRepo: boolean;
   /** False when no worktree can come from this folder, so it offers no workspace modes. */
@@ -314,6 +316,19 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               showActions={visible.gitActions}
             />
           ) : null,
+          languages:
+            offersGit &&
+            folderIsRepo &&
+            props.gitCwd &&
+            props.gitHeadSha &&
+            visible.languages &&
+            density !== "essential" ? (
+              <ThreadDetailsLanguages
+                environmentId={props.environmentId}
+                cwd={props.gitCwd}
+                headSha={props.gitHeadSha}
+              />
+            ) : null,
           servers:
             density === "full" && !props.draftId && visible.servers ? (
               <ThreadServersPanel environmentId={props.environmentId} threadId={props.threadId} />

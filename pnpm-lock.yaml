@@ -1284,6 +1284,9 @@ importers:
       koffi:
         specifier: 3.3.6
         version: 3.3.6
+      linguist-languages:
+        specifier: 9.6.0
+        version: 9.6.0
       node-pty:
         specifier: 1.2.0-beta.15
         version: 1.2.0-beta.15(patch_hash=baeeeb71bb6889010408bed607ca71f8699497fc26ca4cc7e0eefd006a806eff)
@@ -12358,6 +12361,9 @@ packages:
 
   lines-and-columns@1.2.4:
     resolution: {integrity: sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==}
+
+  linguist-languages@9.6.0:
+    resolution: {integrity: sha512-qkBFz3jHyJdgmBlHP+lGlj1sKCMtWw70Wtt3adRYMJ65/CU1Li/8A2P/pPT0Uh1tBqhZXgdS/FdyWnqZ0zl37A==}
 
   linkifyjs@4.3.3:
     resolution: {integrity: sha512-P8aEP5U/D1/IlTY2OeYsErdwh9bGuLE30NcXtKEjgdHcahveQoQwM2yZNsioQHsWFz0P7KKudisbrzCgR0sDHg==}
@@ -24982,6 +24988,8 @@ snapshots:
       lightningcss-win32-x64-msvc: 1.33.0
 
   lines-and-columns@1.2.4: {}
+
+  linguist-languages@9.6.0: {}
 
   linkifyjs@4.3.3: {}
 

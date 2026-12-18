@@ -11,6 +11,11 @@ export function createGitEnvironmentAtoms<R, E>(
   runtime: Atom.AtomRuntime<EnvironmentRegistry | Persistence.EnvironmentCacheStore | R, E>,
 ) {
   return {
+    languages: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:git:languages",
+      tag: WS_METHODS.gitLanguages,
+      staleTimeMs: Infinity,
+    }),
     pullRequestResolution: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:git:resolve-pull-request",
       tag: WS_METHODS.gitResolvePullRequest,
