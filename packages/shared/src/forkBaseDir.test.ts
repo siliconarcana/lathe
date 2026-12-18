@@ -6,7 +6,7 @@ import * as NodePath from "node:path";
 
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
-import { FORK_HOME_SHELL, forkBaseDirName } from "./forkBaseDir.ts";
+import { FORK_HOME_SHELL, forkBaseDirName, forkLegacyBaseDirWarning } from "./forkBaseDir.ts";
 import { FORK_IDENTITY } from "./forkIdentity.ts";
 import * as HostProcess from "./HostProcess.ts";
 
@@ -37,6 +37,33 @@ describe("forkBaseDirName", () => {
     expect(
       forkBaseDirName(makeParent(FORK_IDENTITY.baseDirName, FORK_IDENTITY.legacyBaseDirName)),
     ).toBe(FORK_IDENTITY.baseDirName);
+  });
+});
+
+describe("forkLegacyBaseDirWarning", () => {
+  it("warns for a real pre-rename directory and names the move", () => {
+    const parent = makeParent(FORK_IDENTITY.legacyBaseDirName);
+    const legacy = NodePath.join(parent, FORK_IDENTITY.legacyBaseDirName);
+    const warning = forkLegacyBaseDirWarning(legacy);
+    expect(warning).toContain(`mv ${legacy} ${NodePath.join(parent, FORK_IDENTITY.baseDirName)}`);
+    expect(warning).toContain(`ln -s ${FORK_IDENTITY.baseDirName} ${legacy}`);
+  });
+
+  it("stays quiet for the symlink the move leaves behind", () => {
+    const parent = makeParent(FORK_IDENTITY.baseDirName);
+    const legacy = NodePath.join(parent, FORK_IDENTITY.legacyBaseDirName);
+    NodeFS.symlinkSync(FORK_IDENTITY.baseDirName, legacy);
+    expect(forkLegacyBaseDirWarning(legacy)).toBeUndefined();
+  });
+
+  it("stays quiet for the Lathe directory and for a missing one", () => {
+    const parent = makeParent(FORK_IDENTITY.baseDirName);
+    expect(
+      forkLegacyBaseDirWarning(NodePath.join(parent, FORK_IDENTITY.baseDirName)),
+    ).toBeUndefined();
+    expect(
+      forkLegacyBaseDirWarning(NodePath.join(makeParent(), FORK_IDENTITY.legacyBaseDirName)),
+    ).toBeUndefined();
   });
 });
 

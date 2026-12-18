@@ -51,6 +51,7 @@ import {
 } from "./httpResponseErrorGuard.ts";
 import { pointServicePathAtRuntime, resolveLauncherPath } from "./cloud/pinnedRuntime.ts";
 import { installAgentCli } from "./fork/readout/agentCli.ts";
+import { forkLegacyBaseDirWarning } from "@lathe/shared/forkBaseDir";
 import { claimLoopback, needsLoopbackClaim } from "./loopbackClaim.ts";
 import { fixPath } from "./os-jank.ts";
 import * as Ws from "./ws.ts";
@@ -1235,6 +1236,8 @@ const layerMakeServer = Layer.unwrap(
         Effect.logWarning("Agents will not find the lathe command", { cause }),
       ),
     );
+    const legacyBaseDirWarning = forkLegacyBaseDirWarning(config.baseDir);
+    if (legacyBaseDirWarning !== undefined) yield* Effect.logWarning(legacyBaseDirWarning);
 
     const layerHttpListening = Layer.effectDiscard(
       Effect.gen(function* () {

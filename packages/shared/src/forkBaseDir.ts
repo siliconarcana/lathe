@@ -1,9 +1,8 @@
 // oxlint-disable effecttsgo/node-builtin-import -- synchronous so every resolver can swap one line.
 /**
- * Fork-only, Node only: the web bundle must not import it. The base directory was `.t3f` before
- * the Lathe rename and `.lathe` after. An existing `.t3f` stays in use because running and
- * SSH-launched servers, pinned runtimes and the `t3f` launcher point into it; moving it by hand
- * with nothing running completes the rename, and this then picks `.lathe`.
+ * Fork-only, Node only: the web bundle must not import it. An existing pre-rename `.t3f` stays in
+ * use until moved, because running servers, pinned runtimes and SSH launches point into it. The
+ * fallback is deprecated: servers on a real `.t3f` warn at startup, and a later release drops it.
  */
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
@@ -24,3 +23,24 @@ export const forkBaseDirName = (parent: string): string =>
  * and before anything creates `$HOME/.lathe`, or a pre-rename `.t3f` loses.
  */
 export const FORK_HOME_SHELL = `$(if [ ! -e "$HOME/${FORK_IDENTITY.baseDirName}" ] && [ -d "$HOME/${FORK_IDENTITY.legacyBaseDirName}" ]; then printf %s "$HOME/${FORK_IDENTITY.legacyBaseDirName}"; else printf %s "$HOME/${FORK_IDENTITY.baseDirName}"; fi)`;
+
+/**
+ * The deprecation warning for a server whose base directory is a real pre-rename `.t3f`, or
+ * undefined. A `.t3f` symlink left behind by the move resolves to `.lathe` and is fine.
+ */
+export const forkLegacyBaseDirWarning = (baseDir: string): string | undefined => {
+  if (NodePath.basename(baseDir) !== FORK_IDENTITY.legacyBaseDirName) return undefined;
+  let isRealDirectory: boolean;
+  try {
+    isRealDirectory = NodeFS.lstatSync(baseDir).isDirectory();
+  } catch {
+    return undefined;
+  }
+  if (!isRealDirectory) return undefined;
+  const parent = NodePath.dirname(baseDir);
+  const target = NodePath.join(parent, FORK_IDENTITY.baseDirName);
+  return (
+    `${baseDir} is deprecated and support for it will be removed. With every ${FORK_IDENTITY.productBaseName} ` +
+    `server on this machine stopped, run: mv ${baseDir} ${target} && ln -s ${FORK_IDENTITY.baseDirName} ${baseDir}`
+  );
+};
