@@ -249,7 +249,8 @@ const isMobileAppScheme = (o: RenameOccurrence) => {
       (/^t3code(?:-dev|-preview)?:$/.test(rest) &&
         /^["'`]/.test(o.line.slice(o.column + rest.length))) ||
       /^t3code-(?:dev|preview)$/.test(rest) ||
-      (rest === "t3code" && /\bscheme\b|t3code\((?:\?:)?-dev\|-preview\)/.test(o.line)))
+      (rest === "t3code" &&
+        /\bscheme\b|t3code-(?:dev|preview)\b|t3code\((?:\?:)?-dev\|-preview\)/.test(o.line)))
   );
 };
 

@@ -283,6 +283,11 @@ describe("renameForkText", () => {
       '    if (url.protocol === "t3code:") {',
       '    if (url.protocol === "lathe-mobile:") {',
     ],
+    [
+      "apps/mobile/src/features/connection/pairing.test.ts",
+      'it.each(["t3code", "t3code-dev", "t3code-preview"])(',
+      'it.each(["lathe-mobile", "lathe-mobile-dev", "lathe-mobile-preview"])(',
+    ],
     // A colon after the name is a scheme only where a protocol string spells it.
     [
       "apps/mobile/plugins/withIosCocoaPodsUuidCache.cjs",
