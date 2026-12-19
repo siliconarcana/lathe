@@ -43,10 +43,10 @@ import {
   TerminalIcon,
 } from "lucide-react";
 import { msg, T, useGT, useLocale, useMessages, Var, plural, part } from "gt-react";
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
 
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
-import { MOBILE_APP_URL } from "../../branding";
+import { configuredHostedAppUrl } from "../../hostedPairing";
 import { isElectron } from "../../env";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
@@ -450,7 +450,7 @@ function TelemetryNotice({ environmentId }: { readonly environmentId: Environmen
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
       {telemetryOff ?? gt`Lathe sends no usage data.`}{" "}
       <T>
-        Lathe Connect and the other T3 services it uses follow T3 Tools&apos;{" "}
+        Read the Lathe Connect{" "}
         <a
           className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
           href={PRIVACY_POLICY_URL}
@@ -1240,21 +1240,20 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
             <ol className="min-w-0 flex-1 space-y-5">
               <PhoneStep step={1}>
                 <p className="text-sm text-foreground">
-                  <T>Scan with your phone to get the app.</T>
+                  <T>Scan with your phone to open Lathe in your browser.</T>
                 </p>
               </PhoneStep>
               <PhoneStep step={2}>
                 <PhoneConnectLink environmentId={environmentId} />
               </PhoneStep>
             </ol>
-            {/* One code for both stores: the link opens the store that matches the phone. */}
             <div className="shrink-0 rounded-lg bg-white p-1.5">
               <QRCodeSvg
-                value={MOBILE_APP_URL}
+                value={configuredHostedAppUrl()}
                 size={124}
                 level="M"
                 marginSize={2}
-                title={gt`Lathe app for iPhone and Android`}
+                title={gt`Lathe web app`}
               />
             </div>
           </div>
@@ -1922,6 +1921,7 @@ function ImportCandidateList({
   readonly selectedKeys: ReadonlySet<string>;
   readonly onSelectionChange: (next: ReadonlySet<string>) => void;
 }) {
+  const otherLabelId = useId();
   const { repositories, other } = groupOnboardingProjects(candidates);
   const setKeys = (keys: ReadonlyArray<string>, checked: boolean) => {
     const next = new Set(selectedKeys);
@@ -1948,6 +1948,7 @@ function ImportCandidateList({
         <Collapsible>
           <div className="flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-muted/40">
             <Checkbox
+              aria-labelledby={otherLabelId}
               checked={otherSelected === other.length}
               indeterminate={otherSelected > 0 && otherSelected < other.length}
               onCheckedChange={(checked) =>
@@ -1959,7 +1960,7 @@ function ImportCandidateList({
             />
             <CollapsibleTrigger className="group flex min-w-0 flex-1 items-center gap-1.5 text-left">
               <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-90" />
-              <span className="truncate text-sm text-muted-foreground">
+              <span id={otherLabelId} className="truncate text-sm text-muted-foreground">
                 <T>Other folders</T>
               </span>
               <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
@@ -2019,6 +2020,7 @@ function ImportRepositoryGroup({
     <Collapsible defaultOpen>
       <div className="flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-muted/40">
         <Checkbox
+          aria-label={group.label}
           checked={selectedCount === keys.length}
           indeterminate={selectedCount > 0 && selectedCount < keys.length}
           onCheckedChange={(checked) => onToggle(keys, checked === true)}

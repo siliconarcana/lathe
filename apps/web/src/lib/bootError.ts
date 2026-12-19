@@ -1,8 +1,8 @@
+import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
 import type { DesktopBridge, DesktopUpdateState } from "@lathe/contracts";
 
 const FALLBACK_TRIAGE_COMMAND = "npx @jamesainslie/lathe triage";
-const DOWNLOAD_URL = "https://t3.codes/download";
-const ISSUE_URL = "https://github.com/pingdotgg/t3code/issues/new";
+const ISSUE_URL = `${FORK_IDENTITY.repositoryUrl}/issues/new`;
 const LAST_FAILURE_KEY = "lathe:boot-failed-at";
 const REPEAT_FAILURE_MS = 5 * 60_000;
 const MAX_CAUSES = 3;
@@ -368,7 +368,7 @@ export function showBootError(error: unknown) {
     ...(bridge
       ? [
           link(
-            nightly ? `${DOWNLOAD_URL}?channel=nightly` : DOWNLOAD_URL,
+            FORK_IDENTITY.releasesUrl,
             nightly
               ? "Download and reinstall the latest nightly build"
               : "Download and reinstall Lathe",

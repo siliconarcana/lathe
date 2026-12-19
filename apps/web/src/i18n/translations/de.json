@@ -3184,6 +3184,7 @@
     ]
   ],
   "5906e2d9c2a37c35": ["„", ["name"], "“ überschreitet das Anhanglimit von ", ["size"], "."],
+  "b4761d662bed1fc9": "Ab der letzten Antwort kann kein Fork erstellt werden.",
   "c25a73df0f2ad9be": "Diese Umgebung war mit diesem Konto über Lathe Connect nicht erreichbar.",
   "2cab5cc58b8bf952": "Die Versionen der Geräte-Tools wurden nicht geprüft.",
   "faf9a54c3da0cfa0": "Geräte-Hub",
@@ -7405,6 +7406,7 @@
   "f1f3d81d2a97f0ed": "Wird initialisiert...",
   "463a465f7da99e88": "Git initialisieren",
   "f138b297bd462725": "Optionen für Git-Aktionen",
+  "2f138fe15b316411": "Summen werden geladen",
   "52a49c91029053f0": "Ordner",
   "49ab62abc64e7594": "Standard-Branch",
   "105f99a4e5b6c362": "Dateien",
@@ -7990,6 +7992,7 @@
   "58be89b53188dea6": "Dadurch wird der Gesprächsverlauf dieses Threads dauerhaft gelöscht.",
   "2713f967f437f01d": "Thread konnte nicht gelöscht werden",
   "2a75a0477e58f02c": ["Projekte: ", ["projects"]],
+  "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "Projekte durchsuchen",
   "c5411f9b4e5753a8": "Projekte durchsuchen...",
   "a39800db88f2d5c6": ["Projekteinstellungen für ", ["project"]],
@@ -10110,7 +10113,6 @@
   "1b701d046029f013": "Datei kann nicht im Browser geöffnet werden",
   "e302f2ff8b95e12b": "Relativer Pfad konnte nicht kopiert werden",
   "62464c2e857ca14f": "Vollständiger Pfad konnte nicht kopiert werden",
-  "b0f0eb1ac68d5dc8": "Zwischenablage-API nicht verfügbar.",
   "c0da2587fc795ced": "Medienvorschau",
   "ca22903258f8a238": "Im integrierten Browser öffnen",
   "46377bad527326ed": "Herunterladen",
@@ -10645,7 +10647,6 @@
   "0d10fae8b000d03a": ["Zugewiesene Personen: ", ["names"]],
   "42f634397f3960aa": "In Thread-Details anzeigen",
   "e3738ef0423ddfe7": "Auf Standard zurücksetzen",
-  "7c89b3f59b44ee24": "Programmiersprachen",
   "6db1a671fe0d556c": "Rechnerauslastung",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "Nicht verfügbar",
@@ -11597,6 +11598,7 @@
   "9b9e4718603d7ee4": "Antwortmodell für diesen Thread wechseln",
   "7622fc5f36567f48": "Eine Nebenfrage in einem neuen Nebenchat stellen",
   "fc03ea4f0b8998b7": "Wie /side",
+  "18617c48ad63b6fb": "Ab der letzten Antwort forken",
   "cdba0f49a3696806": "Eine neue Sitzung starten; frühere Nachrichten bleiben sichtbar",
   "5b64e8bec77304dd": "Anbieterbefehl ausführen",
   "e9be2b28ba668425": [["scope"], "-Skill"],
@@ -12836,6 +12838,7 @@
   "6040bfe66c32b5d2": "Abfrage des Arbeitsbereichs fehlgeschlagen.",
   "ba30c99f384b47e2": ["'", ["path"], "' existiert nicht."],
   "889dc706634b035f": "Ordner kann nicht geladen werden.",
+  "fd0322cdd77dacec": "Dateidownload wird vorbereitet…",
   "5b1c5de444b1e917": "Datei konnte nicht heruntergeladen werden",
   "d498e8e9a32fe62b": "Der Server ist nicht erreichbar.",
   "0f6d03b1323bca27": "Etwas ist schiefgelaufen. Versuche es erneut.",
@@ -13344,7 +13347,6 @@
   ],
   "7f07dbeb56cf7789": ["Projekte konnten nicht erneut geprüft werden. ", ["error"]],
   "37594e7aadec2c39": "Smartphone",
-  "4bed87a2573c9851": "Lathe-App für iPhone und Android",
   "37b0d127c37a4c52": "Lathe Connect prüfen",
   "5314e33000ee2048": "Lathe Connect ist aktiv, aber die App kann diesen Computer nicht erreichen.",
   "2a87380f9cfca8b4": "Angemeldet. Gib diesen Computer frei, damit die App ihn erreichen kann.",
@@ -13440,7 +13442,6 @@
     "-Verlauf"
   ],
   "bb21939eed23b90d": "Lathe auf dem Smartphone nutzen",
-  "37c66042ce1906da": "Scanne mit deinem Smartphone, um die App zu holen.",
   "7fb47ca80951f57b": "Lathe Connect konnte nicht geprüft werden.",
   "7b10d40dd15938e5": "Dein Smartphone kann diesen Computer erreichen. Melde dich in der App mit demselben Konto an.",
   "46b40d2df585ac5b": "Lathe Connect ist für diesen Computer aktiv. Melde dich in der App mit demselben Konto an.",
@@ -17573,6 +17574,7 @@
   "7654e172ff3b2511": "Tastenkürzel konnte nicht entfernt werden",
   "f8c163a469780599": "Das Tastenkürzel wurde nicht entfernt.",
   "0d1271defa812dae": "keybindings.json öffnen",
+  "7baeba88b961ec4c": "Umgebungsweite Einstellung. Wähle „Alle Projekte“, um sie zu ändern.",
   "ba861fd9cbf4595e": "Verbinde eine Umgebung, um Tastenkürzel zu ändern.",
   "d2579ef5c9a5da83": "Diese Verbindung kann Tastenkürzel anzeigen, aber nicht ändern.",
   "0fc4e31fa8511878": "Lathe erkennt diese Bedingung noch nicht. Sie kann trotzdem gespeichert werden, greift aber möglicherweise nicht, sofern die Laufzeit sie nicht bereitstellt.",
@@ -17862,9 +17864,7 @@
   "0be6b2546df12f66": "Stoppen",
   "7dbd7e8943e8931f": "Mikrofon wird geöffnet…",
   "efa31f38b611e912": "Diese Aufnahme konnte nicht abgespielt werden. Versuch erneut aufzunehmen.",
-  "5e863511e8af63b1": "iPhone und iPad",
   "9c44d877725e13a7": "Verbinde dich von deinem Smartphone oder Tablet mit deinem Server.",
-  "a70037f5ab490816": [["store"], "-Link"],
   "cdcdc54a444a3636": "Mit der Kamera deines Smartphones scannen.",
   "23ce6f1508c1cde3": [
     "Wir raten davon ab, mehrere ",
@@ -18980,7 +18980,7 @@
     ", um seine Geheimnisanbieter zu verwalten."
   ],
   "13d4f258e93f1dc1": "Verbinde eine Umgebung, um die Geheimnisanbieter zu verwalten, aus denen ihre Anbietervariablen lesen.",
-  "88466f5a03be2419": "Umgebungsweite Einstellung. Wähle eine Umgebung, um sie zu ändern.",
+  "613ad09677b05c45": "Umgebungsweite Einstellung. Wähle „Alle Projekte“, um sie zu ändern.",
   "086f5a6d6476d383": [
     {
       "i": 1,
@@ -21178,7 +21178,6 @@
   "e84e6c201ab89df1": "Auf übernommenen Wert zurücksetzen",
   "ee3a7b625ec7399d": "Dieser Verbindung fehlt die Berechtigung, Einstellungen in der primären Umgebung zu ändern.",
   "68449937bfdab97c": "Verbinde die ausgewählte Umgebung erneut, um diese Einstellung zu ändern.",
-  "2e31de228d8d4aa6": "Umgebungsweite Einstellung. Wähle eine Umgebung, um sie zu ändern.",
   "ef28651b439c7ef2": "Auf diesem Gerät gespeichert. Wähle „Alle Projekte“, um sie zu ändern.",
   "4bec371d2bc40155": "Unterschiedlich in den ausgewählten Umgebungen",
   "3e5dfaef8d5cc08a": "Für dieses Projekt überschrieben",
@@ -21328,7 +21327,6 @@
   "44d8a71d6a8af6ff": "release-kanal stabil latest nightly vorabversion",
   "53950e7deed2d40e": "cli terminal shell pfad installieren kommandozeile",
   "91b2507cf21becbe": "Mobile App",
-  "9fd00997254ee3c0": "telefon tablet iPhone iPad iOS Android App Store Google Play QR",
   "85f5f7c3376675f8": "Willkommensseite",
   "52cc0414cbdbfbcf": "onboarding einrichtung erster start erste schritte agenten import projekte",
   "c3bdc69d53bbc007": "Datenschutzerklärung",
@@ -22314,6 +22312,7 @@
       }
     ]
   ],
+  "6595ad358d877e28": "Umgebungen filtern",
   "05df841368f3c7ec": "Einige Umgebungen konnten keine Nutzung melden",
   "d66fb5526257009b": "Wird gescannt…",
   "9e0cde6ba449c59f": "Bereit",
@@ -23765,6 +23764,7 @@
   "4b0d04596075e4c8": "Jedes Repository verwendet das Standardkonto. Füge eine Überschreibung hinzu, um für einen Besitzer oder ein Repository eine andere Anmeldung zu verwenden.",
   "1c62629150f90c20": "Alle Repositorys dieses Besitzers",
   "d474542c17ada902": "Überschreibung hinzufügen",
+  "8077d6efcae6cf94": "Issues werden geladen",
   "c23f44fe8607a8e9": [
     [
       "count",
@@ -24047,6 +24047,7 @@
   ],
   "211d658821fddb61": "Show all details",
   "25112336c198018c": "Show essentials only",
+  "7c89b3f59b44ee24": "Languages",
   "688fefe633059e3b": "Approvals",
   "53d3524cf6ccd734": "Guest requests",
   "fea6fc74213c741a": "Plans ready",
@@ -24101,16 +24102,6 @@
     ]
   ],
   "f92cd9741a2e6b61": "Lathe sends no usage data.",
-  "4824f304ea9c9cb8": [
-    "Lathe Connect and the other T3 services it uses follow T3 Tools'",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
   "29a6a6d521123af2": "CLIProxyAPI hub",
   "22d69d3ab2533f10": "Iris gateway",
   "0ded9605a06570bd": "Add a CLIProxyAPI hub",
@@ -24232,10 +24223,6 @@
   "d9e24da429d4430f": "Copy selected text",
   "e69f1e5f0beb4e31": "Agent thread history",
   "7a2788b6ffb69558": "Recent turns in full",
-  "9fc7aee99bb1bd45": [
-    ["telemetryOff"],
-    " Lathe Connect and the other T3 services it uses follow T3 Tools' privacy policy."
-  ],
   "2957144d2e850ff4": "Reset panel font size to default",
   "089ac3b4855f6ce3": "Tabs, files, pull requests, and agents in the right panel. Code and the terminal keep their own sizes.",
   "d6bc811eac4fa123": "Panel font size",
@@ -24336,5 +24323,21 @@
   "41ba6e15479afc17": "Readouts",
   "6f753f62eed88a9d": "Show readouts",
   "9534bd6c98f7dbe9": "Readouts",
-  "93505312117ad645": "Hide readouts"
+  "93505312117ad645": "Hide readouts",
+  "235ec60207aeb2f7": "Lathe web app",
+  "f43fe1057075d32b": [
+    "Read the Lathe Connect",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "a09fd543a52117fb": "Scan with your phone to open Lathe in your browser.",
+  "7df16334613a6b5d": "Show QR code",
+  "10a5b1176e451388": "Lathe web app",
+  "396f5e2b53b5c7ca": [["telemetryOff"], " See how Lathe Connect handles your data."],
+  "1775bb81924d25e3": "phone tablet iPhone iPad iOS Android browser QR"
 }

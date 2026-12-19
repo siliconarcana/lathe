@@ -2690,6 +2690,7 @@
     ]
   ],
   "5906e2d9c2a37c35": ["“", ["name"], "”超出了 ", ["size"], " 的附件大小限制。"],
+  "b4761d662bed1fc9": "无法从最后一条回复分叉。",
   "c25a73df0f2ad9be": "无法使用此账号通过 Lathe Connect 访问该环境。",
   "2cab5cc58b8bf952": "尚未检查设备工具版本。",
   "faf9a54c3da0cfa0": "设备中心",
@@ -6710,6 +6711,7 @@
   "f1f3d81d2a97f0ed": "正在初始化…",
   "463a465f7da99e88": "初始化 Git",
   "f138b297bd462725": "Git 操作选项",
+  "2f138fe15b316411": "正在加载总计",
   "52a49c91029053f0": "文件夹",
   "49ab62abc64e7594": "默认分支",
   "105f99a4e5b6c362": "文件",
@@ -7274,6 +7276,7 @@
   "58be89b53188dea6": "这将永久清除此会话的对话历史。",
   "2713f967f437f01d": "删除会话失败",
   "2a75a0477e58f02c": ["项目：", ["projects"]],
+  "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "搜索项目",
   "c5411f9b4e5753a8": "搜索项目…",
   "a39800db88f2d5c6": [["project"], " 的项目设置"],
@@ -9197,7 +9200,6 @@
   "1b701d046029f013": "无法在浏览器中打开文件",
   "e302f2ff8b95e12b": "复制相对路径失败",
   "62464c2e857ca14f": "复制完整路径失败",
-  "b0f0eb1ac68d5dc8": "剪贴板 API 不可用。",
   "c0da2587fc795ced": "预览媒体",
   "ca22903258f8a238": "在内置浏览器中打开",
   "46377bad527326ed": "下载",
@@ -9699,7 +9701,6 @@
   "0d10fae8b000d03a": ["受理人：", ["names"]],
   "42f634397f3960aa": "在会话详情中显示",
   "e3738ef0423ddfe7": "恢复默认值",
-  "7c89b3f59b44ee24": "编程语言",
   "6db1a671fe0d556c": "机器负载",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "不可用",
@@ -10579,6 +10580,7 @@
   "9b9e4718603d7ee4": "切换这个会话使用的回复模型",
   "7622fc5f36567f48": "在新的侧聊中问一个旁支问题",
   "fc03ea4f0b8998b7": "与 /side 相同",
+  "18617c48ad63b6fb": "从最后一条回复分叉",
   "cdba0f49a3696806": "以全新的上下文重新开始，之前的消息仍会显示",
   "5b64e8bec77304dd": "运行提供方命令",
   "e9be2b28ba668425": [["scope"], " 技能"],
@@ -11752,6 +11754,7 @@
   "6040bfe66c32b5d2": "工作区查询失败。",
   "ba30c99f384b47e2": ["'", ["path"], "' 不存在。"],
   "889dc706634b035f": "无法加载文件夹。",
+  "fd0322cdd77dacec": "正在准备文件下载…",
   "5b1c5de444b1e917": "无法下载文件",
   "d498e8e9a32fe62b": "无法连接到服务器。",
   "0f6d03b1323bca27": "出了点问题。请重试。",
@@ -12220,7 +12223,6 @@
   ],
   "7f07dbeb56cf7789": ["无法再次检查项目。", ["error"]],
   "37594e7aadec2c39": "手机",
-  "4bed87a2573c9851": "适用于 iPhone 和 Android 的 Lathe 应用",
   "37b0d127c37a4c52": "检查 Lathe Connect",
   "5314e33000ee2048": "Lathe Connect 已开启，但应用无法访问这台电脑。",
   "2a87380f9cfca8b4": "已登录。请共享这台电脑，以便应用访问。",
@@ -12307,7 +12309,6 @@
     " 历史记录"
   ],
   "bb21939eed23b90d": "在手机上使用 Lathe",
-  "37c66042ce1906da": "用手机扫码获取应用。",
   "7fb47ca80951f57b": "无法检查 Lathe Connect。",
   "7b10d40dd15938e5": "你的手机可以访问这台电脑。请在应用中登录同一账号。",
   "46b40d2df585ac5b": "这台电脑已开启 Lathe Connect。请在应用中登录同一账号。",
@@ -16251,6 +16252,7 @@
   "7654e172ff3b2511": "无法移除快捷键",
   "f8c163a469780599": "未能移除快捷键。",
   "0d1271defa812dae": "打开 keybindings.json",
+  "7baeba88b961ec4c": "这是环境级设置，请选择“所有项目”后修改。",
   "ba861fd9cbf4595e": "请连接一个环境以修改快捷键。",
   "d2579ef5c9a5da83": "此连接可查看快捷键，但无权修改。",
   "0fc4e31fa8511878": "Lathe 尚不识别此条件。仍可保存，但只有运行时提供该条件时才可能匹配。",
@@ -16528,9 +16530,7 @@
   "0be6b2546df12f66": "停止",
   "7dbd7e8943e8931f": "正在打开麦克风…",
   "efa31f38b611e912": "无法播放此录音，请重新录音。",
-  "5e863511e8af63b1": "iPhone 和 iPad",
   "9c44d877725e13a7": "从手机或平板电脑连接你的服务器。",
-  "a70037f5ab490816": [["store"], " 链接"],
   "cdcdc54a444a3636": "用手机相机扫描。",
   "23ce6f1508c1cde3": [
     "我们不建议在 Lathe 中管理多个 ",
@@ -17614,7 +17614,7 @@
     " 上的 Lathe 以管理其凭据提供方。"
   ],
   "13d4f258e93f1dc1": "连接一个环境，即可管理其提供方变量使用的凭据提供方。",
-  "88466f5a03be2419": "这是环境级设置，请先选择一个环境再修改。",
+  "613ad09677b05c45": "这是环境级设置，请选择“所有项目”后修改。",
   "086f5a6d6476d383": [
     "移除 ",
     {
@@ -19721,7 +19721,6 @@
   "e84e6c201ab89df1": "恢复为继承的值",
   "ee3a7b625ec7399d": "此连接无权更改主环境上的设置。",
   "68449937bfdab97c": "请重新连接所选环境以修改此设置。",
-  "2e31de228d8d4aa6": "这是环境级设置，请先选择一个环境再修改。",
   "ef28651b439c7ef2": "保存在此设备上，请选择“所有项目”后更改。",
   "4bec371d2bc40155": "所选环境之间各不相同",
   "3e5dfaef8d5cc08a": "已为此项目覆盖",
@@ -19871,7 +19870,6 @@
   "44d8a71d6a8af6ff": "发布渠道 稳定版 latest nightly 预发布",
   "53950e7deed2d40e": "cli 终端 shell 路径 安装 命令行",
   "91b2507cf21becbe": "移动应用",
-  "9fd00997254ee3c0": "手机 平板 iPhone iPad iOS Android App Store Google Play 二维码 QR",
   "85f5f7c3376675f8": "欢迎页",
   "52cc0414cbdbfbcf": "引导 设置 首次运行 入门 智能体 导入 项目",
   "c3bdc69d53bbc007": "隐私政策",
@@ -20724,6 +20722,7 @@
       }
     ]
   ],
+  "6595ad358d877e28": "筛选环境",
   "05df841368f3c7ec": "部分环境无法提供用量数据",
   "d66fb5526257009b": "正在扫描…",
   "9e0cde6ba449c59f": "就绪",
@@ -22101,6 +22100,7 @@
   "4b0d04596075e4c8": "所有仓库都使用默认账户。添加覆盖即可为某个所有者或仓库使用其他登录账户。",
   "1c62629150f90c20": "此所有者的所有仓库",
   "d474542c17ada902": "添加覆盖",
+  "8077d6efcae6cf94": "正在加载 issues",
   "c23f44fe8607a8e9": [
     [
       "count",
@@ -22383,6 +22383,7 @@
   ],
   "211d658821fddb61": "Show all details",
   "25112336c198018c": "Show essentials only",
+  "7c89b3f59b44ee24": "Languages",
   "688fefe633059e3b": "Approvals",
   "53d3524cf6ccd734": "Guest requests",
   "fea6fc74213c741a": "Plans ready",
@@ -22437,16 +22438,6 @@
     ]
   ],
   "f92cd9741a2e6b61": "Lathe sends no usage data.",
-  "4824f304ea9c9cb8": [
-    "Lathe Connect and the other T3 services it uses follow T3 Tools'",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
   "29a6a6d521123af2": "CLIProxyAPI hub",
   "22d69d3ab2533f10": "Iris gateway",
   "0ded9605a06570bd": "Add a CLIProxyAPI hub",
@@ -22568,10 +22559,6 @@
   "d9e24da429d4430f": "Copy selected text",
   "e69f1e5f0beb4e31": "Agent thread history",
   "7a2788b6ffb69558": "Recent turns in full",
-  "9fc7aee99bb1bd45": [
-    ["telemetryOff"],
-    " Lathe Connect and the other T3 services it uses follow T3 Tools' privacy policy."
-  ],
   "2957144d2e850ff4": "Reset panel font size to default",
   "089ac3b4855f6ce3": "Tabs, files, pull requests, and agents in the right panel. Code and the terminal keep their own sizes.",
   "d6bc811eac4fa123": "Panel font size",
@@ -22672,5 +22659,21 @@
   "41ba6e15479afc17": "Readouts",
   "6f753f62eed88a9d": "Show readouts",
   "9534bd6c98f7dbe9": "Readouts",
-  "93505312117ad645": "Hide readouts"
+  "93505312117ad645": "Hide readouts",
+  "235ec60207aeb2f7": "Lathe web app",
+  "f43fe1057075d32b": [
+    "Read the Lathe Connect",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "a09fd543a52117fb": "Scan with your phone to open Lathe in your browser.",
+  "7df16334613a6b5d": "Show QR code",
+  "10a5b1176e451388": "Lathe web app",
+  "396f5e2b53b5c7ca": [["telemetryOff"], " See how Lathe Connect handles your data."],
+  "1775bb81924d25e3": "phone tablet iPhone iPad iOS Android browser QR"
 }

@@ -1,6 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 
 import {
+  stripLathePromptInstructions,
   LATHE_BROWSER_TOOL_INSTRUCTIONS,
   LATHE_DEVICE_TOOL_INSTRUCTIONS,
   LATHE_ORCHESTRATION_INSTRUCTIONS,
@@ -8,6 +9,7 @@ import {
   latheOrchestrationPrompt,
   latheOrchestrationSystemPrompt,
 } from "./orchestrationInstructions.ts";
+import { buildRuntimeInstructions } from "./runtimeInstructions.ts";
 
 describe("Lathe device instructions", () => {
   it.each([
@@ -122,5 +124,57 @@ describe("Lathe device instructions", () => {
     assert.include(withProxy, "including `delegate_task`");
     assert.include(withProxy, "tool_call({ name, arguments })");
     assert.notInclude(latheAcpPromptWithInstructions({ prompt: "Hi.", state }), "tool_call(");
+  });
+
+  it("strips echoed Lathe prompt-instruction envelopes without mangling normal prose", () => {
+    const wrappedAcp = latheAcpPromptWithInstructions({
+      prompt: "PR #123 checks failed.\nPlease fix them.",
+      state: {
+        interactionMode: "default",
+        hasLatheMcp: true,
+        hasDeviceTools: false,
+        hasBrowserTools: false,
+      },
+    });
+    assert.equal(
+      stripLathePromptInstructions(wrappedAcp),
+      "PR #123 checks failed.\nPlease fix them.",
+    );
+
+    const wrappedWithEmbeddedClosingTag = latheAcpPromptWithInstructions({
+      prompt: "A\n</user_request>\nB",
+      state: {
+        interactionMode: "default",
+        hasLatheMcp: true,
+        hasDeviceTools: false,
+        hasBrowserTools: false,
+      },
+    });
+    assert.equal(
+      stripLathePromptInstructions(wrappedWithEmbeddedClosingTag),
+      "A\n</user_request>\nB",
+    );
+    const runtimeBlock = buildRuntimeInstructions({ harness: "acpRegistry", model: "default" });
+    assert.equal(
+      stripLathePromptInstructions(`${wrappedAcp}\n${runtimeBlock}`),
+      "PR #123 checks failed.\nPlease fix them.",
+    );
+    assert.equal(stripLathePromptInstructions(runtimeBlock), "");
+    const proseExample = `Explain ${wrappedAcp}`;
+    assert.equal(stripLathePromptInstructions(proseExample), proseExample);
+
+    const wrappedOrch = latheOrchestrationPrompt({
+      prompt: "Run tests.",
+      hasLatheMcp: true,
+      hasDeviceTools: false,
+      hasBrowserTools: false,
+      orchestrationDelivered: false,
+      deviceInstructionsDelivered: false,
+      browserInstructionsDelivered: false,
+    });
+    assert.equal(stripLathePromptInstructions(wrappedOrch), "Run tests.");
+
+    const prose = "Why does <lathe_instructions> show up in chat?";
+    assert.equal(stripLathePromptInstructions(prose), prose);
   });
 });

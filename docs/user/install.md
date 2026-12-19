@@ -38,7 +38,7 @@ If `lathe` reports a server is already running, connect with `lathe pair` or pas
 
 ### Intel Macs and Windows
 
-The fork ships executables for Apple Silicon Macs and Linux (x64 and arm64). On an Intel Mac, use the desktop app, or build a server from source with Node.js 24 and `vp` ([Install vp](../operations/00_development.md#first-checkout)):
+The fork ships executables for Apple Silicon Macs and Linux (x64 and arm64). On an Intel Mac, use the desktop app, or build a server from source with Node.js 24 and `vp` ([Install vp](https://github.com/siliconarcana/lathe/blob/main/docs/operations/00_development.md#first-checkout)):
 
 ```bash
 git clone https://github.com/siliconarcana/lathe
@@ -65,9 +65,8 @@ Select a WSL distro in **Settings → Sharing & access** to run agents and proje
 
 ## Mobile app
 
-Install from the [App Store](https://apps.apple.com/us/app/lathe-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=us.ainslies.lathe) (QR codes are also in **Settings → About → Mobile app**). The mobile app connects to a server on another machine via [remote access](./remote-access.md).
+Open [Lathe](https://app.lathe.codes) in your phone’s browser or scan the QR code in **Settings → About → Mobile app**. If you already have the native app, you can connect it to the same computer. See [remote access](./remote-access.md).
 
-- Store builds work with both Stable and Nightly servers. Optional Android beta APKs are under [Android beta releases](https://github.com/pingdotgg/t3code/releases?q=android-beta-).
 - If the mobile app crashes on launch, open **Settings → Diagnostics** on the next launch to copy recent startup crash reports.
 
 ## Providers

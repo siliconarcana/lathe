@@ -23,7 +23,7 @@ Nothing. You pay your own model/agent providers. Lathe Connect is free for up to
 
 ## Can I fork or redistribute Lathe?
 
-Yes, for the source code. The [MIT License](../../LICENSE) covers source code only—not Lathe's trademarks, name, wordmark, logos, or icons. Any public fork or build must use its own branding and clearly state that it is unofficial and not affiliated with T3 Tools, Inc. See [TRADEMARK.md](https://github.com/pingdotgg/t3code/blob/main/TRADEMARK.md).
+Yes, for the source code. The [MIT License](https://github.com/siliconarcana/lathe/blob/main/LICENSE) covers source code only. It excludes Lathe's trademarks, name, wordmark, logos, or icons. Any public fork or build must use its own branding and clearly state that it is unofficial and not affiliated with T3 Tools, Inc. See [TRADEMARK.md](https://github.com/pingdotgg/t3code/blob/main/TRADEMARK.md).
 
 ## Can I connect more than 3 machines with Lathe Connect?
 
@@ -39,7 +39,7 @@ Your agents run wherever the Lathe server runs (desktop, server, or VPS). Run `l
 
 ## How do I use Lathe on my phone?
 
-Install the [iOS](https://apps.apple.com/us/app/lathe-remote-claude-more/id6787819824) or [Android](https://play.google.com/store/apps/details?id=us.ainslies.lathe) app and connect it to your computer with Lathe Connect or a pairing link. The phone is a remote control. Your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
+Open [Lathe](https://app.lathe.codes) in your phone’s browser and connect to your computer with Lathe Connect. Your computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [remote access](./remote-access.md).
 
 ## Why does Lathe Connect keep disconnecting?
 

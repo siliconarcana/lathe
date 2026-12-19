@@ -21,7 +21,7 @@ import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
 import {
   isAtomCommandInterrupted,
   runAtomCommand,
-  squashAtomCommandFailure,
+  atomCommandFailureMessage,
   type AtomCommandResult,
 } from "@lathe/client-runtime/state/runtime";
 import { webhookAddress } from "@lathe/client-runtime/webhook-address";
@@ -50,7 +50,7 @@ import { useNavigation, useRoute } from "nitro-ui-navigation";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 import { Text, TextInput, View } from "nitro-ui-renderer";
 
-import { type MessageResolver, useLocale, useMessages } from "../../i18n/messages.ts";
+import { m as mNow, type MessageResolver, useLocale, useMessages } from "../../i18n/messages.ts";
 import type { SettingsRoutes } from "../../routes.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { environmentSession, serverEnvironment, useEnvironmentScope } from "../../state/server.ts";
@@ -114,7 +114,7 @@ const tasksAtom = (environmentId: EnvironmentId) =>
 /** apps/mobile's failure alert: interrupted commands stay quiet. */
 function alertFailure(title: string, result: AtomCommandResult<unknown, unknown>): void {
   if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-    void showAlert(title, String(squashAtomCommandFailure(result)));
+    void showAlert(title, atomCommandFailureMessage(result, mNow));
   }
 }
 

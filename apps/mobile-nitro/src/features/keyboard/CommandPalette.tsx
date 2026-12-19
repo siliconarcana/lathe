@@ -1,6 +1,6 @@
 import { canShareWithGuest } from "@lathe/client-runtime/state/guest-share";
 import { threadRuntimeCanArchive } from "@lathe/client-runtime/state/models";
-import { threadCanStartHandoff } from "@lathe/client-runtime/state/peerLinks";
+import { threadCanChangeProject } from "@lathe/client-runtime/state/peerLinks";
 import { quietThreadShellList } from "@lathe/client-runtime/state/threads";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
@@ -569,8 +569,7 @@ function OpenCommandPaletteContent() {
       if (
         canMoveWorkspace &&
         activeThread != null &&
-        activeThread.lineage.relationshipToParent !== "subagent" &&
-        threadCanStartHandoff(activeThread.handoff) &&
+        threadCanChangeProject(activeThread) &&
         threadRuntimeCanArchive(activeThread.runtime)
       ) {
         actions.push({
