@@ -1,3 +1,5 @@
+import { useAtomValue } from "@effect/atom-react";
+import { themeSync } from "../../state/themeSync";
 import { BUILT_IN_THEMES } from "@lathe/shared/themePalettes";
 import {
   CheckIcon,
@@ -564,6 +566,7 @@ export function ThemeLibrary({
   const [themeIdsToRemove, setThemeIdsToRemove] = useState<ReadonlyArray<string>>([]);
   const themeIdsToRemoveSet = new Set(themeIdsToRemove);
   const removeDialogTheme = themeRemovalTarget?.theme;
+  const { selected: syncEnvironment } = useAtomValue(themeSync.picker);
   const removeDialogCollectionThemes = themeRemovalTarget?.collectionThemes ?? [];
   const canRemoveCollection = removeDialogCollectionThemes.length > 1;
   const removeDialogCollectionLabel =
@@ -961,7 +964,9 @@ export function ThemeLibrary({
             <AlertDialogDescription>
               {canRemoveCollection
                 ? gt`Select the variants you want to remove. You can restore them by importing the extension again.`
-                : gt`You can bring it back anytime by importing its JSON file.`}
+                : syncEnvironment && !removeDialogTheme?.collection
+                  ? gt`This also removes the theme from the shared library.`
+                  : gt`You can bring it back anytime by importing its JSON file.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {canRemoveCollection ? (

@@ -1,3 +1,9 @@
+import { useAtomValue } from "@effect/atom-react";
+import { emptyLibrary, themeSyncLabel, themeSyncOff } from "@lathe/client-runtime/state/theme-sync";
+import { themeSync } from "../../../../state/themeSync";
+import { Menu } from "../../../../components/ui/Menu";
+import { SettingsRow } from "../../components/SettingsRow";
+import { SettingsSection } from "../../components/SettingsSection";
 import { useNavigation } from "@react-navigation/native";
 import { msg, useGT, useMessages, type Msg } from "gt-react-native";
 import { memo, useId } from "react";
@@ -380,6 +386,7 @@ export function ThemeAppearanceSection() {
         </View>
       </View>
 
+      <ThemeSyncRow disabled={!isReady} />
       <View className="gap-3">
         <View className="flex-row flex-wrap items-center justify-between gap-2">
           <SectionLabel>{gt`Themes`}</SectionLabel>
@@ -420,5 +427,44 @@ export function ThemeAppearanceSection() {
         </View>
       </View>
     </View>
+  );
+}
+
+function ThemeSyncRow({ disabled }: { readonly disabled: boolean }) {
+  const m = useMessages();
+  const { choices, selected, description } = useAtomValue(themeSync.picker);
+  const save = useAtomCommand(saveMobilePreferences, { label: "theme sync", reportFailure: true });
+  const label = m(themeSyncLabel);
+  const options = [{ id: null, label: m(themeSyncOff) }, ...choices];
+  return (
+    <SettingsSection footer={m(description)}>
+      <Menu
+        title={label}
+        actions={options.map((entry) => ({
+          id: entry.id ? "environment-" + entry.id : "off",
+          title: entry.label,
+          state: entry.id === selected ? "on" : "off",
+        }))}
+        onPressAction={({ nativeEvent }) => {
+          const entry = options.find(
+            (item) => nativeEvent.event === (item.id ? "environment-" + item.id : "off"),
+          );
+          if (disabled || !entry) return;
+          if (entry.id === selected) themeSync.retry();
+          else
+            void save({
+              themeSync: entry.id ? { environmentId: entry.id, base: emptyLibrary } : null,
+            });
+        }}
+      >
+        <SettingsRow
+          disabled={disabled}
+          icon="arrow.triangle.2.circlepath"
+          label={label}
+          valuePosition="trailing"
+          value={options.find((entry) => entry.id === selected)?.label ?? selected ?? undefined}
+        />
+      </Menu>
+    </SettingsSection>
   );
 }

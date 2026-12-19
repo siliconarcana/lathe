@@ -8044,6 +8044,14 @@
   ],
   "cb0cedce492117a7": "Aus dem Cache",
   "37c2334897cd002b": ["Phase ", ["number"]],
+  "41fcb39fdf498f8f": "Eigene Designs synchronisieren",
+  "eb340831cd1b8970": "Nur dieses Gerät",
+  "2532f400c4b0faf4": "Namen und Farben aller eigenen Designs mit allen in dieser Umgebung teilen. Das aktive Design bleibt auf diesem Gerät.",
+  "6c4f7087bdd2389e": "Offline. Änderungen werden synchronisiert, sobald diese Umgebung wieder verbunden ist.",
+  "0ad6399197e8579d": "Aktualisiere Lathe in dieser Umgebung, um Designs zu synchronisieren.",
+  "e14da7545c3c395e": "Du benötigst die Berechtigung, Einstellungen in dieser Umgebung zu ändern.",
+  "2b495f248f9fbcf2": "Designs konnten nicht synchronisiert werden. Wähle die Umgebung erneut aus, um es noch einmal zu versuchen.",
+  "a9ba6d590efca924": "Die gemeinsame Bibliothek fasst bis zu 128 Designs.",
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -13597,6 +13605,7 @@
   "e95b7d006b2ddefe": "Farben zurücksetzen",
   "e95098ac39777588": "Design löschen",
   "0fb4b62217395eae": "Design löschen?",
+  "d796603d60fd230b": "Dadurch wird das Design auch aus der gemeinsamen Bibliothek entfernt.",
   "74676ac4a7cd9524": "Branch-Präfix",
   "ea59a37d51ad7dd7": "Anweisungen zur Branch-Benennung",
   "2bc57a197d6e6d26": "Anweisungen an den Prompt für die Namensgebung anhängen.",

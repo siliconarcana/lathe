@@ -7962,6 +7962,14 @@
   ],
   "cb0cedce492117a7": "Cachad",
   "37c2334897cd002b": ["Fas ", ["number"]],
+  "41fcb39fdf498f8f": "Synkronisera egna teman",
+  "eb340831cd1b8970": "Endast den här enheten",
+  "2532f400c4b0faf4": "Dela namn och färger för alla egna teman med alla i den här miljön. Det aktiva temat behålls på den här enheten.",
+  "6c4f7087bdd2389e": "Offline. Ändringarna synkroniseras när miljön återansluts.",
+  "0ad6399197e8579d": "Uppdatera Lathe i den här miljön för att synkronisera teman.",
+  "e14da7545c3c395e": "Du behöver behörighet att ändra inställningarna i den här miljön.",
+  "2b495f248f9fbcf2": "Det gick inte att synkronisera teman. Välj miljön igen för att försöka på nytt.",
+  "a9ba6d590efca924": "Det delade biblioteket rymmer upp till 128 teman.",
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -13435,6 +13443,7 @@
   "e95b7d006b2ddefe": "Återställ färger",
   "e95098ac39777588": "Radera tema",
   "0fb4b62217395eae": "Radera temat?",
+  "d796603d60fd230b": "Temat tas även bort från det delade biblioteket.",
   "74676ac4a7cd9524": "Grenprefix",
   "ea59a37d51ad7dd7": "Instruktioner för grennamngivning",
   "2bc57a197d6e6d26": "Lägg till instruktioner i namngivningsprompten.",

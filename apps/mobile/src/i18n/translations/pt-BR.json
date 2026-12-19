@@ -8029,6 +8029,14 @@
   ],
   "cb0cedce492117a7": "Em cache",
   "37c2334897cd002b": ["Fase ", ["number"]],
+  "41fcb39fdf498f8f": "Sincronizar temas personalizados",
+  "eb340831cd1b8970": "Somente neste dispositivo",
+  "2532f400c4b0faf4": "Compartilhe os nomes e as cores de todos os seus temas personalizados com todos neste ambiente. O tema ativo continua neste dispositivo.",
+  "6c4f7087bdd2389e": "Sem conexão. As alterações serão sincronizadas quando este ambiente se reconectar.",
+  "0ad6399197e8579d": "Atualize o Lathe neste ambiente para sincronizar temas.",
+  "e14da7545c3c395e": "Você precisa de permissão para alterar as configurações deste ambiente.",
+  "2b495f248f9fbcf2": "Não foi possível sincronizar os temas. Selecione o ambiente novamente para tentar de novo.",
+  "a9ba6d590efca924": "A biblioteca compartilhada comporta até 128 temas.",
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -13554,6 +13562,7 @@
   "e95b7d006b2ddefe": "Redefinir cores",
   "e95098ac39777588": "Excluir tema",
   "0fb4b62217395eae": "Excluir o tema?",
+  "d796603d60fd230b": "O tema também será removido da biblioteca compartilhada.",
   "74676ac4a7cd9524": "Prefixo do branch",
   "ea59a37d51ad7dd7": "Instruções para nomear branches",
   "2bc57a197d6e6d26": "Acrescenta instruções ao prompt de nomenclatura.",

@@ -72,6 +72,7 @@ import { environmentShell, shellCachesReadAtom } from "./state/shell";
 import { OverlayPortalHost } from "./components/ui/OverlayPortal";
 import { ChuckLaunch } from "./components/ui/ChuckLaunch";
 import { useControlTheme } from "./components/ui/useControlTheme";
+import { themeSync } from "./state/themeSync";
 import { preloadWelcomeArt } from "./components/ui/WelcomeIntro";
 import {
   consumeInitialAppURL,
@@ -414,6 +415,8 @@ export default function App() {
 }
 
 function AppContent() {
+  // oxlint-disable-next-line lathe/no-unreasoned-state-sync -- follow the selected environment even when Settings is closed
+  useEffect(themeSync.start, []);
   const { themeAppearance } = useAppearancePreferences();
   const navigationTheme = useMobileNavigationTheme();
 

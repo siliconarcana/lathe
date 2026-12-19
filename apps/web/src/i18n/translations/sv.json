@@ -3514,6 +3514,14 @@
       }
     ]
   ],
+  "41fcb39fdf498f8f": "Synkronisera egna teman",
+  "eb340831cd1b8970": "Endast den här enheten",
+  "2532f400c4b0faf4": "Dela namn och färger för alla egna teman med alla i den här miljön. Det aktiva temat behålls på den här enheten.",
+  "6c4f7087bdd2389e": "Offline. Ändringarna synkroniseras när miljön återansluts.",
+  "0ad6399197e8579d": "Uppdatera Lathe i den här miljön för att synkronisera teman.",
+  "e14da7545c3c395e": "Du behöver behörighet att ändra inställningarna i den här miljön.",
+  "2b495f248f9fbcf2": "Det gick inte att synkronisera teman. Välj miljön igen för att försöka på nytt.",
+  "a9ba6d590efca924": "Det delade biblioteket rymmer upp till 128 teman.",
   "f5655e9e3559a718": "Arbetar",
   "8f87dd57633cf866": "Behöver godkännande",
   "775c4a4f12684201": "Behöver din input",
@@ -20558,6 +20566,7 @@
   "c631ab6e86f950ef": ["Ta bort teman från ”", ["removeDialogCollectionLabel"], "”?"],
   "86fd18fbe466175a": ["Ta bort ”", ["label"], "”?"],
   "46f452f48c809231": "Välj de varianter du vill ta bort. Du kan återställa dem genom att importera tillägget igen.",
+  "d796603d60fd230b": "Temat tas även bort från det delade biblioteket.",
   "fb599b0210c389e2": "Du kan ta tillbaka det när som helst genom att importera dess JSON-fil.",
   "1f359038826418ff": ["Ta bort valda (", ["count"], ")"],
   "e5d2c41a59c3848f": "Ta bort valda",

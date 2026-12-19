@@ -271,6 +271,7 @@ export const make = Effect.gen(function* () {
       threadForceStop: true,
       hostPressure: true,
       environmentThemes: true,
+      themeLibrary: true,
       usageLimitSources: true,
       providerWorkspaceSnapshotsOnDemand: true,
       modelCatalogRefresh: true,

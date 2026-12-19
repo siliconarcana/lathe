@@ -1,3 +1,5 @@
+import type { SharedTheme, SharedThemePalette } from "@lathe/contracts/settings";
+import { themeColorToHex, updateThemeColorFamily } from "@lathe/shared/themeColors";
 import type { EnvironmentTheme } from "@lathe/contracts";
 import * as Equal from "effect/Equal";
 import * as Option from "effect/Option";
@@ -283,6 +285,89 @@ export function invalidateCustomThemes() {
 }
 
 const EMPTY_CUSTOM_THEMES: ReadonlyArray<ThemeDefinition> = [];
+function portablePalette(
+  theme: ThemeDefinition,
+  mode: ThemeAppearance,
+  previous?: SharedThemePalette,
+): SharedThemePalette {
+  const colors = getThemeColorsForMode(theme, mode);
+  const hex = (color: string) => themeColorToHex(color)!.slice(0, 7).toLowerCase();
+  const canvas = hex((colors ?? getDefaultThemeColors(mode)).canvas);
+  const accent = hex((colors ?? theme.colors).accent);
+  const messageSurface = colors ? hex(colors.messageSurface) : undefined;
+  const same = (value: string, original?: string) =>
+    value === original?.toLowerCase() ? original : value;
+  const generated =
+    previous?.messageSurface === undefined &&
+    messageSurface !== undefined &&
+    messageSurface === hex(createVividThemeColors(mode, canvas, accent).messageSurface);
+  return {
+    canvas: same(canvas, previous?.canvas),
+    accent: same(accent, previous?.accent),
+    ...(generated || !messageSurface
+      ? {}
+      : { messageSurface: same(messageSurface, previous?.messageSurface) }),
+  };
+}
+
+export function portableThemes(
+  themes: readonly ThemeDefinition[],
+  base: readonly SharedTheme[] = [],
+): readonly SharedTheme[] {
+  return themes
+    .filter((theme) => !theme.collection)
+    .map((theme) => {
+      const previous = base.find((entry) => entry.id === theme.id);
+      return {
+        id: theme.id,
+        name: theme.label,
+        light: portablePalette(theme, "light", previous?.light),
+        dark: portablePalette(theme, "dark", previous?.dark),
+      };
+    });
+}
+
+function sharedColors(
+  mode: ThemeAppearance,
+  palette: SharedThemePalette,
+  existing?: ThemeDefinition,
+) {
+  const original = existing && getThemeColorsForMode(existing, mode);
+  const prior = existing && portablePalette(existing, mode, palette);
+  if (prior && Equal.equals(prior, palette)) return original;
+  const generated = createVividThemeColors(mode, palette.canvas, palette.accent);
+  let colors = original && !existing?.managed ? original : generated;
+  for (const role of ["canvas", "accent", "messageSurface"] as const) {
+    if (!original || existing?.managed || palette[role] !== prior?.[role]) {
+      colors = updateThemeColorFamily(mode, colors, role, palette[role] ?? generated[role]);
+    }
+  }
+  if (!original || existing?.managed || prior?.accent !== palette.accent) {
+    colors = updateThemeColorFamily(mode, colors, "messageAction", palette.accent);
+  }
+  return colors;
+}
+
+export function applyPortableThemes(
+  themes: readonly ThemeDefinition[],
+  items: readonly SharedTheme[],
+): readonly ThemeDefinition[] {
+  return items.map((item) => {
+    const existing = themes.find((theme) => theme.id === item.id);
+    const appearance = existing?.appearance ?? "dark";
+    const other = appearance === "light" ? "dark" : "light";
+    const colors = sharedColors(appearance, item[appearance], existing)!;
+    const variant = sharedColors(other, item[other], existing);
+    return {
+      ...(existing ?? { managed: true }),
+      id: item.id,
+      label: item.name,
+      appearance,
+      colors,
+      ...(variant ? { variants: { [other]: variant } } : {}),
+    };
+  });
+}
 
 export function getCustomThemes(): ReadonlyArray<ThemeDefinition> {
   const snapshot = getCustomThemeLibrarySnapshot();
@@ -961,4 +1046,28 @@ export function resolveThemeHalf(
   appearance: ThemeAppearance,
 ): ThemePreference {
   return halves?.[appearance] ?? theme;
+}
+
+export function readPortableThemes(base: readonly SharedTheme[]) {
+  return portableThemes(readWritableCustomThemeLibrary().themes, base);
+}
+
+export function storePortableThemes(items: readonly SharedTheme[]) {
+  const { storedThemes, themes } = readWritableCustomThemeLibrary();
+  const personal = new Set(themes.filter((theme) => !theme.collection).map((theme) => theme.id));
+  const untouched = storedThemes.filter(
+    (entry) => !isRecord(entry) || typeof entry.id !== "string" || !personal.has(entry.id),
+  );
+  if (
+    items.some(
+      (item) =>
+        RESERVED_THEME_IDS.has(item.id) ||
+        untouched.some((entry) => storedThemeHasId(entry, item.id)),
+    )
+  ) {
+    return false;
+  }
+  const stored = [...untouched, ...applyPortableThemes(themes, items)];
+  saveCustomThemes(stored, parseStoredThemes(stored));
+  return true;
 }

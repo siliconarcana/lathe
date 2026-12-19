@@ -8076,6 +8076,14 @@
   ],
   "cb0cedce492117a7": "En cache",
   "37c2334897cd002b": ["Phase ", ["number"]],
+  "41fcb39fdf498f8f": "Synchroniser les thèmes personnalisés",
+  "eb340831cd1b8970": "Cet appareil uniquement",
+  "2532f400c4b0faf4": "Partagez les noms et les couleurs de tous vos thèmes personnalisés avec les utilisateurs de cet environnement. Le thème actif reste propre à cet appareil.",
+  "6c4f7087bdd2389e": "Hors ligne. Les modifications seront synchronisées à la reconnexion de cet environnement.",
+  "0ad6399197e8579d": "Mettez à jour Lathe dans cet environnement pour synchroniser les thèmes.",
+  "e14da7545c3c395e": "Vous devez avoir l’autorisation de modifier les réglages de cet environnement.",
+  "2b495f248f9fbcf2": "Échec de la synchronisation des thèmes. Sélectionnez à nouveau l’environnement pour réessayer.",
+  "a9ba6d590efca924": "La bibliothèque partagée peut contenir jusqu’à 128 thèmes.",
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -13603,6 +13611,7 @@
   "e95b7d006b2ddefe": "Réinitialiser les couleurs",
   "e95098ac39777588": "Supprimer le thème",
   "0fb4b62217395eae": "Supprimer le thème ?",
+  "d796603d60fd230b": "Le thème sera également supprimé de la bibliothèque partagée.",
   "74676ac4a7cd9524": "Préfixe de branche",
   "ea59a37d51ad7dd7": "Instructions de nommage des branches",
   "2bc57a197d6e6d26": "Ajoute des instructions au prompt de nommage.",

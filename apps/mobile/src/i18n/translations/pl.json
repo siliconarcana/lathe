@@ -8771,6 +8771,14 @@
   ],
   "cb0cedce492117a7": "Z pamięci podręcznej",
   "37c2334897cd002b": ["Faza ", ["number"]],
+  "41fcb39fdf498f8f": "Synchronizuj własne motywy",
+  "eb340831cd1b8970": "Tylko to urządzenie",
+  "2532f400c4b0faf4": "Udostępnij nazwy i kolory wszystkich własnych motywów wszystkim użytkownikom tego środowiska. Aktywny motyw pozostanie na tym urządzeniu.",
+  "6c4f7087bdd2389e": "Brak połączenia. Zmiany zostaną zsynchronizowane po ponownym połączeniu z tym środowiskiem.",
+  "0ad6399197e8579d": "Aby synchronizować motywy, zaktualizuj Lathe w tym środowisku.",
+  "e14da7545c3c395e": "Potrzebujesz uprawnień do zmiany ustawień w tym środowisku.",
+  "2b495f248f9fbcf2": "Nie udało się zsynchronizować motywów. Wybierz środowisko ponownie, aby spróbować jeszcze raz.",
+  "a9ba6d590efca924": "Wspólna biblioteka mieści maksymalnie 128 motywów.",
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -14620,6 +14628,7 @@
   "e95b7d006b2ddefe": "Resetuj kolory",
   "e95098ac39777588": "Usuń motyw",
   "0fb4b62217395eae": "Usunąć motyw?",
+  "d796603d60fd230b": "Motyw zostanie też usunięty ze wspólnej biblioteki.",
   "74676ac4a7cd9524": "Prefiks gałęzi",
   "ea59a37d51ad7dd7": "Instrukcje nazewnictwa gałęzi",
   "2bc57a197d6e6d26": "Dołącz instrukcje do prompta nazewnictwa.",

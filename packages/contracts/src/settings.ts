@@ -1921,7 +1921,31 @@ export function codexMcpToolApprovalKey(approval: CodexMcpToolApproval): string 
   return JSON.stringify([approval.projectId, approval.instanceId, approval.server, approval.tool]);
 }
 
+const ThemeHex = Schema.String.check(Schema.isPattern(/^#[0-9a-f]{6}$/i));
+export const SharedThemePalette = Schema.Struct({
+  canvas: ThemeHex,
+  accent: ThemeHex,
+  messageSurface: Schema.optionalKey(ThemeHex),
+});
+export type SharedThemePalette = typeof SharedThemePalette.Type;
+export const SharedTheme = Schema.Struct({
+  id: Schema.String.check(Schema.isPattern(/^[a-z0-9][a-z0-9-]{0,47}$/)),
+  name: TrimmedNonEmptyString.check(Schema.isMaxLength(48)),
+  light: SharedThemePalette,
+  dark: SharedThemePalette,
+});
+export type SharedTheme = typeof SharedTheme.Type;
+export const SharedThemeLibrary = Schema.Struct({
+  revision: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+  items: Schema.Array(SharedTheme).check(
+    Schema.isMaxLength(128),
+    Schema.makeFilter((items) => new Set(items.map((item) => item.id)).size === items.length),
+  ),
+});
+export type SharedThemeLibrary = typeof SharedThemeLibrary.Type;
+
 export const ServerSettings = Schema.Struct({
+  themeLibrary: Schema.optionalKey(SharedThemeLibrary),
   // Null means unmigrated; empty is authoritative and must not resurrect cleared preferences.
   favorites: Schema.NullOr(ModelFavorites).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
   providerModelPreferences: Schema.NullOr(ProviderModelPreferences).pipe(
@@ -2730,6 +2754,7 @@ const ModelSelectionPatch = Schema.Struct({
 });
 
 export const ServerSettingsPatch = Schema.Struct({
+  updateThemeLibrary: Schema.optionalKey(SharedThemeLibrary),
   rememberCodexMcpToolApproval: Schema.optionalKey(CodexMcpToolApproval),
   revokeCodexMcpToolApprovals: Schema.optionalKey(Schema.Array(CodexMcpToolApproval)),
   setModelFavorites: Schema.optionalKey(

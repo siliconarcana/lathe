@@ -1,3 +1,6 @@
+import { useAtomValue } from "@effect/atom-react";
+import { themeSyncLabel, themeSyncOff } from "@lathe/client-runtime/state/theme-sync";
+import { selectThemeEnvironment, themeSync } from "../../state/themeSync";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import * as Schema from "effect/Schema";
@@ -148,6 +151,7 @@ export function AppearanceSettingsPanel() {
         </div>
       </SettingsSection>
 
+      <ThemeSyncRow />
       <EditionSettingsSection />
 
       <SettingsSection id="appearance-custom-colors" title={gt`Custom colors`}>
@@ -752,5 +756,46 @@ function ColorSettingsRow({
         </div>
       }
     />
+  );
+}
+
+function ThemeSyncRow() {
+  const m = useMessages();
+  const { choices, selected, description } = useAtomValue(themeSync.picker);
+  const label = m(themeSyncLabel);
+  return (
+    <SettingsSection id="theme-sync" title={label} hideTitle>
+      <SettingsRow
+        title={label}
+        description={m(description)}
+        control={
+          <div className="w-full sm:w-52">
+            <Select
+              value={selected ?? ""}
+              onValueChange={(value) => {
+                const match = choices.find((entry) => entry.id === value);
+                if (match || value === "") selectThemeEnvironment(match?.id ?? null);
+              }}
+            >
+              <SelectTrigger size="sm" aria-label={label} className="w-full min-w-0">
+                <SelectValue>
+                  {choices.find((entry) => entry.id === selected)?.label ??
+                    selected ??
+                    m(themeSyncOff)}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                <SelectItem value="">{m(themeSyncOff)}</SelectItem>
+                {choices.map(({ id, label }) => (
+                  <SelectItem key={id} value={id}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+          </div>
+        }
+      />
+    </SettingsSection>
   );
 }

@@ -144,6 +144,30 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
     }).pipe(Effect.provide(layerServerSettings())),
   );
 
+  it.effect("broadcasts the winning theme edit and keeps stale device saves off disk", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const service = yield* ServerSettingsModule.ServerSettingsService;
+        const config = yield* ServerConfig.ServerConfig;
+        const fs = yield* FileSystem.FileSystem;
+        const colors = { canvas: "#111111", accent: "#879aaa" };
+        const items = [{ id: "slate", name: "Slate", light: colors, dark: colors }];
+        const changes = yield* service.subscribeChanges;
+        yield* service.updateSettings({ updateThemeLibrary: { revision: 0, items } });
+        const received = Option.getOrThrow(yield* Stream.runHead(changes));
+        assert.deepEqual(received.themeLibrary, { revision: 1, items });
+        const stale = yield* service.updateSettings({
+          updateThemeLibrary: { revision: 0, items: [] },
+        });
+        assert.deepEqual(stale.themeLibrary, received.themeLibrary);
+        const saved = yield* decodeServerSettingsJson(
+          yield* fs.readFileString(config.settingsPath),
+        );
+        assert.deepEqual(saved.themeLibrary, received.themeLibrary);
+      }),
+    ).pipe(Effect.provide(layerServerSettings())),
+  );
+
   it.effect("persists and broadcasts model preferences to other connected clients", () =>
     Effect.scoped(
       Effect.gen(function* () {

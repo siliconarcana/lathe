@@ -1,25 +1,14 @@
 import { createVividThemeColors, updateThemeColorFamily } from "@lathe/shared/themeColors";
 import type { ThemeAppearance } from "@lathe/shared/themePalettes";
+import { SharedTheme, SharedThemePalette } from "@lathe/contracts/settings";
 import * as Schema from "effect/Schema";
 import { nativeColors, themeColorWithContrast } from "./mobileTheme";
 
-const hex = Schema.String.check(Schema.isPattern(/^#[0-9a-f]{6}$/i));
-const palette = Schema.Struct({
-  canvas: hex,
-  accent: hex,
-  messageSurface: Schema.optionalKey(hex),
-});
-const theme = Schema.Struct({
-  id: Schema.NonEmptyString,
-  name: Schema.NonEmptyString,
-  light: palette,
-  dark: palette,
-});
-const isCustomTheme = Schema.is(theme);
+const isCustomTheme = Schema.is(SharedTheme);
 const isRecord = Schema.is(Schema.Record(Schema.String, Schema.Unknown));
-export const isPalette = Schema.is(palette);
-export type CustomTheme = typeof theme.Type;
-export type CustomPalette = typeof palette.Type;
+export const isPalette = Schema.is(SharedThemePalette);
+export type CustomTheme = SharedTheme;
+export type CustomPalette = SharedThemePalette;
 
 export interface CustomThemes {
   readonly items: readonly CustomTheme[];
@@ -34,6 +23,13 @@ export function readCustomThemes(stored: unknown): CustomThemes {
     return emptyCustomThemes;
   }
   const items = stored.items.filter(isCustomTheme);
+  return replaceCustomThemeItems(stored, items);
+}
+
+export function replaceCustomThemeItems(
+  stored: { readonly light?: unknown; readonly dark?: unknown },
+  items: readonly CustomTheme[],
+): CustomThemes {
   const selected = (id: unknown) => items.find((item) => item.id === id)?.id ?? null;
   return { items, light: selected(stored.light), dark: selected(stored.dark) };
 }

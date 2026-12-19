@@ -1,3 +1,4 @@
+import { ThemeSync } from "@lathe/client-runtime/state/theme-sync";
 import { ThreadSwipePreferences } from "@lathe/client-runtime/state/thread-list";
 import { ReadAloudSettings } from "@lathe/contracts";
 import * as Context from "effect/Context";
@@ -133,6 +134,7 @@ const ThreadProject = Schema.Struct({
   projectId: Schema.NonEmptyString,
 });
 const isThreadProject = Schema.is(ThreadProject);
+const isThemeSync = Schema.is(Schema.NullOr(ThemeSync));
 
 export interface Preferences {
   readonly readAloud?: ReadAloudSettings;
@@ -149,6 +151,7 @@ export interface Preferences {
   /** Push only approvals, questions and failures; finished turns stay quiet. */
   readonly notificationsOnlyWhenNeeded?: boolean;
   readonly customThemes?: CustomThemes;
+  readonly themeSync?: ThemeSync | null;
   readonly themeId?: MobileThemeId;
   readonly lightThemeId?: MobileThemeId;
   readonly darkThemeId?: MobileThemeId;
@@ -285,6 +288,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     liveActivitiesEnabled?: boolean;
     notificationsOnlyWhenNeeded?: boolean;
     customThemes?: CustomThemes;
+    themeSync?: ThemeSync | null;
     themeId?: MobileThemeId;
     lightThemeId?: MobileThemeId;
     darkThemeId?: MobileThemeId;
@@ -385,6 +389,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   if (typeof parsed.notificationsOnlyWhenNeeded === "boolean") {
     preferences.notificationsOnlyWhenNeeded = parsed.notificationsOnlyWhenNeeded;
   }
+  if (isThemeSync(parsed.themeSync)) preferences.themeSync = parsed.themeSync;
   if (parsed.customThemes !== undefined)
     preferences.customThemes = readCustomThemes(parsed.customThemes);
   if (
