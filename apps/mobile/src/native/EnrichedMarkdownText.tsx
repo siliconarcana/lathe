@@ -192,7 +192,11 @@ function codeBlockElement(
   accessibilityLabels: AccessibilityLabels,
   selectionMenuConfig: TextSelectionMenuConfig,
 ): ReactElement | undefined {
-  const renderer = codeFenceRenderer(block.language, mathRenderingEnabled);
+  const renderer = codeFenceRenderer(
+    block.language,
+    mathRenderingEnabled,
+    textStyle.wrapCodeBlocks,
+  );
   if (renderer.kind === "mermaid") {
     return block.isComplete ? (
       <MermaidCodeBlock code={block.code} textStyle={textStyle} />
@@ -276,7 +280,9 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     if (!fileEmbedLabel) {
       return {
         markdown: markdownWithTextDirection(
-          markdownForNativeRendering(props.markdown, fileLink),
+          props.literalFilePaths
+            ? markdownWithTableBreaks(markdownForNativeParsing(props.markdown))
+            : markdownForNativeRendering(props.markdown, fileLink),
           mathEnabled,
         ),
         fileHrefs: new Set<string>(),
@@ -288,7 +294,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
       ...files,
       markdown: markdownWithTextDirection(markdownWithTableBreaks(files.markdown), mathEnabled),
     };
-  }, [props.markdown, fileEmbedLabel, mathEnabled, windowsDrivePaths]);
+  }, [props.markdown, props.literalFilePaths, fileEmbedLabel, mathEnabled, windowsDrivePaths]);
   const [parsedLinkUrls, setParsedLinkUrls] = useState<ReadonlyArray<string>>([]);
   const onLinksChange = (links: MarkdownLinkOccurrence[]) => {
     const urls = [...new Set(links.map((link) => link.url))];

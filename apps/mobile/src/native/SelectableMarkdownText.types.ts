@@ -8,6 +8,7 @@ export interface NativeMarkdownTextStyle {
   readonly inlineCodeColor: string;
   readonly codeColor: string;
   readonly codeBackgroundColor: string;
+  readonly wrapCodeBlocks?: boolean;
   readonly codeBlockBackgroundColor: string;
   readonly fileTextColor: string;
   readonly quoteMarkerColor: string;
@@ -78,6 +79,8 @@ export interface SelectableMarkdownTextProps {
   readonly skills?: ReadonlyArray<SelectableMarkdownSkill>;
   readonly models?: ReadonlyArray<SelectableMarkdownModel>;
   readonly preserveSoftBreaks?: boolean;
+  /** Keep literal paths in code visible in full. Explicit Markdown links still open. */
+  readonly literalFilePaths?: boolean;
   readonly onLinkPress?: (href: string) => void;
   readonly onCiteText?: (text: string) => void;
   readonly onCopyThought?: () => void;

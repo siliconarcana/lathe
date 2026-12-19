@@ -35,7 +35,8 @@ import {
 } from "../../state/threadRequests.ts";
 import { Button } from "../../ui/Button.tsx";
 import { GlassSurface } from "../../ui/GlassSurface.tsx";
-import { GroupedSection } from "../../ui/Grouped.tsx";
+import { questionMarkdown } from "@lathe/client-runtime/state/question-presentation";
+import { Markdown } from "../markdown/Markdown.tsx";
 import { MenuOverlay } from "../../ui/MenuButton.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
@@ -419,82 +420,101 @@ export function PendingUserInputCard(props: {
             const hint = question.multiSelect ? m(msg("Select all that apply")) : null;
             return (
               <View key={question.id} layout={{ gap: 8, paddingTop: 4 }}>
-                <MessageMarkdown threadRef={props.threadRef} text={question.question} />
                 {question.header.trim() && question.header.trim() !== question.question.trim() ? (
-                  <Text fontSize={14} fontWeight="medium" color={theme.secondary}>
+                  <Text fontSize={21} fontWeight="bold" color={theme.foreground}>
                     {question.header}
                   </Text>
                 ) : null}
+                <MessageMarkdown
+                  threadRef={props.threadRef}
+                  text={questionMarkdown(question.question)}
+                />
                 {hint ? (
                   <Text fontSize={14} color={theme.secondary}>
                     {hint}
                   </Text>
                 ) : null}
-                <GroupedSection>
-                  {question.options.map((option) => {
-                    const value = option.value ?? option.label.trim();
-                    const selected = isPendingUserInputOptionSelected(question, draft, value);
-                    const description =
-                      option.description !== option.label ? option.description : undefined;
-                    const title = [option.label, description].filter(Boolean).join(", ");
-                    const selection = selected
-                      ? m(msg`${{ title }} (selected)`)
-                      : m(msg`${{ title }} (not selected)`);
-                    return (
-                      <View key={value}>
+                {question.options.map((option) => {
+                  const value = option.value ?? option.label.trim();
+                  const selected = isPendingUserInputOptionSelected(question, draft, value);
+                  const description =
+                    option.description !== option.label ? option.description : undefined;
+                  const title = [option.label, description].filter(Boolean).join(", ");
+                  const selection = selected
+                    ? m(msg`${{ title }} (selected)`)
+                    : m(msg`${{ title }} (not selected)`);
+                  return (
+                    <View
+                      key={value}
+                      layout={{ borderWidth: 1 }}
+                      style={{
+                        cornerRadius: 16,
+                        background: theme.groupedCard,
+                        borderColor: selected ? theme.primaryText : theme.border,
+                      }}
+                    >
+                      <View
+                        layout={{
+                          flexDirection: "row",
+                          alignItems: "flex-start",
+                          minHeight: 56,
+                          gap: 12,
+                          paddingLeft: 12,
+                          paddingRight: 12,
+                          paddingTop: 12,
+                          paddingBottom: 12,
+                        }}
+                        style={{ opacity: disabled ? 0.45 : 1 }}
+                      >
                         <View
                           layout={{
-                            flexDirection: "row",
+                            width: 20,
+                            height: 20,
+                            borderWidth: 1,
                             alignItems: "center",
-                            minHeight: 56,
-                            gap: 12,
-                            paddingLeft: 16,
-                            paddingRight: 16,
-                            paddingTop: 12,
-                            paddingBottom: 12,
+                            justifyContent: "center",
+                            marginTop: 2,
                           }}
-                          style={{ opacity: disabled ? 0.45 : 1 }}
+                          style={{
+                            cornerRadius: question.multiSelect ? 5 : 10,
+                            borderColor: selected ? theme.primary : theme.secondary,
+                            background: selected ? theme.primary : theme.groupedCard,
+                          }}
                         >
-                          <View layout={{ flex: 1, gap: 2 }}>
-                            <Text fontSize={16} color={theme.foreground} numberOfLines={0}>
-                              {option.label}
-                            </Text>
-                            {description ? (
-                              <Text
-                                fontSize={14}
-                                lineHeight={20}
-                                color={theme.secondary}
-                                numberOfLines={0}
-                              >
-                                {description}
-                              </Text>
-                            ) : null}
-                          </View>
-                          <View layout={{ width: 24, alignItems: "center" }}>
-                            {selected ? (
-                              <Icon name="checkmark" size={18} color={theme.primaryText} />
-                            ) : null}
-                          </View>
-                          {disabled ? null : (
-                            <MenuOverlay
-                              items={[]}
-                              onSelect={NOOP_SELECT}
-                              accessibilityTitle={hint ? [selection, hint].join(". ") : selection}
-                              onPress={() =>
-                                selectUserInputOption(props.threadRef, request, question, value)
-                              }
-                            />
-                          )}
+                          {selected ? (
+                            question.multiSelect ? (
+                              <Icon name="checkmark" size={14} color={theme.primaryForeground} />
+                            ) : (
+                              <View
+                                layout={{ width: 8, height: 8 }}
+                                style={{ cornerRadius: 4, background: theme.primaryForeground }}
+                              />
+                            )
+                          ) : null}
                         </View>
-                        {option.preview ? (
-                          <View layout={{ paddingLeft: 16, paddingRight: 16, paddingBottom: 12 }}>
-                            <MessageMarkdown threadRef={props.threadRef} text={option.preview} />
-                          </View>
-                        ) : null}
+                        <View layout={{ flex: 1, gap: 4 }}>
+                          <OptionText text={option.label} title />
+                          {description ? <OptionText text={description} /> : null}
+                        </View>
+                        {disabled ? null : (
+                          <MenuOverlay
+                            items={[]}
+                            onSelect={NOOP_SELECT}
+                            accessibilityTitle={hint ? [selection, hint].join(". ") : selection}
+                            onPress={() =>
+                              selectUserInputOption(props.threadRef, request, question, value)
+                            }
+                          />
+                        )}
                       </View>
-                    );
-                  })}
-                </GroupedSection>
+                      {option.preview ? (
+                        <View layout={{ paddingLeft: 16, paddingRight: 16, paddingBottom: 12 }}>
+                          <MessageMarkdown threadRef={props.threadRef} text={option.preview} />
+                        </View>
+                      ) : null}
+                    </View>
+                  );
+                })}
                 {question.allowCustomAnswer !== false ? (
                   <TextInput
                     multiline
@@ -564,6 +584,23 @@ export function PendingUserInputCard(props: {
         </Text>
       )}
     </ScreenBoundCard>
+  );
+}
+
+function OptionText({ text, title }: { text: string; title?: boolean }) {
+  const theme = useTheme();
+  const markdown = questionMarkdown(text);
+  if (markdown.includes("`")) return <Markdown text={markdown} />;
+  return (
+    <Text
+      fontSize={title ? 16 : 14}
+      lineHeight={title ? 23 : 20}
+      fontWeight={title ? "bold" : "regular"}
+      color={title ? theme.foreground : theme.secondary}
+      numberOfLines={0}
+    >
+      {text}
+    </Text>
   );
 }
 

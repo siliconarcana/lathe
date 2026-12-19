@@ -23,3 +23,9 @@ describe("codeFenceRenderer", () => {
     expect(codeFenceRenderer(fence, mathRenderingEnabled)).toEqual(expected);
   });
 });
+
+it("uses the wrappable renderer for question code without replacing diagrams", () => {
+  expect(codeFenceRenderer("sh", true, true)).toEqual({ kind: "highlight", language: "sh" });
+  expect(codeFenceRenderer("", true, true)).toEqual({ kind: "highlight", language: "text" });
+  expect(codeFenceRenderer("mermaid", true, true)).toEqual({ kind: "mermaid" });
+});

@@ -1,4 +1,12 @@
 import { type RuntimeRequestId, type ScopedThreadRef } from "@lathe/contracts";
+import {
+  hasDistantOptions,
+  isAtQuestionOptions,
+  questionMarkdown,
+  questionOptionParts,
+} from "@lathe/client-runtime/state/question-presentation";
+import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
+import { Button } from "../ui/button";
 import { markdownProseDirection, textDirection } from "~/textDirection";
 import { useGT } from "gt-react";
 import {
@@ -105,6 +113,7 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
   const responseDisabled = disabled || isResponding || !canRespond;
   const autoAdvanceTimerRef = useRef<number | null>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
+  const [atOptions, setAtOptions] = useState<string | null>(null);
   const questionTextId = useId();
   const advance = useStableCallback(onAdvance);
   const [optimisticSingleSelect, setOptimisticSingleSelect] = useState<{
@@ -242,6 +251,8 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       .join(" "),
   );
   const questionTextAlign = promptDirection === "rtl" ? "text-right" : "text-left";
+  const jumpBack = atOptions === activeQuestion.id;
+  const canJump = hasDistantOptions(activeQuestion);
 
   return (
     <Collapsible
@@ -249,90 +260,128 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       open={!isCollapsed}
       data-pending-user-input-options={shortcutOptionCount > 0 ? shortcutOptionCount : undefined}
       onOpenChange={(open) => {
+        setAtOptions(null);
         setCollapsedQuestionId(open ? null : activeQuestion.id);
       }}
     >
-      <CollapsibleTrigger
-        render={<ComposerBanner.Row render={<button type="button" />} />}
-        title={
-          isCollapsed
-            ? gt`Show the question and its options`
-            : gt`Hide the question and its options`
-        }
-        data-pending-user-input-toggle={isCollapsed ? "collapsed" : "expanded"}
-        className="px-4 py-1.5"
-      >
-        <ComposerBanner.Content>
-          <span
-            className={cn(
-              "min-w-0 text-muted-foreground",
-              isCollapsed ? "max-w-1/2 truncate" : "wrap-anywhere",
-            )}
-            dir={textDirection(activeQuestion.header)}
+      <div className="flex items-center pe-2">
+        <CollapsibleTrigger
+          render={<ComposerBanner.Row render={<button type="button" />} />}
+          title={
+            isCollapsed
+              ? gt`Show the question and its options`
+              : gt`Hide the question and its options`
+          }
+          data-pending-user-input-toggle={isCollapsed ? "collapsed" : "expanded"}
+          className="min-w-0 flex-1 px-4 py-2"
+        >
+          <ComposerBanner.Content>
+            <span
+              className={cn(
+                "min-w-0 font-semibold text-foreground",
+                !isCollapsed && "text-base",
+                isCollapsed ? "max-w-1/2 truncate" : "wrap-anywhere",
+              )}
+              dir={textDirection(activeQuestion.header)}
+            >
+              {activeQuestion.header}
+            </span>
+            {isCollapsed ? (
+              <>
+                <ComposerBanner.Separator />
+                <span
+                  className={cn("min-w-0 flex-1 truncate text-secondary-label", questionTextAlign)}
+                  dir={markdownProseDirection(activeQuestion.question)}
+                >
+                  {activeQuestion.question}
+                </span>
+              </>
+            ) : null}
+          </ComposerBanner.Content>
+          <ComposerBanner.Actions className="gap-0">
+            {prompt.questions.length > 1 ? (
+              <ComposerBanner.Count>
+                {questionIndex + 1}/{prompt.questions.length}
+              </ComposerBanner.Count>
+            ) : null}
+            <ComposerBanner.ToggleIcon expanded={!isCollapsed} />
+            {prompt.dismissible ? (
+              <ComposerBanner.Dismiss
+                render={<span role="button" tabIndex={0} />}
+                aria-label={gt`Dismiss question without answering`}
+                title={gt`Dismiss question without answering`}
+                disabled={isResponding}
+                data-pending-user-input-dismiss
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onDismiss(prompt.requestId);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onDismiss(prompt.requestId);
+                }}
+              />
+            ) : null}
+          </ComposerBanner.Actions>
+        </CollapsibleTrigger>
+        {!isCollapsed && canJump ? (
+          <Button
+            variant="ghost"
+            size="sm-touch"
+            onClick={() => {
+              const options = optionsRef.current;
+              const viewport = options?.closest<HTMLElement>('[data-slot="scroll-area-viewport"]');
+              if (!viewport || !options) return;
+              viewport.scrollTop = jumpBack
+                ? 0
+                : viewport.scrollTop +
+                  options.getBoundingClientRect().top -
+                  viewport.getBoundingClientRect().top;
+            }}
           >
-            {activeQuestion.header}
-          </span>
-          {isCollapsed ? (
-            <>
-              <ComposerBanner.Separator />
-              <span
-                className={cn("min-w-0 flex-1 truncate text-secondary-label", questionTextAlign)}
-                dir={markdownProseDirection(activeQuestion.question)}
-              >
-                {activeQuestion.question}
-              </span>
-            </>
-          ) : null}
-        </ComposerBanner.Content>
-        <ComposerBanner.Actions className="gap-0">
-          {prompt.questions.length > 1 ? (
-            <ComposerBanner.Count>
-              {questionIndex + 1}/{prompt.questions.length}
-            </ComposerBanner.Count>
-          ) : null}
-          <ComposerBanner.ToggleIcon expanded={!isCollapsed} />
-          {prompt.dismissible ? (
-            <ComposerBanner.Dismiss
-              render={<span role="button" tabIndex={0} />}
-              aria-label={gt`Dismiss question without answering`}
-              title={gt`Dismiss question without answering`}
-              disabled={isResponding}
-              data-pending-user-input-dismiss
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                onDismiss(prompt.requestId);
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
-                event.stopPropagation();
-                onDismiss(prompt.requestId);
-              }}
-            />
-          ) : null}
-        </ComposerBanner.Actions>
-      </CollapsibleTrigger>
+            {jumpBack ? <ArrowUpIcon /> : <ArrowDownIcon />}
+            {jumpBack ? gt`Back` : gt`Options`}
+          </Button>
+        ) : null}
+      </div>
       <CollapsiblePanel>
         {/* A new question starts at the top, not at the previous question's scroll offset. */}
-        <ComposerBanner.Scroll key={activeQuestion.id}>
+        <ComposerBanner.Scroll
+          key={activeQuestion.id}
+          onScrollCapture={(event) => {
+            const options = optionsRef.current;
+            if (!canJump || !options) return;
+            const viewport = event.target as HTMLElement;
+            if (viewport.dataset.slot !== "scroll-area-viewport") return;
+            const visible = isAtQuestionOptions({
+              scrollTop: viewport.scrollTop,
+              optionsFromTop:
+                options.getBoundingClientRect().top - viewport.getBoundingClientRect().top,
+              height: viewport.clientHeight,
+              contentHeight: viewport.scrollHeight,
+            });
+            setAtOptions(visible ? activeQuestion.id : null);
+          }}
+        >
           <ComposerBanner.Body className="ps-6 pe-4 pb-1 wrap-anywhere sm:ps-5.5">
             {prompt.leadIn ? <QuestionLeadIn text={prompt.leadIn} /> : null}
             <div id={questionTextId}>
               <ChatMarkdown
-                text={activeQuestion.question}
+                text={questionMarkdown(activeQuestion.question)}
                 cwd={cwd}
                 threadRef={threadRef}
                 lineBreaks
-                className={cn("pt-0.5 text-foreground/85", questionTextAlign)}
+                className={cn("pt-1 text-foreground leading-relaxed", questionTextAlign)}
               />
             </div>
-            {/* Rows span the header row's width so the radios align with the question text and the shortcut column sits under the dismiss button. */}
             <div
               ref={optionsRef}
               role="group"
               aria-labelledby={questionTextId}
-              className="-ms-2 mt-1.5 sm:-ms-1.5"
+              className="mt-3 flex flex-col gap-2 pb-2 empty:hidden"
             >
               {activeQuestion.options.map((option, index) => {
                 const optionValue = option.value ?? option.label;
@@ -343,8 +392,10 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
                   isOptimisticallySelected || draftSelectedOptions?.[index] === true;
                 const className = cn(
                   questionTextAlign,
-                  "group flex w-full items-start gap-2.5 rounded-md bg-transparent py-1.5 ps-2 sm:ps-1.5 outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-primary/25",
-                  isSelected ? "text-foreground" : "text-foreground/70 hover:bg-muted/30",
+                  "group flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-foreground outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  isSelected
+                    ? "border-primary bg-primary/10"
+                    : "border-border bg-muted/20 hover:bg-muted/50",
                   (disabled || isResponding) && "opacity-50 cursor-not-allowed",
                   !disabled && !isResponding && "cursor-pointer",
                 );
@@ -358,16 +409,16 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
                         <OptionRadio checked={isSelected} />
                       )}
                     </span>
-                    <div className="min-w-0 flex-1 flex flex-col gap-0.5">
-                      <span className="text-sm font-medium" dir={textDirection(option.label)}>
-                        {option.label}
+                    <div className="min-w-0 flex-1 flex flex-col gap-1 whitespace-pre-wrap">
+                      <span className="text-sm font-semibold" dir={textDirection(option.label)}>
+                        <OptionText text={option.label} />
                       </span>
                       {option.description && option.description !== option.label ? (
                         <span
-                          className="text-secondary-label text-2xs"
+                          className="text-secondary-label text-sm leading-5"
                           dir={textDirection(option.description)}
                         >
-                          {option.description}
+                          <OptionText text={option.description} />
                         </span>
                       ) : null}
                     </div>
@@ -405,6 +456,22 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
     </Collapsible>
   );
 });
+
+function OptionText({ text }: { text: string }) {
+  return questionOptionParts(text).map((part) =>
+    part.code ? (
+      <code
+        key={part.offset}
+        dir="ltr"
+        className="rounded bg-muted px-1 font-mono text-sm text-foreground"
+      >
+        {part.text}
+      </code>
+    ) : (
+      part.text
+    ),
+  );
+}
 
 // Drawn with ui/radio-group's look instead of using its Radio: Radio only checks inside a
 // RadioGroup, whose arrow keys select options and would trip the single-select auto-advance.

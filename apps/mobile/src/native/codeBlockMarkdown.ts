@@ -44,11 +44,17 @@ type CodeFenceRenderer =
   | { readonly kind: "native" };
 
 /** Mermaid and math fences first: highlights knows `mermaid` too, and would claim it as code. */
-export function codeFenceRenderer(fence: string, mathRenderingEnabled: boolean): CodeFenceRenderer {
+export function codeFenceRenderer(
+  fence: string,
+  mathRenderingEnabled: boolean,
+  wrapCodeBlocks = false,
+): CodeFenceRenderer {
   if (fence === "mermaid") return { kind: "mermaid" };
   if (fence === "math" && mathRenderingEnabled) return { kind: "math" };
   const name = fence.toLowerCase();
-  if (NATIVE_HIGHLIGHT_FENCES.has(name)) return { kind: "native" };
+  if (!wrapCodeBlocks && NATIVE_HIGHLIGHT_FENCES.has(name)) return { kind: "native" };
   const language = resolveHighlightLanguage({ language: name });
-  return language === "text" ? { kind: "native" } : { kind: "highlight", language };
+  return !wrapCodeBlocks && language === "text"
+    ? { kind: "native" }
+    : { kind: "highlight", language };
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { questionMarkdown, questionOptionParts } from "./questionPresentation.ts";
 
 import {
   buildPendingUserInputAnswers,
@@ -159,4 +160,58 @@ describe("buildPendingUserInputAnswers", () => {
       }),
     ).toBeNull();
   });
+});
+
+describe("question presentation", () => {
+  it("separates long prose and highlights literal values without rewriting provider answers", () => {
+    const status = "The gateway is healthy and both locations are reporting. ".repeat(4).trim();
+    const prompt =
+      status +
+      ' Set CLUSTER_TOOLS_DESTINATION=vin-01 in infra/origin/CLUSTER_TOOLS.md. Keep "staging only" and $HOME?';
+    const shown = questionMarkdown(prompt);
+    expect(shown).toContain("\n\n");
+    expect(shown).toContain("`CLUSTER_TOOLS_DESTINATION=vin-01`");
+    expect(shown).toContain("`infra/origin/CLUSTER_TOOLS.md`");
+    expect(shown).toContain('Keep `"staging only"` and `$HOME`?');
+    expect(shown.replaceAll("`", "").replaceAll("\n\n", " ")).toBe(prompt);
+  });
+});
+
+it("keeps authored Markdown intact and displays pasted assignment lines as a code block", () => {
+  const authored =
+    'See [ENV_VAR](https://example.org/ENV_VAR), `ENV_VAR` and **details**.\n\n```sh\necho "$HOST_NAME"\n```';
+  expect(questionMarkdown(authored)).toBe(authored);
+  expect(
+    questionMarkdown("Apply these?\nAPI_URL=https://example.org\nREGION=west\nKeep the original?"),
+  ).toBe("Apply these?\n```\nAPI_URL=https://example.org\nREGION=west\n```\nKeep the original?");
+});
+
+it("styles code in choices without changing the label sent to the provider", () => {
+  const label = "Use `npm run check` with API_KEY or ‘dry run’";
+  expect(questionOptionParts(label).map(({ text, code }) => ({ text, code }))).toEqual([
+    { text: "Use ", code: false },
+    { text: "npm run check", code: true },
+    { text: " with ", code: false },
+    { text: "API_KEY", code: true },
+    { text: " or ", code: false },
+    { text: "‘dry run’", code: true },
+  ]);
+  const question = { id: "command", options: [{ label }] };
+  expect(
+    buildPendingUserInputAnswers([question], { command: { selectedOptionValues: [label] } }),
+  ).toEqual({ command: label });
+});
+
+it("keeps punctuation outside code and recognizes common identifiers without marking prose", () => {
+  expect(
+    questionMarkdown("Keep ProbeAgentBundle and targetHost. Set PROD_TARGET=vin-01. It’s $5."),
+  ).toBe("Keep `ProbeAgentBundle` and `targetHost`. Set `PROD_TARGET=vin-01`. It’s $5.");
+  expect(questionMarkdown('Keep the quoted block?\n"echo one\necho two"')).toBe(
+    'Keep the quoted block?\n```\n"echo one\necho two"\n```',
+  );
+});
+
+it("leaves external URLs and email intact next to code", () => {
+  const text = "Read https://example.org/API_DOCS.md or email ops_team@example.org for API_TOKEN.";
+  expect(questionMarkdown(text)).toBe(text.replace("API_TOKEN", "`API_TOKEN`"));
 });

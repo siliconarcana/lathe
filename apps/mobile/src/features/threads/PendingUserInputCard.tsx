@@ -9,7 +9,7 @@ import {
 } from "@lathe/shared/textDirection";
 import { useNavigation } from "@react-navigation/native";
 import { T, useGT, plural, part } from "gt-react-native";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -23,7 +23,12 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { Chip } from "../../components/ui/Chip";
 import { useControlTheme } from "../../components/ui/useControlTheme";
 import { ControlPill } from "../../components/ui/ControlPill";
-import { ListSection } from "../../components/ui/ListSection";
+import {
+  hasDistantOptions,
+  isAtQuestionOptions,
+  questionMarkdown,
+  questionOptionParts,
+} from "@lathe/client-runtime/state/question-presentation";
 import { cn } from "../../lib/cn";
 import { resolveMarkdownLinkPresentation } from "../../lib/markdownLinks";
 import { SelectableMarkdownText } from "../../native/SelectableMarkdownText";
@@ -90,6 +95,7 @@ function QuestionText(props: {
   readonly workspaceRoot: string | null;
   readonly setDirection: TextDirection | undefined;
   readonly preserveSoftBreaks?: boolean;
+  readonly literalFilePaths?: boolean;
 }) {
   const styles = useMarkdownPreviewStyles();
   const markdown = useLiveThreadLinkLabels(props.markdown, props.environmentId);
@@ -119,7 +125,7 @@ function QuestionText(props: {
   return (
     <SelectableMarkdownText
       markdown={markdown}
-      textStyle={styles.nativeTextStyle}
+      textStyle={{ ...styles.nativeTextStyle, wrapCodeBlocks: true }}
       writingDirection={markdownProseDirection(markdown)}
       // Android's renderer aligns relative to each paragraph's direction.
       textAlign={
@@ -127,7 +133,20 @@ function QuestionText(props: {
       }
       onLinkPress={openLink}
       preserveSoftBreaks={props.preserveSoftBreaks}
+      literalFilePaths={props.literalFilePaths ?? false}
     />
+  );
+}
+
+function OptionText({ text }: { text: string }) {
+  return questionOptionParts(text).map((part) =>
+    part.code ? (
+      <Text key={part.offset} className="bg-md-code-bg font-mono text-sm text-md-code-text">
+        {part.text}
+      </Text>
+    ) : (
+      part.text
+    ),
   );
 }
 
@@ -135,6 +154,17 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
   const gt = useGT();
   const { colorScheme } = useControlTheme();
   const count = props.pendingUserInput.questions.length;
+  const single = count === 1 ? props.pendingUserInput.questions[0] : undefined;
+  const pinnedTitle =
+    single && single.header.trim() !== single.question.trim() && single.header.length <= 48
+      ? single.header.trim()
+      : "";
+  const canJump = single && hasDistantOptions(single);
+  const questionCount = gt`${plural({ count }, { one: part`${{ count }} question`, other: part`${{ count }} questions` })}`;
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const questionTop = useRef(0);
+  const optionsTop = useRef(0);
+  const [atOptions, setAtOptions] = useState(false);
   const canRespond = props.pendingUserInput.responseCapability !== "not_resumable";
   const isResponding = props.respondingUserInputId === props.pendingUserInput.requestId;
   const responseDisabled = !canRespond || isResponding;
@@ -220,12 +250,7 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
         onPress={props.onToggleCollapsed}
         className="min-h-[44px] shrink justify-center active:opacity-70"
       >
-        <Chip
-          glass
-          colorScheme={colorScheme}
-          label={gt`${plural({ count }, { one: part`${{ count }} question`, other: part`${{ count }} questions` })}`}
-          trailingIcon="chevron.up"
-        />
+        <Chip glass colorScheme={colorScheme} label={questionCount} trailingIcon="chevron.up" />
       </Pressable>
       {stopButton(true)}
     </View>
@@ -239,7 +264,63 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
       className="overflow-hidden gap-2.5 rounded-[20px] border border-border bg-card-alt p-4"
       style={cardAnimatedStyle}
     >
+      {pinnedTitle || canJump ? (
+        <View className="flex-row items-center gap-2 border-b border-border pb-2">
+          <SymbolView
+            name="questionmark.bubble"
+            accessible={false}
+            size={21}
+            tintColorClassName="accent-primary-text"
+          />
+          <Text
+            accessibilityRole="header"
+            textRole="title"
+            className="min-w-0 flex-1 font-lathe-bold"
+            style={proseDirectionStyle(pinnedTitle, setDirection)}
+          >
+            {pinnedTitle || questionCount}
+          </Text>
+          {canJump ? (
+            <Pressable
+              accessibilityRole="button"
+              className="min-h-[44px] min-w-[44px] flex-row items-center justify-end gap-1 active:opacity-70"
+              onPress={() =>
+                scroll.current?.scrollTo({
+                  y: atOptions ? 0 : questionTop.current + optionsTop.current,
+                  animated: true,
+                })
+              }
+            >
+              <Text textRole="footnote" className="font-lathe-semibold text-primary-text">
+                {atOptions ? gt`Back` : <T>Options</T>}
+              </Text>
+              <SymbolView
+                name={atOptions ? "arrow.up" : "arrow.down"}
+                size={15}
+                tintColorClassName="accent-primary-text"
+              />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
       <ScrollView
+        ref={scroll}
+        onScroll={
+          canJump
+            ? ({ nativeEvent }) => {
+                const { contentOffset, layoutMeasurement, contentSize } = nativeEvent;
+                setAtOptions(
+                  isAtQuestionOptions({
+                    scrollTop: contentOffset.y,
+                    optionsFromTop: questionTop.current + optionsTop.current - contentOffset.y,
+                    height: layoutMeasurement.height,
+                    contentHeight: contentSize.height,
+                  }),
+                );
+              }
+            : undefined
+        }
+        scrollEventThrottle={100}
         bounces={false}
         className="min-h-0"
         contentContainerClassName="gap-2.5 pb-1"
@@ -266,110 +347,150 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
         {props.pendingUserInput.questions.map((question) => {
           const draft = props.drafts[question.id];
           return (
-            <View key={question.id} className="gap-2 pt-1">
+            <View
+              key={question.id}
+              className="gap-2 pt-1"
+              onLayout={
+                canJump
+                  ? (event) => {
+                      questionTop.current = event.nativeEvent.layout.y;
+                    }
+                  : undefined
+              }
+            >
+              {!pinnedTitle &&
+              question.header.trim() &&
+              question.header.trim() !== question.question.trim() ? (
+                <Text
+                  accessibilityRole="header"
+                  textRole="headline"
+                  className="font-lathe-bold"
+                  style={proseDirectionStyle(question.header, setDirection)}
+                >
+                  {question.header}
+                </Text>
+              ) : null}
               <QuestionText
-                markdown={question.question}
+                markdown={questionMarkdown(question.question)}
+                literalFilePaths
                 environmentId={props.environmentId}
                 threadId={props.threadId}
                 workspaceRoot={props.workspaceRoot}
                 setDirection={setDirection}
                 preserveSoftBreaks
               />
-              {question.header.trim() && question.header.trim() !== question.question.trim() ? (
-                <Text
-                  textRole="footnote"
-                  className="font-lathe-medium text-foreground-secondary"
-                  style={proseDirectionStyle(question.header, setDirection)}
-                >
-                  {question.header}
-                </Text>
-              ) : null}
-              {question.multiSelect ? (
-                <Text textRole="footnote" className="text-foreground-secondary">
-                  <T>Select all that apply</T>
-                </Text>
-              ) : null}
-              <ListSection>
-                {question.options.map((option, index) => {
-                  const optionValue = option.value ?? option.label.trim();
-                  const selected = isPendingUserInputOptionSelected(question, draft, optionValue);
-                  const description =
-                    option.description !== option.label ? option.description : undefined;
-                  return (
-                    <View
-                      key={optionValue}
-                      className={index > 0 ? "border-t border-border-subtle" : undefined}
-                    >
-                      <Pressable
-                        accessibilityRole={question.multiSelect ? "checkbox" : "radio"}
-                        accessibilityState={{ checked: selected, disabled: responseDisabled }}
-                        disabled={responseDisabled}
-                        className={cn(
-                          "min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-subtle",
-                          responseDisabled && "opacity-45",
-                        )}
-                        onPress={() =>
-                          props.onSelectOption(
-                            props.pendingUserInput.requestId,
-                            question,
-                            optionValue,
-                          )
+              {question.options.length > 0 ? (
+                <View
+                  className="gap-2"
+                  onLayout={
+                    canJump
+                      ? (event) => {
+                          optionsTop.current = event.nativeEvent.layout.y;
                         }
+                      : undefined
+                  }
+                >
+                  {question.multiSelect ? (
+                    <Text textRole="footnote" className="text-foreground-secondary">
+                      <T>Select all that apply</T>
+                    </Text>
+                  ) : null}
+                  {question.options.map((option) => {
+                    const optionValue = option.value ?? option.label.trim();
+                    const selected = isPendingUserInputOptionSelected(question, draft, optionValue);
+                    const description =
+                      option.description !== option.label ? option.description : undefined;
+                    return (
+                      <View
+                        key={optionValue}
+                        className={cn(
+                          "overflow-hidden rounded-2xl border",
+                          selected
+                            ? "border-primary-text bg-primary/10"
+                            : "border-border bg-grouped-card",
+                        )}
                       >
-                        <View className="min-w-0 flex-1 gap-0.5">
-                          <Text
-                            textRole="body"
-                            style={proseDirectionStyle(option.label, setDirection)}
-                          >
-                            {option.label}
-                          </Text>
-                          {description ? (
-                            <Text
-                              textRole="footnote"
-                              className="text-foreground-secondary"
-                              style={proseDirectionStyle(description, setDirection)}
-                            >
-                              {description}
-                            </Text>
-                          ) : null}
-                        </View>
-                        <View
-                          accessibilityElementsHidden
-                          importantForAccessibility="no-hide-descendants"
-                          className="size-6 items-center justify-center"
+                        <Pressable
+                          accessibilityRole={question.multiSelect ? "checkbox" : "radio"}
+                          accessibilityState={{ checked: selected, disabled: responseDisabled }}
+                          disabled={responseDisabled}
+                          className={cn(
+                            "min-h-14 flex-row items-start gap-3 p-3 active:bg-subtle",
+                            responseDisabled && "opacity-45",
+                          )}
+                          onPress={() =>
+                            props.onSelectOption(
+                              props.pendingUserInput.requestId,
+                              question,
+                              optionValue,
+                            )
+                          }
                         >
-                          {selected ? (
-                            <SymbolView
-                              name="checkmark"
-                              size={18}
-                              tintColorClassName="accent-primary-text"
-                              type="monochrome"
-                              weight="semibold"
-                            />
-                          ) : null}
-                        </View>
-                      </Pressable>
-                      {option.preview ? (
-                        <View className="px-3.5">
-                          <OptionPreview
-                            preview={option.preview}
-                            renderMarkdown={(markdown) => (
-                              <QuestionText
-                                markdown={markdown}
-                                environmentId={props.environmentId}
-                                threadId={props.threadId}
-                                workspaceRoot={props.workspaceRoot}
-                                setDirection={setDirection}
-                                preserveSoftBreaks
-                              />
+                          <View
+                            accessibilityElementsHidden
+                            importantForAccessibility="no-hide-descendants"
+                            className={cn(
+                              "mt-0.5 size-5 items-center justify-center border",
+                              question.multiSelect ? "rounded-md" : "rounded-full",
+                              selected
+                                ? "border-primary bg-primary"
+                                : "border-foreground-secondary",
                             )}
-                          />
-                        </View>
-                      ) : null}
-                    </View>
-                  );
-                })}
-              </ListSection>
+                          >
+                            {selected ? (
+                              question.multiSelect ? (
+                                <SymbolView
+                                  name="checkmark"
+                                  size={14}
+                                  tintColorClassName="accent-primary-foreground"
+                                  weight="bold"
+                                />
+                              ) : (
+                                <View className="size-2 rounded-full bg-primary-foreground" />
+                              )
+                            ) : null}
+                          </View>
+                          <View className="min-w-0 flex-1 gap-1">
+                            <Text
+                              textRole="body"
+                              className="font-lathe-semibold"
+                              style={proseDirectionStyle(option.label, setDirection)}
+                            >
+                              <OptionText text={option.label} />
+                            </Text>
+                            {description ? (
+                              <Text
+                                textRole="footnote"
+                                className="text-foreground-secondary"
+                                style={proseDirectionStyle(description, setDirection)}
+                              >
+                                <OptionText text={description} />
+                              </Text>
+                            ) : null}
+                          </View>
+                        </Pressable>
+                        {option.preview ? (
+                          <View className="px-3.5">
+                            <OptionPreview
+                              preview={option.preview}
+                              renderMarkdown={(markdown) => (
+                                <QuestionText
+                                  markdown={markdown}
+                                  environmentId={props.environmentId}
+                                  threadId={props.threadId}
+                                  workspaceRoot={props.workspaceRoot}
+                                  setDirection={setDirection}
+                                  preserveSoftBreaks
+                                />
+                              )}
+                            />
+                          </View>
+                        ) : null}
+                      </View>
+                    );
+                  })}
+                </View>
+              ) : null}
               {question.allowCustomAnswer !== false ? (
                 <QuestionAttachments
                   key={`${props.pendingUserInput.requestId}:${question.id}`}
@@ -388,7 +509,7 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
           );
         })}
       </ScrollView>
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row items-center gap-3 border-t border-border pt-2.5">
         <ControlPill
           accessibilityLabel={gt`Collapse user input`}
           icon="chevron.down"
