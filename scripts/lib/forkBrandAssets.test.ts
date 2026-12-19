@@ -2,6 +2,11 @@
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
+import {
+  LATHE_WORDMARK_CARET_PATH,
+  LATHE_WORDMARK_GLYPHS,
+  LATHE_WORDMARK_TIP_PATH,
+} from "@lathe/shared/forkBrandMark";
 import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -30,6 +35,66 @@ describe("forkBrandAssetPaths", () => {
   ])("serves the fork's %s in the docs", (name, source) => {
     const asset = NodeFS.readFileSync(NodePath.join(repoRoot, "apps/docs/public", name));
     expect(asset.equals(NodeFS.readFileSync(NodePath.join(repoRoot, source)))).toBe(true);
+  });
+
+  it.each([
+    [
+      "ios/ReactNitroWidgets/Assets.xcassets/LatheMark.imageset/LatheMark.svg",
+      "assets/widget/LatheMark.svg",
+    ],
+    [
+      "android/app/src/main/res/drawable/agent_activity_mark.xml",
+      "modules/lathe-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml",
+    ],
+    [
+      "android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png",
+      "assets/android-icon-foreground.png",
+    ],
+  ])("keeps Nitro's %s aligned with the mobile mark", (target, source) => {
+    const asset = NodeFS.readFileSync(NodePath.join(repoRoot, "apps/mobile-nitro", target));
+    expect(asset.equals(NodeFS.readFileSync(NodePath.join(repoRoot, "apps/mobile", source)))).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    [
+      "ios/ReactNitro/Assets.xcassets/LatheWordmark.imageset/wordmark.svg",
+      "ios/HybridNavigationBarItems.swift",
+    ],
+    [
+      "android/app/src/main/res/drawable/ic_lathe_wordmark.xml",
+      "android/src/main/java/com/margelo/nitro/app/latheuikit/HybridNavigationBarItems.kt",
+    ],
+  ])("draws the full Lathe wordmark in Nitro's %s without a separate suffix", (asset, header) => {
+    const nitro = NodePath.join(repoRoot, "apps/mobile-nitro");
+    const vector = NodeFS.readFileSync(NodePath.join(nitro, asset), "utf8");
+    for (const path of [
+      LATHE_WORDMARK_CARET_PATH,
+      LATHE_WORDMARK_TIP_PATH,
+      ...LATHE_WORDMARK_GLYPHS.map((glyph) => glyph.d),
+    ]) {
+      expect(vector).toContain(path);
+    }
+    const source = NodeFS.readFileSync(NodePath.join(nitro, "Modules/LatheUIKit", header), "utf8");
+    expect(source).not.toMatch(/(?:string:|text =) "Code"/);
+  });
+
+  it("uses the fork's caret and tip in the Nitro app icon", () => {
+    const icon = NodePath.join(repoRoot, "apps/mobile-nitro/ios/ReactNitro/AppIcon.icon");
+    const manifest = NodeFS.readFileSync(NodePath.join(icon, "icon.json"), "utf8");
+    for (const name of ["caret.svg", "tip.svg"]) {
+      expect(manifest).toContain(name);
+      const source = NodePath.join(
+        repoRoot,
+        FORK_IDENTITY.assetsDir,
+        "prod/app-icon.icon/Assets",
+        name,
+      );
+      expect(NodeFS.readFileSync(NodePath.join(icon, "Assets", name))).toEqual(
+        NodeFS.readFileSync(source),
+      );
+    }
   });
 
   it("finds every brand asset the build reads in the fork's icon directory", () => {
