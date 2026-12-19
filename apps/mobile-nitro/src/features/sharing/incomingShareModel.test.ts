@@ -6,6 +6,35 @@ import {
 } from "./incomingShareModel.ts";
 
 describe("incomingShareModel", () => {
+  it.each([
+    ["image", "image/png"],
+    ["file", "application/octet-stream"],
+  ])("recognizes a captioned screenshot shared as %s", (shareType, mimeType) => {
+    const screenshot = {
+      shareType,
+      value: "file:///tmp/Screenshot.png",
+      mimeType,
+      originalName: "Screenshot.png",
+      sizeBytes: 42,
+    };
+    expect(
+      parseIncomingSharePayloads([
+        screenshot,
+        {
+          shareType: "text",
+          value: "Fix this",
+          mimeType: "text/plain",
+          originalName: "",
+          sizeBytes: -1,
+        },
+      ]),
+    ).toMatchObject({
+      hasImage: true,
+      text: "Fix this",
+      fileURLs: [screenshot.value],
+    });
+  });
+
   it("deduplicates text and URL payloads and joins them with blank lines", () => {
     const text = sharedTextFromPayloads([
       {

@@ -214,6 +214,7 @@ import {
   findNewTaskDraftKeys,
   flushComposerDrafts,
   getComposerDraftSnapshot,
+  mergeComposerDraftContent,
   mergeComposerDraftContentState,
   migrateLegacyNewTaskDraft,
   modelOptionMemoryAtom,
@@ -1866,6 +1867,41 @@ describe("mobile composer drafts", () => {
       [draftKey]: { ...merged[draftKey]!, text: "User edited the imported context" },
     };
     expect(mergeComposerDraftContentState(edited, draftKey, content)).toBe(edited);
+  });
+
+  it("keeps a shared screenshot and prompt when changing projects before sending", async () => {
+    const environmentId = EnvironmentId.make("environment");
+    const key = createNewTaskDraft({ environmentId, projectId: ProjectId.make("first") });
+    const fileUri = "file:///documents/lathe-composer-attachments/screen.png";
+    const share = await buildIncomingShareDraft({
+      id: "screenshot",
+      createdAt: "2026-07-15T10:00:00.000Z",
+      payloads: [
+        {
+          shareType: "file",
+          value: "content://images/17",
+          originalName: "Screenshot.png",
+          mimeType: "application/octet-stream",
+        },
+      ],
+      resolvedPayloads: [],
+      fileReader: {
+        readBase64: async () => "iVBORw0KGgo=",
+        persistFile: async () => fileUri,
+        readSize: async () => 8,
+        removeOwnedFile: () => {},
+      },
+    });
+    await mergeComposerDraftContent(key, { ...share, sourceShareId: share.id });
+    setComposerDraftText(key, "Fix this layout");
+    retargetNewTaskDraft(key, { environmentId, projectId: ProjectId.make("second") });
+    await flushComposerDrafts();
+    expect(JSON.parse(composerDraftFileMocks.getDocument()).drafts[key]).toMatchObject({
+      project: { environmentId, projectId: "second" },
+      text: "Fix this layout",
+      attachments: [{ type: "image", name: "Screenshot.png", fileUri }],
+      importedShareIds: [share.id],
+    });
   });
 
   it("lets a shared file through the send check", async () => {

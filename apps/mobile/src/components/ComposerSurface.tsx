@@ -70,8 +70,6 @@ export function useCompactComposerEditor(
     hasContent &&
     (contentHeight > text.lineHeight * 1.5 ||
       (compactWidth > 0 && contentSize.width > compactWidth));
-  const compactRowHeight = Math.max(44, minimum);
-  const compactBottom = (compactRowHeight - minimum) / 2;
   const isRTL = I18nManager.isRTL;
   const expandedRowHeight = height + EXPANDED_EDITOR_BOTTOM;
   const target = isExpanded ? 1 : 0;
@@ -112,14 +110,14 @@ export function useCompactComposerEditor(
       // The compact slot is unknown until its first layout, so the editor would draw over the + button.
       opacity: isExpanded || editorWidth.value > 0 ? 1 : 0,
       height,
-      top: compactBottom * (1 - progress),
+      top: 0,
       left: compactInsets.left + (EXPANDED_EDITOR_INSET - compactInsets.left) * progress,
       // Snapping the far edge keeps the line from rewrapping while the near edge moves.
       right: isExpanded ? EXPANDED_EDITOR_INSET : compactInsets.right,
     };
   });
   const rowHeight = useDerivedValue(
-    () => compactRowHeight + (expandedRowHeight - compactRowHeight) * expansion.value,
+    () => minimum + (expandedRowHeight - minimum) * expansion.value,
   );
   const containerStyle = useAnimatedStyle(() => ({ height: rowHeight.value }));
   return {
@@ -185,7 +183,7 @@ const composerHeightTransition: LayoutAnimationFunction = (values) => {
 const COMPOSER_LAYOUT_TRANSITION = Platform.OS === "android" ? undefined : composerHeightTransition;
 // Share of the one-row composer the draft keeps; a long model name truncates first.
 export const INLINE_EDITOR_MIN_WIDTH = "40%";
-const INLINE_EDITOR_HEIGHT = 36;
+const INLINE_EDITOR_HEIGHT = Platform.OS === "android" ? 48 : 44;
 
 const AnimatedGlassSurface = Animated.createAnimatedComponent(GlassSurface);
 

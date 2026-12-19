@@ -43,6 +43,7 @@ import {
 } from "@lathe/contracts";
 
 import { ComposerEditor, type ComposerEditorHandle } from "../../components/ComposerEditor";
+import { ComposerAttachmentStrip } from "../../components/ComposerAttachmentStrip";
 import { composerContextImportsAtom } from "../../state/use-composer-drafts";
 import { abortComposerDraftOperations } from "../../state/composerDraftOperations";
 import { composerContextSendBlockReason } from "../../lib/composerContext";
@@ -193,6 +194,7 @@ function resolveRouteThreadLinks(ref: NewTaskDraftRouteProjectRef | undefined) {
 }
 
 export function NewTaskDraftScreen(props: {
+  readonly loadingProjects: boolean;
   readonly initialProjectRef?: {
     readonly environmentId?: string;
     readonly projectId?: string;
@@ -218,6 +220,7 @@ export function NewTaskDraftScreen(props: {
   const currentRoute = useRoute();
   const flowKey = newTaskFlowKey(currentRoute);
   const { getShare, isLoading: isIncomingShareInboxLoading } = useIncomingShare();
+  const preferences = useAtomValue(mobilePreferencesAtom);
   const { projectScopes, selectedProject, selectedProjectKey, setProject } = flow;
   // selectedProject falls back to the environment's first project; remember only a chosen one.
   useRememberThreadProject(
@@ -428,6 +431,7 @@ export function NewTaskDraftScreen(props: {
   // after the route leaves, so neither holds the route: the cancel can leave as
   // soon as it is done.
   const isIncomingShareHoldingRoute =
+    flow.draftKey !== null &&
     isIncomingShareTransferPending &&
     shareImportPhase !== "failed" &&
     shareImportPhase !== "cancelling";
@@ -572,7 +576,6 @@ export function NewTaskDraftScreen(props: {
       return;
     }
 
-    const preferences = appAtomRegistry.get(mobilePreferencesAtom);
     const saved = AsyncResult.isSuccess(preferences) ? preferences.value : undefined;
     const selection = resolveDraftProjectSelection(
       selectedProjectKey,
@@ -580,11 +583,17 @@ export function NewTaskDraftScreen(props: {
       pickableProjectGroups(projectScopes),
       {
         incomingShareId: props.incomingShareId,
+        destination: incomingShare?.destination,
+        loading:
+          props.loadingProjects ||
+          AsyncResult.isInitial(preferences) ||
+          isIncomingShareInboxLoading,
         pickerClosed: initialPickerRef.current === "open" && isFocused,
         useLastProject: saved?.useLastProjectForNewThreads,
         lastProject: saved?.lastThreadProject,
       },
     );
+    if (selection.kind === "pending") return;
     if (selection.kind === "preserve") {
       initialPickerRef.current = null;
       return;
@@ -603,12 +612,20 @@ export function NewTaskDraftScreen(props: {
       return;
     }
     initialPickerRef.current = "open";
-    navigation.dispatch(CommonActions.navigate("NewTaskProject"));
+    navigation.dispatch(
+      props.incomingShareId
+        ? StackActions.replace("NewTaskProject", { incomingShareId: props.incomingShareId })
+        : CommonActions.navigate("NewTaskProject"),
+    );
   }, [
     goBack,
     isFocused,
     projectScopes,
     projects,
+    preferences,
+    incomingShare?.destination,
+    props.loadingProjects,
+    isIncomingShareInboxLoading,
     flow.draftKey,
     props.initialProjectRef,
     props.incomingShareId,
@@ -886,8 +903,8 @@ export function NewTaskDraftScreen(props: {
       {shareUnavailableNotice}
     </View>
   ) : (
-    <View className="items-center gap-6 px-6" testID="new-task-hero">
-      <View className="w-full items-center gap-1.5">
+    <View className="items-center gap-1 px-6" testID="new-task-hero">
+      <View className="w-full items-center">
         <Text className="text-center text-2xl font-lathe-medium tracking-tight text-foreground">
           {headingFirstLine}
         </Text>
@@ -901,10 +918,10 @@ export function NewTaskDraftScreen(props: {
             accessibilityRole="button"
             disabled={isComposerInteractionLocked}
             onPress={chooseProject}
-            className="min-w-0 max-w-[250px] border-b border-foreground-muted active:opacity-65"
+            className="min-h-[44px] min-w-[44px] max-w-[250px] items-center justify-center active:opacity-65 android:min-h-[48px] android:min-w-[48px]"
           >
             <Text
-              className="text-2xl font-lathe-medium tracking-tight text-foreground"
+              className="border-b border-foreground-muted text-2xl font-lathe-medium tracking-tight text-foreground"
               numberOfLines={1}
             >
               {selectedProjectLabel ?? selectedProject.title}
@@ -942,7 +959,6 @@ export function NewTaskDraftScreen(props: {
             className="flex-1"
             contentInsetAdjustmentBehavior="never"
             contentContainerClassName="grow items-center"
-            contentContainerStyle={{ paddingVertical: 24 }}
             keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -1109,7 +1125,7 @@ export function NewTaskDraftScreen(props: {
       <ThreadScreenFallback header={<AppBar title={gt`New thread`} onBack={goBack} />}>
         <KeyboardStickyView pointerEvents="box-none" style={{ flex: 1 }}>
           <View pointerEvents="box-none" className="flex-1 justify-end gap-3 p-4">
-            {environmentControl}
+            {contextControls}
             <Text className="text-foreground-muted">
               {environmentConnected && selectedEnvironmentServerConfig ? (
                 <T>
@@ -1123,6 +1139,11 @@ export function NewTaskDraftScreen(props: {
                 </T>
               )}
             </Text>
+            <ComposerAttachmentStrip
+              environmentId={selectedProject.environmentId}
+              attachments={flow.attachments}
+              onRemove={flow.removeAttachment}
+            />
             <ComposerEditor
               draftKey={flow.draftKey}
               value={flow.prompt}

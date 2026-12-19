@@ -28,6 +28,8 @@ Files upload to the environment's machine as soon as you attach them, and all up
 - **Web and desktop**: Drag, paste, or pick files. Reloading before an upload finishes requires re-attaching.
 - **Mobile**: Pick files, share into Lathe via the system share sheet, or drag images in Android split screen.
 
+On iPhone or Android, tap **Share** on a screenshot and choose **Lathe**. The screenshot joins your open new-thread draft or opens a new one. If prompted, choose a project. Tap the project name in the draft to change it, add your prompt, then tap **Send**.
+
 In the desktop app, when the thread's environment runs on this computer, drag a
 folder onto the composer or choose **Folder…** from the attach button to add its
 path. Nothing is uploaded, so there is no size limit; the agent reads the folder

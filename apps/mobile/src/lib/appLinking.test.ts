@@ -7,6 +7,7 @@ import {
   FILE_PATH_LINK_PARAM,
   findLinkedRoute,
   findStackRoute,
+  isIncomingShareURL,
   restoreDraftLinkState,
   shouldHandleAppLink,
   takeCachedAndroidNotificationPath,
@@ -27,6 +28,11 @@ describe("shouldHandleAppLink", () => {
 
   it.each(["lathe-mobile://expo-sharing/anything"])("ignores lifecycle URL %s", (url) => {
     expect(shouldHandleAppLink(url, true)).toBe(false);
+    expect(isIncomingShareURL(url)).toBe(true);
+    expect(isIncomingShareURL("lathe-mobile-dev://expo-sharing")).toBe(true);
+    expect(
+      isIncomingShareURL("lathe-mobile://threads/env/thread?prompt=lathe-mobile://expo-sharing"),
+    ).toBe(false);
   });
 });
 

@@ -1,5 +1,9 @@
 import type { NavigationState, PartialState } from "@react-navigation/native";
 
+export function isIncomingShareURL(url: string): boolean {
+  return /^[a-z][\w+.-]*:\/\/expo-sharing(?:[/?#]|$)/i.test(url);
+}
+
 /**
  * The Expo dev client launches the app via
  * <scheme>://expo-development-client/?url=<packager> — that URL addresses
@@ -11,7 +15,7 @@ export function shouldHandleAppLink(url: string, cloudConfigured: boolean): bool
   const route = url.split(/[?#]/)[0] ?? "";
   return (
     !route.includes("://expo-development-client") &&
-    !route.includes("://expo-sharing") &&
+    !isIncomingShareURL(route) &&
     !/^lathe-mobile(-dev|-preview)?:\/*$/.test(url) &&
     (cloudConfigured || !CLOUD_ONLY_LINK_PATH.test(route))
   );

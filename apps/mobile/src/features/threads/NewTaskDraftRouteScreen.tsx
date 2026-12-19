@@ -223,6 +223,10 @@ export function NewTaskDraftRouteScreen({ route }: StaticScreenProps<NewTaskDraf
       ) : (
         <NewTaskDraftScreen
           initialProjectRef={preparedProjectRef}
+          loadingProjects={
+            waitingForProject ||
+            (!catalogState.hasLoadedShellSnapshot && catalogState.hasSyncingConnectedEnvironment)
+          }
           incomingShareId={
             Array.isArray(params.incomingShareId)
               ? params.incomingShareId[0]

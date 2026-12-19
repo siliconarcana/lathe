@@ -38,6 +38,66 @@ vi.mock("expo-image-manipulator", () => ({
 }));
 
 describe("incoming native shares", () => {
+  it.each([
+    {
+      shareType: "file",
+      value: "content://media/129",
+      originalName: "Screenshot.png",
+      mimeType: "application/octet-stream",
+    },
+    { shareType: "image", value: "file:///shared/Screenshot.png", mimeType: "image/*" },
+  ] as const)(
+    "imports a screenshot shared as $mimeType without requiring file uploads",
+    async (payload) => {
+      const uri = "file:///documents/lathe-composer-attachments/screen.png";
+      const draft = await buildIncomingShareDraft({
+        id: "screen",
+        createdAt: "2026-07-15T10:00:00.000Z",
+        payloads: [payload],
+        resolvedPayloads: [],
+        fileReader: {
+          readBase64: async () => "iVBORw0KGgo=",
+          persistFile: async () => uri,
+          readSize: async () => 8,
+          removeOwnedFile: () => {},
+        },
+      });
+      expect(
+        selectIncomingShareAttachmentsForServer({
+          attachments: draft.attachments,
+          serverConfig: null,
+        }),
+      ).toMatchObject({
+        status: "ready",
+        attachments: [{ type: "image", mimeType: "image/png", previewUri: uri, fileUri: uri }],
+        warnings: [],
+      });
+    },
+  );
+
+  it("converts a shared HEIC screenshot to a composer image", async () => {
+    const draft = await buildIncomingShareDraft({
+      id: "screen",
+      createdAt: "2026-07-15T10:00:00.000Z",
+      payloads: [
+        { shareType: "image", value: "file:///shared/Screenshot.HEIC", mimeType: "image/heic" },
+      ],
+      resolvedPayloads: [],
+      fileReader: {
+        readBase64: async () => "YWJj",
+        removeOwnedFile: () => {},
+      },
+    });
+    expect(draft.attachments).toMatchObject([
+      {
+        type: "image",
+        mimeType: "image/jpeg",
+        name: "Screenshot.jpg",
+        previewUri: "data:image/jpeg;base64,YWJj",
+      },
+    ]);
+  });
+
   it("converts shared text, URLs, and images into a durable composer draft", async () => {
     const image: SharePayload = {
       shareType: "image",

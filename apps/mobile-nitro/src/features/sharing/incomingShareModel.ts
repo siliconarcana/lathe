@@ -1,7 +1,9 @@
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts";
+import { imageMimeType } from "@lathe/shared/image";
 import type { IncomingSharePayload } from "app-latheplatform";
 
 export interface ParsedIncomingShare {
+  readonly hasImage: boolean;
   readonly fingerprint: string;
   readonly text: string;
   readonly fileURLs: ReadonlyArray<string>;
@@ -53,6 +55,15 @@ export function parseIncomingSharePayloads(
   }
   if (!text && allFileURIs.length === 0) return null;
   return {
+    hasImage: payloads.some(
+      (payload) =>
+        payload.shareType === "image" ||
+        (payload.shareType === "file" &&
+          imageMimeType({
+            name: payload.originalName || payload.value,
+            mimeType: payload.mimeType,
+          }) !== null),
+    ),
     fingerprint: incomingShareFingerprint(payloads),
     text,
     fileURLs: allFileURIs.slice(0, PROVIDER_SEND_TURN_MAX_ATTACHMENTS + 1),

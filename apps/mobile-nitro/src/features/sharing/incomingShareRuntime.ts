@@ -13,8 +13,8 @@ import { readComposerDraft, waitForComposerDraftsLoaded } from "../../state/comp
 import { environmentCatalog } from "../../state/environments.ts";
 import { beginNewChat, newChatDraftAtom, newChatSent, updateNewChat } from "../../state/newChat.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
-import { environmentProjects } from "../../state/threads.ts";
 import { chooseOption, showAlert } from "../../ui/uikit.ts";
+import { newChatTargetAtom } from "../newChat/newChatContext.ts";
 import { queueComposerDraft } from "../thread/Composer.tsx";
 import { globalVoiceSession } from "../voice/voiceSession.ts";
 import {
@@ -34,12 +34,9 @@ let waitingForTarget: ParsedIncomingShare | null = null;
 
 function resolveNewChatEnvironmentId(): EnvironmentId | null {
   const draft = appAtomRegistry.get(newChatDraftAtom);
-  if (draft?.environmentId) return draft.environmentId;
-  const firstProject = appAtomRegistry.get(environmentProjects.projectsAtom)[0];
-  if (firstProject) return firstProject.environmentId;
-  const catalog = appAtomRegistry.get(environmentCatalog.catalogValueAtom);
-  const firstEntry = catalog.entries.values().next().value;
-  return firstEntry?.target.environmentId ?? null;
+  return (
+    appAtomRegistry.get(newChatTargetAtom(draft?.environmentId ?? null))?.environmentId ?? null
+  );
 }
 
 async function applyShareToTarget(
@@ -71,8 +68,8 @@ async function cleanupShareFiles(uris: ReadonlyArray<string>): Promise<void> {
 
 async function presentShare(share: ParsedIncomingShare): Promise<boolean> {
   const activeRoute = appAtomRegistry.get(activeNavigationRouteAtom);
-  // If an existing thread is currently open on screen, let the user pick current thread vs new chat.
-  if (activeRoute.name === "Thread" && activeRoute.threadRef !== null) {
+  // Images open in a draft whose project can still be changed.
+  if (!share.hasImage && activeRoute.name === "Thread" && activeRoute.threadRef !== null) {
     const choice = await chooseOption(m(msg("Add shared content")), [
       { title: m(msg("Current thread")), selected: false },
       { title: m(msg("New chat")), selected: false },
@@ -102,6 +99,9 @@ async function presentShare(share: ParsedIncomingShare): Promise<boolean> {
     return false;
   }
 
+  if (draft.environmentId !== environmentId) {
+    updateNewChat({ environmentId, projectId: null });
+  }
   openNewChatWithDraft();
   await applyShareToTarget(share, { environmentId, threadId: draft.threadId });
   return true;

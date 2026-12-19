@@ -14,7 +14,7 @@ import type { ResolvedSharePayload, SharePayload } from "expo-sharing";
 import { type M, mSource, getMessages, msg, plural, part } from "gt-react-native";
 
 import { DraftComposerAttachmentSchema } from "../../lib/composer-image-schema";
-import { fitComposerImage } from "../../lib/composerImageFit";
+import { fitComposerImage, renderPhoto } from "../../lib/composerImageFit";
 import type { DraftComposerAttachment } from "../../lib/composerImages";
 import { estimateBase64ByteSize } from "../../lib/base64";
 
@@ -337,11 +337,25 @@ export async function buildIncomingShareDraft(input: {
       payload.mimeType ??
       (payload.shareType === "image" ? "image/png" : "application/octet-stream")
     ).toLowerCase();
-    const name =
+    const originalName =
       nonBlankName(resolved?.originalName) ??
       nonBlankName(payload.originalName) ??
       fallbackName(uri, index, mimeType);
-    if (payload.shareType !== "image") {
+    // Screenshot providers can supply a wildcard or a generic file with only a display name.
+    const inferred = imageMimeType({
+      name: originalName,
+      mimeType: mimeType === "image/*" || mimeType === "*/*" ? "" : mimeType,
+    });
+    const convert =
+      payload.shareType === "image" &&
+      inferred === null &&
+      ["image/heic", "image/heif", "image/*", "application/octet-stream"].includes(mimeType);
+    const name = convert ? originalName.replace(/\.[^.]+$/, "") + ".jpg" : originalName;
+    const supportedImageMimeType = convert ? "image/jpeg" : inferred;
+    const isImage =
+      payload.shareType === "image" ||
+      (payload.shareType === "file" && supportedImageMimeType !== null);
+    if (!isImage) {
       if (!uri) {
         warnings.push(m(msg("One shared file could not be read.")));
         continue;
@@ -424,22 +438,19 @@ export async function buildIncomingShareDraft(input: {
       }
       continue;
     }
-    if (!uri || !mimeType.startsWith("image/")) {
+    if (!uri) {
       warnings.push(m(msg("One shared item was not a supported image.")));
       await releaseOwnedFiles(input.fileReader, [uri, payload.value]);
       continue;
     }
-    const supportedImageMimeType = imageMimeType({ name, mimeType });
     if (supportedImageMimeType === null) {
       warnings.push(m(msg`'${{ name }}' is not a supported image type.`));
       await releaseOwnedFiles(input.fileReader, [uri, payload.value]);
       continue;
     }
-    if (
-      resolved?.contentSize !== null &&
-      resolved?.contentSize !== undefined &&
-      resolved.contentSize > PROVIDER_SEND_TURN_MAX_IMAGE_BYTES
-    ) {
+    const sourceSize =
+      resolved?.contentSize ?? (await input.fileReader.readSize?.(uri).catch(() => null));
+    if (sourceSize != null && sourceSize > PROVIDER_SEND_TURN_MAX_IMAGE_BYTES) {
       warnings.push(m(msg`'${{ name }}' exceeds the 10 MB attachment limit.`));
       await releaseOwnedFiles(input.fileReader, [uri, payload.value]);
       continue;
@@ -447,16 +458,25 @@ export async function buildIncomingShareDraft(input: {
 
     let persistedImageUri: string | undefined;
     let retainedImageUri: string | undefined;
+    let renderedUri: string | undefined;
     try {
-      const sharedBase64 = await input.fileReader.readBase64(uri);
-      // Use already-read bytes because native image loaders may not read the provider's file.
-      const fitted = await fitComposerImage({
-        uri: `data:${supportedImageMimeType};base64,${sharedBase64}`,
-        mimeType: supportedImageMimeType,
-        base64: sharedBase64,
-        resize: input.resizeImages,
-      });
-      const base64 = fitted?.base64 ?? sharedBase64;
+      let base64: string;
+      if (convert) {
+        const rendered = await renderPhoto(uri, "jpeg", { resize: input.resizeImages });
+        renderedUri = rendered.uri;
+        base64 = rendered.base64;
+      } else {
+        const sharedBase64 = await input.fileReader.readBase64(uri);
+        // Use already-read bytes because native image loaders may not read the provider's file.
+        const fitted = await fitComposerImage({
+          uri: `data:${supportedImageMimeType};base64,${sharedBase64}`,
+          mimeType: supportedImageMimeType,
+          base64: sharedBase64,
+          resize: input.resizeImages,
+        });
+        renderedUri = fitted?.uri;
+        base64 = fitted?.base64 ?? sharedBase64;
+      }
       const decodedSize = estimateBase64ByteSize(base64);
       if (decodedSize <= 0) {
         warnings.push(m(msg`'${{ name }}' is empty or could not be read.`));
@@ -467,7 +487,7 @@ export async function buildIncomingShareDraft(input: {
         continue;
       }
       if (input.fileReader.persistFile) {
-        persistedImageUri = await input.fileReader.persistFile(fitted?.uri ?? uri, name);
+        persistedImageUri = await input.fileReader.persistFile(renderedUri ?? uri, name);
         const sizeBytes = (await input.fileReader.readSize?.(persistedImageUri)) ?? null;
         if (sizeBytes === null || sizeBytes <= 0) {
           warnings.push(m(msg`'${{ name }}' is empty or could not be read.`));
@@ -505,7 +525,7 @@ export async function buildIncomingShareDraft(input: {
     } finally {
       await releaseOwnedFiles(
         input.fileReader,
-        [uri, payload.value, persistedImageUri].filter(
+        [uri, payload.value, renderedUri, persistedImageUri].filter(
           (candidate) => candidate !== retainedImageUri,
         ),
       );
