@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { ToolCallVisibility } from "@lathe/contracts/settings";
+import { REPLY_BRANDING_LABELS, REPLY_BRANDING_DESCRIPTION } from "@lathe/shared/replyBranding";
+import { ReplyBranding, type ToolCallVisibility } from "@lathe/contracts/settings";
 import {
   getMobileThemePreviewColors,
   MOBILE_THEME_OPTIONS,
@@ -634,6 +635,19 @@ export function AppearanceScreen() {
 
       {belowFoldReady ? (
         <>
+          <View key="reply-branding" layout={{ gap: 8 }}>
+            <GroupedSection title={m(msg("Reply branding"))}>
+              {ReplyBranding.literals.map((value) => (
+                <ChoiceRow
+                  key={value}
+                  title={m(REPLY_BRANDING_LABELS[value])}
+                  selected={preferences.replyBranding === value}
+                  onPress={() => void savePreferences({ replyBranding: value })}
+                />
+              ))}
+            </GroupedSection>
+            <Note>{m(REPLY_BRANDING_DESCRIPTION)}</Note>
+          </View>
           <View key="tool-calls" layout={{ gap: 8 }}>
             <GroupedSection title={m(msg("Tool calls in chat"))}>
               {TOOL_CALL_VISIBILITY_OPTIONS.map((option) => (

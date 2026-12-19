@@ -28,7 +28,7 @@ import {
   PullRequestMergeMethod,
   type SidebarProjectGroupingMode,
 } from "@lathe/contracts";
-import { ToolCallVisibility } from "@lathe/contracts/settings";
+import { ReplyBranding, ToolCallVisibility } from "@lathe/contracts/settings";
 import type { AndroidNavigationStyle } from "../lib/androidNavigationStyle";
 import type { MobileFontId, MobileMonoFontId } from "../lib/fontFamilies";
 import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
@@ -188,6 +188,7 @@ export interface Preferences {
   readonly rawAudioEnabled?: boolean;
   readonly projectGroupingEnabled?: boolean;
   readonly projectGroupingMode?: SidebarProjectGroupingMode;
+  readonly replyBranding?: ReplyBranding;
   readonly toolCallVisibility?: ToolCallVisibility;
   /** Unset means off; on, a thread opens at its last user message instead of its end. */
   readonly openThreadsAtLastUserMessage?: boolean;
@@ -265,6 +266,7 @@ export class MobilePreferencesStore extends Context.Service<
 >()("@lathe/mobile/persistence/mobile-preferences/MobilePreferencesStore") {}
 
 const isReadAloudSettings = Schema.is(ReadAloudSettings);
+const isReplyBranding = Schema.is(ReplyBranding);
 const isToolCallVisibility = Schema.is(ToolCallVisibility);
 const isPullRequestMergeMethod = Schema.is(PullRequestMergeMethod);
 
@@ -312,6 +314,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     rawAudioEnabled?: boolean;
     projectGroupingEnabled?: boolean;
     projectGroupingMode?: SidebarProjectGroupingMode;
+    replyBranding?: ReplyBranding;
     toolCallVisibility?: ToolCallVisibility;
     openThreadsAtLastUserMessage?: boolean;
     threadSwipes?: ThreadSwipePreferences;
@@ -505,6 +508,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     parsed.projectGroupingMode === "separate"
   ) {
     preferences.projectGroupingMode = parsed.projectGroupingMode;
+  }
+  if (isReplyBranding(parsed.replyBranding)) {
+    preferences.replyBranding = parsed.replyBranding;
   }
   if (isToolCallVisibility(parsed.toolCallVisibility)) {
     preferences.toolCallVisibility = parsed.toolCallVisibility;

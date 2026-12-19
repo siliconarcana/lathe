@@ -1,8 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
-import { saveMobilePreferences, usageLimitsShowUsedAtom } from "../../state/preferences";
+import { ReplyBranding } from "@lathe/contracts/settings";
+import { REPLY_BRANDING_LABELS, REPLY_BRANDING_DESCRIPTION } from "@lathe/shared/replyBranding";
+import { ListChoiceRow } from "../../components/ui/ListChoiceRow";
+import {
+  replyBrandingAtom,
+  saveMobilePreferences,
+  usageLimitsShowUsedAtom,
+} from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
-import { useGT } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
 import { Platform } from "react-native";
 import { AndroidNavigationAppearanceSection } from "./appearance/sections/AndroidNavigationAppearanceSection";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
@@ -19,6 +26,8 @@ import { ToolCallsAppearanceSection } from "./appearance/sections/ToolCallsAppea
 
 export function SettingsAppearanceRouteScreen() {
   const gt = useGT();
+  const m = useMessages();
+  const replyBranding = useAtomValue(replyBrandingAtom);
   const insets = useSafeAreaInsets();
   const showUsed = useAtomValue(usageLimitsShowUsedAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
@@ -39,6 +48,17 @@ export function SettingsAppearanceRouteScreen() {
         <TextAppearanceSection />
         <TerminalAppearanceSection />
         <CodeAppearanceSection />
+        <SettingsSection title={gt`Reply branding`} footer={m(REPLY_BRANDING_DESCRIPTION)}>
+          {ReplyBranding.literals.map((value, index) => (
+            <ListChoiceRow
+              key={value}
+              label={m(REPLY_BRANDING_LABELS[value])}
+              selected={replyBranding === value}
+              separated={index > 0}
+              onPress={() => void savePreferences({ replyBranding: value })}
+            />
+          ))}
+        </SettingsSection>
         <ToolCallsAppearanceSection />
         <SettingsSection>
           <SettingsSwitchRow

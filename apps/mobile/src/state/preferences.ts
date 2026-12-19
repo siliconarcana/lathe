@@ -1,3 +1,4 @@
+import { DEFAULT_REPLY_BRANDING } from "@lathe/contracts/settings";
 import { createRuntimeCommand } from "@lathe/client-runtime/state/runtime";
 import * as Effect from "effect/Effect";
 import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
@@ -124,6 +125,13 @@ const mobilePreferencesState = createMobilePreferencesState(mobilePreferencesRun
 
 export const mobilePreferencesAtom = mobilePreferencesState.preferencesAtom;
 export const saveMobilePreferences = mobilePreferencesState.savePreferences;
+export const replyBrandingAtom = Atom.make((get) => {
+  const preferences = get(mobilePreferencesAtom);
+  return AsyncResult.isSuccess(preferences)
+    ? (preferences.value.replyBranding ?? DEFAULT_REPLY_BRANDING)
+    : DEFAULT_REPLY_BRANDING;
+});
+
 export const usageLimitsShowUsedAtom = Atom.make((get): boolean | null => {
   const preferences = get(mobilePreferencesAtom);
   if (!AsyncResult.isSuccess(preferences) || preferences.waiting) return null;

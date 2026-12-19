@@ -45,6 +45,8 @@ import { flushSync } from "react-dom";
 import { observeResize } from "~/lib/observeResize";
 import { preserveReadingPosition } from "~/lib/preserveReadingPosition";
 import { useStableCallback } from "~/hooks/useStableCallback";
+import { LATHE_EMBER } from "@lathe/shared/forkBrandMark";
+import chuck from "../../assets/editions/chuck-clear-icon.png";
 import { useClientSettings } from "~/hooks/useSettings";
 
 const NOOP_USE_ARTIFACT_TEMPLATE = () => {};
@@ -2445,19 +2447,32 @@ function WorkHistorySkeleton() {
 
 function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-fold" }> }) {
   const ctx = use(TimelineRowCtx);
+  const replyBranding = useClientSettings((settings) => settings.replyBranding);
   const { loading, error, toggle } = useDeferredWorkLoading(row, () =>
     ctx.onToggleTurnFold(row.runId),
   );
 
   return (
-    <div className="group/timeline-row border-b border-border/60 pb-2 pe-0.5 pt-1">
+    <div className="group/timeline-row relative border-b border-border/60 pb-2 pe-0.5 pt-1">
       <div className="relative flex items-center gap-1">
         <WorkDisclosure
           expanded={row.expanded}
           loading={loading}
           onToggle={toggle}
           agents={row.agents}
-          label={error ? `${row.label} · ${error}` : row.label}
+          label={
+            <>
+              {replyBranding === "icon" ? (
+                <img
+                  src={chuck}
+                  alt=""
+                  draggable={false}
+                  className="me-1.5 inline-block size-[19px] align-middle opacity-80 grayscale"
+                />
+              ) : null}
+              {error ? `${row.label} · ${error}` : row.label}
+            </>
+          }
         />
         <TimelineRowTimestamp
           createdAt={ctx.eventTimestamps ? row.runEndedAt : row.createdAt}
@@ -2467,6 +2482,13 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
         />
       </div>
       {loading ? <WorkHistorySkeleton /> : null}
+      {replyBranding === "accentLine" ? (
+        <span
+          aria-hidden
+          className="absolute -bottom-px start-0 h-0.5 w-5 rounded-full opacity-80"
+          style={{ backgroundColor: LATHE_EMBER }}
+        />
+      ) : null}
     </div>
   );
 }

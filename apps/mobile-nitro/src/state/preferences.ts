@@ -24,6 +24,8 @@ export const preferencesAtom = Atom.make<Preferences>(DEFAULT_PREFERENCES).pipe(
   Atom.withLabel("nitro:preferences"),
 );
 
+export const replyBrandingAtom = Atom.make((get) => get(preferencesAtom).replyBranding);
+
 export const preferencesLoadedAtom = Atom.make(false).pipe(
   Atom.keepAlive,
   Atom.withLabel("nitro:preferences-loaded"),

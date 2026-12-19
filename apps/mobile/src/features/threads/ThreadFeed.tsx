@@ -105,7 +105,12 @@ import {
   type ScheduledTaskId,
   type ScopedThreadRef,
 } from "@lathe/contracts";
-import type { ToolCallVisibility } from "@lathe/contracts/settings";
+import { LATHE_EMBER } from "@lathe/shared/forkBrandMark";
+import {
+  DEFAULT_REPLY_BRANDING,
+  type ReplyBranding,
+  type ToolCallVisibility,
+} from "@lathe/contracts/settings";
 import { flattenDocumentQuotes } from "../../lib/forkDocumentQuotes";
 import { encodeComposerContextFragment } from "@lathe/shared/composerContextClipboard";
 import { LATHE_COPIES_HOSTED_THREAD_LINKS } from "@lathe/shared/forkThreadLinks";
@@ -481,6 +486,7 @@ export interface ThreadFeedProps {
   readonly onOpenAgents?: (() => void) | undefined;
   /** The cached messages can be out of date while the thread checks in; they dim until it is current. */
   readonly syncing?: boolean;
+  readonly replyBranding?: ReplyBranding;
   readonly toolCallVisibility?: ToolCallVisibility;
   readonly windowsHost?: boolean;
   readonly worktreeSetup?: WorktreeSetupCardProps | null;
@@ -2041,6 +2047,7 @@ function RunFoldWorking(props: {
 
 function RunFoldButton({
   entry,
+  showIcon,
   environmentId,
   threadId,
   onToggle,
@@ -2048,6 +2055,7 @@ function RunFoldButton({
   iconColor,
 }: {
   entry: Extract<ThreadFeedEntry, { type: "run-fold" }>;
+  showIcon: boolean;
   environmentId: EnvironmentId;
   threadId: ThreadId;
   onToggle: (runId: RunId) => void;
@@ -2098,6 +2106,13 @@ function RunFoldButton({
           ),
         }}
       >
+        {showIcon ? (
+          <ExpoImage
+            source={require("../../../assets/chuck-monochrome.png")}
+            accessible={false}
+            style={{ width: 19, height: 19, opacity: 0.8 }}
+          />
+        ) : null}
         {entry.workingSince ? (
           <RunFoldWorking
             environmentId={environmentId}
@@ -2153,6 +2168,7 @@ type AssistantMessageRowProps = {
   readonly threadTitle: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
   readonly showAssistantMeta: boolean;
+  readonly replyBranding: ReplyBranding;
   readonly failedRun: boolean;
   readonly markdownContentWidth: number;
   readonly markdownStyles: MarkdownStyleSet;
@@ -2200,7 +2216,7 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
       )}
       {...(enterAnimated ? { entering: FadeIn.duration(220) } : {})}
     >
-      {Platform.OS === "ios" && showAssistantMeta ? (
+      {props.replyBranding === "classic" && showAssistantMeta ? (
         <View className="mb-2 flex-row items-center gap-1.5">
           <ExpoImage
             source={require("../../../assets/chuck.png")}
@@ -2310,6 +2326,7 @@ function renderFeedEntry(
   > & {
     /** The fold row of the turn the worktree setup handed off to. */
     readonly setupFoldRowId: string | null;
+    readonly replyBranding: ReplyBranding;
     readonly setupDetailsOpen: boolean;
     readonly onOpenSetupDetails: () => void;
     readonly pendingFoldMessageId: string | null;
@@ -2413,6 +2430,13 @@ function renderFeedEntry(
             );
     return (
       <View className="mb-1 flex-row items-center border-b border-border-subtle px-2">
+        {!entry.agentsOnly && !entry.workingSince && props.replyBranding === "accentLine" ? (
+          <View
+            pointerEvents="none"
+            className="absolute -bottom-px left-0 h-0.5 w-5 rounded-full opacity-80"
+            style={{ backgroundColor: LATHE_EMBER }}
+          />
+        ) : null}
         {entry.agentsOnly ? null : entry.workingSince && !entry.agents ? (
           <View className="min-h-11 min-w-0 flex-1 flex-row items-center">
             <RunFoldWorking
@@ -2424,6 +2448,7 @@ function renderFeedEntry(
         ) : (
           <RunFoldButton
             key={entry.id}
+            showIcon={!entry.workingSince && props.replyBranding === "icon"}
             entry={entry}
             environmentId={props.environmentId}
             threadId={props.threadId}
@@ -3158,6 +3183,7 @@ function renderFeedEntry(
         threadTitle={props.threadTitle}
         attachments={attachments}
         showAssistantMeta={showAssistantMeta}
+        replyBranding={props.replyBranding}
         failedRun={Boolean(message.runId && props.failedRunIds.has(message.runId))}
         markdownContentWidth={props.markdownContentWidth}
         markdownStyles={styles}
@@ -5347,6 +5373,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
           ) : null}
           {renderFeedEntry(info, {
             m,
+            replyBranding: props.replyBranding ?? DEFAULT_REPLY_BRANDING,
             detailRef: props.detailRef,
             userMessageGrouping: info.item.userMessageGrouping,
             formatMessageTime,

@@ -18,7 +18,11 @@ import {
   PullRequestMergeMethod,
   SidebarProjectGroupingMode,
 } from "@lathe/contracts";
-import { ToolCallVisibility } from "@lathe/contracts/settings";
+import {
+  DEFAULT_REPLY_BRANDING,
+  ReplyBranding,
+  ToolCallVisibility,
+} from "@lathe/contracts/settings";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { MOBILE_THEME_IDS, type MobileThemeId } from "@lathe/shared/mobileTheme";
@@ -246,6 +250,7 @@ const Preferences = Schema.Struct({
   theme: ThemePreference,
   lightThemeId: ThemeId,
   darkThemeId: ThemeId,
+  replyBranding: ReplyBranding,
   toolCallVisibility: ToolCallVisibility,
   /** `null` follows the platform default (`system` on iOS, `dm-sans` on Android). */
   fontId: Schema.NullOr(MobileFontId),
@@ -320,6 +325,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   theme: "auto",
   lightThemeId: "t3-code",
   darkThemeId: "t3-code",
+  replyBranding: DEFAULT_REPLY_BRANDING,
   toolCallVisibility: "showAll",
   fontId: null,
   monoFontId: "system",
@@ -450,6 +456,7 @@ export function decodePreferences(raw: string | undefined): Preferences {
     theme: fieldOr(ThemePreference, record.theme, DEFAULT_PREFERENCES.theme),
     lightThemeId: fieldOr(ThemeId, record.lightThemeId, DEFAULT_PREFERENCES.lightThemeId),
     darkThemeId: fieldOr(ThemeId, record.darkThemeId, DEFAULT_PREFERENCES.darkThemeId),
+    replyBranding: fieldOr(ReplyBranding, record.replyBranding, DEFAULT_REPLY_BRANDING),
     toolCallVisibility: fieldOr(
       ToolCallVisibility,
       record.toolCallVisibility,

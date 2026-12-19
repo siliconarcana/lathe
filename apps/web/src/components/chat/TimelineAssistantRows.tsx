@@ -25,7 +25,7 @@ import { HtmlRenderFrame } from "./HtmlRenderFrame";
 import { McpAppFrame } from "./McpAppFrame";
 import { readResponseSubagents, useAssistantMessageText } from "../../state/entities";
 import chuck from "../../assets/editions/chuck-clear-icon.png";
-import { isMacDesktop } from "../../env";
+import { useClientSettings } from "~/hooks/useSettings";
 import { LatheWordmark } from "../LatheWordmark";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { AssistantCitationSource } from "./AssistantCitationSource";
@@ -42,6 +42,7 @@ import { ChatEventTimestamp } from "./ChatEventTimestamp";
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
   const gt = useGT();
+  const replyBranding = useClientSettings((settings) => settings.replyBranding);
   // The timeline holds a streaming message's row while only its text grows.
   const liveText = useAssistantMessageText(
     row.message.streaming ? ctx.threadRef : null,
@@ -55,7 +56,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
   return (
     <>
       <div className="relative min-w-0 px-1 py-0.5">
-        {isMacDesktop() && row.showAssistantMeta && messageText ? (
+        {replyBranding === "classic" && row.showAssistantMeta && messageText ? (
           <h3 className="mb-2 flex select-none items-center gap-1.5 text-foreground">
             <img src={chuck} className="size-7" alt="Lathe" draggable={false} />
             <LatheWordmark lettersOnly aria-hidden className="h-3.5 w-auto" />
