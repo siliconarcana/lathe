@@ -36,9 +36,12 @@ import {
   type MaterialYouPalettes,
 } from "../../../lib/materialYouPalette";
 import { materialYouPaletteToMobileThemeVariables } from "../../../lib/materialYouTheme";
+import { customThemeColors, emptyCustomThemes, type CustomThemes } from "../../../lib/customThemes";
+import type { ThemeColors } from "@lathe/shared/themePalettes";
 import { getMobileThemeRuntimeVariables } from "../../../lib/mobileThemeVariables";
 import type { MobileThemeVariables } from "../../../lib/mobileTheme";
 import {
+  DEFAULT_MOBILE_THEME_ID,
   createMobileThemePairPatch,
   createMobileThemeSelectionPatch,
   normalizeMobileThemeMode,
@@ -56,6 +59,8 @@ import {
 
 interface AppearancePreferencesContextValue {
   readonly appearance: ResolvedAppearance;
+  readonly customThemes: CustomThemes;
+  readonly customColors: ThemeColors | undefined;
   readonly themeId: MobileThemeId;
   readonly themeIds: MobileThemeIds;
   readonly themeMode: MobileThemeMode;
@@ -124,9 +129,15 @@ const systemColorPalettesAtom = Atom.make((get): MaterialYouPalettes | null => {
 function resolveThemeVariablesByAppearance(
   themeIds: MobileThemeIds,
   palettes: MaterialYouPalettes | null,
+  colors: Record<MobileThemeAppearance, ThemeColors | undefined>,
 ): Readonly<Record<MobileThemeAppearance, MobileThemeVariables>> {
   const resolve = (appearance: MobileThemeAppearance) => {
-    const base = getMobileThemeRuntimeVariables(themeIds[appearance], appearance, Platform.OS);
+    const base = getMobileThemeRuntimeVariables(
+      themeIds[appearance],
+      appearance,
+      Platform.OS,
+      colors[appearance],
+    );
     return themeIds[appearance] === "material-you" && palettes
       ? materialYouPaletteToMobileThemeVariables(palettes[appearance], appearance, base)
       : base;
@@ -223,10 +234,22 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
   );
   const themeMode = normalizeMobileThemeMode(storedPreferences?.themeMode);
   const themeAppearance = themeMode === "system" ? systemColorScheme : themeMode;
+  const customThemes = storedPreferences?.customThemes ?? emptyCustomThemes;
+  const customByAppearance = useMemo(() => {
+    const resolve = (mode: MobileThemeAppearance) => {
+      const theme = customThemes.items.find((item) => item.id === customThemes[mode]);
+      return theme && customThemeColors(mode, theme[mode]);
+    };
+    return { light: resolve("light"), dark: resolve("dark") };
+  }, [customThemes]);
+  const customColors = customByAppearance[themeAppearance];
   const resolvedThemeIds = resolveMobileThemeIds(storedPreferences ?? {});
   const themeIds = useMemo<MobileThemeIds>(
-    () => ({ light: resolvedThemeIds.light, dark: resolvedThemeIds.dark }),
-    [resolvedThemeIds.dark, resolvedThemeIds.light],
+    () => ({
+      light: customByAppearance.light ? DEFAULT_MOBILE_THEME_ID : resolvedThemeIds.light,
+      dark: customByAppearance.dark ? DEFAULT_MOBILE_THEME_ID : resolvedThemeIds.dark,
+    }),
+    [resolvedThemeIds.dark, resolvedThemeIds.light, customByAppearance],
   );
   const themeId = themeIds[themeAppearance];
   const systemColorsActive = themeId === "material-you" && isSystemColorsAvailable;
@@ -234,6 +257,7 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
   const themeVariablesByAppearance = resolveThemeVariablesByAppearance(
     themeIds,
     systemColorPalettes,
+    customByAppearance,
   );
   const themeVariables = themeVariablesByAppearance[themeAppearance];
   const activeThemeName = getMobileUniwindThemeName(themeId, themeAppearance);
@@ -254,18 +278,26 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
   };
 
   const setThemeIdForAppearance = (appearance: MobileThemeAppearance, value: MobileThemeId) => {
-    // Read at call time: a second pick before the next render must build on
-    // the first one's optimistic write.
-    const selected = resolveMobileThemeIds(
-      storedPreferencesOf(appAtomRegistry.get(mobilePreferencesAtom)) ?? {},
-    );
-    updateThemePreferences(
-      createMobileThemeSelectionPatch(selected, themeAppearance, appearance, value),
-    );
+    void savePreferences({
+      transform: (current) => ({
+        ...createMobileThemeSelectionPatch(
+          resolveMobileThemeIds(current),
+          themeAppearance,
+          appearance,
+          value,
+        ),
+        customThemes: { ...(current.customThemes ?? emptyCustomThemes), [appearance]: null },
+      }),
+    });
   };
 
   const setThemeIdForBothAppearances = (value: MobileThemeId) => {
-    updateThemePreferences(createMobileThemePairPatch(value));
+    void savePreferences({
+      transform: (current) => ({
+        ...createMobileThemePairPatch(value),
+        customThemes: { ...(current.customThemes ?? emptyCustomThemes), light: null, dark: null },
+      }),
+    });
   };
 
   const setThemeMode = (value: MobileThemeMode) => {
@@ -330,6 +362,8 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
   const value = useMemo(
     (): AppearancePreferencesContextValue => ({
       appearance,
+      customThemes,
+      customColors,
       themeId,
       themeIds,
       themeMode,
@@ -360,6 +394,8 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
     }),
     [
       appearance,
+      customThemes,
+      customColors,
       themeId,
       themeIds,
       themeMode,

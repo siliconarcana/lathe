@@ -1,4 +1,4 @@
-import { LATHE_APPLE_COLORS } from "@lathe/shared/themePalettes";
+import { LATHE_APPLE_COLORS, type ThemeColors } from "@lathe/shared/themePalettes";
 import defaultThemeVariables from "../../generated-uniwind-default-theme-variables.json";
 import {
   DEFAULT_MOBILE_THEME_ID,
@@ -48,7 +48,16 @@ export function getMobileThemeRuntimeVariables(
   themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
   platform: string,
+  custom?: ThemeColors | undefined,
 ): MobileThemeVariables {
+  if (custom) {
+    return withVisibleSelection(
+      createMobileThemeVariables(custom, appearance, custom.surfaceRaised, [
+        custom.messageAction,
+        custom.messageActionForeground,
+      ]),
+    );
+  }
   return withVisibleSelection(platformThemeVariables(themeId, appearance, platform));
 }
 

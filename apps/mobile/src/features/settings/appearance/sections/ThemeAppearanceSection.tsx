@@ -1,3 +1,4 @@
+import { useNavigation } from "@react-navigation/native";
 import { msg, useGT, useMessages, type Msg } from "gt-react-native";
 import { memo, useId } from "react";
 import { Pressable, View } from "react-native";
@@ -7,6 +8,11 @@ import { ScopedTheme, ScopedVariables } from "uniwind";
 import { mixThemePreviewBase, THEME_PREVIEW_RENDER_SPECS } from "@lathe/shared/themePreview";
 
 import { SymbolView } from "../../../../components/ui/AppSymbol";
+import { Button } from "../../../../components/ui/Button";
+import { IconButton } from "../../../../components/ui/IconButton";
+import { emptyCustomThemes, type CustomTheme } from "../../../../lib/customThemes";
+import { useAtomCommand } from "../../../../state/use-atom-command";
+import { saveMobilePreferences } from "../../../../state/preferences";
 import { AppText as Text } from "../../../../components/ui/AppText";
 import {
   getMobileThemePreviewColors,
@@ -51,17 +57,23 @@ const previewPercentage = (value: number) => `${value * 100}%`;
 const PreviewOrb = memo(function PreviewOrb(props: {
   readonly appearance: MobileThemeAppearance;
   readonly compact?: boolean;
-  readonly themeId: MobileThemeId;
+  readonly theme: MobileThemeId | CustomTheme;
 }) {
   const idPrefix = useId().replaceAll(":", "");
   const accentGradientId = `${idPrefix}-accent-glow`;
   const actionGradientId = `${idPrefix}-action-glow`;
   const { systemColorPalettes } = useAppearancePreferences();
   const palette = systemColorPalettes?.[props.appearance];
+  const theme = props.theme;
   const colors =
-    props.themeId === "material-you" && palette
-      ? { canvas: palette.surface, accent: palette.primary, messageAction: palette.tertiary }
-      : getMobileThemePreviewColors(props.themeId, props.appearance);
+    typeof theme !== "string"
+      ? {
+          ...theme[props.appearance],
+          messageAction: theme[props.appearance].messageSurface ?? theme[props.appearance].accent,
+        }
+      : theme === "material-you" && palette
+        ? { canvas: palette.surface, accent: palette.primary, messageAction: palette.tertiary }
+        : getMobileThemePreviewColors(theme, props.appearance);
   const spec = THEME_PREVIEW_RENDER_SPECS[props.appearance];
   const accentRadius = Math.hypot(
     Math.max(spec.accent.center[0], 1 - spec.accent.center[0]),
@@ -138,9 +150,11 @@ function ThemeCard(props: {
   readonly lightSelected: boolean;
   readonly onSelectBoth: () => void;
   readonly onSelect: (appearance: MobileThemeAppearance) => void;
-  readonly themeId: MobileThemeId;
+  readonly theme: MobileThemeId | CustomTheme;
 }) {
   const gt = useGT();
+  const navigation = useNavigation();
+  const custom = typeof props.theme === "string" ? null : props.theme;
   const choice = (appearance: MobileThemeAppearance, selected: boolean) => (
     <Pressable
       accessibilityHint={
@@ -162,7 +176,7 @@ function ThemeCard(props: {
       disabled={props.disabled}
       onPress={() => props.onSelect(appearance)}
     >
-      <PreviewOrb appearance={appearance} compact themeId={props.themeId} />
+      <PreviewOrb appearance={appearance} compact theme={props.theme} />
       {selected ? (
         <View className="absolute -bottom-0.5 -right-0.5 size-5 items-center justify-center rounded-full border border-border bg-card">
           <SymbolView
@@ -195,13 +209,22 @@ function ThemeCard(props: {
         {choice("light", props.lightSelected)}
         {choice("dark", props.darkSelected)}
       </View>
-      <Text
-        className="min-w-0 flex-1 px-1 text-lg font-lathe-medium"
-        numberOfLines={1}
-        pointerEvents="none"
-      >
-        {props.label}
-      </Text>
+      <View className="flex-row items-center" pointerEvents="box-none">
+        <Text
+          className="min-w-0 flex-1 px-1 text-lg font-lathe-medium"
+          numberOfLines={1}
+          pointerEvents="none"
+        >
+          {props.label}
+        </Text>
+        {custom ? (
+          <IconButton
+            icon="pencil"
+            accessibilityLabel={gt`Edit ${{ name: props.label }}`}
+            onPress={() => navigation.navigate("ThemeEditor", { theme: custom })}
+          />
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -315,7 +338,20 @@ function SectionLabel({ children }: { readonly children: string }) {
 export function ThemeAppearanceSection() {
   const gt = useGT();
   const m = useMessages();
+  const navigation = useNavigation();
+  const save = useAtomCommand(saveMobilePreferences);
+  const selectCustom = (id: string, mode?: MobileThemeAppearance) => {
+    void save({
+      transform: (current) => ({
+        customThemes: {
+          ...(current.customThemes ?? emptyCustomThemes),
+          ...(mode ? { [mode]: id } : { light: id, dark: id }),
+        },
+      }),
+    });
+  };
   const {
+    customThemes,
     isReady,
     setThemeIdForAppearance,
     setThemeIdForBothAppearances,
@@ -345,8 +381,28 @@ export function ThemeAppearanceSection() {
       </View>
 
       <View className="gap-3">
-        <SectionLabel>{gt`Themes`}</SectionLabel>
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <SectionLabel>{gt`Themes`}</SectionLabel>
+          <Button
+            icon="plus"
+            label={gt`New theme`}
+            disabled={!isReady}
+            onPress={() => navigation.navigate("ThemeEditor", { theme: null })}
+          />
+        </View>
         <View className="flex-row flex-wrap gap-3">
+          {customThemes.items.map((theme) => (
+            <ThemeCard
+              key={theme.id}
+              theme={theme}
+              label={theme.name}
+              disabled={!isReady}
+              darkSelected={theme.id === customThemes.dark}
+              lightSelected={theme.id === customThemes.light}
+              onSelect={(appearance) => selectCustom(theme.id, appearance)}
+              onSelectBoth={() => selectCustom(theme.id)}
+            />
+          ))}
           {MOBILE_THEME_OPTIONS.filter(
             (theme) => theme.id !== "material-you" || systemColorsAvailable,
           ).map((theme) => (
@@ -354,11 +410,11 @@ export function ThemeAppearanceSection() {
               disabled={!isReady}
               key={theme.id}
               label={themeName(theme, m)}
-              darkSelected={theme.id === themeIds.dark}
-              lightSelected={theme.id === themeIds.light}
+              darkSelected={!customThemes.dark && theme.id === themeIds.dark}
+              lightSelected={!customThemes.light && theme.id === themeIds.light}
               onSelect={(appearance) => setThemeIdForAppearance(appearance, theme.id)}
               onSelectBoth={() => setThemeIdForBothAppearances(theme.id)}
-              themeId={theme.id}
+              theme={theme.id}
             />
           ))}
         </View>
