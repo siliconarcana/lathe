@@ -106,8 +106,11 @@ import {
   type ScopedThreadRef,
 } from "@lathe/contracts";
 import { LATHE_EMBER } from "@lathe/shared/forkBrandMark";
-import { replyBrandingAtom } from "../../state/preferences";
-import type { ReplyBranding, ToolCallVisibility } from "@lathe/contracts/settings";
+import {
+  DEFAULT_REPLY_BRANDING,
+  type ReplyBranding,
+  type ToolCallVisibility,
+} from "@lathe/contracts/settings";
 import { flattenDocumentQuotes } from "../../lib/forkDocumentQuotes";
 import { encodeComposerContextFragment } from "@lathe/shared/composerContextClipboard";
 import { LATHE_COPIES_HOSTED_THREAD_LINKS } from "@lathe/shared/forkThreadLinks";
@@ -486,6 +489,7 @@ export interface ThreadFeedProps {
   readonly onOpenAgents?: (() => void) | undefined;
   /** The cached messages can be out of date while the thread checks in; they dim until it is current. */
   readonly syncing?: boolean;
+  readonly replyBranding?: ReplyBranding;
   readonly toolCallVisibility?: ToolCallVisibility;
   readonly windowsHost?: boolean;
   readonly worktreeSetup?: WorktreeSetupCardProps | null;
@@ -3711,7 +3715,6 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const locale = useLocale();
   const m = useMessages();
   const formatMessageTime = useMessageTimeFormatter();
-  const replyBranding = useAtomValue(replyBrandingAtom);
   // Reading stops on leaving the thread: when another thread shows, or this one closes. Screens
   // opened over it, such as a file preview, keep it reading.
   const readsHere = useCallback(
@@ -5401,7 +5404,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
           ) : null}
           {renderFeedEntry(info, {
             m,
-            replyBranding,
+            replyBranding: props.replyBranding ?? DEFAULT_REPLY_BRANDING,
             detailRef: props.detailRef,
             userMessageGrouping: info.item.userMessageGrouping,
             formatMessageTime,
