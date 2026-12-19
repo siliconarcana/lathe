@@ -277,6 +277,7 @@ vi.mock("expo-image", () => ({ Image: () => null }));
 vi.mock("expo/fetch", () => ({}));
 vi.mock("react-native-svg", () => ({}));
 vi.mock("uniwind", () => ({}));
+vi.mock("../components/LatheWordmark", () => ({ LatheWordmark: () => null }));
 vi.mock("../components/ui/Dialog", () => ({}));
 vi.mock("../components/ui/Sheet", () => ({
   Sheet: ({ children }: { children?: ReactNode }) => children,
