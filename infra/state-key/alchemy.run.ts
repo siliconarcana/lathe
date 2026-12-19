@@ -8,7 +8,7 @@ import * as Effect from "effect/Effect";
 /** The KMS alias the relay and task-cache stacks pass to `AWS.stateEncryption`. */
 export const STATE_KEY_ALIAS = "alias/lathe-alchemy-state";
 
-const REPOSITORY = "siliconarcana/t3code";
+const REPOSITORY = "siliconarcana/lathe";
 const GITHUB_OIDC_HOST = "token.actions.githubusercontent.com";
 
 /**

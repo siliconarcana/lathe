@@ -117,7 +117,7 @@ export type SettingsLinkScreen =
       >;
     };
 
-/** Custom schemes (`lathenitro`, `lathenitro-dev`, `lathe`, `lathe-mobile-dev`, `lathe-mobile-preview`) and hosted universal links. */
+/** Custom schemes (`lathenitro`, `lathenitro-dev`, `lathe-mobile`, `lathe-mobile-dev`, `lathe-mobile-preview`) and hosted universal links. */
 const APP_SCHEME = /^(?:lathenitro(?:-dev)?|lathe-mobile(?:-dev|-preview)?):\/*/i;
 const HOSTED_UNIVERSAL_LINK = /^https:\/\/app\.lathe\.codes(?:\/|$|\?|#)/i;
 const IGNORED_LIFECYCLE_LINK =

@@ -8,7 +8,7 @@ import {
   threadRuntimeCanArchive,
   workingDurationShownMs,
 } from "@lathe/client-runtime/state/models";
-import { threadCanStartHandoff } from "@lathe/client-runtime/state/peerLinks";
+import { threadCanChangeProject } from "@lathe/client-runtime/state/peerLinks";
 import { canMarkThreadUnread } from "@lathe/client-runtime/state/thread-selection";
 import type { EnvironmentProject, EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
 import {
@@ -1463,8 +1463,7 @@ function ThreadListRowView(props: ThreadRowData) {
     const canMoveWorkspace =
       moveWorkspacePermitted &&
       config?.environment.capabilities.threadWorkspaceMoves === true &&
-      thread.lineage.relationshipToParent !== "subagent" &&
-      threadCanStartHandoff(thread.handoff) &&
+      threadCanChangeProject(thread) &&
       thread.archivedAt === null;
     const canContinueElsewhere =
       handoffPermitted &&
@@ -1490,6 +1489,7 @@ function ThreadListRowView(props: ThreadRowData) {
       canMoveWorkspace,
       canContinueElsewhere,
       canTurnIntoProject:
+        thread.lineage.sideChat !== true &&
         thread.worktreePath !== null &&
         project?.isScratch === true &&
         config?.environment.capabilities.threadProjectFromScratch === true,
