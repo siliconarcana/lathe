@@ -11,7 +11,7 @@ import {
   createVividThemeColors,
   formatThemeColorNumber,
   getDefaultThemeColors,
-  getStandardThemeColors,
+  getStandardThemeColors as sharedStandardThemeColors,
   isThemeColor,
   mixThemeRgbColors,
   parseThemeColor,
@@ -49,6 +49,7 @@ import {
   OCEAN_THEME,
   T3_CHAT_THEME,
   RESERVED_THEME_IDS,
+  LATHE_APPLE_COLORS,
   APP_THEME_VARIABLES,
   THEME_COLOR_ROLES,
   type ThemeAppearance,
@@ -70,6 +71,7 @@ import {
   type MarkedText,
 } from "@lathe/client-runtime/errors";
 import { appAtomRegistry, subscribeAtomChanges } from "./rpc/atomRegistry";
+import { isMacDesktop } from "./env";
 import { applyThemeBackground } from "./themeBackground";
 import { applyThemeCss } from "./themeCss";
 import { themeServerEnvironmentThemesAtom } from "./state/server";
@@ -78,7 +80,6 @@ export { EMBER_THEME, GROVE_THEME, IRIS_THEME, OCEAN_THEME, T3_CHAT_THEME, THEME
 export type { ThemeAppearance, ThemeColorRole, ThemeColors, ThemeDefinition, ThemeVariants };
 export {
   createVividThemeColors,
-  getStandardThemeColors,
   isThemeColor,
   themeColorToHex,
   toCanonicalThemeColor,
@@ -469,6 +470,10 @@ const STANDARD_WEB_PAINTED_COLORS: Record<ThemeAppearance, Partial<ThemeColors>>
   dark: { canvas: "#000000", messageSurface: "#1e1e1e" },
 };
 
+export function getStandardThemeColors(appearance: ThemeAppearance) {
+  return isMacDesktop() ? LATHE_APPLE_COLORS[appearance] : sharedStandardThemeColors(appearance);
+}
+
 /** The standard theme as index.css paints it, for solves that measure the page. */
 function getStandardPaintedThemeColors(appearance: ThemeAppearance): ThemeColors {
   return { ...getStandardThemeColors(appearance), ...STANDARD_WEB_PAINTED_COLORS[appearance] };
@@ -849,10 +854,16 @@ export function applyThemePalette(theme: ThemePreference, appearance?: ThemeAppe
   applyThemeCss(palette?.css);
   applyThemeBackground(palette?.id);
 
-  if (palette) {
-    root.dataset.themeId = palette.id;
-    const mode = appearance ?? legacyThemeMode(theme) ?? palette.appearance;
-    const colors = getThemeColorsForMode(palette, mode) ?? palette.colors;
+  if (palette || isMacDesktop()) {
+    root.dataset.themeId = palette?.id ?? "lathe-apple";
+    const mode =
+      appearance ??
+      legacyThemeMode(theme) ??
+      palette?.appearance ??
+      (theme === "dark" ? "dark" : "light");
+    const colors = palette
+      ? (getThemeColorsForMode(palette, mode) ?? palette.colors)
+      : LATHE_APPLE_COLORS[mode];
     for (const [role, value] of Object.entries(colors) as Array<[ThemeColorRole, string]>) {
       root.style.setProperty(APP_THEME_VARIABLES[role], value);
     }

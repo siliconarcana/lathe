@@ -276,6 +276,7 @@ export const Edition = Schema.Literals([
 ]);
 export type Edition = typeof Edition.Type;
 export const DEFAULT_EDITION: Edition = "lathe";
+export const MacDockIcon = Schema.Literals(["automatic", "chuck-dark", "chuck-clear"]);
 
 export const SnapShotKeyChord = KeybindingShortcut.check(
   Schema.makeFilter(
@@ -638,6 +639,10 @@ export const ClientSettingsSchema = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_EDITION)),
   ),
   editionAppIcon: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  macDockIcon: MacDockIcon.pipe(
+    Schema.catchDecoding(() => Effect.succeedSome("automatic" as const)),
+    Schema.withDecodingDefault(Effect.succeed("automatic" as const)),
+  ),
   editionAccent: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   glassOpacity: GlassOpacity.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_GLASS_OPACITY)),
@@ -857,6 +862,7 @@ export const ClientSettingsPatch = Schema.Struct({
   environmentIdentificationMode: Schema.optionalKey(EnvironmentIdentificationMode),
   edition: Schema.optionalKey(Edition),
   editionAppIcon: Schema.optionalKey(Schema.Boolean),
+  macDockIcon: Schema.optionalKey(MacDockIcon),
   editionAccent: Schema.optionalKey(Schema.Boolean),
   glassOpacity: Schema.optionalKey(GlassOpacity),
   onboardingCompletedAt: Schema.optionalKey(Schema.NullOr(Schema.String)),

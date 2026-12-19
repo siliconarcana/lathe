@@ -43,6 +43,9 @@ final class LatheSidebarTabBarView: ExpoView, UITabBarDelegate {
   var tabs = ["threads", "pullRequests", "issues", "usage", "settings"] {
     didSet { if tabs != oldValue { updateItems() } }
   }
+  var tabLabels: [String] = [] {
+    didSet { if tabLabels != oldValue { updateItems() } }
+  }
   var selectedTab = "threads" { didSet { updateSelection() } }
   var selectedColor: UIColor = .systemBlue { didSet { tabBar.tintColor = selectedColor } }
   var compact = false {
@@ -133,6 +136,9 @@ final class LatheSidebarTabBarView: ExpoView, UITabBarDelegate {
   private func updateItems() {
     tabBar.items = tabs.enumerated().compactMap { index, tab in
       guard let item = itemsByTab[tab] else { return nil }
+      let title = tabLabels.indices.contains(index) ? tabLabels[index] : nil
+      item.title = title
+      if let title { item.accessibilityLabel = title }
       item.tag = index
       return item
     }

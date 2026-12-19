@@ -1,5 +1,7 @@
 import {
   LATHE_EMBER,
+  LATHE_LETTERS_VIEW_BOX,
+  LATHE_LETTERS_ASPECT_RATIO,
   LATHE_MARK_CARET_PATH,
   LATHE_MARK_TIP_PATH,
   LATHE_MARK_VIEW_BOX,
@@ -24,6 +26,7 @@ interface Tint {
 export function LatheWordmark(
   props: Tint & {
     readonly height: number;
+    readonly lettersOnly?: boolean;
     /** Colours the caret apart from the word, such as muted steel beside the word. */
     readonly caret?: Tint;
   },
@@ -33,16 +36,23 @@ export function LatheWordmark(
     <Svg
       accessibilityLabel="Lathe"
       height={props.height}
-      width={props.height * LATHE_WORDMARK_ASPECT_RATIO}
-      viewBox={LATHE_WORDMARK_VIEW_BOX}
+      width={
+        props.height *
+        (props.lettersOnly ? LATHE_LETTERS_ASPECT_RATIO : LATHE_WORDMARK_ASPECT_RATIO)
+      }
+      viewBox={props.lettersOnly ? LATHE_LETTERS_VIEW_BOX : LATHE_WORDMARK_VIEW_BOX}
     >
-      <ThemedPath
-        d={LATHE_WORDMARK_CARET_PATH}
-        color={caret.color}
-        colorClassName={caret.colorClassName}
-        fill="currentColor"
-      />
-      <Path d={LATHE_WORDMARK_TIP_PATH} fill={LATHE_EMBER} />
+      {!props.lettersOnly && (
+        <>
+          <ThemedPath
+            d={LATHE_WORDMARK_CARET_PATH}
+            color={caret.color}
+            colorClassName={caret.colorClassName}
+            fill="currentColor"
+          />
+          <Path d={LATHE_WORDMARK_TIP_PATH} fill={LATHE_EMBER} />
+        </>
+      )}
       {LATHE_WORDMARK_GLYPHS.map((glyph) => (
         <ThemedPath
           key={glyph.x}

@@ -7,6 +7,8 @@
 export const LATHE_EMBER = "#FF5A1F";
 
 /** Centres the word's ink vertically, so the caret hangs below it as in the lockup. */
+export const LATHE_LETTERS_VIEW_BOX = "676 321 2873 752";
+export const LATHE_LETTERS_ASPECT_RATIO = 2873 / 752;
 export const LATHE_WORDMARK_VIEW_BOX = "160 -46 3389 1474";
 export const LATHE_WORDMARK_ASPECT_RATIO = 3389 / 1474;
 export const LATHE_WORDMARK_CARET_PATH = "M160 160H418V1319.64H309.64L160 1170Z";

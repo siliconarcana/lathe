@@ -232,13 +232,9 @@ jobs:
         if: steps.main_ci.outputs.result != 'true'
         run: vp run --filter @lathe/desktop ensure:electron
 
-      - name: Check
+      - name: Check and typecheck
         if: steps.main_ci.outputs.result != 'true'
-        run: vp check
-
-      - name: Typecheck
-        if: steps.main_ci.outputs.result != 'true'
-        run: vp run typecheck
+        run: vp run check
 
       - uses: ./.github/actions/setup-apt-mirrors
         if: steps.main_ci.outputs.result != 'true'
@@ -251,11 +247,30 @@ jobs:
       # every suite at once, the web suite's imports starved on 4 vCPU.
       - name: Test
         if: steps.main_ci.outputs.result != 'true'
-        run: vp run --parallel --concurrency-limit 4 --filter '!lathe' --filter '!@lathe/monorepo' --filter '!@lathe/web' test
+        run: vp run --parallel --concurrency-limit 4 --filter '!lathe' --filter '!@lathe/monorepo' --filter '!@lathe/web' --filter '!@lathe/scripts' test
+
+      - name: Test scripts
+        if: steps.main_ci.outputs.result != 'true'
+        run: vp run --filter @lathe/scripts test
+
+      - name: Install Chromium for web browser tests
+        if: steps.main_ci.outputs.result != 'true'
+        run: node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium
 
       - name: Test web
         if: steps.main_ci.outputs.result != 'true'
-        run: vp run --filter @lathe/web test
+        run: >-
+          vp run --filter @lathe/web test
+          --exclude "**/AttachmentFilePreview.browser.test.tsx"
+          --exclude "**/ChatView.browser.test.tsx"
+          --exclude "**/MessagesTimeline.browser.test.tsx"
+
+      - name: Test heavy browser files
+        if: steps.main_ci.outputs.result != 'true'
+        working-directory: apps/web
+        run: |
+          vp test run --project browser --no-file-parallelism src/components/files/AttachmentFilePreview.browser.test.tsx src/components/ChatView.browser.test.tsx
+          vp test run --project browser src/components/chat/MessagesTimeline.browser.test.tsx
 
       - name: Install Chromium for server browser integration tests
         if: steps.main_ci.outputs.result != 'true'

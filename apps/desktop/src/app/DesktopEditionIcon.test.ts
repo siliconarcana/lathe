@@ -61,8 +61,9 @@ describe("resolveEditionIconLocation", () => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const rootDir = path.resolve(import.meta.dirname, "../../../..");
-      for (const edition of Edition.literals) {
+      for (const edition of [...Edition.literals, "chuck-dark", "chuck-clear"] as const) {
         for (const platform of ["darwin", "win32", "linux"] as const) {
+          if (platform !== "darwin" && edition.startsWith("chuck-")) continue;
           const location = DesktopEditionIcon.resolveEditionIconLocation({
             edition,
             platform,
@@ -137,6 +138,7 @@ const withEditionIcon = <A, E>(
     readonly isPackaged: boolean;
     readonly existingPaths?: ReadonlyArray<string>;
     readonly resources?: ReadonlyArray<string>;
+    readonly macDockIcon?: DesktopEditionIcon.EditionIconSettings["macDockIcon"];
   },
 ) => {
   const existingPaths = new Set(input.existingPaths ?? []);
@@ -175,7 +177,11 @@ const withEditionIcon = <A, E>(
               syncAllAppearance: (sync) => sync(window, { titleBarOverlay: false }),
             }),
             DesktopClientSettings.layerTest(
-              Option.some({ ...DEFAULT_CLIENT_SETTINGS, edition: "amber" }),
+              Option.some({
+                ...DEFAULT_CLIENT_SETTINGS,
+                edition: "amber",
+                macDockIcon: input.macDockIcon ?? "automatic",
+              }),
             ),
             DesktopEnvironment.layer({
               dirname: "/repo/apps/desktop/dist-electron",
@@ -204,12 +210,61 @@ const withEditionIcon = <A, E>(
 };
 
 describe("DesktopEditionIcon", () => {
+  it.effect("restores the Mac override at startup and switches back to edition or bundle", () => {
+    const calls = makeCalls();
+    return withEditionIcon(
+      Effect.gen(function* () {
+        const icons = yield* DesktopEditionIcon.DesktopEditionIcon;
+        yield* icons.initialize;
+        const base = { edition: "rain", editionAppIcon: false } as const;
+        yield* icons.apply({ ...base, macDockIcon: "chuck-clear" });
+        yield* icons.apply({ ...base, macDockIcon: "automatic", editionAppIcon: true });
+        yield* icons.apply({ ...base, macDockIcon: "automatic" });
+        assert.deepEqual(calls.setDockIcon, [
+          "/resources/editions/chuck-dark/macos.png",
+          "/resources/editions/chuck-clear/macos.png",
+          "/resources/editions/rain/macos.png",
+        ]);
+        assert.equal(calls.resetDockIcon, 1);
+      }),
+      {
+        calls,
+        platform: "darwin",
+        isPackaged: true,
+        macDockIcon: "chuck-dark",
+        resources: ["chuck-dark", "chuck-clear", "rain"].map((id) => `editions/${id}/macos.png`),
+      },
+    );
+  });
+
+  it.effect(
+    "uses the dark chuck for the standard Mac edition unless icon matching was disabled",
+    () => {
+      const calls = makeCalls();
+      return withEditionIcon(
+        Effect.gen(function* () {
+          const icons = yield* DesktopEditionIcon.DesktopEditionIcon;
+          yield* icons.apply({ ...DEFAULT_CLIENT_SETTINGS, editionAppIcon: false });
+          assert.deepEqual(calls.setDockIcon, []);
+          yield* icons.apply(DEFAULT_CLIENT_SETTINGS);
+          assert.deepEqual(calls.setDockIcon, ["/resources/editions/chuck-dark/macos.png"]);
+        }),
+        {
+          calls,
+          platform: "darwin",
+          isPackaged: true,
+          resources: ["editions/chuck-dark/macos.png", "editions/lathe/macos.png"],
+        },
+      );
+    },
+  );
+
   it.effect("sets the dock icon on macOS, packaged too", () => {
     const calls = makeCalls();
     return withEditionIcon(
       Effect.gen(function* () {
         const editionIcon = yield* DesktopEditionIcon.DesktopEditionIcon;
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: true });
+        yield* editionIcon.apply({ ...DEFAULT_CLIENT_SETTINGS, edition: "rain" });
 
         assert.deepEqual(calls.setDockIcon, ["/resources/editions/rain/macos.png"]);
         assert.deepEqual(calls.windowIcons, []);
@@ -230,7 +285,11 @@ describe("DesktopEditionIcon", () => {
         const editionIcon = yield* DesktopEditionIcon.DesktopEditionIcon;
         assert.deepEqual(yield* editionIcon.iconPath, Option.none());
 
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: true });
+        yield* editionIcon.apply({
+          ...DEFAULT_CLIENT_SETTINGS,
+          edition: "rain",
+          macDockIcon: "chuck-dark",
+        });
 
         assert.deepEqual(calls.windowIcons, ["/resources/editions/rain/windows.ico"]);
         assert.deepEqual(calls.setDockIcon, []);
@@ -253,7 +312,7 @@ describe("DesktopEditionIcon", () => {
     return withEditionIcon(
       Effect.gen(function* () {
         const editionIcon = yield* DesktopEditionIcon.DesktopEditionIcon;
-        yield* editionIcon.apply({ edition: "blueprint", editionAppIcon: true });
+        yield* editionIcon.apply({ ...DEFAULT_CLIENT_SETTINGS, edition: "blueprint" });
 
         assert.deepEqual(calls.windowIcons, [
           "/repo/assets/lathe/dev/blueprint-universal-1024.png",
@@ -291,7 +350,7 @@ describe("DesktopEditionIcon", () => {
     return withEditionIcon(
       Effect.gen(function* () {
         const editionIcon = yield* DesktopEditionIcon.DesktopEditionIcon;
-        yield* editionIcon.apply({ edition: "glitch", editionAppIcon: true });
+        yield* editionIcon.apply({ ...DEFAULT_CLIENT_SETTINGS, edition: "glitch" });
 
         assert.deepEqual(calls, makeCalls());
         assert.deepEqual(yield* editionIcon.iconPath, Option.none());
@@ -305,8 +364,12 @@ describe("DesktopEditionIcon", () => {
     return withEditionIcon(
       Effect.gen(function* () {
         const editionIcon = yield* DesktopEditionIcon.DesktopEditionIcon;
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: true });
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: false });
+        yield* editionIcon.apply({ ...DEFAULT_CLIENT_SETTINGS, edition: "rain" });
+        yield* editionIcon.apply({
+          ...DEFAULT_CLIENT_SETTINGS,
+          edition: "rain",
+          editionAppIcon: false,
+        });
 
         assert.deepEqual(calls.setDockIcon, ["/resources/editions/rain/macos.png"]);
         assert.equal(calls.resetDockIcon, 1);
@@ -326,8 +389,12 @@ describe("DesktopEditionIcon", () => {
     return withEditionIcon(
       Effect.gen(function* () {
         const editionIcon = yield* DesktopEditionIcon.DesktopEditionIcon;
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: true });
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: false });
+        yield* editionIcon.apply({ ...DEFAULT_CLIENT_SETTINGS, edition: "rain" });
+        yield* editionIcon.apply({
+          ...DEFAULT_CLIENT_SETTINGS,
+          edition: "rain",
+          editionAppIcon: false,
+        });
 
         assert.deepEqual(calls.setDockIcon, [
           "/repo/assets/editions/rain/rain-macos-1024.png",
@@ -349,8 +416,12 @@ describe("DesktopEditionIcon", () => {
     return withEditionIcon(
       Effect.gen(function* () {
         const editionIcon = yield* DesktopEditionIcon.DesktopEditionIcon;
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: true });
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: false });
+        yield* editionIcon.apply({ ...DEFAULT_CLIENT_SETTINGS, edition: "rain" });
+        yield* editionIcon.apply({
+          ...DEFAULT_CLIENT_SETTINGS,
+          edition: "rain",
+          editionAppIcon: false,
+        });
 
         assert.deepEqual(calls.windowIcons, [
           "/resources/editions/rain/windows.ico",
@@ -372,7 +443,11 @@ describe("DesktopEditionIcon", () => {
     return withEditionIcon(
       Effect.gen(function* () {
         const editionIcon = yield* DesktopEditionIcon.DesktopEditionIcon;
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: false });
+        yield* editionIcon.apply({
+          ...DEFAULT_CLIENT_SETTINGS,
+          edition: "rain",
+          editionAppIcon: false,
+        });
 
         assert.deepEqual(calls, makeCalls());
       }),
@@ -390,8 +465,8 @@ describe("DesktopEditionIcon", () => {
     return withEditionIcon(
       Effect.gen(function* () {
         const editionIcon = yield* DesktopEditionIcon.DesktopEditionIcon;
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: true });
-        yield* editionIcon.apply({ edition: "rain", editionAppIcon: true });
+        yield* editionIcon.apply({ ...DEFAULT_CLIENT_SETTINGS, edition: "rain" });
+        yield* editionIcon.apply({ ...DEFAULT_CLIENT_SETTINGS, edition: "rain" });
 
         assert.deepEqual(calls.setDockIcon, ["/resources/editions/rain/macos.png"]);
       }),

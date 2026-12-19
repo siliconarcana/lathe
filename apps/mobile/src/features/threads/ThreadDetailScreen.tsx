@@ -175,6 +175,9 @@ import { ThreadBrowserFloat } from "../browser/ThreadBrowserFloat";
 import { previewEnvironment, useThreadServerBrowserTabCount } from "../../state/preview";
 import { useHtmlRenderTheme } from "./HtmlRenderWebView";
 import type { QueuedThreadMessage } from "../../state/thread-outbox-model";
+import type { RepositorySectionSummary } from "@lathe/client-runtime/state/thread-repositories";
+import { setReviewSelectedSectionId } from "../review/reviewState";
+import { WorkingTreeReview } from "./WorkingTreeReview";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import {
   finishThreadMessageJump,
@@ -358,6 +361,7 @@ export interface ThreadDetailScreenProps {
   readonly onStopThread: () => void;
   /** Present while the thread's queue is held. */
   readonly onResumeQueue: (() => Promise<void>) | null;
+  readonly workingTree?: RepositorySectionSummary | null;
   readonly missingWorkspace?: ReturnType<typeof useMissingWorkspace>;
   readonly offersSideChat: boolean;
   readonly onSendMessage: (
@@ -1821,6 +1825,17 @@ function ThreadDetailBody(
     statusLines,
     footer: props.missingWorkspace ? (
       <MissingWorkspaceCard thread={props.selectedThread} workspace={props.missingWorkspace} />
+    ) : props.workingTree?.isRepository && props.workingTree.changedFiles > 0 ? (
+      <WorkingTreeReview
+        summary={props.workingTree}
+        onReview={() => {
+          setReviewSelectedSectionId(selectedThreadKey, "git:working-tree");
+          navigation.navigate("ThreadReview", {
+            environmentId: props.environmentId,
+            threadId: props.selectedThread.id,
+          });
+        }}
+      />
     ) : null,
     worktreeSetup: props.worktreeSetup,
     preparingWorktree:

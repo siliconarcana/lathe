@@ -25,6 +25,7 @@ import {
   resolveSettledThreadTimestamp,
   resolveThreadActivityTimestamp,
 } from "@lathe/client-runtime/state/thread-sort";
+import { isMacDesktop } from "../../env";
 import { type EnvironmentThreadSearchMatch } from "@lathe/client-runtime/state/thread-search";
 import {
   formatWorkingDurationLabel,
@@ -1371,7 +1372,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     // Fork: the open thread reads as glass; a lifted row keeps its opaque card.
     props.isActive
       ? cn(
-          props.sortable?.isDragging ? "bg-sidebar-row-active" : "sidebar-row-glass",
+          props.sortable?.isDragging
+            ? "bg-sidebar-row-active"
+            : isMacDesktop()
+              ? "rounded-lg bg-sidebar-row-active before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-(--edition-accent,var(--primary))"
+              : "sidebar-row-glass",
           "text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70",
         )
       : isSelected || props.sweepAction !== null

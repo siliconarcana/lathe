@@ -17,7 +17,11 @@ import * as DesktopAssets from "./DesktopAssets.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import { makeComponentLogger } from "./DesktopObservability.ts";
 
-export type EditionIconSettings = Pick<ClientSettings, "edition" | "editionAppIcon">;
+export type EditionIconSettings = Pick<
+  ClientSettings,
+  "edition" | "editionAppIcon" | "macDockIcon"
+>;
+type IconId = Edition | Exclude<ClientSettings["macDockIcon"], "automatic">;
 
 /**
  * Where an edition's icon lives: a staged resource in packaged builds (resolved
@@ -35,7 +39,7 @@ const editionIconFileNames = (platform: NodeJS.Platform) =>
       : { resource: "universal.png", source: "universal-1024.png" };
 
 export function resolveEditionIconLocation(input: {
-  readonly edition: Edition;
+  readonly edition: IconId;
   readonly platform: NodeJS.Platform;
   readonly isPackaged: boolean;
   readonly rootDir: string;
@@ -96,7 +100,7 @@ const make = Effect.gen(function* () {
   });
 
   const resolveIconPath = Effect.fn("desktop.editionIcon.resolveIconPath")(function* (
-    edition: Edition,
+    edition: IconId,
   ) {
     const location = resolveEditionIconLocation({
       edition,
@@ -146,13 +150,18 @@ const make = Effect.gen(function* () {
     yield* mutex.withPermits(1)(
       Effect.gen(function* () {
         const applied = yield* Ref.get(appliedRef);
-        if (!settings.editionAppIcon) {
+        const override = environment.platform === "darwin" ? settings.macDockIcon : "automatic";
+        if (override === "automatic" && !settings.editionAppIcon) {
           if (Option.isNone(applied)) return;
           yield* restoreBundledIcon;
           yield* Ref.set(appliedRef, Option.none());
           return;
         }
-        const iconPath = yield* resolveIconPath(settings.edition);
+        const matchedIcon =
+          environment.platform === "darwin" && settings.edition === "lathe"
+            ? "chuck-dark"
+            : settings.edition;
+        const iconPath = yield* resolveIconPath(override === "automatic" ? matchedIcon : override);
         if (Option.isNone(iconPath)) return;
         if (Option.isSome(applied) && applied.value === iconPath.value) return;
         yield* showIcon(iconPath.value);

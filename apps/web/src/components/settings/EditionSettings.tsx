@@ -1,12 +1,17 @@
 import { DEFAULT_UNIFIED_SETTINGS } from "@lathe/contracts/settings";
+import { useGT } from "gt-react";
 import { useEffect } from "react";
 
+import chuckClear from "../../assets/editions/chuck-clear-icon.png";
+import chuckDark from "../../assets/editions/chuck-dark-icon.png";
 import { EDITIONS, getEdition, type EditionDefinition } from "../../editions/editions";
 import { previewEdition } from "../../editions/editionPreview";
+import { isMacDesktop } from "../../env";
 import { cn } from "../../lib/utils";
 import { StageBackdropArt } from "../SidebarStageBackdrop";
 import { LatheWordmark } from "../LatheWordmark";
 import { Switch } from "../ui/switch";
+import { Radio, RadioGroup } from "../ui/radio-group";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -55,7 +60,9 @@ export function EditionSettingsSection() {
           />
         ))}
       </div>
-      {hasDesktopBridge ? (
+      {isMacDesktop() ? (
+        <MacDockIconRow />
+      ) : hasDesktopBridge ? (
         <SettingsRow
           {...searchableSetting("edition-app-icon")}
           description="Show the edition's icon in the dock or taskbar while the app runs."
@@ -107,6 +114,76 @@ export function EditionSettingsSection() {
         }
       />
     </SettingsSection>
+  );
+}
+
+function MacDockIconRow() {
+  const gt = useGT();
+  const searchableSetting = useSearchableSetting();
+  const { edition, editionAppIcon, macDockIcon } = useScopedSettings();
+  const updateSettings = useUpdateScopedSettings();
+  const selected =
+    macDockIcon === "automatic" ? (editionAppIcon ? "edition" : "original") : macDockIcon;
+  const choices = [
+    {
+      id: "edition",
+      label: gt`Match edition`,
+      icon: edition === "lathe" ? chuckDark : getEdition(edition).iconUrl,
+    },
+    { id: "original", label: gt`Original`, icon: "/apple-touch-icon.png" },
+    { id: "chuck-dark", label: gt`Dark chuck`, icon: chuckDark },
+    { id: "chuck-clear", label: gt`Transparent chuck`, icon: chuckClear },
+  ] as const;
+  const title = gt`Dock icon`;
+  return (
+    <SettingsRow
+      {...searchableSetting("edition-app-icon")}
+      title={title}
+      devicePreference
+      description={gt`Choose the icon shown in the Dock while the app runs.`}
+      resetAction={
+        selected !== "edition" ? (
+          <SettingResetButton
+            ariaLabel={gt`Reset ${{ title }} to default`}
+            onClick={() => updateSettings({ macDockIcon: "automatic", editionAppIcon: true })}
+          />
+        ) : null
+      }
+    >
+      <RadioGroup
+        aria-label={title}
+        value={selected}
+        onValueChange={(value) => {
+          if (value === "chuck-dark" || value === "chuck-clear") {
+            updateSettings({ macDockIcon: value });
+          } else {
+            updateSettings({ macDockIcon: "automatic", editionAppIcon: value === "edition" });
+          }
+        }}
+      >
+        <div className="grid grid-cols-2 gap-2 py-3 @min-[32rem]/settings-row:grid-cols-4">
+          {choices.map(({ id, label, icon }) => (
+            <label
+              key={id}
+              className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-border/70 p-3 text-center text-xs has-data-checked:border-ring has-data-checked:bg-accent/30"
+            >
+              <img
+                src={icon}
+                alt=""
+                draggable={false}
+                className={
+                  id.startsWith("chuck-") || (id === "edition" && edition === "lathe")
+                    ? "size-14"
+                    : "m-1 size-12 rounded-xl"
+                }
+              />
+              <span>{label}</span>
+              <Radio value={id} />
+            </label>
+          ))}
+        </div>
+      </RadioGroup>
+    </SettingsRow>
   );
 }
 

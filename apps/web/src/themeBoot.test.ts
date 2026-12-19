@@ -37,6 +37,7 @@ type BootResult = {
 function runBootScript(options: {
   storage?: Record<string, string>;
   storageThrows?: boolean;
+  mac?: boolean;
   prefersDark: boolean;
 }): BootResult {
   const classes = new Set<string>();
@@ -71,6 +72,7 @@ function runBootScript(options: {
     querySelectorAll: (selector: string) => (selector === 'meta[name="theme-color"]' ? [meta] : []),
   };
   const fakeWindow = {
+    desktopBridge: options.mac ? { getClientPlatform: () => "darwin" } : undefined,
     localStorage: {
       getItem: (key: string): string | null => {
         if (options.storageThrows) throw new Error("storage blocked");
@@ -144,6 +146,15 @@ const CHARCOAL_DARK_ONLY = {
 };
 
 describe("index.html boot script", () => {
+  it("paints the standard Mac palette before React mounts and honors an existing theme", () => {
+    const boot = runBootScript({ mac: true, prefersDark: true });
+    expect(boot.backgroundColor).toBe("#19181f");
+    expect(boot.bootVariables["--boot-background"]).toBe("#141319");
+    const storage = { [THEME_STORAGE_KEY]: GROVE_THEME.id };
+    expect(runBootScript({ mac: true, prefersDark: true, storage })).toEqual(
+      runBootScript({ prefersDark: true, storage }),
+    );
+  });
   const parityCases: ReadonlyArray<{
     name: string;
     storage: Record<string, string>;

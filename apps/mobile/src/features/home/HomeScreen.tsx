@@ -3,6 +3,8 @@ import { useGT, useMessages } from "gt-react-native";
 
 import { useContentTopInset } from "../../components/ui/useBarInset";
 import { usePaneRole } from "../../components/ui/Pane";
+import { AppText as Text } from "../../components/ui/AppText";
+import { connectionTone } from "../connection/connectionTone";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { RecentSearchList } from "./RecentSearchList";
 import { useActiveNewTask } from "../../state/active-new-task";
@@ -1043,9 +1045,39 @@ export function HomeScreen(props: HomeScreenProps) {
 
   const topSpacer = Platform.OS === "ios" ? undefined : <HomeTopContentSpacer />;
 
+  const host =
+    props.selectedEnvironmentId === null
+      ? props.environments.length === 1
+        ? props.environments[0]
+        : undefined
+      : props.environments.find((entry) => entry.environmentId === props.selectedEnvironmentId);
+  const hostStatus = host && connectionTone(host.connectionState, false, m);
   const listHeader = (
     <>
       {topSpacer}
+      {Platform.OS === "ios" && workspace && !sidebarSurface && !props.searchActive ? (
+        <View className="gap-1 px-5 pb-3 pt-1">
+          <Text
+            accessibilityRole="header"
+            className="font-lathe-bold text-3xl tracking-tight text-foreground"
+          >
+            {gt({ context: "screen title, list of chat threads" })`Threads`}
+          </Text>
+          {host && hostStatus ? (
+            <View className="flex-row items-center gap-1.5">
+              <View
+                className={cn(
+                  "size-1.5 rounded-full",
+                  host.connectionState === "connected" ? "bg-emerald-400" : "bg-icon-muted",
+                )}
+              />
+              <Text numberOfLines={1} className="shrink text-xs text-foreground-muted">
+                {host.label} · {hostStatus.label}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       {Platform.OS === "ios" && workspace ? (
         <ThreadListFilters
           gutter={sidebarSurface ? 8 : 0}

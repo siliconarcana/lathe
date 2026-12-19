@@ -24,6 +24,9 @@ import { ProposedPlanCard } from "./ProposedPlanCard";
 import { HtmlRenderFrame } from "./HtmlRenderFrame";
 import { McpAppFrame } from "./McpAppFrame";
 import { readResponseSubagents, useAssistantMessageText } from "../../state/entities";
+import chuck from "../../assets/editions/chuck-clear-icon.png";
+import { isMacDesktop } from "../../env";
+import { LatheWordmark } from "../LatheWordmark";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { AssistantCitationSource } from "./AssistantCitationSource";
 import { resolveAssistantMessageCopyState } from "./MessagesTimeline.logic";
@@ -52,7 +55,14 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
   return (
     <>
       <div className="relative min-w-0 px-1 py-0.5">
-        <MessageAuthorHeading>Lathe</MessageAuthorHeading>
+        {isMacDesktop() && row.showAssistantMeta && messageText ? (
+          <h3 className="mb-2 flex select-none items-center gap-1.5 text-foreground">
+            <img src={chuck} className="size-7" alt="Lathe" draggable={false} />
+            <LatheWordmark lettersOnly aria-hidden className="h-3.5 w-auto" />
+          </h3>
+        ) : (
+          <MessageAuthorHeading>Lathe</MessageAuthorHeading>
+        )}
         <div
           data-thread-find-text="true"
           ref={readAloudHighlightRoot(readAloudId)}

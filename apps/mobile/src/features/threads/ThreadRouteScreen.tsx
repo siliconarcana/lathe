@@ -103,6 +103,7 @@ import {
   stagePendingTerminalLaunch,
 } from "../terminal/terminalLaunchContext";
 import type { ThreadDetailScreenProps } from "./ThreadDetailScreen";
+import { repositorySectionSummary } from "@lathe/client-runtime/state/thread-repositories";
 import { ThreadScreenBinding, ThreadScreenFallback, ThreadScreenHost } from "./ThreadScreenHost";
 import { draftRouteIdentity } from "./thread-route-state";
 import { NewTaskDraftRouteScreen, type NewTaskDraftRouteParams } from "./NewTaskDraftRouteScreen";
@@ -1617,6 +1618,16 @@ function ThreadRouteContent(
         onOpenPullRequest={openPullRequest}
       />
       <ThreadScreenBinding
+        workingTree={
+          Platform.OS === "ios" &&
+          !props.inspectorPresentation &&
+          selectedThreadDetailRef &&
+          !composer.activeThreadBusy &&
+          !isProviderNativeSubagentThread(selectedThread.source) &&
+          gitStatus.data?.hasWorkingTreeChanges
+            ? repositorySectionSummary(gitStatus.data)
+            : null
+        }
         header={
           props.inspectorPresentation ? null : (
             <ThreadRouteHeader

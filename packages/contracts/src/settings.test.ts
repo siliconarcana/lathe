@@ -359,10 +359,15 @@ describe("ClientSettings edition", () => {
     const decoded = decodeClientSettings({});
     expect(decoded.edition).toBe("lathe");
     expect(decoded.editionAppIcon).toBe(true);
+    expect(decoded.macDockIcon).toBe("automatic");
     expect(decoded.editionAccent).toBe(true);
   });
 
   it("round-trips every edition through settings and patches", () => {
+    for (const macDockIcon of ["automatic", "chuck-dark", "chuck-clear"] as const) {
+      const patch = decodeClientSettingsPatch({ macDockIcon });
+      expect(decodeClientSettings({ ...patch }).macDockIcon).toBe(macDockIcon);
+    }
     for (const edition of Edition.literals) {
       expect(
         decodeClientSettings(encodeClientSettings({ ...decodeClientSettings({}), edition }))
