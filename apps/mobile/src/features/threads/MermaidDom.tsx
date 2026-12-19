@@ -15,14 +15,14 @@ const buttonStyle: CSSProperties = {
 };
 
 export default function MermaidDom({
-  source,
+  encodedSource,
   theme,
   expanded,
   showSource,
   canRepair,
   onRepair,
 }: {
-  source: string;
+  encodedSource: string;
   theme: "light" | "dark";
   expanded: boolean;
   showSource: boolean;
@@ -30,6 +30,7 @@ export default function MermaidDom({
   onRepair: (prompt: string) => Promise<void>;
   dom?: import("expo/dom").DOMProps;
 }) {
+  const source = decodeURIComponent(encodedSource);
   const [result, setResult] = useState<{
     source: string;
     theme: string;
