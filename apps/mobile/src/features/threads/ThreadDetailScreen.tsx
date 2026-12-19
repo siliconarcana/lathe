@@ -11,7 +11,7 @@ import {
 import { AsyncResult, Atom } from "effect/reactivity";
 import * as Dialog from "../../components/ui/Dialog";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
-import { mobilePreferencesAtom } from "../../state/preferences";
+import { mobilePreferencesAtom, replyBrandingAtom } from "../../state/preferences";
 import { parseThreadKey, threadKey } from "@lathe/client-runtime/state/entities";
 import { createThreadVisitTracker } from "@lathe/client-runtime/state/thread-visits";
 import {
@@ -651,6 +651,7 @@ function ThreadDetailBody(
     useAtomValue(threadComposerErrorsAtom)[selectedThreadKey]?.message ?? null,
   );
   const preferences = useAtomValue(mobilePreferencesAtom);
+  const replyBranding = useAtomValue(replyBrandingAtom);
   const toolCallVisibility = AsyncResult.isSuccess(preferences)
     ? (preferences.value.toolCallVisibility ?? "showAll")
     : "showAll";
@@ -1770,6 +1771,7 @@ function ThreadDetailBody(
   };
 
   const feedProps = {
+    replyBranding,
     toolCallVisibility,
     windowsHost: props.serverConfig?.environment.platform.os === "windows",
     environmentId: props.environmentId,

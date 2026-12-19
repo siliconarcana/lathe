@@ -76,7 +76,17 @@ import { msg, plural, part } from "gt-i18n";
 import { createContext, memo, useContext, useEffect, useRef, useState } from "react";
 import { useSecondClock } from "../../lib/useSecondClock.ts";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
-import { Text, View } from "nitro-ui-renderer";
+import { Image, Text, View } from "nitro-ui-renderer";
+import { ImageLoader } from "nitro-ui-renderer/hybrids";
+import {
+  LATHE_EMBER,
+  LATHE_LETTERS_VIEW_BOX,
+  LATHE_WORDMARK_GLYPHS,
+} from "@lathe/shared/forkBrandMark";
+import chuck from "../../../../mobile/assets/chuck.png";
+import monochromeChuck from "../../../../mobile/assets/chuck-monochrome.png";
+import { replyBrandingAtom } from "../../state/preferences.ts";
+import { rasterizeSvg } from "../../ui/uikit.ts";
 import type { View as NativeView } from "nitro-ui-renderer/hybrids";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
@@ -873,12 +883,26 @@ const UserMessage = memo(function UserMessage(props: {
 
 const noStreamingText = Atom.make<string | null>(null);
 
+const wordmark = new ImageLoader(
+  () => {
+    const paths = LATHE_WORDMARK_GLYPHS.map(
+      ({ x, y, d }) => `<path transform="translate(${x} ${y}) scale(1 -1)" d="${d}"/>`,
+    ).join("");
+    return rasterizeSvg(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="54" height="14" viewBox="${LATHE_LETTERS_VIEW_BOX}">${paths}</svg>`,
+      162,
+    );
+  },
+  { allowCaching: true },
+);
+
 const AssistantMessage = memo(function AssistantMessage(props: {
   readonly entry: Extract<ThreadFeedEntry, { type: "message" }>;
   readonly showMeta: boolean;
 }) {
   const theme = useTheme();
   const { threadRef, workspaceRoot, canQuote, onQuote } = useActions();
+  const replyBranding = useAtomValue(replyBrandingAtom);
   const { message } = props.entry;
   const embedWidth = useTimelineEmbedWidth();
   const views = useState(() => new Map<string, NativeView>())[0];
@@ -894,6 +918,17 @@ const AssistantMessage = memo(function AssistantMessage(props: {
   if (!hasText && attachments.length === 0) return null;
   return (
     <View layout={props.showMeta ? ASSISTANT_OUTER_META : ASSISTANT_OUTER_COMPACT}>
+      {props.showMeta && replyBranding === "classic" ? (
+        <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Image image={chuck} layout={{ width: 28, height: 28 }} resizeMode="contain" />
+          <Image
+            image={wordmark}
+            layout={{ width: 54, height: 14 }}
+            style={{ tintColor: theme.foreground }}
+            resizeMode="contain"
+          />
+        </View>
+      ) : null}
       {hasText ? (
         <MessageMarkdown
           threadRef={threadRef}
@@ -986,6 +1021,7 @@ const RunFold = memo(function RunFold(props: {
   const styles = getTimelineThemeStyles(theme);
   const m = useMessages();
   const { toggleFold, openAgents } = useActions();
+  const replyBranding = useAtomValue(replyBrandingAtom);
   const { entry } = props;
   const active = !entry.expanded && entry.agents?.active;
   const count = !entry.expanded && (active || entry.agents?.total);
@@ -1026,6 +1062,14 @@ const RunFold = memo(function RunFold(props: {
             }}
             layout={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 }}
           >
+            {!working && replyBranding === "icon" ? (
+              <Image
+                image={monochromeChuck}
+                resizeMode="contain"
+                layout={{ width: 19, height: 19 }}
+                style={{ opacity: 0.8 }}
+              />
+            ) : null}
             <Text
               fontSize={14}
               fontWeight="medium"
@@ -1085,7 +1129,14 @@ const RunFold = memo(function RunFold(props: {
           ))}
         </View>
       ) : null}
-      <View layout={RUN_FOLD_DIVIDER} style={styles.divider} />
+      <View layout={RUN_FOLD_DIVIDER} style={styles.divider}>
+        {!working && !entry.agentsOnly && replyBranding === "accentLine" ? (
+          <View
+            layout={{ width: 20, height: 2 }}
+            style={{ background: LATHE_EMBER, opacity: 0.8, cornerRadius: 1 }}
+          />
+        ) : null}
+      </View>
     </View>
   );
 });

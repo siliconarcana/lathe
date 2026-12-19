@@ -326,6 +326,16 @@ describe("ClientSettings syntax theme", () => {
   });
 });
 
+describe("ClientSettings reply branding", () => {
+  it("defaults existing settings to the icon and keeps each saved choice", () => {
+    expect(decodeClientSettings({}).replyBranding).toBe("icon");
+    for (const replyBranding of ["icon", "plain", "accentLine", "classic"]) {
+      const patch = decodeClientSettingsPatch({ replyBranding });
+      expect(encodeClientSettings(decodeClientSettings(patch)).replyBranding).toBe(replyBranding);
+    }
+  });
+});
+
 describe("ClientSettings chat width", () => {
   // The fork's chat filled the pane before this setting existed.
   it("keeps the full width for existing settings without a saved width", () => {
