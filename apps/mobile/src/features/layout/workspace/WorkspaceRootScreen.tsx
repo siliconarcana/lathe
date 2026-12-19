@@ -28,6 +28,7 @@ import {
   useNativeLayoutMetrics,
 } from "../../../native/native-layout-metrics";
 import { HomeRouteScreen } from "../../home/HomeRouteScreen";
+import { useRememberThreadSearch } from "../../home/useThreadSearchHistory";
 import { WorkspaceConnectionTitle } from "../../home/WorkspaceConnectionTitle";
 import { useAdaptiveWorkspaceLayout } from "../AdaptiveWorkspaceLayout";
 import { PullRequestsScreen } from "../../pull-requests/PullRequestsScreen";
@@ -63,7 +64,19 @@ function WorkspaceRootTitle(props: {
 }) {
   const gt = useGT();
   const m = useMessages();
-  const { state, settingsOpen } = useWorkspaceTabs()!;
+  const { state, settingsOpen, enterSearch, cancelSearch } = useWorkspaceTabs()!;
+  const rememberSearch = useRememberThreadSearch();
+  const phoneThreads =
+    useDeviceType() === "phone" && !settingsOpen && state.selectedTab === "threads";
+  const threads = state.tabs.threads;
+  const toggleSearch = () => {
+    if (threads.searchMode === "resting") {
+      enterSearch("threads");
+    } else {
+      rememberSearch(threads.query);
+      cancelSearch("threads");
+    }
+  };
   const maxWidth = Math.max(0, props.columnWidth - (use(HeaderItemsWidthContext) ?? 160));
   const enabled = useEnabledNavigationTabs();
   const tabTitle = settingsOpen
@@ -79,7 +92,14 @@ function WorkspaceRootTitle(props: {
             <SharedSlotTitle tab={state.selectedTab} />
           ) : (
             <CompactBrandTitle
-              accessibilityLabel={gt`${{ product: "Lathe" }}, ${{ title: tabTitle }}`}
+              accessibilityLabel={
+                phoneThreads
+                  ? threads.searchMode === "resting"
+                    ? gt`Search threads`
+                    : gt`Close search`
+                  : gt`${{ product: "Lathe" }}, ${{ title: tabTitle }}`
+              }
+              onPress={phoneThreads ? toggleSearch : undefined}
               fit
             />
           )

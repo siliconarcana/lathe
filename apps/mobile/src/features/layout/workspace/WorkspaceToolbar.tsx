@@ -69,19 +69,16 @@ export function WorkspaceToolbar(props: {
   const isTabActive = (tab: typeof selectedTab) =>
     tab === "settings" ? tabActive : isListTabActive(tab);
   const foldedSearch = deviceType === "duo-folded";
+  const phoneThreadSearch = deviceType === "phone" && selectedTab === "threads";
   const primaryColumn = use(NativePrimaryColumnContext);
   // UIKit hosts integrated search outside the sidebar's sliding content.
   // Mount it after native appearance so it cannot precede the pane's reveal.
-  const searchVisible = foldedSearch
-    ? tab.searchMode !== "resting"
-    : deviceType !== "duo-unfolded" || primaryColumn?.presented !== false;
+  const searchVisible =
+    foldedSearch || phoneThreadSearch
+      ? tab.searchMode !== "resting"
+      : deviceType !== "duo-unfolded" || primaryColumn?.presented !== false;
   const enterSearch = useCallback(() => {
-    workspace.dispatch({
-      type: "scroll",
-      tab: selectedTab,
-      offset: workspace.getScrollOffset(selectedTab),
-    });
-    workspace.dispatch({ type: "search", tab: selectedTab });
+    workspace.enterSearch(selectedTab);
     if (props.sidebar && !panes.primarySidebarVisible) togglePrimarySidebar();
   }, [workspace, selectedTab, props.sidebar, panes.primarySidebarVisible, togglePrimarySidebar]);
   const rememberSearch = useRememberThreadSearch();
@@ -94,7 +91,7 @@ export function WorkspaceToolbar(props: {
   }, [selectedTab, tab.query]);
   const focusSearch = () => {
     if (!isTabActive(selectedTab)) return false;
-    if (duoSearch || !NATIVE_LIQUID_GLASS_SUPPORTED) enterSearch();
+    if (phoneThreadSearch || duoSearch || !NATIVE_LIQUID_GLASS_SUPPORTED) enterSearch();
     searchRef.current?.focus();
     return true;
   };
@@ -174,7 +171,6 @@ export function WorkspaceToolbar(props: {
         onPress={compose.onPress}
       />
     ) : null;
-  const stackedSearch = deviceType === "phone" && selectedTab === "threads";
   const searchButton = foldedSearch ? (
     <Toolbar.Button
       identifier="workspace-search"
@@ -193,8 +189,7 @@ export function WorkspaceToolbar(props: {
           // Without Liquid Glass, Settings keeps its search field out instead of a search button,
           // which would take the header's trailing items from the scope filter.
           headerSearchBarOptions:
-            (stackedSearch ||
-              NATIVE_LIQUID_GLASS_SUPPORTED ||
+            (NATIVE_LIQUID_GLASS_SUPPORTED ||
               tab.searchMode !== "resting" ||
               workspace.settingsOpen) &&
             searchVisible
@@ -206,7 +201,7 @@ export function WorkspaceToolbar(props: {
                   hideWhenScrolling: false,
                   obscureBackground: false,
                   placement:
-                    !stackedSearch && NATIVE_LIQUID_GLASS_SUPPORTED
+                    !phoneThreadSearch && NATIVE_LIQUID_GLASS_SUPPORTED
                       ? bottomSearch
                         ? "integrated"
                         : "integratedButton"
@@ -255,7 +250,7 @@ export function WorkspaceToolbar(props: {
           {nativeToolbarCompose && foldedSearch ? <Toolbar.Spacer width={8} /> : null}
           {nativeToolbarCompose ? composeButton : null}
           {headerComposeButton}
-          {NATIVE_LIQUID_GLASS_SUPPORTED || stackedSearch ? null : (
+          {NATIVE_LIQUID_GLASS_SUPPORTED || phoneThreadSearch ? null : (
             <Toolbar.Button
               accessibilityLabel={searchLabel}
               icon="magnifyingglass"
