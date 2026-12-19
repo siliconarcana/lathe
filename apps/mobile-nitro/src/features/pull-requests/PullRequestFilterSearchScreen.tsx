@@ -1,10 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
   pullRequestFilterChoices,
+  pullRequestProjectTargets,
   pullRequestLabelColors,
   toggledPullRequestLabels,
 } from "@lathe/client-runtime/pull-request-list";
-import { EnvironmentId, ProjectId, type PullRequestFilterOptionsInput } from "@lathe/contracts";
+import type { EnvironmentId, PullRequestFilterOptionsInput } from "@lathe/contracts";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { msg } from "gt-i18n";
@@ -98,14 +99,10 @@ export function PullRequestFilterSearchScreen() {
   const [query, setQuery] = useState("");
   const sent = query.trim().slice(0, 100);
   const key = JSON.stringify(
-    environmentIds.map((id) => ({
-      environmentId: EnvironmentId.make(id),
-      input: {
-        kind,
-        ...(controls.projectId ? { projectId: ProjectId.make(controls.projectId) } : {}),
-        ...(sent ? { query: sent } : {}),
-      },
-    })),
+    pullRequestProjectTargets(controls, environmentIds, {
+      kind,
+      ...(sent ? { query: sent } : {}),
+    }),
   );
   const hosted = useAtomValue(optionsFamily(key));
   const selectedLabels = controls.filters.labels?.flat() ?? [];

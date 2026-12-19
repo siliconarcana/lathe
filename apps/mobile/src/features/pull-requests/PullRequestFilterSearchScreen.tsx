@@ -7,11 +7,10 @@ import {
   parsePullRequestQuery,
   pullRequestMenuFilters,
 } from "@lathe/client-runtime/pull-request-query";
-import {
+import type {
   EnvironmentId,
-  ProjectId,
-  type PullRequestFilterOptionKind,
-  type PullRequestFilterOptionsInput,
+  PullRequestFilterOptionKind,
+  PullRequestFilterOptionsInput,
 } from "@lathe/contracts";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
@@ -27,6 +26,7 @@ import { useDebouncedValue } from "../../state/queries";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
 import {
   pullRequestFilterChoices,
+  pullRequestProjectTargets,
   pullRequestLabelColors,
   toggledPullRequestLabels,
 } from "./pullRequestList";
@@ -80,14 +80,10 @@ export function PullRequestFilterSearchScreen({
   // Until the search catches up with the typing, the host's answers are for older text.
   const settled = sent === typed;
   const key = JSON.stringify(
-    environmentIds.map((id) => ({
-      environmentId: EnvironmentId.make(id),
-      input: {
-        kind,
-        ...(controls.projectId ? { projectId: ProjectId.make(controls.projectId) } : {}),
-        ...(sent ? { query: sent } : {}),
-      },
-    })),
+    pullRequestProjectTargets(controls, environmentIds, {
+      kind,
+      ...(sent ? { query: sent } : {}),
+    }),
   );
   const hosted = useAtomValue(optionsFamily(key));
   const selectedLabels = controls.filters.labels?.flat() ?? [];

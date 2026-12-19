@@ -198,7 +198,14 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
     return true;
   });
 
-  const parent = path[path.length - 1] ?? null;
+  // A menu kept open after a tap needs the latest checkmarks from its owner.
+  const parent = path.reduce<MenuAction | null>(
+    (current, item) =>
+      (current?.subactions ?? props.actions).find(
+        (candidate) => item.id !== undefined && candidate.id === item.id,
+      ) ?? item,
+    null,
+  );
   const levelActions = (parent?.subactions ?? props.actions).filter(
     (action) => !(action.attributes?.hidden ?? false),
   );
@@ -242,7 +249,7 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
       setPath((current) => [...current, action]);
       return;
     }
-    close();
+    if (!action.attributes?.keepsMenuPresented) close();
     if (action.id !== undefined) {
       props.onPressAction?.({
         nativeEvent: { event: action.id },

@@ -1,5 +1,6 @@
 import { useAtomMount, useAtomSubscribe, useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
+import { pullRequestTargetIncludes } from "@lathe/client-runtime/pull-request-list";
 import {
   editHeldPullRequestListEntries,
   pullRequestHostAnswer,
@@ -283,7 +284,7 @@ export function usePullRequestList(
           const refs = data.entries
             .filter(
               (entry) =>
-                entry.environmentId === target.environmentId &&
+                pullRequestTargetIncludes(target, entry) &&
                 entry.additions + entry.deletions === 0 &&
                 readPullRequestStat(stats.stats, entry) === undefined,
             )

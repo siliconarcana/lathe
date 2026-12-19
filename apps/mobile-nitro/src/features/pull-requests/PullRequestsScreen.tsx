@@ -6,6 +6,7 @@ import {
   pullRequestListFacets,
   pullRequestListRowsAreEqual,
   pullRequestProjectChoices,
+  pullRequestProjectTargets,
   pullRequestViewMatches,
   withoutScratchProjectScope,
 } from "@lathe/client-runtime/pull-request-list";
@@ -203,26 +204,32 @@ export function PullRequestsScreen() {
     ? listControls.environmentId
     : null;
   const controls = withoutScratchProjectScope(listControls.controlsFor(environmentId), allProjects);
+  const targets = useMemo(
+    () =>
+      pullRequestProjectTargets(
+        controls,
+        environments
+          .filter(
+            (environment) =>
+              environment.pullRequests &&
+              (environmentId === null || environment.environmentId === environmentId),
+          )
+          .map((environment) => environment.environmentId),
+        pullRequestListInput(controls, query),
+      ),
+    [controls, environmentId, environments, query],
+  );
   const serving = useMemo(
     () =>
-      environments.filter(
-        (environment) =>
-          environment.pullRequests &&
-          (environmentId === null || environment.environmentId === environmentId) &&
-          (!controls.projectEnvironmentId ||
-            environment.environmentId === controls.projectEnvironmentId),
+      environments.filter((environment) =>
+        targets.some((target) => target.environmentId === environment.environmentId),
       ),
-    [controls.projectEnvironmentId, environmentId, environments],
+    [environments, targets],
   );
   const connectedIds = useMemo(
     () =>
       new Set(serving.filter((environment) => environment.connected).map((e) => e.environmentId)),
     [serving],
-  );
-  const input = useMemo(() => pullRequestListInput(controls, query), [controls, query]);
-  const targets = useMemo(
-    () => serving.map((environment) => ({ environmentId: environment.environmentId, input })),
-    [input, serving],
   );
   const list = usePullRequestList(targets, environments);
   const listing = list.listing;

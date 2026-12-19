@@ -1,9 +1,13 @@
 import {
+  EnvironmentId,
+  PULL_REQUEST_LIST_PROJECT_LIMIT,
+  ProjectId,
   PullRequestInvolvement,
   PullRequestListFilters,
   PullRequestListState,
   resolvePullRequestAuthorFilter,
-  type EnvironmentId,
+  type PullRequestFilterOptionsInput,
+  type PullRequestListInput,
   type PullRequestListEntry,
   type PullRequestListResult,
 } from "@lathe/contracts";
@@ -20,6 +24,10 @@ export const PullRequestListControls = Schema.Struct({
   state: PullRequestListState,
   involvement: PullRequestInvolvement,
   filters: PullRequestListFilters,
+  projects: Schema.optional(
+    Schema.Array(Schema.Struct({ id: Schema.String, environmentId: Schema.String })),
+  ),
+  // Preferences and saved views written before multi-selection stored one pair.
   projectId: Schema.optional(Schema.String),
   projectEnvironmentId: Schema.optional(Schema.String),
   sort: Schema.Literals(["updated", "created", "oldest"]),
@@ -43,18 +51,99 @@ export const DEFAULT_PR_LIST_CONTROLS: PullRequestListControls = {
 
 const parseTimestamp = (value: string) => Date.parse(value) || 0;
 
+export function selectedPullRequestProjects(controls: PullRequestListControls) {
+  return (
+    controls.projects ??
+    (controls.projectId && controls.projectEnvironmentId
+      ? [{ id: controls.projectId, environmentId: controls.projectEnvironmentId }]
+      : [])
+  );
+}
+
+type ProjectSelection = NonNullable<PullRequestListControls["projects"]>[number];
+
+export const pullRequestProjectKey = (project: ProjectSelection) =>
+  JSON.stringify([project.environmentId, project.id]);
+
+function withProjects(
+  controls: PullRequestListControls,
+  projects: readonly ProjectSelection[],
+): PullRequestListControls {
+  return {
+    ...controls,
+    projectId: undefined,
+    projectEnvironmentId: undefined,
+    projects: projects.length ? projects : undefined,
+  };
+}
+
+export function toggledPullRequestProject(
+  controls: PullRequestListControls,
+  project: ProjectSelection | null,
+) {
+  if (!project) return withProjects(controls, []);
+  const selected = selectedPullRequestProjects(controls);
+  const others = selected.filter(
+    (item) => item.id !== project.id || item.environmentId !== project.environmentId,
+  );
+  return withProjects(
+    controls,
+    others.length < selected.length
+      ? others
+      : [...selected, { id: project.id, environmentId: project.environmentId }],
+  );
+}
+
+export function pullRequestProjectTargets<
+  Input extends PullRequestListInput | PullRequestFilterOptionsInput,
+>(controls: PullRequestListControls, environmentIds: readonly string[], input: Input) {
+  const selected = selectedPullRequestProjects(controls);
+  const targets: { environmentId: EnvironmentId; input: Input }[] = [];
+  for (const id of new Set(environmentIds)) {
+    const environmentId = EnvironmentId.make(id);
+    if (!selected.length) {
+      targets.push({ environmentId, input });
+      continue;
+    }
+    const ids = selected
+      .filter((project) => project.environmentId === id)
+      .map((project) => ProjectId.make(project.id))
+      .sort();
+    for (let start = 0; start < ids.length; start += PULL_REQUEST_LIST_PROJECT_LIMIT) {
+      const projectIds = ids.slice(start, start + PULL_REQUEST_LIST_PROJECT_LIMIT);
+      const scope = projectIds.length === 1 ? { projectId: projectIds[0] } : { projectIds };
+      targets.push({ environmentId, input: { ...input, ...scope } });
+    }
+  }
+  return targets;
+}
+
+export function pullRequestTargetIncludes(
+  target: { readonly environmentId: EnvironmentId; readonly input: PullRequestListInput },
+  entry: { readonly environmentId: EnvironmentId; readonly projectId: ProjectId },
+) {
+  return (
+    target.environmentId === entry.environmentId &&
+    (target.input.projectId === undefined || target.input.projectId === entry.projectId) &&
+    (target.input.projectIds === undefined || target.input.projectIds.includes(entry.projectId))
+  );
+}
+
 export function withoutScratchProjectScope(
   controls: PullRequestListControls,
   projects: readonly { id: string; environmentId: string; isScratch?: true }[],
 ): PullRequestListControls {
-  return projects.some(
-    (project) =>
-      project.isScratch &&
-      project.id === controls.projectId &&
-      project.environmentId === controls.projectEnvironmentId,
-  )
-    ? { ...controls, projectId: undefined, projectEnvironmentId: undefined }
-    : controls;
+  const selected = selectedPullRequestProjects(controls);
+  const kept = selected.filter(
+    (item) =>
+      !projects.some(
+        (project) =>
+          project.isScratch &&
+          project.id === item.id &&
+          project.environmentId === item.environmentId,
+      ),
+  );
+  return kept.length === selected.length ? controls : withProjects(controls, kept);
 }
 
 type FilterProject = Parameters<typeof pullRequestFilterProjects>[0][number];
@@ -70,9 +159,8 @@ export function pullRequestProjectChoices<
     readonly servesPullRequests: (environmentId: EnvironmentId) => boolean;
   },
 ) {
-  const isSelected = (project: Project) =>
-    project.id === input.controls.projectId &&
-    project.environmentId === input.controls.projectEnvironmentId;
+  const selected = new Set(selectedPullRequestProjects(input.controls).map(pullRequestProjectKey));
+  const isSelected = (project: Project) => selected.has(pullRequestProjectKey(project));
   return pullRequestFilterProjects(
     projects.filter(
       (project) =>
@@ -81,7 +169,7 @@ export function pullRequestProjectChoices<
         (input.servesPullRequests(project.environmentId) || isSelected(project)),
     ),
     input.environmentLabels,
-    projects.find(isSelected),
+    isSelected,
   );
 }
 
@@ -287,10 +375,16 @@ export function filterPullRequestList<
     (filters.excludedLabels !== undefined && filters.excludedLabels.length > 0);
   const included = filters.labels?.map((group) => group.map(normalize));
   const excluded = filters.excludedLabels?.map(normalize);
+  const projects = selectedPullRequestProjects(controls);
   const filtered = entries.filter((entry) => {
     if (controls.state !== "all" && entry.state !== controls.state) return false;
-    if (controls.projectId && entry.projectId !== controls.projectId) return false;
-    if (controls.projectEnvironmentId && entry.environmentId !== controls.projectEnvironmentId)
+    if (
+      projects.length &&
+      !projects.some(
+        (project) =>
+          project.id === entry.projectId && project.environmentId === entry.environmentId,
+      )
+    )
       return false;
     const viewerKey = entry.environmentId ? `${entry.environmentId} ${entry.host}` : entry.host;
     // A row read as another account on its host names that account.
@@ -373,8 +467,7 @@ export function pullRequestViewMatches(
       controls.state,
       controls.involvement,
       controls.sort,
-      controls.projectId,
-      controls.projectEnvironmentId,
+      selectedPullRequestProjects(controls).map(pullRequestProjectKey).sort(),
       controls.filters.draft,
       controls.filters.review,
       controls.filters.checks,
