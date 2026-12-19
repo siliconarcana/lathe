@@ -27,6 +27,7 @@ import RoadmapStewardThreads from "./migrations/012_RoadmapStewardThreads.ts";
 import RoadmapFocus from "./migrations/013_RoadmapFocus.ts";
 import BackgroundGenerationUsage from "./migrations/014_BackgroundGenerationUsage.ts";
 import RecoveryQueryIndexes from "./migrations/015_RecoveryQueryIndexes.ts";
+import StarredThreads from "./migrations/016_StarredThreads.ts";
 
 const FORK_MIGRATIONS_TABLE = "fork_sql_migrations";
 
@@ -51,6 +52,7 @@ const forkMigrationEntries = [
   [13, "RoadmapFocus", RoadmapFocus],
   [14, "BackgroundGenerationUsage", BackgroundGenerationUsage],
   [15, "RecoveryQueryIndexes", RecoveryQueryIndexes],
+  [16, "StarredThreads", StarredThreads],
 ] as const;
 
 export const forkMigrationManifest = forkMigrationEntries.map(([id, name]) => [id, name] as const);

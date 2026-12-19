@@ -184,6 +184,7 @@ export function useThreadList(input: {
   readonly shelfPreferencesLoaded: boolean;
   readonly toggledGroupKeys?: ReadonlySet<string>;
   readonly workingShelfEnabled: boolean;
+  readonly starredShelfExpanded?: boolean;
   readonly workingShelfExpanded: boolean;
   /** Fork: whether the Depends on shelf is expanded. */
   readonly blockedShelfExpanded: boolean;
@@ -406,6 +407,8 @@ export function useThreadList(input: {
       items: layout.items,
       pendingTasks,
       projectFolders: layout.projectFolders,
+      starredThreads: layout.starredThreads,
+      starredShelfExpanded: input.starredShelfExpanded !== false,
       workingCount: layout.workingCount,
       workingShelfExpanded: input.workingShelfExpanded,
       workingShelfHeaderIndex: layout.workingShelfHeaderIndex,
@@ -432,6 +435,7 @@ export function useThreadList(input: {
   }, [
     layout,
     pendingTasks,
+    input.starredShelfExpanded,
     input.workingShelfExpanded,
     input.blockedShelfExpanded,
     input.snoozedShelfExpanded,

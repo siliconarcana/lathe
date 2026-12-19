@@ -680,6 +680,7 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "Working",
+  "fa6b2c4ab37f43b8": "Unstar thread",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -719,6 +720,7 @@
   "a7795d3f8e482c38": ["Un-settle ", ["title"]],
   "768276567a03861e": "Settle",
   "aad5a5d9845ece1b": ["Settle ", ["title"]],
+  "36e6fc7ef011a839": "Star thread",
   "ab1555e69ea98628": "New thread on branch",
   "646a8bc95b317f8c": "Copy thread",
   "90b4f7b247511d54": "Copy thread ID",
@@ -785,6 +787,7 @@
   "69b2b255571329bf": "Could not wake thread",
   "15addf845885ce67": "This environment's server does not support snoozing yet. Update the server to wake this thread.",
   "62e60c21801387a4": "The thread could not be woken.",
+  "6463b3671a2eb6c7": "Could not update star",
   "f82afa7fcd46d6f0": "Could not pin thread",
   "9ade536105186bfc": "This environment's server does not support pinning yet. Update the server to use Pin.",
   "621572aad5273a78": "The thread could not be pinned.",
@@ -12898,6 +12901,18 @@
   ],
   "ef26178bd63b5b75": "Collapses the working threads.",
   "59f956b4745a8a17": "Expands the working threads.",
+  "47b7ffacac74dd18": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " starred thread"],
+        "other": [["count"], " starred threads"]
+      }
+    ]
+  ],
+  "51a4e5bdfc6e0fe3": "Collapses the starred threads.",
+  "ab8d14b5fbec3987": "Expands the starred threads.",
   "e590a7ed65dffcee": [
     [
       "count",
@@ -13571,6 +13586,7 @@
   "1055bdbfa8f7525f": "Threads in a group list together, also across projects and machines.",
   "1d712cbfb1c36bc6": "Group name",
   "908656813038aaad": "Remove icon",
+  "cdf39f19c5c8a57d": "Starred",
   "2f50aa20dc2b1bf0": "Thread groups",
   "d8869422c5aa73ba": "boring sidebar",
   "389e6062b31e2e28": "group by project",

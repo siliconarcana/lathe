@@ -83,7 +83,9 @@ import {
 } from "@lathe/contracts";
 import { resolveListedAncestorThreadRef } from "@lathe/client-runtime/state/threads";
 
-import { ArrowUpLeftIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
+import { contextMenuSourceOf } from "../contextMenuSource";
+import { CollapsibleSectionHeader } from "./ui/collapsible-section-header";
+import { ArrowUpLeftIcon, ChevronDownIcon, PlusIcon, StarIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -427,6 +429,7 @@ const EMPTY_DRAFT_IDS: readonly DraftId[] = [];
 
 const REVEAL_ROW_CLASS_NAME =
   "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground aria-disabled:cursor-default";
+const STARRED_SHELF_EXPANDED_KEY = "lathe:sidebar:starred-expanded";
 const SETTLED_SHELF_EXPANDED_KEY = "lathe:sidebar:settled-expanded";
 const BLOCKED_SHELF_EXPANDED_KEY = "lathe:sidebar:blocked-expanded";
 const SNOOZED_SHELF_EXPANDED_KEY = "lathe:sidebar:snoozed-expanded";
@@ -579,6 +582,11 @@ function useSidebarThreads(input: {
   );
   // Minute-quantized clocks would delay second-precise snooze wakes by up to a minute.
   const snoozeWakeClock = useSnoozeWakeClock(threads);
+  const [starredShelfExpanded, setStarredShelfExpanded] = useLocalStorage(
+    STARRED_SHELF_EXPANDED_KEY,
+    true,
+    Schema.Boolean,
+  );
   const [settledShelfExpanded, setSettledShelfExpanded] = useLocalStorage(
     SETTLED_SHELF_EXPANDED_KEY,
     false,
@@ -747,6 +755,8 @@ function useSidebarThreads(input: {
         count: current.count + THREAD_LIST_SETTLED_PAGE_COUNT,
       })),
     settledShelfExpanded,
+    starredShelfExpanded,
+    toggleStarredShelf: () => setStarredShelfExpanded((value) => !value),
     toggleSettledShelf: () => setSettledShelfExpanded((value) => !value),
     snoozedShelfExpanded,
     toggleSnoozedShelf: () => setSnoozedShelfExpanded((value) => !value),
@@ -910,6 +920,7 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     blockedWaitLabelByKey: waitLabels,
     snoozedThreads: partition.snoozedThreads,
     settledThreads,
+    starredThreads: partition.starredThreads,
     visibleThreads: partition.visibleThreads,
     searchableThreads: partition.searchableThreads,
     snoozeNow: preciseNow,
@@ -1095,6 +1106,78 @@ function readRouteThreadKey(router: AnyRouter): string | null {
   return ref === null ? null : scopedThreadKey(ref);
 }
 
+function SidebarStarredSection(props: {
+  threads: readonly EnvironmentThreadShell[];
+  activeKey: string | null;
+  firstShelf: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+  projectNames: ReadonlyMap<string, string>;
+  onSelect: (thread: ScopedThreadRef) => void;
+  onContextMenu: (
+    thread: ScopedThreadRef,
+    position: { x: number; y: number },
+    source: ContextMenuSource,
+  ) => void;
+}) {
+  const gt = useGT();
+
+  return (
+    <>
+      <li
+        className={cn("relative mx-0.5 h-8 list-none", props.firstShelf && "mt-auto")}
+        data-thread-selection-safe
+      >
+        <CollapsibleSectionHeader
+          data-sidebar-row="shelf:starred"
+          data-testid="sidebar-starred-shelf-toggle"
+          expanded={props.expanded}
+          onClick={props.onToggle}
+          accessory={<span className="font-normal tabular-nums">{props.threads.length}</span>}
+        >
+          {gt({ context: "sidebar section" })`Starred`}
+        </CollapsibleSectionHeader>
+      </li>
+      {props.expanded &&
+        props.threads.map((thread) => {
+          const ref = scopeThreadRef(thread.environmentId, thread.id);
+          const key = scopedThreadKey(ref);
+          const project = props.projectNames.get(`${thread.environmentId}:${thread.projectId}`);
+          return (
+            <li key={key} className="mx-0.5 list-none" data-thread-selection-safe>
+              <button
+                type="button"
+                data-sidebar-parent="shelf:starred"
+                data-sidebar-row={`starred:${key}`}
+                data-testid="sidebar-starred-thread"
+                className={cn(
+                  "flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm text-sidebar-foreground hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  props.activeKey === key && "bg-sidebar-row-active",
+                )}
+                aria-current={props.activeKey === key ? "page" : undefined}
+                onClick={() => props.onSelect(ref)}
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  props.onContextMenu(
+                    ref,
+                    { x: event.clientX, y: event.clientY },
+                    contextMenuSourceOf(event),
+                  );
+                }}
+              >
+                <StarIcon aria-hidden className="size-3 shrink-0 fill-current text-warning" />
+                <span className="min-w-0 flex-1 truncate">{thread.title}</span>
+                <span className="max-w-1/3 truncate text-xs text-sidebar-muted-foreground">
+                  {project}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+    </>
+  );
+}
+
 export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
   const messages = useMessages();
@@ -1123,6 +1206,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const threadPopoutWindowsEnabled = useClientSettings((s) => s.threadPopoutWindowsEnabled);
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const {
+    setThreadStarred,
     setThreadHighlight,
     settleThread,
     unsettleThread,
@@ -1544,6 +1628,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
 
   const {
     pinnedThreads,
+    starredThreads,
     draggableThreadKeys,
     activeThreads,
     workingThreads,
@@ -1570,6 +1655,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     toggleBlockedShelf,
     workingShelfExpanded,
     toggleWorkingShelf,
+    starredShelfExpanded,
+    toggleStarredShelf,
     projectFolders,
     toggleProjectFolder,
     toggleProjectFolderShowAll,
@@ -2707,6 +2794,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // Only order, section, or draft changes need layout reads and motion.
   const listMotionLayoutKey = [
     sidebarListItemsKey,
+    starredThreads.map(threadShellKey).join("\n"),
     projectFolders
       ?.map(
         (folder) =>
@@ -2719,6 +2807,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // Cache on both fields so layout-key changes trigger the effect even when animate is unchanged.
   const listMotionPass = { layoutKey: listMotionLayoutKey, animate: listMotionAnimate };
   const shelfLayoutKey = [
+    starredShelfExpanded,
     workingShelfExpanded,
     snoozedShelfExpanded,
     settledShelfExpanded,
@@ -3497,23 +3586,23 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       threadRef: ScopedThreadRef,
       position: { x: number; y: number },
       source: ContextMenuSource,
-      fromSearch = false,
+      fromShortcut = false,
     ): void {
       void (async () => {
         const api = readLocalApi();
         if (!api) return;
         const threadKey = scopedThreadKey(threadRef);
         const selectionState = useThreadSelectionStore.getState();
-        // Search results are not selectable rows, so they always act on their own thread.
+        // Shortcuts and search results are not selectable rows, so they always act on their own thread.
         if (
-          !fromSearch &&
+          !fromShortcut &&
           selectionState.hasSelection() &&
           selectionState.selectedThreadKeys.has(threadKey)
         ) {
           await handleMultiSelectContextMenu(position, source);
           return;
         }
-        // Search results also reach threads in collapsed shelves, which are not rendered rows.
+        // Shortcuts and search results also reach threads in collapsed shelves, which are not rendered rows.
         const thread =
           threadByKeyRef.current.get(threadKey) ??
           searchableThreads.find((candidate) => threadShellKey(candidate) === threadKey);
@@ -3569,6 +3658,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 isRegeneratingTitle,
                 isRunning: !threadRuntimeCanArchive(thread.runtime),
                 hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
+                starred: thread.starred === true,
                 // Fork: done-highlight mute.
                 doneHighlightMuted: thread.doneHighlightMuted === true,
                 canShareWithGuest: appAtomRegistry.get(
@@ -3579,7 +3669,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   threadCanStartHandoff(thread.handoff) &&
                   readCanMoveThreads(threadRef.environmentId),
                 canTurnIntoProject: canTurnThreadIntoProject(threadRef),
-                canRename: !fromSearch,
+                canRename: !fromShortcut,
                 canPopout: threadPopoutWindowsEnabled && threadPopoutsSupported,
                 isPoppedOut: wasPoppedOut,
                 supports: {
@@ -3592,6 +3682,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   dependencies: supportsDependencies,
                   // Fork: roadmap.
                   roadmap: roadmapAvailability.supported,
+                  stars: capabilities?.threadStars === true,
                   // Fork: done-highlight mute.
                   doneHighlightMute: capabilities?.threadDoneHighlightMute === true,
                 },
@@ -3611,7 +3702,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         // Fork: roadmap.
         const roadmapOutcome = roadmapActions.handleMenuAction(clicked.value, thread);
         if (roadmapOutcome === "reopen") {
-          showThreadContextMenu(threadRef, position, source, fromSearch);
+          showThreadContextMenu(threadRef, position, source, fromShortcut);
           return;
         }
         if (roadmapOutcome !== null) return;
@@ -3721,6 +3812,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "unsnooze":
             attemptUnsnooze(threadRef);
+            return;
+          case "star":
+          case "unstar":
+            void setThreadStarred(threadRef, clicked.value === "star");
             return;
           case "pin":
             attemptPin(threadRef);
@@ -3867,7 +3962,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       })();
     },
   );
-  const handleSearchResultContextMenu = useStableCallback(
+  const handleShortcutContextMenu = useStableCallback(
     (threadRef: ScopedThreadRef, position: { x: number; y: number }, source: ContextMenuSource) =>
       handleThreadContextMenu(threadRef, position, source, true),
   );
@@ -4207,7 +4302,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           highlightSearchResult(index, false);
                         }}
                         onSelect={() => selectThreadSearchResult(thread)}
-                        onContextMenu={handleSearchResultContextMenu}
+                        onContextMenu={handleShortcutContextMenu}
                         onFileDropThreads={handleFileDrop}
                       />
                     );
@@ -4724,6 +4819,26 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           );
                           break;
                         case "settled-header":
+                          if (starredThreads.length > 0) {
+                            items.push(
+                              <SidebarStarredSection
+                                key="starred-shelf"
+                                threads={starredThreads}
+                                expanded={starredShelfExpanded}
+                                onToggle={toggleStarredShelf}
+                                activeKey={routeRowThreadKey}
+                                firstShelf={
+                                  workingThreads.length +
+                                    blockedThreads.length +
+                                    snoozedThreads.length ===
+                                  0
+                                }
+                                projectNames={projectDisplayNameByKey}
+                                onSelect={navigateToThread}
+                                onContextMenu={handleShortcutContextMenu}
+                              />,
+                            );
+                          }
                           items.push(
                             <SidebarSectionHeader
                               key="settled-shelf-header"
@@ -4731,6 +4846,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               className={cn(
                                 workingThreads.length +
                                   blockedThreads.length +
+                                  starredThreads.length +
                                   snoozedThreads.length ===
                                   0 && "mt-auto",
                               )}

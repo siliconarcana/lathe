@@ -530,6 +530,14 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
         case "mark_unread":
           command = { ...common, type: "thread.mark-unread" };
           break;
+        case "star":
+        case "unstar":
+          command = {
+            ...common,
+            type: "thread.fork.update",
+            update: { kind: "star.set", starred: input.action === "star" },
+          };
+          break;
         // Fork: done-highlight mute.
         case "mute_done_highlight":
         case "unmute_done_highlight":

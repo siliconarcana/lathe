@@ -27,6 +27,8 @@ export type ThreadActionMenuId =
   | "continue-in-new-thread"
   | "turn-into-project"
   | "project-settings"
+  | "star"
+  | "unstar"
   | "pin"
   | "unpin"
   | "settle"
@@ -171,6 +173,7 @@ export interface ThreadActionMenuState {
   readonly isRunning: boolean;
   /** The server marks unread against the latest run's completion, so in-flight runs cannot be. */
   readonly hasCompletedRun: boolean;
+  readonly starred?: boolean;
   /** Fork: done-highlight mute. Finished runs leave no Done highlight. */
   readonly doneHighlightMuted?: boolean;
   readonly supports: {
@@ -185,6 +188,7 @@ export interface ThreadActionMenuState {
     readonly dependencies: boolean;
     /** Fork: roadmap. The roadmap home serves a roadmap. */
     readonly roadmap?: boolean;
+    readonly stars?: boolean;
     /** Fork: done-highlight mute. */
     readonly doneHighlightMute?: boolean;
   };
@@ -433,11 +437,12 @@ type ForkMenuState = Pick<
   | "canAddDependencyNow"
   | "highlightColor"
   | "highlightPalette"
+  | "starred"
   | "doneHighlightMuted"
 > & {
   readonly supports: Pick<
     ThreadActionMenuState["supports"],
-    "snoozeReminder" | "dependencies" | "highlight" | "doneHighlightMute"
+    "snoozeReminder" | "dependencies" | "highlight" | "stars" | "doneHighlightMute"
   >;
 };
 
@@ -511,6 +516,18 @@ function highlightMenuItems(
         })),
       ],
     },
+  ];
+}
+
+function starItems(
+  state: ForkMenuState,
+  resolve: MessageResolver,
+): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
+  if (!state.supports.stars) return [];
+  return [
+    state.starred
+      ? { id: "unstar", label: resolve(msg("Unstar thread")) }
+      : { id: "star", label: resolve(msg("Star thread")) },
   ];
 }
 
@@ -623,6 +640,7 @@ export function buildSidebarThreadMenuItems(
   resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
   const status: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> = [
+    ...starItems(state, resolve),
     ...(state.supports.pinning
       ? [
           state.isPinned
@@ -851,6 +869,7 @@ export function buildThreadActionMenuItems(
           },
         ]
       : []),
+    ...starItems(state, resolve),
     ...(state.supports.pinning
       ? [
           state.isPinned

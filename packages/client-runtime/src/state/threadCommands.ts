@@ -26,6 +26,7 @@ import {
   addThreadDependency,
   removeThreadDependencies,
   setThreadHighlight,
+  setThreadStarred,
   setThreadDoneHighlightMuted,
   archiveThread,
   closeGuestShare,
@@ -273,6 +274,7 @@ export function createThreadEnvironmentAtoms<R, E>(
     unsnooze: threadCommand("unsnooze", unsnoozeThread),
     addDependency: threadCommand("dependency-add", addThreadDependency),
     removeDependencies: threadCommand("dependency-remove", removeThreadDependencies),
+    setStarred: threadCommand("set-starred", setThreadStarred),
     setHighlight: threadCommand("set-highlight", setThreadHighlight),
     setDoneHighlightMuted: threadCommand("set-done-highlight-muted", setThreadDoneHighlightMuted),
     pin: threadCommand("pin", pinThread),
@@ -464,6 +466,7 @@ export function createThreadEnvironmentAtoms<R, E>(
       commands.removeDependencies,
       ThreadShellUpdates.removeDependencies,
     ),
+    setStarred: optimistic.wrap(commands.setStarred, ThreadShellUpdates.setStarred),
     setHighlight: optimistic.wrap(commands.setHighlight, ThreadShellUpdates.setHighlight),
     setDoneHighlightMuted: optimistic.wrap(
       commands.setDoneHighlightMuted,

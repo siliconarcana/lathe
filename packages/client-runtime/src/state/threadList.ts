@@ -157,6 +157,7 @@ export type PartitionableThread = Pick<
   | "settledOverride"
   | "snoozedAt"
   | "snoozedUntil"
+  | "starred"
   | "unsettledAt"
   | "updatedAt"
   | "activeOrderKey"
@@ -188,6 +189,7 @@ export interface PartitionThreadListInput<T extends PartitionableThread> {
 
 export interface ThreadListPartition<T> {
   readonly visibleThreads: readonly T[];
+  readonly starredThreads: readonly T[];
   readonly pinnedThreads: readonly T[];
   readonly activeThreads: readonly T[];
   readonly workingThreads: readonly T[];
@@ -268,20 +270,22 @@ export function partitionThreadList<T extends PartitionableThread>(
   const nextSnoozeWakeAt =
     snoozedByWake.find((thread) => thread.snoozedUntil != null)?.snoozedUntil ?? null;
 
+  const searchableThreads = [
+    ...pinnedThreads,
+    ...activeThreads,
+    ...workingThreads,
+    ...snoozedThreads,
+    ...settledThreads,
+  ];
   return {
     visibleThreads,
+    starredThreads: searchableThreads.filter((thread) => thread.starred),
     pinnedThreads,
     activeThreads,
     workingThreads,
     snoozedThreads,
     settledThreads,
-    searchableThreads: [
-      ...pinnedThreads,
-      ...activeThreads,
-      ...workingThreads,
-      ...snoozedThreads,
-      ...settledThreads,
-    ],
+    searchableThreads,
     nextSnoozeWakeAt,
   };
 }

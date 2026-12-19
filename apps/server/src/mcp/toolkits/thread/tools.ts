@@ -36,11 +36,13 @@ import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
 const ThreadOrganizeTool = Tool.make("lathe_thread_organize", {
   description:
-    "Pin, snooze, settle, archive, or mark a thread unread. `mute_done_highlight`: finished turns stop showing Done or notifying. Omit `threadId` for this thread, `snoozedUntil` to never wake. Settling this thread applies at turn end. A failed turn or queued message leaves it active.",
+    "Star, pin, snooze, settle, archive, or mark unread. `mute_done_highlight` hides Done and silences completion alerts. Omit `threadId` for this thread, `snoozedUntil` to never wake. This thread settles at the turn's end unless the turn fails or a message is queued.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
     threadId: Schema.optional(ThreadId),
     action: Schema.Literals([
+      "star",
+      "unstar",
       "pin",
       "unpin",
       "snooze",

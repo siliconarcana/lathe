@@ -919,10 +919,13 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
         ) : undefined
       }
       topTrailing={
-        props.hasQueuedMessages || props.pinned || hostPressure !== null ? (
+        props.hasQueuedMessages || thread.starred || props.pinned || hostPressure !== null ? (
           <>
             {props.hasQueuedMessages ? (
               <Icon name="tray.and.arrow.up" size={12} color={tone.muted} opacity={fadeOpacity} />
+            ) : null}
+            {thread.starred ? (
+              <Icon name="star.fill" size={12} color={theme.warningForeground} />
             ) : null}
             {props.pinned ? (
               <Icon name="pin" size={11} color={tone.muted} opacity={fadeOpacity} />
@@ -1081,6 +1084,9 @@ function defaultThreadCard(
         <View layout={STATUS_CLUSTER_LAYOUT}>
           {props.hasQueuedMessages ? (
             <Icon name="tray.and.arrow.up" size={12} color={tone.muted} opacity={fadeOpacity} />
+          ) : null}
+          {thread.starred ? (
+            <Icon name="star.fill" size={12} color={theme.warningForeground} />
           ) : null}
           {props.pinned ? (
             <Icon name="pin" size={11} color={tone.muted} opacity={fadeOpacity} />
@@ -1341,6 +1347,9 @@ function ThreadListRowView(props: ThreadRowData) {
         return Actions.archiveThread(thread);
       case "delete":
         return Actions.confirmDeleteThread(thread);
+      case "star":
+      case "unstar":
+        return Actions.setThreadStarred(thread, id === "star");
       case "pin":
         void Actions.pinThread(thread);
         return;
@@ -1485,6 +1494,7 @@ function ThreadListRowView(props: ThreadRowData) {
       snoozeEntries,
       canMoveUp: item.canMoveUp,
       canMoveDown: item.canMoveDown,
+      canStar: canOperate && config?.environment.capabilities.threadStars === true,
       canShareWithGuest: canShareWithGuest(sharePermitted, config),
       canMoveWorkspace,
       canContinueElsewhere,
@@ -1968,6 +1978,7 @@ function threadRowMenu(input: {
   readonly snoozeEntries: ReadonlyArray<MenuEntry>;
   readonly canMoveUp: boolean;
   readonly canMoveDown: boolean;
+  readonly canStar: boolean;
   readonly canShareWithGuest: boolean;
   readonly canMoveWorkspace: boolean;
   readonly canContinueElsewhere: boolean;
@@ -1989,6 +2000,13 @@ function threadRowMenu(input: {
     image: "archivebox",
   };
   const quickTail: RowMenuAction[] = [
+    ...(input.canStar
+      ? [
+          thread.starred
+            ? { id: "unstar", title: m(msg("Unstar thread")), image: "star.fill" }
+            : { id: "star", title: m(msg("Star thread")), image: "star" },
+        ]
+      : []),
     {
       id: "select",
       title: m(msg({ context: "verb, enters multi-select mode for threads" })`Select`),

@@ -28,6 +28,8 @@ import {
 import { foldSearchQuery } from "@lathe/shared/paletteSearch";
 import { createInboxReturnTracker } from "@lathe/client-runtime/state/thread-inbox";
 import {
+  starredListRows,
+  type StarredListRow,
   buildProjectFolderSections,
   createMemoizedSettledThreadSorter,
   deriveThreadListShelves,
@@ -365,6 +367,7 @@ export interface ThreadListItem {
 }
 
 export interface ThreadListLayout {
+  readonly starredThreads: readonly EnvironmentThreadShell[];
   readonly items: ThreadListItem[];
   readonly projectFolders?: ReadonlyArray<ThreadListProjectFolder> | null;
   readonly hiddenSettledCount: number;
@@ -453,6 +456,7 @@ export type ThreadListRowItem =
   | ThreadListPendingListItem
   | ThreadListProjectFolderListItem
   | ThreadListProjectFolderMoreListItem
+  | StarredListRow
   | ThreadListWorkingShelfListItem
   | ThreadListBlockedShelfListItem
   | ThreadListSnoozedShelfListItem
@@ -460,6 +464,8 @@ export type ThreadListRowItem =
 
 export function isThreadListRowItem(value: { readonly type: string }): value is ThreadListRowItem {
   return (
+    value.type === "list-starred-shelf" ||
+    value.type === "list-starred-thread" ||
     value.type === "list-blocked-shelf" ||
     value.type === "list-thread" ||
     value.type === "list-group" ||
@@ -518,9 +524,12 @@ export function threadListRowsAreEqual(
     case "list-project-folder":
     case "list-project-folder-more":
       return projectFolderListItemsAreEqual(previous, item);
+    case "list-starred-thread":
+      return previous.type === "list-starred-thread" && previous.thread === item.thread;
+    case "list-starred-shelf":
     case "list-working-shelf":
       return (
-        previous.type === "list-working-shelf" &&
+        previous.type === item.type &&
         previous.count === item.count &&
         previous.expanded === item.expanded &&
         previous.disabled === item.disabled
@@ -576,6 +585,8 @@ export function buildThreadListRowItems(input: {
   readonly items: ReadonlyArray<ThreadListItem>;
   readonly pendingTasks: ReadonlyArray<PendingNewTask>;
   readonly projectFolders?: ThreadListLayout["projectFolders"];
+  readonly starredThreads?: readonly EnvironmentThreadShell[];
+  readonly starredShelfExpanded?: boolean;
   readonly workingCount?: number;
   readonly workingShelfExpanded?: boolean;
   readonly workingShelfHeaderIndex?: number | null;
@@ -722,6 +733,7 @@ export function buildThreadListRowItems(input: {
     });
     result.push(...section(snoozedShelfHeaderIndex, snoozedEnd, ["snoozed"]));
   }
+  result.push(...starredListRows(input.starredThreads, input.starredShelfExpanded, shelfDisabled));
   if (settledShelfHeaderIndex !== null && settledCount > 0) {
     result.push({
       type: "list-settled-shelf",
@@ -890,6 +902,7 @@ export function buildThreadListItems(input: {
         wokeAt: slim.has(thread) ? null : resolveThreadListWokeAt(thread, { now }),
         isLast: index === results.length - 1,
       })),
+      starredThreads: [],
       hiddenSettledCount: 0,
       listedSettledThreads: [],
       workingCount: 0,
@@ -1049,6 +1062,7 @@ export function buildThreadListItems(input: {
   return {
     items,
     projectFolders: builtFolders?.folders ?? null,
+    starredThreads: partition.starredThreads,
     hiddenSettledCount: shelves.hiddenSettledCount,
     listedSettledThreads: shelves.listedSettledThreads,
     workingCount: shelves.workingCount,

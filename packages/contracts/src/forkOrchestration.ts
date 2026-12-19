@@ -47,6 +47,7 @@ export type SnoozeReminder = typeof SnoozeReminder.Type;
  * thread metadata, so the fork adds no event types for them.
  */
 export const ForkThreadFields = {
+  starred: Schema.optional(Schema.Boolean),
   highlightColor: Schema.optional(Schema.NullOr(ThreadHighlightColor)),
   /** Threads this one waits on; it stays parked until every link is satisfied. */
   dependencies: Schema.optional(Schema.Array(ThreadDependency)),
@@ -65,6 +66,7 @@ export type ForkThreadFieldValues = {
 /** A thread's fork fields, for code that copies thread fields one by one (shell builders). */
 export function pickForkThreadFields(thread: ForkThreadFieldValues): ForkThreadFieldValues {
   return {
+    ...(thread.starred === undefined ? {} : { starred: thread.starred }),
     ...(thread.highlightColor === undefined ? {} : { highlightColor: thread.highlightColor }),
     ...(thread.dependencies === undefined ? {} : { dependencies: thread.dependencies }),
     ...(thread.snoozeReminder === undefined ? {} : { snoozeReminder: thread.snoozeReminder }),
@@ -91,6 +93,7 @@ export const ForkThreadCreateCommandFields = {
 
 /** Fork thread mutations a client may request. */
 export const ForkThreadUpdate = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("star.set"), starred: Schema.Boolean }),
   Schema.Struct({
     kind: Schema.Literal("highlight.set"),
     /** null clears the highlight. */

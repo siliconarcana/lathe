@@ -118,6 +118,8 @@ export const decideForkThreadUpdate = Effect.fn("fork.thread.decide")(function* 
   const { now } = deps;
   const update = command.update;
   switch (update.kind) {
+    case "star.set":
+      return { thread: { ...thread, starred: update.starred }, notice: null };
     case "highlight.set": {
       // Cosmetic and orthogonal to lifecycle; keeping updatedAt keeps lists in place.
       return { thread: { ...thread, highlightColor: update.color }, notice: null };

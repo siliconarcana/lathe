@@ -129,6 +129,7 @@ export function HomeRouteScreen() {
     releaseThreadDependencies,
     pinThread,
     unpinThread,
+    setThreadStarred,
     setThreadHighlight,
     setThreadAutoSettle,
     moveThread,
@@ -268,6 +269,7 @@ export function HomeRouteScreen() {
         onUnsettleThread={unsettleThread}
         onPinThread={pinThread}
         onUnpinThread={unpinThread}
+        onSetThreadStarred={setThreadStarred}
         onHighlightThread={setThreadHighlight}
         onSetThreadAutoSettle={setThreadAutoSettle}
         onMoveThread={moveThread}

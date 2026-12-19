@@ -172,6 +172,7 @@ import {
   ProjectFolderMoreRow,
   SHELF_MIN_HEIGHT,
   ShelfHeader,
+  StarredThreadRow,
   ShowMoreRow,
   ThreadGroupHeader,
 } from "./ThreadListParts.tsx";
@@ -190,7 +191,7 @@ import {
 } from "./ThreadListRow.tsx";
 import { useSafeArea } from "../../ui/safeArea.ts";
 
-type ShelfKind = "working" | "snoozed" | "settled";
+type ShelfKind = "starred" | "working" | "snoozed" | "settled";
 
 const SELECTION_DISMISS_COMMANDS: ReadonlyArray<HardwareKeyboardCommand> = [
   "back",
@@ -209,6 +210,14 @@ type Rows = {
     readonly canEdit: boolean;
     readonly sidebarPane: boolean;
     readonly onToggle: () => void;
+  };
+  starred: {
+    readonly thread: EnvironmentThreadShell;
+    readonly projectTitle: string | undefined;
+    readonly sidebarPane: boolean;
+    readonly selected: boolean;
+    readonly disabled: boolean;
+    readonly canUnstar: boolean;
   };
   thread: ThreadRowData;
   threadGroup: ThreadRowData;
@@ -253,6 +262,7 @@ type Rows = {
 };
 
 const SHELF_PREFERENCE = {
+  starred: "threadListStarredShelfExpanded",
   working: "threadListWorkingShelfExpanded",
   snoozed: "threadListSnoozedShelfExpanded",
   settled: "threadListSettledShelfExpanded",
@@ -262,6 +272,19 @@ const chatRenderers: ListRenderers<Rows> = {
   shelfGap: ({ item }) => <View layout={{ height: item.height }} />,
   chips: ({ item }) => <MenuChips groups={item.data.groups} inset={20} />,
   group: ({ item }) => <ThreadGroupHeader {...item.data} />,
+  starred: ({ item }) => (
+    <StarredThreadRow
+      {...item.data}
+      onPress={() =>
+        openAppLink({
+          kind: "thread",
+          environmentId: item.data.thread.environmentId,
+          threadId: item.data.thread.id,
+        })
+      }
+      onUnstar={() => void Actions.setThreadStarred(item.data.thread, false)}
+    />
+  ),
   thread: ({ item }) => <ThreadListRow {...item.data} />,
   threadGroup: ({ item }) => <ThreadListRow {...item.data} />,
   threadSlim: ({ item }) => <ThreadListRow {...item.data} />,
@@ -347,6 +370,7 @@ function measureChatRows(
     ...chatRenderers,
     chips: measured("chips"),
     group: measured("group"),
+    starred: measured("starred"),
     thread: measured("thread"),
     threadGroup: measured("threadGroup"),
     threadSlim: measured("threadSlim"),
@@ -386,6 +410,13 @@ const rowContent: NonNullable<ListDataSourceConfig<Rows>["isContentEqualByType"]
     left.data.sharedWakeLabelText === right.data.sharedWakeLabelText &&
     left.data.canEdit === right.data.canEdit &&
     left.data.sidebarPane === right.data.sidebarPane,
+  starred: (left, right) =>
+    left.data.thread === right.data.thread &&
+    left.data.projectTitle === right.data.projectTitle &&
+    left.data.sidebarPane === right.data.sidebarPane &&
+    left.data.selected === right.data.selected &&
+    left.data.disabled === right.data.disabled &&
+    left.data.canUnstar === right.data.canUnstar,
   thread: sameThreadRow,
   threadGroup: sameThreadRow,
   threadSlim: sameThreadRow,
@@ -872,6 +903,7 @@ function ChatsContent() {
     layoutTime,
   ]);
   const {
+    threadListStarredShelfExpanded: starredShelfExpanded,
     threadListWorkingShelfExpanded: workingShelfExpanded,
     threadListSnoozedShelfExpanded: snoozedShelfExpanded,
     threadListSettledShelfExpanded: settledShelfExpanded,
@@ -988,6 +1020,8 @@ function ChatsContent() {
         items: layout.items,
         pendingTasks,
         projectFolders: layout.projectFolders,
+        starredThreads: layout.starredThreads,
+        starredShelfExpanded,
         workingCount: layout.workingCount,
         workingShelfExpanded,
         workingShelfHeaderIndex: layout.workingShelfHeaderIndex,
@@ -1006,6 +1040,7 @@ function ChatsContent() {
     [
       layout,
       pendingTasks,
+      starredShelfExpanded,
       workingShelfExpanded,
       snoozedShelfExpanded,
       settledShelfExpanded,
@@ -1325,7 +1360,10 @@ function ChatsContent() {
   // avoiding re-renders at cold launch and on every navigation-bar collapse frame while scrolling.
   const mightFitShelves =
     items.length * SHELF_MIN_HEIGHT < height &&
-    (layout.workingCount > 0 || layout.snoozedCount > 0 || layout.settledCount > 0);
+    (layout.workingCount > 0 ||
+      layout.snoozedCount > 0 ||
+      layout.starredThreads.length > 0 ||
+      layout.settledCount > 0);
   const verticalInsets = useSafeArea(
     ...(Platform.OS === "android"
       ? (["bottom"] as const)
@@ -1415,6 +1453,22 @@ function ChatsContent() {
           key: entry.key,
           data: { item: entry, context: contextFor(entry) },
         });
+      } else if (entry.type === "list-starred-thread") {
+        const { thread } = entry;
+        listRows.push({
+          type: "starred",
+          key: entry.key,
+          data: {
+            thread,
+            projectTitle: projectByKey.get(`${thread.environmentId}:${thread.projectId}`)?.title,
+            sidebarPane: inSidebar,
+            selected: selectedThreadKey === threadSelectionKey(thread),
+            disabled: selectionMode,
+            canUnstar:
+              listEnvironments.starsEnvironmentIds.has(thread.environmentId) &&
+              operateScopes.get(thread.environmentId)?.canOperate === true,
+          },
+        });
       } else if (entry.type === "list-group") {
         listRows.push({
           type: "group",
@@ -1484,11 +1538,13 @@ function ChatsContent() {
         });
       } else {
         const kind: ShelfKind =
-          entry.type === "list-working-shelf"
-            ? "working"
-            : entry.type === "list-snoozed-shelf"
-              ? "snoozed"
-              : "settled";
+          entry.type === "list-starred-shelf"
+            ? "starred"
+            : entry.type === "list-working-shelf"
+              ? "working"
+              : entry.type === "list-snoozed-shelf"
+                ? "snoozed"
+                : "settled";
         listRows.push({
           type: "shelf",
           key: entry.key,
@@ -1556,6 +1612,10 @@ function ChatsContent() {
     rowChips,
     gap,
     items,
+    selectionMode,
+    selectedThreadKey,
+    listEnvironments.starsEnvironmentIds,
+    projectByKey,
     contextFor,
     labelByEnvironmentId,
     machineByEnvironmentId,

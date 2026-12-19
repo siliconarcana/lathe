@@ -440,6 +440,7 @@ export function useThreadActions() {
   const reorderPinnedThreadMutation = useOrchestrationCommand(threadEnvironment.reorderPin, {
     reportFailure: false,
   });
+  const starMutation = useOrchestrationCommand(threadEnvironment.setStarred);
   const setThreadHighlightMutation = useOrchestrationCommand(threadEnvironment.setHighlight, {
     reportFailure: false,
   });
@@ -1446,6 +1447,11 @@ export function useThreadActions() {
     requestThreadGroupUnpinConfirmation,
     reorderPinnedThread,
     reorderActiveThread,
+    setThreadStarred: (target: ScopedThreadRef, starred: boolean) =>
+      starMutation({
+        environmentId: target.environmentId,
+        input: { threadId: target.threadId, starred },
+      }),
     setThreadHighlight,
     markThreadUnread,
     setThreadAutoSettle,

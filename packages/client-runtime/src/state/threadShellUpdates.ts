@@ -5,6 +5,7 @@ import type {
   AddThreadDependencyInput,
   RemoveThreadDependenciesInput,
   SetThreadHighlightInput,
+  SetThreadStarredInput,
   SetThreadDoneHighlightMutedInput,
   PinThreadInput,
   ReorderActiveThreadInput,
@@ -113,6 +114,10 @@ export const removeDependencies =
 export const setHighlight =
   (input: SetThreadHighlightInput): ThreadShellUpdate =>
   (thread) => ({ ...thread, highlightColor: input.color });
+
+export const setStarred =
+  (input: SetThreadStarredInput): ThreadShellUpdate =>
+  (thread) => ({ ...thread, starred: input.starred });
 
 export const setDoneHighlightMuted =
   (input: SetThreadDoneHighlightMutedInput): ThreadShellUpdate =>

@@ -39,6 +39,7 @@ it("reuses a large thread list across tab renders and updates when its inputs ch
       makeRawThreadShell({
         id: ThreadId.make(`thread-${index}`),
         title: `Thread ${index}`,
+        starred: index === 0 || index === 1199,
         settledOverride: index < 150 ? "active" : "settled",
         settledAt: index < 150 ? null : DateTime.makeUnsafe("2026-01-01T00:00:00.000Z"),
       }),
@@ -91,6 +92,10 @@ it("reuses a large thread list across tab renders and updates when its inputs ch
   const initial = seen.at(-1)!;
   expect(initial.layout.items).toHaveLength(160);
   expect(initial.layout.settledCount).toBe(1050);
+  expect(
+    initial.items.filter((row) => row.type === "list-starred-thread").map((row) => row.thread.id),
+  ).toEqual(["thread-0", "thread-1199"]);
+  expect(new Set(initial.items.map((row) => row.key)).size).toBe(initial.items.length);
 
   for (const tab of ["pullRequests", "chats", "settings", "chats"]) {
     await act(async () => root.render(<Probe input={{ ...input }} tab={tab} />));
@@ -101,6 +106,17 @@ it("reuses a large thread list across tab renders and updates when its inputs ch
     expect(seen.at(-1)!.layout).toBe(initial.layout);
     expect(seen.at(-1)!.items).toBe(initial.items);
   }
+
+  await act(async () =>
+    root.render(<Probe input={{ ...input, starredShelfExpanded: false }} tab="chats" />),
+  );
+  const collapsed = seen.at(-1)!;
+  expect(collapsed.layout).toBe(initial.layout);
+  expect(collapsed.items.find((row) => row.type === "list-starred-shelf")).toMatchObject({
+    count: 2,
+    expanded: false,
+  });
+  expect(collapsed.items.some((row) => row.type === "list-starred-thread")).toBe(false);
 
   const nextMinute = { ...input, now: "2026-01-02T00:01:00.000Z" };
   await act(async () => root.render(<Probe input={nextMinute} tab="chats" />));
@@ -151,6 +167,7 @@ it("reuses a large thread list across tab renders and updates when its inputs ch
   );
   expect(seen.at(-1)!.layout.items.map((item) => item.thread.title)).toEqual(["Updated title"]);
   const search = seen.at(-1)!;
+  expect(search.items.some((row) => row.type === "list-starred-shelf")).toBe(false);
   await act(async () =>
     root.render(
       <Probe

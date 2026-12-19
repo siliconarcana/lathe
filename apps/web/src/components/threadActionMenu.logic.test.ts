@@ -54,6 +54,18 @@ function allIds(state: ThreadActionMenuState): string[] {
 }
 
 describe("buildThreadActionMenuItems", () => {
+  it("offers the correct star action in both menus only on supported servers", () => {
+    for (const build of [buildThreadActionMenuItems, buildSidebarThreadMenuItems]) {
+      const state = { ...baseState, confirmsDelete: true };
+      const supports = { ...baseState.supports, stars: true };
+      expect(build(state).some((item) => item.id === "star")).toBe(false);
+      expect(build({ ...state, supports }).map((item) => item.id)).toContain("star");
+      expect(build({ ...state, supports, starred: true, canOperate: false })).toContainEqual(
+        expect.objectContaining({ id: "unstar", disabled: true }),
+      );
+    }
+  });
+
   it("offers Default plus every palette slot under Highlight and marks the current one", () => {
     const items = buildThreadActionMenuItems({ ...baseState, highlightColor: "#020000" });
     const highlight = items.find((item) => item.id === "highlight");

@@ -79,7 +79,7 @@ it("swaps Snooze into full swipe without promoting the second button when snooze
 describe("buildThreadListItems", () => {
   it("starts each shelf where its rows begin and keeps the open thread under a collapsed one", () => {
     const threads = [
-      { ...settledOther!, settledOverride: "settled" as const },
+      { ...settledOther!, settledOverride: "settled" as const, starred: true },
       working!,
       active!,
       { ...settledOpen!, settledOverride: "settled" as const },
@@ -123,6 +123,8 @@ describe("buildThreadListItems", () => {
         active!.id,
         "list-working-shelf",
         working!.id,
+        "list-starred-shelf",
+        "list-starred-thread",
         "list-settled-shelf",
         settledOpen!.id,
       ],

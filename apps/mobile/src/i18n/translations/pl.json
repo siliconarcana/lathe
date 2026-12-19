@@ -761,6 +761,7 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "Działające",
+  "fa6b2c4ab37f43b8": "Usuń gwiazdkę",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -802,6 +803,7 @@
   "a7795d3f8e482c38": ["Cofnij dokończenie ", ["title"]],
   "768276567a03861e": "Dokończ",
   "aad5a5d9845ece1b": ["Dokończ ", ["title"]],
+  "36e6fc7ef011a839": "Oznacz wątek gwiazdką",
   "ab1555e69ea98628": "Nowy wątek na gałęzi",
   "646a8bc95b317f8c": "Kopiuj wątek",
   "90b4f7b247511d54": "Kopiuj ID wątku",
@@ -870,6 +872,7 @@
   "69b2b255571329bf": "Nie udało się obudzić wątku",
   "15addf845885ce67": "Serwer tego środowiska nie obsługuje jeszcze usypiania. Zaktualizuj serwer, aby obudzić ten wątek.",
   "62e60c21801387a4": "Nie udało się obudzić wątku.",
+  "6463b3671a2eb6c7": "Nie udało się zmienić oznaczenia",
   "f82afa7fcd46d6f0": "Nie udało się przypiąć wątku",
   "9ade536105186bfc": "Serwer tego środowiska nie obsługuje jeszcze przypinania. Zaktualizuj serwer, aby używać funkcji Przypnij.",
   "621572aad5273a78": "Nie udało się przypiąć wątku.",
@@ -14160,6 +14163,20 @@
   ],
   "ef26178bd63b5b75": "Zwija działające wątki.",
   "59f956b4745a8a17": "Rozwija działające wątki.",
+  "47b7ffacac74dd18": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " wątek oznaczony gwiazdką"],
+        "few": [["count"], " wątki oznaczone gwiazdką"],
+        "many": [["count"], " wątków oznaczonych gwiazdką"],
+        "other": [["count"], " wątków oznaczonych gwiazdką"]
+      }
+    ]
+  ],
+  "51a4e5bdfc6e0fe3": "Zwija wątki oznaczone gwiazdką.",
+  "ab8d14b5fbec3987": "Rozwija wątki oznaczone gwiazdką.",
   "e590a7ed65dffcee": [
     [
       "count",
@@ -14858,6 +14875,7 @@
   "1055bdbfa8f7525f": "Wątki z grupy są wyświetlane razem, także z różnych projektów i komputerów.",
   "1d712cbfb1c36bc6": "Nazwa grupy",
   "908656813038aaad": "Usuń ikonę",
+  "cdf39f19c5c8a57d": "Oznaczone gwiazdką",
   "2f50aa20dc2b1bf0": "Grupy wątków",
   "d8869422c5aa73ba": "nieciekawy panel boczny",
   "389e6062b31e2e28": "grupowanie po projekcie",

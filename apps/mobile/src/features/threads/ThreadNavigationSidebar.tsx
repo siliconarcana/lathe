@@ -90,6 +90,8 @@ import {
   ThreadListSettledShelfHeader,
   ThreadListShowMoreRow,
   ThreadListSnoozedShelfHeader,
+  ThreadListStarredShelfHeader,
+  StarredThreadRow,
   ThreadListWorkingShelfHeader,
 } from "./thread-list-items";
 import { useThreadRowProviderInstanceResolver } from "./thread-provider-instance";
@@ -330,6 +332,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     settledShelfExpanded,
     snoozedShelfExpanded,
     workingShelfEnabled,
+    starredShelfExpanded,
     workingShelfExpanded,
     toggleBlockedShelf,
     boringSidebarEnabled,
@@ -338,6 +341,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     toggleThreadGroup,
     toggleSettledShelf,
     toggleSnoozedShelf,
+    toggleStarredShelf,
     toggleWorkingShelf,
     toggleProjectFolder,
   } = useThreadListShelfPreferences();
@@ -408,6 +412,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     pendingOrder,
     shelfPreferencesLoaded,
     workingShelfEnabled,
+    starredShelfExpanded,
     workingShelfExpanded,
     blockedShelfExpanded,
     projectFolders,
@@ -691,6 +696,11 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             snoozeReminderSupported={snoozeReminderEnvironmentIds.has(thread.environmentId)}
             dependenciesSupported={dependencyEnvironmentIds.has(thread.environmentId)}
             pinningSupported={pinningEnvironmentIds.has(thread.environmentId)}
+            onSetThreadStarred={
+              listEnvironments.starsEnvironmentIds.has(thread.environmentId)
+                ? threadListActions.setThreadStarred
+                : undefined
+            }
             highlightSupported={highlightEnvironmentIds.has(thread.environmentId)}
             autoSettleOptOutSupported={autoSettleOptOutEnvironmentIds.has(thread.environmentId)}
             reorderSupported={item.reorderSupported}
@@ -740,6 +750,38 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
           onToggleShowAll: toggleProjectFolderShowAll,
           pane: "sidebar",
         });
+      case "list-starred-shelf":
+        return (
+          <ThreadListStarredShelfHeader
+            count={item.count}
+            disabled={item.disabled}
+            expanded={item.expanded}
+            onToggle={toggleStarredShelf}
+            pane="sidebar"
+          />
+        );
+      case "list-starred-thread":
+        return (
+          <StarredThreadRow
+            thread={item.thread}
+            projectTitle={
+              projectByKey.get(scopedProjectKey(item.thread.environmentId, item.thread.projectId))
+                ?.title
+            }
+            sidebar
+            selected={
+              selectedThreadKey === scopedThreadKey(item.thread.environmentId, item.thread.id)
+            }
+            disabled={selectionMode}
+            onSelect={handleSelectThread}
+            onUnstar={
+              listEnvironments.starsEnvironmentIds.has(item.thread.environmentId) &&
+              rowPermissionsByEnvironmentId.get(item.thread.environmentId)?.canOperateThread
+                ? threadListActions.setThreadStarred
+                : undefined
+            }
+          />
+        );
       case "list-working-shelf":
         return (
           <ThreadListWorkingShelfHeader

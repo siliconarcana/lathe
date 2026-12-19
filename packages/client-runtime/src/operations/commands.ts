@@ -1457,6 +1457,10 @@ export const unlinkThreadPullRequest = Effect.fn("EnvironmentCommands.unlinkThre
 // Fork: highlights and "depends on" links, sent as one fork command
 // (packages/contracts/src/forkOrchestration.ts).
 
+export interface SetThreadStarredInput extends ThreadCommandInput {
+  readonly starred: boolean;
+}
+
 export interface SetThreadHighlightInput extends ThreadCommandInput {
   /** null clears the highlight. */
   readonly color: ThreadHighlightColor | null;
@@ -1485,6 +1489,9 @@ const dispatchForkUpdate = Effect.fn("EnvironmentCommands.dispatchForkUpdate")(f
     update,
   });
 });
+
+export const setThreadStarred = (input: SetThreadStarredInput) =>
+  dispatchForkUpdate(input, { kind: "star.set", starred: input.starred });
 
 export const setThreadHighlight = (input: SetThreadHighlightInput) =>
   dispatchForkUpdate(input, { kind: "highlight.set", color: input.color });

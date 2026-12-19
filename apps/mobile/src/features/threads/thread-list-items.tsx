@@ -509,6 +509,19 @@ const SHELF_COPY = {
     collapse: msg("Collapses the working threads."),
     expand: msg("Expands the working threads."),
   },
+  starred: {
+    label: msg({ context: "thread list section" })`Starred`,
+    count: ({ count }: { count: number }) =>
+      msg`${plural(
+        { count },
+        {
+          one: part`${{ count }} starred thread`,
+          other: part`${{ count }} starred threads`,
+        },
+      )}`,
+    collapse: msg("Collapses the starred threads."),
+    expand: msg("Expands the starred threads."),
+  },
   snoozed: {
     label: msg({ context: "thread list section" })`Snoozed`,
     count: ({ count }: { count: number }) =>
@@ -566,7 +579,11 @@ function ThreadListShelfHeader(
         disabled: props.disabled,
         expanded: props.expanded,
       }}
-      className={cn("min-h-8 flex-row items-center gap-2", sidebarPane ? "px-3" : "px-5")}
+      className={cn(
+        "flex-row items-center gap-2",
+        props.kind === "starred" ? "min-h-[44px] android:min-h-[48px]" : "min-h-8",
+        sidebarPane ? "px-3" : "px-5",
+      )}
       disabled={props.disabled}
       onPress={props.onToggle}
       style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
@@ -588,6 +605,67 @@ function ThreadListShelfHeader(
         style={{ transform: [{ rotate: props.expanded ? "0deg" : "-90deg" }] }}
       />
     </Pressable>
+  );
+}
+
+export function ThreadListStarredShelfHeader(props: ThreadListShelfHeaderProps) {
+  return <ThreadListShelfHeader {...props} kind="starred" />;
+}
+
+export function StarredThreadRow(props: {
+  readonly thread: EnvironmentThreadShell;
+  readonly projectTitle: string | undefined;
+  readonly sidebar: boolean;
+  readonly selected: boolean;
+  readonly disabled: boolean;
+  readonly onSelect: (thread: EnvironmentThreadShell) => void;
+  readonly onUnstar: ((thread: EnvironmentThreadShell, starred: boolean) => void) | undefined;
+}) {
+  const gt = useGT();
+  return (
+    <View className={cn("flex-row items-center", props.sidebar ? "px-3" : "px-5")}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: props.selected, disabled: props.disabled }}
+        disabled={props.disabled}
+        className="min-h-[44px] flex-1 flex-row items-center gap-2 active:opacity-60 android:min-h-[48px]"
+        onPress={() => props.onSelect(props.thread)}
+      >
+        <Text
+          numberOfLines={1}
+          className={cn(
+            "flex-1 text-sm",
+            props.sidebar ? "text-drawer-foreground" : "text-foreground",
+            props.selected && "font-lathe-medium",
+          )}
+        >
+          {props.thread.title}
+        </Text>
+        <Text
+          numberOfLines={1}
+          className={cn(
+            "max-w-[32%] text-xs",
+            props.sidebar ? "text-drawer-foreground-muted" : "text-foreground-muted",
+          )}
+        >
+          {props.projectTitle}
+        </Text>
+      </Pressable>
+      <Pressable
+        accessibilityLabel={gt`Unstar thread`}
+        accessibilityRole="button"
+        disabled={props.disabled || !props.onUnstar}
+        onPress={() => props.onUnstar?.(props.thread, false)}
+        className="-mr-3 size-[44px] items-center justify-center active:opacity-60 android:size-[48px]"
+      >
+        <SymbolView
+          name="star.fill"
+          size={15}
+          tintColorClassName="accent-warning-foreground"
+          type="monochrome"
+        />
+      </Pressable>
+    </View>
   );
 }
 
@@ -1401,6 +1479,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly onPinThread: (thread: EnvironmentThreadShell) => void;
   readonly onUnpinThread: (thread: EnvironmentThreadShell) => void;
   /** Sets the thread's highlight color; null clears it. */
+  readonly onSetThreadStarred?:
+    | ((thread: EnvironmentThreadShell, starred: boolean) => void)
+    | undefined;
   readonly onHighlightThread: (
     thread: EnvironmentThreadShell,
     color: string | null,
@@ -1467,6 +1548,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     onArchiveThread,
     onPinThread,
     onUnpinThread,
+    onSetThreadStarred,
     onHighlightThread,
     onSetThreadAutoSettle,
     onMoveThread,
@@ -1906,6 +1988,13 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       title: m(action.title),
     });
     const quickTail: MenuAction[] = [
+      ...(onSetThreadStarred
+        ? [
+            thread.starred
+              ? { id: "unstar", title: gt`Unstar thread`, image: "star.fill" }
+              : { id: "star", title: gt`Star thread`, image: "star" },
+          ]
+        : []),
       ...(onStartMultiSelect
         ? [
             {
@@ -2087,6 +2176,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     canUnsettle,
     dependencyMenuItems,
     highlightMenuItems,
+    onSetThreadStarred,
+    thread.starred,
     pinMenuItems,
     props.continueSupported,
     props.settlementSupported,
@@ -2119,6 +2210,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       if (nativeEvent.event === "depends-on") handleDependsOn();
       if (nativeEvent.event === "new-thread-to-unblock") handleNewThreadToUnblock();
       if (nativeEvent.event === "release") handleRelease();
+      if (nativeEvent.event === "star" || nativeEvent.event === "unstar") {
+        onSetThreadStarred?.(thread, nativeEvent.event === "star");
+      }
       if (nativeEvent.event === "pin") handlePin();
       if (nativeEvent.event === "unpin") handleUnpin();
       if (nativeEvent.event === "auto-settle:enabled") handleSetAutoSettle(true);
@@ -2208,6 +2302,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       gt,
       m,
       onContinueInNewThread,
+      onSetThreadStarred,
       onHighlightThread,
       onNewThreadOnBranch,
       onStartMultiSelect,
@@ -2419,7 +2514,15 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   };
   const showsError =
     (rawStatus === "failed" || rawStatus === "limited") && Boolean(thread.runtime?.lastError);
-  const hasTopTrailing = Boolean(props.hasQueuedMessages || pinnedRow || hostPressure);
+  const star = thread.starred ? (
+    <SymbolView
+      name="star.fill"
+      size={12}
+      tintColorClassName="accent-warning-foreground"
+      type="monochrome"
+    />
+  ) : null;
+  const hasTopTrailing = Boolean(star || props.hasQueuedMessages || pinnedRow || hostPressure);
   const statusNode = pendingSync ? (
     <Text className={cn("text-xs", rowItemContent.tone.time)}>{pendingLabel}</Text>
   ) : showsWoke ? (
@@ -2509,6 +2612,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         hasTopTrailing ? (
           <>
             {props.hasQueuedMessages ? <QueuedMessageIcon selected={selected} /> : null}
+            {star}
             {pinnedRow ? (
               <SymbolView
                 name="pin"
@@ -2783,6 +2887,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
               />
             ) : null}
           </View>
+          {star}
           {pinnedRow ? (
             <SymbolView
               name="pin"

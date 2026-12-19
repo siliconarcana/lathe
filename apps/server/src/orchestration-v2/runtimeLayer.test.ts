@@ -6176,7 +6176,15 @@ it.layer(layerSharedApplicationDataPlaneTest)("fork thread fields", (it) => {
         snoozedUntil: "2099-07-25T09:00:00.000Z",
         reminder: "Check the deploy",
       });
+      yield* orchestrator.dispatch({
+        type: "thread.fork.update",
+        commandId: CommandId.make("runtime-layer-fork-star"),
+        threadId: waiter,
+        update: { kind: "star.set", starred: true },
+      });
       const snoozed = yield* orchestrator.getThreadProjection(waiter);
+      assert.strictEqual(snoozed.thread.starred, true);
+      assert.isNotNull(snoozed.thread.snoozedUntil);
       assert.strictEqual(snoozed.thread.snoozeReminder, "Check the deploy");
 
       // Waiting on another thread wakes the snoozed one and lands its note in the timeline.
@@ -6202,6 +6210,7 @@ it.layer(layerSharedApplicationDataPlaneTest)("fork thread fields", (it) => {
       );
       assert.strictEqual(shell?.highlightColor, "#ff8800");
       assert.strictEqual(shell?.doneHighlightMuted, true);
+      assert.strictEqual(shell?.starred, true);
       const awareness = yield* orchestrator.getAgentAwarenessSnapshot(waiter);
       assert.strictEqual(awareness.threads[0]?.doneHighlightMuted, true);
       assert.deepStrictEqual(
@@ -6217,6 +6226,16 @@ it.layer(layerSharedApplicationDataPlaneTest)("fork thread fields", (it) => {
       });
       const settled = yield* orchestrator.getThreadProjection(waiter);
       assert.deepStrictEqual(settled.thread.dependencies, []);
+      assert.strictEqual(settled.thread.starred, true);
+      yield* orchestrator.dispatch({
+        type: "thread.fork.update",
+        commandId: CommandId.make("runtime-layer-fork-unstar"),
+        threadId: waiter,
+        update: { kind: "star.set", starred: false },
+      });
+      const unstarred = yield* orchestrator.getThreadProjection(waiter);
+      assert.strictEqual(unstarred.thread.starred, false);
+      assert.strictEqual(unstarred.thread.settledOverride, "settled");
 
       const continued = ThreadId.make("runtime-layer-fork-continued");
       yield* orchestrator.dispatch({

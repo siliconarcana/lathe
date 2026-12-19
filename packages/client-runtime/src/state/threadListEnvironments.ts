@@ -37,6 +37,7 @@ interface ListEnvironment {
   readonly snoozeReminder: boolean;
   readonly dependencies: boolean;
   readonly highlight: boolean;
+  readonly stars: boolean;
   // What `canContinueThread` reads; only `continuationKey` decides whether the list republishes.
   readonly continuation: {
     readonly settings: ServerConfig["settings"];
@@ -146,6 +147,7 @@ function selectEnvironment(
     snoozeReminder: supportsSnoozeReminder(config.environment.capabilities),
     dependencies: config.environment.capabilities.threadDependencies === true,
     highlight: config.environment.capabilities.threadHighlight === true,
+    stars: config.environment.capabilities.threadStars === true,
     continuation: {
       settings: config.settings,
       environment: { capabilities: config.environment.capabilities },
@@ -168,6 +170,7 @@ interface ThreadListEnvironments {
   readonly snoozeReminderEnvironmentIds: Set<EnvironmentId>;
   readonly dependencyEnvironmentIds: Set<EnvironmentId>;
   readonly highlightEnvironmentIds: Set<EnvironmentId>;
+  readonly starsEnvironmentIds: Set<EnvironmentId>;
   /** Feeds `canContinueThread` from @lathe/shared/threadContextReference. */
   readonly continuationServerByEnvironmentId: Map<EnvironmentId, ListEnvironment["continuation"]>;
 }
@@ -189,6 +192,7 @@ function collectEnvironments(
   const nextSnoozeReminderEnvironmentIds = new Set<EnvironmentId>();
   const nextDependencyEnvironmentIds = new Set<EnvironmentId>();
   const nextHighlightEnvironmentIds = new Set<EnvironmentId>();
+  const nextStarsEnvironmentIds = new Set<EnvironmentId>();
   const nextContinuationServerByEnvironmentId = new Map<
     EnvironmentId,
     ListEnvironment["continuation"]
@@ -204,6 +208,7 @@ function collectEnvironments(
       snoozeReminder,
       dependencies,
       highlight,
+      stars,
       continuation,
     },
   ] of environments) {
@@ -216,6 +221,7 @@ function collectEnvironments(
     if (snoozeReminder) nextSnoozeReminderEnvironmentIds.add(id);
     if (dependencies) nextDependencyEnvironmentIds.add(id);
     if (highlight) nextHighlightEnvironmentIds.add(id);
+    if (stars) nextStarsEnvironmentIds.add(id);
     nextContinuationServerByEnvironmentId.set(id, continuation);
   }
   const providersByEnvironmentId =
@@ -256,6 +262,10 @@ function collectEnvironments(
     sameSet(previous.dependencyEnvironmentIds, nextDependencyEnvironmentIds)
       ? previous.dependencyEnvironmentIds
       : nextDependencyEnvironmentIds;
+  const starsEnvironmentIds =
+    previous !== undefined && sameSet(previous.starsEnvironmentIds, nextStarsEnvironmentIds)
+      ? previous.starsEnvironmentIds
+      : nextStarsEnvironmentIds;
   const highlightEnvironmentIds =
     previous !== undefined && sameSet(previous.highlightEnvironmentIds, nextHighlightEnvironmentIds)
       ? previous.highlightEnvironmentIds
@@ -276,6 +286,7 @@ function collectEnvironments(
     snoozeReminderEnvironmentIds === previous.snoozeReminderEnvironmentIds &&
     dependencyEnvironmentIds === previous.dependencyEnvironmentIds &&
     highlightEnvironmentIds === previous.highlightEnvironmentIds &&
+    starsEnvironmentIds === previous.starsEnvironmentIds &&
     continuationServerByEnvironmentId === previous.continuationServerByEnvironmentId
   ) {
     return previous;
@@ -294,6 +305,7 @@ function collectEnvironments(
     snoozeReminderEnvironmentIds,
     dependencyEnvironmentIds,
     highlightEnvironmentIds,
+    starsEnvironmentIds,
     continuationServerByEnvironmentId,
   };
 }
@@ -322,6 +334,7 @@ export function createThreadListEnvironmentsAtom(
         prior.snoozeReminder === selected.snoozeReminder &&
         prior.dependencies === selected.dependencies &&
         prior.highlight === selected.highlight &&
+        prior.stars === selected.stars &&
         prior.continuationKey === selected.continuationKey;
       next.set(id, selected);
       if (!unchanged) changed = true;

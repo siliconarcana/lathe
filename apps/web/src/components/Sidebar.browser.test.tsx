@@ -891,6 +891,12 @@ describe("sidebar settled pagination", () => {
 describe("sidebar settled placement", () => {
   // regression: #57384 a settled thread showed in Active while its environment's config was missing
   it("keeps a settled thread in Settled while its environment's config has not loaded", async () => {
+    await using _viewport = await useDesktopViewport();
+    using stack = new DisposableStack();
+    const style = document.createElement("style");
+    style.textContent = appCss;
+    document.head.append(style);
+    stack.defer(() => style.remove());
     const activeProject = project("active");
     vi.mocked(useProjects).mockReturnValue([activeProject]);
     vi.mocked(useQuietThreadShells).mockReturnValue([
@@ -899,6 +905,7 @@ describe("sidebar settled placement", () => {
         projectId: activeProject.id,
         id: ThreadId.make("settled-thread"),
         title: "Settled thread",
+        starred: true,
         settledOverride: "settled",
         settledAt: "2026-01-01T00:00:00.000Z",
       }),
@@ -906,13 +913,25 @@ describe("sidebar settled placement", () => {
     vi.mocked(useServerConfigs).mockReturnValue(new Map());
     await using screen = await render(
       <SidebarProvider>
-        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        <div className="flex w-64 min-w-0 flex-col overflow-hidden">
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </div>
       </SidebarProvider>,
     );
     const shelf = () =>
       screen.container.querySelector<HTMLElement>('[data-sidebar-row="shelf:settled"]');
     await expect.poll(shelf).not.toBeNull();
-    if (shelf()!.getAttribute("aria-expanded") === "false") await act(() => shelf()!.click());
+    const stars = screen.getByTestId("sidebar-starred-shelf-toggle");
+    await expect.element(stars).toBeInTheDocument();
+    if (stars.element().getAttribute("aria-expanded") === "false") await userEvent.click(stars);
+    const shortcut = screen.getByTestId("sidebar-starred-thread");
+    await expect.element(shortcut.getByText("Settled thread", { exact: true })).toBeInTheDocument();
+    await expect.element(shortcut.getByText("active", { exact: true })).toBeInTheDocument();
+    if (shelf()!.getAttribute("aria-expanded") === "false")
+      await userEvent.click(screen.getByTestId("sidebar-settled-shelf-toggle"));
+    await expect.element(screen.getByText("Settled thread", { exact: true }).nth(1)).toBeVisible();
+    await userEvent.click(stars);
+    await expect.element(screen.getByTestId("sidebar-starred-thread")).not.toBeInTheDocument();
 
     await expect
       .poll(

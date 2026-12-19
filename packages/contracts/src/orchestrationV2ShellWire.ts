@@ -126,6 +126,7 @@ export const THREAD_SHELL_WIRE_POLICY = {
   titleRegeneration: "null",
   lastTitleRegeneration: "null",
   // Fork thread fields travel as they are.
+  starred: "keep",
   highlightColor: "keep",
   dependencies: "keep",
   snoozeReminder: "keep",
