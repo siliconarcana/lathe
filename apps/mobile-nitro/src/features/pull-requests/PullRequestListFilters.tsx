@@ -2,7 +2,10 @@ import {
   DEFAULT_PR_LIST_CONTROLS,
   distinctIgnoringCase,
   includesIgnoringCase,
+  pullRequestProjectKey,
+  selectedPullRequestProjects,
   toggledPullRequestLabels,
+  toggledPullRequestProject,
   type PullRequestListControls,
 } from "@lathe/client-runtime/pull-request-list";
 import { msg, part, plural, type Msg } from "gt-i18n";
@@ -84,6 +87,7 @@ export function usePullRequestListFilters(props: {
   const { value, projects } = props;
   const m = useMessages();
   const selectedLabels = distinctIgnoringCase(value.filters.labels?.flat() ?? []);
+  const selectedProjects = new Set(selectedPullRequestProjects(value).map(pullRequestProjectKey));
   const author = value.filters.author;
   const select = (event: string) => {
     let selection: unknown;
@@ -119,14 +123,9 @@ export function usePullRequestListFilters(props: {
         props.onChange({ ...value, sort: next as PullRequestListControls["sort"] });
         break;
       case "project": {
-        const project = projects.find(
-          (candidate) => JSON.stringify([candidate.environmentId, candidate.id]) === next,
-        );
-        props.onChange({
-          ...value,
-          projectId: project?.id,
-          projectEnvironmentId: project?.environmentId,
-        });
+        const project = projects.find((candidate) => pullRequestProjectKey(candidate) === next);
+        if (next === "" || project)
+          props.onChange(toggledPullRequestProject(value, project ?? null));
         break;
       }
       case "label": {
@@ -189,7 +188,7 @@ export function usePullRequestListFilters(props: {
     Number(Boolean(value.filters.draft)) +
     Number(Boolean(value.filters.review)) +
     Number(Boolean(value.filters.checks)) +
-    Number(Boolean(value.projectId));
+    selectedProjects.size;
   // UIKit menus here have no submenus, so each of apps/mobile's submenus is a titled section.
   const more: NavigationFilter[] = [
     ...choices(
@@ -210,18 +209,14 @@ export function usePullRequestListFilters(props: {
       resolveOptions(CHECKS, m),
       value.filters.checks ?? "all",
     ),
-    ...choices(
-      m(msg({ context: "filter menu" })`Project`),
-      "project",
-      Object.fromEntries([
-        ["", m(msg("All projects"))],
-        ...projects.map((project) => [
-          JSON.stringify([project.environmentId, project.id]),
-          project.title,
-        ]),
-      ]),
-      value.projectId ? JSON.stringify([value.projectEnvironmentId, value.projectId]) : "",
-    ),
+    { id: id("project", ""), title: m(msg("All projects")), group: m(msg("Projects")), on: false },
+    ...projects.map((project) => ({
+      id: id("project", pullRequestProjectKey(project)),
+      title: project.title,
+      group: m(msg("Projects")),
+      on: selectedProjects.has(pullRequestProjectKey(project)),
+      keepsMenuOpen: true,
+    })),
     ...choices(
       m(msg({ context: "noun, sort order menu" })`Sort`),
       "sort",

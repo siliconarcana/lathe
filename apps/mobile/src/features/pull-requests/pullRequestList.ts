@@ -7,14 +7,13 @@ import {
   combinePullRequestFilters,
   parsePullRequestQuery,
 } from "@lathe/client-runtime/pull-request-query";
-import {
-  ProjectId,
-  type EnvironmentId,
-  type PullRequestDiffStat,
-  type PullRequestListEntry,
-  type PullRequestListInput,
-  type PullRequestListResult,
-  type PullRequestListStatsInput,
+import type {
+  EnvironmentId,
+  PullRequestDiffStat,
+  PullRequestListEntry,
+  PullRequestListInput,
+  PullRequestListResult,
+  PullRequestListStatsInput,
 } from "@lathe/contracts";
 import { mSource, msg, plural, part } from "gt-react-native";
 import { compareTimestamps } from "../../lib/time";
@@ -34,6 +33,10 @@ export {
   pullRequestListKey,
   pullRequestListRowsAreEqual,
   pullRequestProjectChoices,
+  pullRequestProjectTargets,
+  pullRequestProjectKey,
+  toggledPullRequestProject,
+  selectedPullRequestProjects,
   toggledPullRequestLabels,
   withoutScratchProjectScope,
   type PullRequestListControls,
@@ -257,7 +260,6 @@ export function pullRequestListInput(
     involvement: controls.involvement,
     filters: boundPullRequestFilters(combinePullRequestFilters(controls.filters, parsed.filters)),
     limit: PR_LIST_PAGE_SIZE,
-    ...(controls.projectId ? { projectId: ProjectId.make(controls.projectId) } : {}),
     ...(parsed.text ? { query: parsed.text } : {}),
   };
 }

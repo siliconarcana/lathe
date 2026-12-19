@@ -8,7 +8,10 @@ import {
   DEFAULT_PR_LIST_CONTROLS,
   distinctIgnoringCase,
   includesIgnoringCase,
+  pullRequestProjectKey,
+  selectedPullRequestProjects,
   toggledPullRequestLabels,
+  toggledPullRequestProject,
   type PullRequestListControls,
 } from "./pullRequestList";
 import type { MessageResolver } from "../../i18n/messages";
@@ -96,6 +99,7 @@ export function usePullRequestListFilters(props: {
   const m = useMessages();
   const projects = useProjectsInSidebarOrder(props.projects);
   const selectedLabels = distinctIgnoringCase(value.filters.labels?.flat() ?? []);
+  const selectedProjects = new Set(selectedPullRequestProjects(value).map(pullRequestProjectKey));
   const author = value.filters.author;
   const select = (event: string) => {
     let selection: unknown;
@@ -133,14 +137,9 @@ export function usePullRequestListFilters(props: {
         props.onChange({ ...value, sort: next as PullRequestListControls["sort"] });
         break;
       case "project": {
-        const project = projects.find(
-          (project) => JSON.stringify([project.environmentId, project.id]) === next,
-        );
-        props.onChange({
-          ...value,
-          projectId: project?.id,
-          projectEnvironmentId: project?.environmentId,
-        });
+        const project = projects.find((candidate) => pullRequestProjectKey(candidate) === next);
+        if (next === "" || project)
+          props.onChange(toggledPullRequestProject(value, project ?? null));
         break;
       }
       case "label": {
@@ -203,7 +202,7 @@ export function usePullRequestListFilters(props: {
     Number(Boolean(value.filters.draft)) +
     Number(Boolean(value.filters.review)) +
     Number(Boolean(value.filters.checks)) +
-    Number(Boolean(value.projectId));
+    selectedProjects.size;
   const more: MenuProps["actions"] = [
     {
       id: "drafts",
@@ -229,21 +228,25 @@ export function usePullRequestListFilters(props: {
     {
       id: "projects",
       title:
-        projects.find(
-          (project) =>
-            project.id === value.projectId && project.environmentId === value.projectEnvironmentId,
-        )?.title ?? m(msg({ context: "filter menu" })`Project`),
-      subactions: choices(
-        "project",
-        Object.fromEntries([
-          ["", m(msg("All projects"))],
-          ...projects.map((project) => [
-            JSON.stringify([project.environmentId, project.id]),
-            project.title,
-          ]),
-        ]),
-        value.projectId ? JSON.stringify([value.projectEnvironmentId, value.projectId]) : "",
-      ),
+        selectedProjects.size === 1
+          ? (projects.find((project) => selectedProjects.has(pullRequestProjectKey(project)))
+              ?.title ?? m(msg("Projects")))
+          : m(msg("Projects")),
+      subactions: [
+        {
+          id: id("project", ""),
+          title: m(msg("All projects")),
+          state: selectedProjects.size ? "off" : "on",
+        },
+        ...projects.map((project) => ({
+          id: id("project", pullRequestProjectKey(project)),
+          title: project.title,
+          state: selectedProjects.has(pullRequestProjectKey(project))
+            ? ("on" as const)
+            : ("off" as const),
+          attributes: { keepsMenuPresented: true },
+        })),
+      ],
     },
     {
       id: "sort",

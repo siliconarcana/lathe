@@ -26,7 +26,7 @@ function distinguishTitles<Project extends FilterProject>(
 export function pullRequestFilterProjects<Project extends FilterProject>(
   projects: ReadonlyArray<Project>,
   environmentLabels: ReadonlyMap<EnvironmentId, string>,
-  selectedProject?: Pick<FilterProject, "id" | "environmentId">,
+  selectedProject?: Pick<FilterProject, "id" | "environmentId"> | ((project: Project) => boolean),
 ) {
   const byRepository = new Map<string, Project>();
   for (const project of projects) {
@@ -36,7 +36,10 @@ export function pullRequestFilterProjects<Project extends FilterProject>(
       repository ? ["repository", repository] : ["project", project.id],
     ]);
     const selected =
-      project.id === selectedProject?.id && project.environmentId === selectedProject.environmentId;
+      typeof selectedProject === "function"
+        ? selectedProject(project)
+        : project.id === selectedProject?.id &&
+          project.environmentId === selectedProject.environmentId;
     if (!byRepository.has(key) || selected) byRepository.set(key, project);
   }
 
