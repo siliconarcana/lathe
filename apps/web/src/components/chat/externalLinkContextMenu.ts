@@ -1,12 +1,16 @@
-import type { ContextMenuItem } from "@lathe/contracts";
+import type { ContextMenuItem, SystemBrowser } from "@lathe/contracts";
 import { type M, getMessages, msg } from "gt-react";
 
 type ExternalLinkContextMenuAction =
   | "open-in-preview"
   | "open-external"
+  | "open-with"
+  | `open-with:${string}`
   | "copy-link"
   | "link-to-thread"
   | "unlink-from-thread";
+
+const OPEN_WITH_PREFIX = "open-with:";
 
 type ExternalLinkContextMenuFailureOperation =
   | "show-link-context-menu"
@@ -19,29 +23,55 @@ type ExternalLinkContextMenuFailureOperation =
 const FAILURE_OPERATION_BY_ACTION = {
   "open-in-preview": "open-link-in-preview",
   "open-external": "open-link-external",
+  "open-with": "open-link-external",
   "copy-link": "copy-link",
   "link-to-thread": "link-pull-request-to-thread",
   "unlink-from-thread": "unlink-pull-request-from-thread",
-} as const satisfies Record<ExternalLinkContextMenuAction, ExternalLinkContextMenuFailureOperation>;
+} as const satisfies Record<
+  Exclude<ExternalLinkContextMenuAction, `open-with:${string}`>,
+  ExternalLinkContextMenuFailureOperation
+>;
 
-const EXTERNAL_LINK_CONTEXT_MENU_ITEMS = [
-  { id: "open-in-preview", label: msg("Open in integrated browser") },
-  { id: "open-external", label: msg("Open in system browser") },
-  { id: "copy-link", label: msg("Copy Link") },
-] as const satisfies readonly ContextMenuItem<ExternalLinkContextMenuAction>[];
+const failureOperationFor = (action: ExternalLinkContextMenuAction) =>
+  action.startsWith(OPEN_WITH_PREFIX)
+    ? "open-link-external"
+    : FAILURE_OPERATION_BY_ACTION[action as keyof typeof FAILURE_OPERATION_BY_ACTION];
+
+const browserOrder = (a: SystemBrowser, b: SystemBrowser) =>
+  Number(b.isDefault) - Number(a.isDefault) || a.name.localeCompare(b.name);
+
+function openWithItem(
+  browsers: readonly SystemBrowser[],
+  m: M,
+): ContextMenuItem<ExternalLinkContextMenuAction> {
+  return {
+    id: "open-with",
+    label: m(msg("Open with")),
+    children: browsers.toSorted(browserOrder).map((browser) => ({
+      id: `${OPEN_WITH_PREFIX}${browser.id}`,
+      label: browser.name,
+      ...(browser.isDefault ? { detail: m(msg({ context: "default web browser" })`Default`) } : {}),
+      ...(browser.iconImage === undefined ? {} : { iconImage: browser.iconImage }),
+    })),
+  };
+}
 
 function externalLinkContextMenuItems(
   options: {
     readonly canOpenInPreview: boolean;
     readonly threadLinkAction?: "link-to-thread" | "unlink-from-thread" | undefined;
+    readonly browsers: readonly SystemBrowser[];
   },
   m: M,
 ): readonly ContextMenuItem<ExternalLinkContextMenuAction>[] {
-  const items = (
-    options.canOpenInPreview
-      ? EXTERNAL_LINK_CONTEXT_MENU_ITEMS
-      : EXTERNAL_LINK_CONTEXT_MENU_ITEMS.filter((item) => item.id !== "open-in-preview")
-  ).map((item) => ({ id: item.id, label: m(item.label) }));
+  const items: ContextMenuItem<ExternalLinkContextMenuAction>[] = [
+    ...(options.canOpenInPreview
+      ? [{ id: "open-in-preview" as const, label: m(msg("Open in integrated browser")) }]
+      : []),
+    { id: "open-external", label: m(msg("Open in system browser")) },
+    ...(options.browsers.length > 0 ? [openWithItem(options.browsers, m)] : []),
+    { id: "copy-link", label: m(msg("Copy Link")) },
+  ];
   if (options.threadLinkAction === undefined) return items;
   return [
     {
@@ -65,7 +95,9 @@ interface ShowExternalLinkContextMenuOptions {
     position: { readonly x: number; readonly y: number },
   ) => Promise<ExternalLinkContextMenuAction | null>;
   readonly openInPreview: (href: string) => Promise<void>;
-  readonly openExternal: (href: string) => Promise<void>;
+  /** `browserId` comes from `listBrowsers`; without it the system default browser opens. */
+  readonly openExternal: (href: string, browserId?: string) => Promise<void>;
+  readonly listBrowsers?: () => Promise<readonly SystemBrowser[]>;
   readonly copyLink: (href: string) => Promise<unknown>;
   readonly updateThreadLink?: (href: string, linked: boolean) => Promise<void>;
   readonly reportFailure: (
@@ -101,15 +133,22 @@ export async function showExternalLinkContextMenu({
   showContextMenu,
   openInPreview,
   openExternal,
+  listBrowsers,
   copyLink,
   updateThreadLink,
   reportFailure,
 }: ShowExternalLinkContextMenuOptions): Promise<void> {
-  const m = await getMessages();
+  const [m, browsers] = await Promise.all([
+    getMessages(),
+    // The menu still opens, without "Open with", when the OS lookup fails.
+    Promise.resolve()
+      .then(() => listBrowsers?.() ?? [])
+      .catch((): readonly SystemBrowser[] => []),
+  ]);
   let action: ExternalLinkContextMenuAction | null;
   try {
     action = await showContextMenu(
-      externalLinkContextMenuItems({ canOpenInPreview, threadLinkAction }, m),
+      externalLinkContextMenuItems({ canOpenInPreview, threadLinkAction, browsers }, m),
       position,
     );
   } catch (cause) {
@@ -122,12 +161,14 @@ export async function showExternalLinkContextMenu({
       await openInPreview(href);
     } else if (action === "open-external") {
       await openExternal(href);
+    } else if (action?.startsWith(OPEN_WITH_PREFIX)) {
+      await openExternal(href, action.slice(OPEN_WITH_PREFIX.length));
     } else if (action === "copy-link") {
       await copyLink(href);
     } else if (action === "link-to-thread" || action === "unlink-from-thread") {
       await updateThreadLink?.(href, action === "link-to-thread");
     }
   } catch (cause) {
-    if (action) reportFailure(FAILURE_OPERATION_BY_ACTION[action], cause);
+    if (action) reportFailure(failureOperationFor(action), cause);
   }
 }

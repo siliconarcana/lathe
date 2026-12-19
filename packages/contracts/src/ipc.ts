@@ -1203,6 +1203,15 @@ export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
+/** An app the OS lists as a handler for https links. */
+export interface SystemBrowser {
+  readonly id: string;
+  readonly name: string;
+  readonly isDefault: boolean;
+  /** PNG data URL of the app's icon. */
+  readonly iconImage?: string;
+}
+
 export interface DesktopBridge {
   isCustomFrontend?: () => boolean;
   restoreBundledFrontend?: () => Promise<void>;
@@ -1329,6 +1338,10 @@ export interface DesktopBridge {
   cancelProviderAuthCallback: (authorizationUrl: string) => Promise<void>;
   startFileDrag: (input: { environmentId: EnvironmentId; path: string }) => Promise<boolean>;
   openExternal: (url: string) => Promise<boolean>;
+  /** Missing on older desktop builds. */
+  listSystemBrowsers?: () => Promise<readonly SystemBrowser[]>;
+  /** Opens a web URL in a browser from `listSystemBrowsers`. Missing on older desktop builds. */
+  openExternalInBrowser?: (url: string, browserId: string) => Promise<boolean>;
   /** Writes through the main process, which works while a native menu still holds focus. Missing on older desktop builds. */
   copyText?: (text: string) => Promise<void>;
   /** Reads http(s) media in the main process, outside renderer CORS and CSP; null on network failure. */
@@ -1590,7 +1603,10 @@ export interface LocalApi {
     confirm: (message: string, options?: ConfirmDialogOptions) => Promise<boolean>;
   };
   shell: {
-    openExternal: (url: string) => Promise<void>;
+    /** `browserId` picks a browser from `listBrowsers`; without it the OS default opens the URL. */
+    openExternal: (url: string, browserId?: string) => Promise<void>;
+    /** Empty outside the desktop app. */
+    listBrowsers: () => Promise<readonly SystemBrowser[]>;
     openSystemSettings: (pane: SystemSettingsPane) => Promise<void>;
   };
   contextMenu: {

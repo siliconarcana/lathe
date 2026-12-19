@@ -25,10 +25,13 @@ export function createLocalApi(): LocalApi {
       },
     },
     shell: {
-      openExternal: async (url) => {
+      openExternal: async (url, browserId) => {
         const m = await getMessages();
         if (window.desktopBridge) {
-          const opened = await window.desktopBridge.openExternal(url);
+          const opened =
+            browserId !== undefined && window.desktopBridge.openExternalInBrowser
+              ? await window.desktopBridge.openExternalInBrowser(url, browserId)
+              : await window.desktopBridge.openExternal(url);
           if (!opened) {
             throw new Error(m(msg("Unable to open link.")));
           }
@@ -47,6 +50,7 @@ export function createLocalApi(): LocalApi {
         opened.document.body.append(link);
         link.click();
       },
+      listBrowsers: async () => (await window.desktopBridge?.listSystemBrowsers?.()) ?? [],
       openSystemSettings: async (pane) => {
         const m = await getMessages();
         if (!window.desktopBridge) {
