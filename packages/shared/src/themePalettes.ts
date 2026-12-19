@@ -1,4 +1,11 @@
-export const BUILT_IN_THEME_IDS = ["t3-chat", "grove", "ocean", "ember", "iris"] as const;
+export const BUILT_IN_THEME_IDS = [
+  "t3-chat",
+  "grove",
+  "ocean",
+  "ember",
+  "iris",
+  "midnight-black",
+] as const;
 
 export const MOBILE_DEFAULT_THEME_ID = "t3-code";
 
@@ -584,7 +591,7 @@ export const GROVE_THEME: ThemeDefinition = {
   sidebarArtwork: true,
 };
 
-export const OCEAN_THEME: ThemeDefinition = {
+const OCEAN_THEME: ThemeDefinition = {
   id: "ocean",
   label: "Ocean",
   appearance: "light",
@@ -719,7 +726,7 @@ export const OCEAN_THEME: ThemeDefinition = {
   sidebarArtwork: true,
 };
 
-export const EMBER_THEME: ThemeDefinition = {
+const EMBER_THEME: ThemeDefinition = {
   id: "ember",
   label: "Ember",
   appearance: "light",
@@ -854,7 +861,7 @@ export const EMBER_THEME: ThemeDefinition = {
   sidebarArtwork: true,
 };
 
-export const IRIS_THEME: ThemeDefinition = {
+const IRIS_THEME: ThemeDefinition = {
   id: "iris",
   label: "Iris",
   appearance: "light",
@@ -989,12 +996,119 @@ export const IRIS_THEME: ThemeDefinition = {
   sidebarArtwork: true,
 };
 
+const MIDNIGHT_BLACK_THEME: ThemeDefinition = {
+  id: "midnight-black",
+  label: "Midnight Black",
+  appearance: "light",
+  colors: {
+    ...LATHE_LIGHT_THEME_COLORS,
+    canvas: "#f2f4f6",
+    chrome: "#edf0f3",
+    toolbar: "#edf0f3",
+    toolbarControlHover: "#dfe5e9",
+    toolbarBorder: "#d4dbe0",
+    surfaceRaised: "#f8f9fa",
+    text: "#232b31",
+    textMuted: "#52616c",
+    border: "#d4dbe0",
+    input: "#b8c3cb",
+    focus: "#526d80",
+    accent: "#486274",
+    secondary: "#e6ebef",
+    muted: "#e5eaee",
+    mutedForeground: "#53626d",
+    placeholder: "#56636d",
+    secondaryLabel: "#53626d",
+    iconMuted: "#596976",
+    update: "#486274",
+    updateForeground: "#405b6d",
+    updateSurface: "#e0e9ef",
+    accentSurface: "#dce5eb",
+    accentSurfaceForeground: "#263d4e",
+    messageSurface: "#e1e8ed",
+    messageAction: "#486274",
+    messageActionHover: "#395363",
+    codeBackground: "#e8edf0",
+    sidebar: "#edf0f3",
+    sidebarMutedForeground: "#495a66",
+    sidebarControlSurface: "#e1e7eb",
+    sidebarRowHover: "#e0e6ea",
+    sidebarRowActive: "#cbd7df",
+    sidebarRowSelected: "#d0dce3",
+    sidebarBorder: "#d4dbe0",
+    terminalBackground: "#f2f4f6",
+    terminalCursor: "#486274",
+    terminalSelection: "#d1dfe8",
+    searchMatchBackground: "#d0dfe8",
+    searchMatchActiveBackground: "#486274",
+    searchMatchActiveForeground: "#ffffff",
+  },
+  variants: {
+    dark: {
+      ...LATHE_DARK_THEME_COLORS,
+      canvas: "#000000",
+      chrome: "#080a0c",
+      toolbar: "#080a0c",
+      toolbarForeground: "#d8dfe4",
+      toolbarBorder: "#20262b",
+      toolbarControl: "#14191d",
+      toolbarControlForeground: "#d8dfe4",
+      toolbarControlHover: "#20272d",
+      surface: "#0d1013",
+      surfaceRaised: "#14181c",
+      surfaceOverlay: "#171c20",
+      text: "#d8dfe4",
+      textMuted: "#99a4ad",
+      border: "#262d33",
+      input: "#414b53",
+      focus: "#8ea5b6",
+      accent: "#879bab",
+      accentForeground: "#090e12",
+      secondary: "#1a2025",
+      secondaryForeground: "#ced7de",
+      muted: "#1c2227",
+      mutedForeground: "#99a4ad",
+      placeholder: "#919da7",
+      secondaryLabel: "#99a4ad",
+      iconMuted: "#93a0ab",
+      update: "#879bab",
+      updateForeground: "#a1b5c4",
+      updateSurface: "#18232c",
+      accentSurface: "#1b2832",
+      accentSurfaceForeground: "#c0cfda",
+      messageSurface: "#171f25",
+      messageForeground: "#d5dde3",
+      messageAction: "#879bab",
+      messageActionForeground: "#090e12",
+      messageActionHover: "#9bafbd",
+      codeBackground: "#0d1114",
+      codeForeground: "#ccd6dd",
+      sidebar: "#07090b",
+      sidebarForeground: "#d2dbe1",
+      sidebarMutedForeground: "#96a3ad",
+      sidebarControlSurface: "#12171b",
+      sidebarRowHover: "#13191d",
+      sidebarRowActive: "#1e2931",
+      sidebarRowSelected: "#1b242b",
+      sidebarBorder: "#1d2327",
+      terminalBackground: "#000000",
+      terminalForeground: "#d1dae0",
+      terminalCursor: "#98acbb",
+      terminalSelection: "#2b3c48",
+      searchMatchBackground: "#334755",
+      searchMatchActiveBackground: "#98acbb",
+      searchMatchActiveForeground: "#090e12",
+    },
+  },
+};
+
 export const BUILT_IN_THEMES: ReadonlyArray<ThemeDefinition> = [
   T3_CHAT_THEME,
   GROVE_THEME,
   OCEAN_THEME,
   EMBER_THEME,
   IRIS_THEME,
+  MIDNIGHT_BLACK_THEME,
 ];
 
 export function getThemeColorsForAppearance(
