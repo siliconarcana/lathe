@@ -265,7 +265,13 @@ function resolveLatheMcpToolPresentation(
 }
 
 export function liveActivityToolStatus(status: string | undefined, presentTense: boolean) {
-  if (status === "failed" || status === "declined" || status === "stopped" || status === "idle") {
+  if (
+    status === "completed" ||
+    status === "failed" ||
+    status === "declined" ||
+    status === "stopped" ||
+    status === "idle"
+  ) {
     return status;
   }
   if (presentTense || status === "inProgress") return "inProgress";

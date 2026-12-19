@@ -1248,6 +1248,29 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     path: /forkCliArtifacts|forkCliArchive|cliRelease|build-cli-archive|build-desktop-artifact|install\.(?:sh|ps1)|scripts\/install\.test\.ts|pinnedRuntime|selfUpdate|update(?:\.test)?\.ts|ForkCliInstall|tunnel(?:\.test)?\.ts|DesktopWsl|fork-cli-release-assets|serviceLauncher|smoke-cli|npm-launcher/,
   },
   {
+    id: "id-desktop-launcher-fixture",
+    class: "identifier",
+    reason:
+      "The desktop relaunch executable and argv name the app, even when the path looks like a repository slug.",
+    path: /^apps\/desktop\/src\/app\/DesktopClerk\.test\.ts$/,
+    line: /execPath:|second-instance/,
+    token: /(?:^|\/)t3code$/,
+  },
+  {
+    id: "id-codex-home-fixture",
+    class: "identifier",
+    reason: "Temporary Codex home prefixes identify the local app in tests.",
+    path: /^apps\/server\/src\/provider\/Drivers\/CodexHomeLayout\.test\.ts$/,
+    token: /^t3code-codex-(?:shared|shadow-root)-$/,
+  },
+  {
+    id: "display-command-block-installer",
+    class: "display",
+    reason: "The clipboard example copies the same installer command as Lathe's CLI docs.",
+    path: /^apps\/web\/src\/components\/CommandBlock\.browser\.test\.tsx$/,
+    token: /^https:\/\/t3\.codes\/install\.sh$/,
+  },
+  {
     id: "upstream-repo-fields",
     class: "upstream-reference",
     reason:

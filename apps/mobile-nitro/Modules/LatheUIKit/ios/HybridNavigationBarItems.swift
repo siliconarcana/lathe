@@ -98,6 +98,10 @@ final class HybridNavigationBarItems: HybridNavigationBarItemsSpec {
     view.onSearchActiveChanged = listener
   }
 
+  func setOnSearchSubmitted(listener: (any Callback<(String), Void>)?) throws {
+    view.onSearchSubmitted = listener
+  }
+
   func setSearchText(text: String) throws {
     view.setSearchText(text)
   }
@@ -112,12 +116,15 @@ final class HybridNavigationBarItems: HybridNavigationBarItemsSpec {
 }
 
 /// Zero-size; once in a window it configures the navigation item of the screen hosting it.
-final class NavigationBarItemsView: UIView, UISearchResultsUpdating, UISearchControllerDelegate {
+final class NavigationBarItemsView: UIView, UISearchResultsUpdating, UISearchControllerDelegate,
+  UISearchBarDelegate
+{
   private var dirty = true
   var searchPlaceholder: String? { didSet { if searchPlaceholder != oldValue { dirty = true } } }
   var filters: [NavigationFilter] = [] { didSet { dirty = true } }
   var onSearchTextChanged: (any Callback<(String), Void>)?
   var onSearchActiveChanged: (any Callback<(Bool), Void>)?
+  var onSearchSubmitted: (any Callback<(String), Void>)?
   var actions: [NavigationAction] = [] { didSet { dirty = true } }
   var menuItems: [NavigationMenuItem] = [] { didSet { dirty = true } }
   var menuTitle: String? { didSet { if menuTitle != oldValue { dirty = true } } }
@@ -923,6 +930,7 @@ final class NavigationBarItemsView: UIView, UISearchResultsUpdating, UISearchCon
     SearchFieldTint.track(search.searchBar)
     search.searchResultsUpdater = self
     search.delegate = self
+    search.searchBar.delegate = self
     searchController = search
     return search
   }
@@ -1011,6 +1019,11 @@ final class NavigationBarItemsView: UIView, UISearchResultsUpdating, UISearchCon
     onSearchTextChanged?.callAndForget(searchController.searchBar.text ?? "")
   }
 
+  func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+    searchBar.resignFirstResponder()
+    onSearchSubmitted?.callAndForget(searchBar.text ?? "")
+  }
+
   func willPresentSearchController(_ searchController: UISearchController) {
     onSearchActiveChanged?.callAndForget(true)
   }
@@ -1026,8 +1039,7 @@ final class NavigationBarItemsView: UIView, UISearchResultsUpdating, UISearchCon
   }
 }
 
-/// apps/mobile's CompactBrandTitle: the Lathe wordmark (15 pt tall), "Code" in 21 pt medium, and the
-/// build's stage badge, wrapped for iOS 26 UINavigationItem.titleView AutoLayout + scroll-edge fade.
+/// Lathe wordmark and stage badge, wrapped for iOS 26 UINavigationItem.titleView AutoLayout + scroll-edge fade.
 private final class BrandTitleView: UIView {
   private let stack = UIStackView()
 
@@ -1064,22 +1076,8 @@ private final class BrandTitleView: UIView {
     let mark = UIImageView(image: UIImage(named: "LatheWordmark"))
     mark.tintColor = .label
     mark.contentMode = .scaleAspectFit
-    mark.translatesAutoresizingMaskIntoConstraints = false
-    NSLayoutConstraint.activate([
-      mark.heightAnchor.constraint(equalToConstant: 15),
-      mark.widthAnchor.constraint(equalToConstant: 15 * 94.3941 / 56.96),
-    ])
-
-    let suffix = UILabel()
-    suffix.attributedText = NSAttributedString(
-      string: "Code",
-      attributes: [
-        .font: UIFont.systemFont(ofSize: 21, weight: .medium),
-        .foregroundColor: UIColor.secondaryLabel,
-        .kern: -0.5,
-      ])
-    suffix.setContentHuggingPriority(.required, for: .horizontal)
-    suffix.setContentCompressionResistancePriority(.required, for: .horizontal)
+    mark.setContentHuggingPriority(.required, for: .horizontal)
+    mark.setContentCompressionResistancePriority(.required, for: .horizontal)
 
     let badge = UILabel()
     badge.attributedText = NSAttributedString(
@@ -1106,7 +1104,6 @@ private final class BrandTitleView: UIView {
     ])
 
     stack.addArrangedSubview(mark)
-    stack.addArrangedSubview(suffix)
     stack.addArrangedSubview(pill)
 
     NSLayoutConstraint.activate([

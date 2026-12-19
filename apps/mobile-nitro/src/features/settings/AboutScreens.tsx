@@ -352,15 +352,8 @@ export function LicenseDetailScreen() {
   );
 }
 
-const LEGAL_URL = "https://t3.codes/legal";
-
-// apps/mobile's legal-document-url allow list: the legal index and the pages it links to.
-const LEGAL_DOCUMENT_URLS = [
-  LEGAL_URL,
-  "https://t3.codes/privacy-policy",
-  "https://t3.codes/terms-of-service",
-  "https://t3.codes/security-policy",
-];
+const LEGAL_URL = "https://lathe.codes/privacy";
+const LEGAL_DOCUMENT_URLS = [LEGAL_URL, "https://lathe.codes/terms"];
 
 function isLegalDocumentUrl(value: string): boolean {
   if (!URL.canParse(value)) return false;
@@ -370,7 +363,7 @@ function isLegalDocumentUrl(value: string): boolean {
 }
 
 /**
- * apps/mobile's legal web view: the legal pages without scripts, cookies or storage; links that
+ * apps/mobile's legal web view: the privacy policy and terms without scripts, cookies or storage; links that
  * leave them open in the system browser.
  */
 export function LegalScreen() {

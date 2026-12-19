@@ -64,6 +64,7 @@ export interface TimelineRowSharedState {
   commandDisplayMode: CommandDisplayMode;
   routeThreadKey: string;
   threadRef: ScopedThreadRef | null;
+  readAloudEnabled: boolean;
   markdownCwd: string | undefined;
   resolvedTheme: "light" | "dark";
   workspaceRoot: string | undefined;

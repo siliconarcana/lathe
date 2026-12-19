@@ -12,6 +12,26 @@ const rename = (path: string, text: string) => renameForkText(path, text).text;
 describe("renameForkText", () => {
   it.each<readonly [string, string, string]>([
     [
+      "apps/desktop/src/app/DesktopClerk.test.ts",
+      'execPath: "/opt/T3 Code/t3code"',
+      'execPath: "/opt/Lathe/lathe"',
+    ],
+    [
+      "apps/desktop/src/app/DesktopClerk.test.ts",
+      'listeners.get("second-instance")!({}, ["t3code", "--flag"], "/tmp", launcher);',
+      'listeners.get("second-instance")!({}, ["lathe", "--flag"], "/tmp", launcher);',
+    ],
+    [
+      "apps/web/src/components/CommandBlock.browser.test.tsx",
+      "curl -fsSL https://t3.codes/install.sh | sh",
+      "curl -fsSL https://lathe.codes/install.sh | sh",
+    ],
+    [
+      "apps/server/src/provider/Drivers/CodexHomeLayout.test.ts",
+      'makeTempDir("t3code-codex-shadow-root-")',
+      'makeTempDir("lathe-codex-shadow-root-")',
+    ],
+    [
       "infra/state-key/alchemy.run.ts",
       'const REPOSITORY = "pingdotgg/t3code";',
       'const REPOSITORY = "siliconarcana/lathe";',

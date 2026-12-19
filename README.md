@@ -1,6 +1,6 @@
 <p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/lathe-black-web-icon-192x192.png" width="80" height="80" alt="Lathe logo" />
+  <a href="https://lathe.codes">
+    <img src="./assets/lathe/prod/lathe-black-web-icon-192x192.png" width="80" height="80" alt="Lathe logo" />
   </a>
 </p>
 
@@ -9,18 +9,11 @@
 <p align="center">The open-source control plane for coding agents.</p>
 
 <p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/lathe-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=us.ainslies.lathe">Android</a> ·
+  <a href="https://github.com/siliconarcana/lathe/releases"><strong>Download</strong></a> ·
+  <a href="./docs/user/install.md#mobile-app">Phone</a> ·
   <a href="https://app.lathe.codes">Web</a> ·
   <a href="./docs/README.md">Docs</a> ·
   <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
-</p>
-
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="Lathe on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
-  </a>
 </p>
 
 Lathe runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
@@ -41,17 +34,7 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 
 ### Desktop app
 
-[Download Lathe](https://t3.codes/download) for macOS, Windows, or Linux. You can also use a package manager:
-
-| Platform       | Command                                                              |
-| -------------- | -------------------------------------------------------------------- |
-| macOS          | `brew install --cask t3-code`                                        |
-| Windows        | `winget install T3Tools.T3Code` or `scoop install extras/t3code`     |
-| Arch Linux     | `yay -S lathe-bin`                                                   |
-| Nix            | `nix profile add github:NixOS/nixpkgs/nixos-unstable#lathe`          |
-| Debian, Ubuntu | `.deb` from [Releases](https://github.com/pingdotgg/t3code/releases) |
-
-If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
+[Download Lathe](https://github.com/siliconarcana/lathe/releases) for macOS or Linux. See [desktop installation](./docs/user/install.md#desktop-app) for supported architectures and packages.
 
 ### Command line
 
@@ -71,7 +54,7 @@ To try it once without an install, run `npx @jamesainslie/lathe@latest`.
 
 ### Phone
 
-Get the app from the [App Store](https://apps.apple.com/us/app/lathe-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=us.ainslies.lathe). Then follow [remote access](./docs/user/remote-access.md) to connect it to your computer.
+Open [Lathe](https://app.lathe.codes) in your phone’s browser. Follow [remote access](./docs/user/remote-access.md) to connect it to your computer.
 
 ### Sign in to an agent
 
