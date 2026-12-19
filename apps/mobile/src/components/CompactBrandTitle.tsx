@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import Constants from "expo-constants";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 
 import { AppText as Text } from "./ui/AppText";
 import { LatheWordmark } from "./LatheWordmark";
@@ -22,6 +22,7 @@ export function CompactBrandTitle(
   props: {
     readonly allowFontScaling?: boolean;
     readonly accessibilityLabel?: string;
+    readonly onPress?: () => void;
     /** Fills the row and hides the stage badge when the full title does not fit. */
     readonly fit?: boolean;
   } = {},
@@ -37,18 +38,21 @@ export function CompactBrandTitle(
     stageLabel !== null &&
     (!props.fit || availableWidth === null || fullWidth === null || fullWidth <= availableWidth);
 
+  const Title = props.onPress ? Pressable : View;
   const title = (
-    <View
+    <Title
+      onPress={props.onPress}
       onLayout={
         props.fit && showStage ? (event) => setFullWidth(event.nativeEvent.layout.width) : undefined
       }
-      aria-level={1}
+      aria-level={props.onPress ? undefined : 1}
       accessibilityLabel={props.accessibilityLabel ?? gt`Lathe, Threads`}
       accessible
-      role="heading"
+      role={props.onPress ? "button" : "heading"}
       className="flex-row items-center gap-1.5"
       style={[
         { marginLeft: titleOffset },
+        props.onPress && { minHeight: 44 },
         Platform.OS === "android" && { gap: 5.25 * scale },
         props.fit && { flexShrink: 0 },
       ]}
@@ -88,7 +92,7 @@ export function CompactBrandTitle(
           </Text>
         </View>
       ) : null}
-    </View>
+    </Title>
   );
 
   return props.fit ? (

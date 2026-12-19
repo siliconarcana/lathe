@@ -69,7 +69,8 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
       title="Lathe"
       titleContent={
         <WorkspaceBrandTitle
-          accessibilityLabel={props.accessibilityLabel}
+          accessibilityLabel={sidebar ? props.accessibilityLabel : search.accessibilityLabel}
+          onPress={sidebar ? undefined : openSearch}
           onOpenEnvironments={props.onOpenEnvironments}
         />
       }

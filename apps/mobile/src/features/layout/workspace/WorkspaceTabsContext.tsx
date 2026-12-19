@@ -29,6 +29,7 @@ export const WorkspaceTabsContext = createContext<{
   readonly settingsOpen: boolean;
   readonly getScrollOffset: (tab: WorkspaceSearchTab) => number;
   readonly recordScrollOffset: (tab: WorkspaceSearchTab, offset: number) => void;
+  readonly enterSearch: (tab: WorkspaceSearchTab) => void;
   /** Leaves search and returns the list to where it was when search began. */
   readonly cancelSearch: (tab: WorkspaceSearchTab) => void;
 } | null>(null);
@@ -123,6 +124,10 @@ export function WorkspaceTabsProvider(props: {
     settingsOpen: props.settingsOpen ?? false,
     getScrollOffset: model.getScrollOffset,
     recordScrollOffset: model.recordScrollOffset,
+    enterSearch: (tab: WorkspaceSearchTab) => {
+      dispatch({ type: "scroll", tab, offset: model.getScrollOffset(tab) });
+      dispatch({ type: "search", tab });
+    },
     cancelSearch: (tab: WorkspaceSearchTab) => {
       model.recordScrollOffset(tab, registry.get(model.resolved).tabs[tab].searchEntryOffset);
       dispatch({ type: "cancel", tab });
