@@ -523,6 +523,12 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "reply-branding",
+    title: msg("Reply branding"),
+    to: "/settings/appearance",
+    searchTerms: [msg("Lathe logo"), msg("Icon"), msg("Accent line")],
+  },
+  {
     id: "effort-display",
     title: msg("Effort display"),
     to: "/settings/appearance",

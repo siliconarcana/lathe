@@ -1,10 +1,13 @@
 import type { CSSProperties } from "react";
 import { useState } from "react";
+import * as Schema from "effect/Schema";
+import { REPLY_BRANDING_LABELS, REPLY_BRANDING_DESCRIPTION } from "@lathe/shared/replyBranding";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
 import {
   DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE,
   DEFAULT_THREAD_HIGHLIGHT_PALETTE,
   DEFAULT_UNIFIED_SETTINGS,
+  ReplyBranding,
   type ChatWidth,
   type HtmlPreviewWidth,
   type EffortDisplay,
@@ -52,6 +55,8 @@ const ENVIRONMENT_IDENTIFICATION_LABELS: Record<EnvironmentIdentificationMode, s
   pill: msg("Version pill"),
   none: msg("None"),
 };
+
+const isReplyBranding = Schema.is(ReplyBranding);
 
 const CHAT_WIDTH_LABELS: Record<ChatWidth, string | Msg> = {
   comfortable: msg("Comfortable"),
@@ -383,6 +388,41 @@ export function AppearanceSettingsPanel() {
                   <SelectItem value="chat">{gt`Match chat (default)`}</SelectItem>
                   <SelectItem value="wide">{m(HTML_PREVIEW_WIDTH_LABELS.wide)}</SelectItem>
                   <SelectItem value="full">{m(HTML_PREVIEW_WIDTH_LABELS.full)}</SelectItem>
+                </SelectPopup>
+              </Select>
+            </div>
+          }
+        />
+        <SettingsRow
+          {...searchableSetting("reply-branding")}
+          description={m(REPLY_BRANDING_DESCRIPTION)}
+          resetAction={
+            settings.replyBranding !== DEFAULT_UNIFIED_SETTINGS.replyBranding ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset reply branding to default`}
+                onClick={() =>
+                  updateSettings({ replyBranding: DEFAULT_UNIFIED_SETTINGS.replyBranding })
+                }
+              />
+            ) : null
+          }
+          control={
+            <div className="w-full sm:w-40">
+              <Select
+                value={settings.replyBranding}
+                onValueChange={(value) => {
+                  if (isReplyBranding(value)) updateSettings({ replyBranding: value });
+                }}
+              >
+                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Reply branding`}>
+                  <SelectValue>{m(REPLY_BRANDING_LABELS[settings.replyBranding])}</SelectValue>
+                </SelectTrigger>
+                <SelectPopup align="end" alignItemWithTrigger={false}>
+                  {ReplyBranding.literals.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {m(REPLY_BRANDING_LABELS[value])}
+                    </SelectItem>
+                  ))}
                 </SelectPopup>
               </Select>
             </div>

@@ -10,6 +10,7 @@ import {
 
 describe("decodePreferences", () => {
   it("defaults a missing or unreadable file", () => {
+    expect(decodePreferences("{}").replyBranding).toBe("icon");
     expect(DEFAULT_PREFERENCES.streamingHapticsEnabled).toBe(false);
     expect(DEFAULT_PREFERENCES.resizeImageAttachments).toBe(true);
     expect(decodePreferences(undefined)).toEqual(DEFAULT_PREFERENCES);
@@ -50,6 +51,7 @@ describe("decodePreferences", () => {
       lightThemeId: "grove",
       darkThemeId: "material-you",
       toolCallVisibility: "hideSuccessful",
+      replyBranding: "accentLine",
       fontId: "dm-sans",
       monoFontId: "meslo",
       baseFontSize: 18,

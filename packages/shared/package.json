@@ -622,6 +622,7 @@
       "types": "./src/forkIdentity.ts",
       "import": "./src/forkIdentity.ts"
     },
+    "./replyBranding": "./src/replyBranding.ts",
     "./forkBrandMark": {
       "types": "./src/forkBrandMark.ts",
       "import": "./src/forkBrandMark.ts"
