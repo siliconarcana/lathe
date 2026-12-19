@@ -518,6 +518,13 @@ export function readCanContinueThread(environmentId: EnvironmentId, projectId: P
   );
 }
 
+export function readEnvironmentSupportsStars(environmentId: EnvironmentId): boolean {
+  return (
+    appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.environment.capabilities
+      .threadStars === true
+  );
+}
+
 /** Whether the environment's server understands thread.highlight.set. */
 export function readEnvironmentSupportsHighlight(environmentId: EnvironmentId): boolean {
   return (

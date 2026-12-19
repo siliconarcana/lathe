@@ -111,6 +111,7 @@ vi.mock("../../state/atom-registry", async () => {
                           capabilities: {
                             threadSettlement: true,
                             threadSnooze: true,
+                            threadStars: true,
                             threadPinning: true,
                             threadPinReorder: true,
                             threadTitleRegeneration: true,
@@ -174,6 +175,7 @@ vi.mock("../../state/threads", () => ({
         "unsnooze",
         "pin",
         "unpin",
+        "setStarred",
         "reorderPin",
         "reorderActive",
         "updateMetadata",
@@ -268,6 +270,19 @@ afterEach(() => {
 });
 
 describe("thread list operation permissions", () => {
+  it("stars only the requested thread on a writable environment", async () => {
+    const actions = useThreadListActions();
+    await actions.setThreadStarred(makeThread({ environmentId: otherEnvironmentId }), true);
+    await actions.setThreadStarred(makeThread(), true);
+    expect(state.requests).toEqual([
+      {
+        action: "setStarred",
+        environmentId: primaryEnvironmentId,
+        input: { threadId: "thread", starred: true },
+      },
+    ]);
+  });
+
   it.each(mutationCases)("%s requires the target environment's permission", async (handler) => {
     await useThreadListActions()[handler](
       makeThread({ environmentId: otherEnvironmentId }),

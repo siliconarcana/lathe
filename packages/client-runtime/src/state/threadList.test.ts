@@ -19,6 +19,38 @@ function shell(id: string, snoozedUntil: string | null): EnvironmentThreadShell 
 }
 
 describe("partitionThreadList", () => {
+  it("lists stars across sections in scope without duplicating normal rows or search hits", () => {
+    const pinned = {
+      ...shell("pinned", null),
+      pinnedAt: "2026-04-10T00:00:00.000Z",
+      starred: true,
+    };
+    const snoozed = { ...shell("later", "2099-04-11T09:00:00.000Z"), starred: true };
+    const settled = { ...shell("done", null), settledOverride: "settled" as const, starred: true };
+    const partition = partitionThreadList({
+      threads: [
+        settled,
+        pinned,
+        snoozed,
+        shell("ordinary", null),
+        { ...pinned, projectId: ProjectId.make("other") },
+        { ...pinned, archivedAt: "2026-04-10T11:00:00.000Z" },
+      ],
+      scopedProjectKeys: new Set(["env-a:project-a"]),
+      now: "2026-04-10T12:00:00.000Z",
+    });
+    expect(partition.starredThreads).toEqual([pinned, snoozed, settled]);
+    expect(partition.pinnedThreads).toEqual([pinned]);
+    expect(partition.snoozedThreads).toEqual([snoozed]);
+    expect(partition.settledThreads).toEqual([settled]);
+    expect(partition.searchableThreads.map((thread) => thread.id)).toEqual([
+      "pinned",
+      "ordinary",
+      "later",
+      "done",
+    ]);
+  });
+
   it("orders snoozed threads by wake time, missing or invalid wakes first, ties in input order", () => {
     const partition = partitionThreadList({
       threads: [

@@ -732,6 +732,7 @@ export interface ThreadListItem {
 }
 
 export interface ThreadListLayout {
+  readonly starredThreads: readonly EnvironmentThreadShell[];
   readonly items: ThreadListItem[];
   readonly projectFolders?: ReadonlyArray<ThreadListProjectFolder> | null;
   readonly hiddenSettledCount: number;
@@ -782,6 +783,48 @@ export interface ThreadListPendingListItem<
   readonly showTrailingDivider: boolean;
 }
 
+export type StarredListRow =
+  | {
+      readonly type: "list-starred-shelf";
+      readonly key: "list-starred-shelf";
+      readonly count: number;
+      readonly expanded: boolean;
+      readonly disabled: boolean;
+    }
+  | {
+      readonly type: "list-starred-thread";
+      readonly key: string;
+      readonly thread: EnvironmentThreadShell;
+    };
+
+// Shortcuts have their own keys and stay outside selection, ordering and jump numbering.
+export function starredListRows(
+  threads: readonly EnvironmentThreadShell[] = [],
+  expanded = true,
+  disabled = false,
+): StarredListRow[] {
+  if (threads.length === 0) return [];
+  const rows: StarredListRow[] = [
+    {
+      type: "list-starred-shelf",
+      key: "list-starred-shelf",
+      count: threads.length,
+      expanded,
+      disabled,
+    },
+  ];
+  if (expanded) {
+    for (const thread of threads) {
+      rows.push({
+        type: "list-starred-thread",
+        key: `list-starred:${thread.environmentId}:${thread.id}`,
+        thread,
+      });
+    }
+  }
+  return rows;
+}
+
 export interface ThreadListWorkingShelfListItem {
   readonly type: "list-working-shelf";
   readonly key: "list-working-shelf";
@@ -830,6 +873,7 @@ export type ThreadListRowItem<P extends ThreadListPendingTask = ThreadListPendin
   | ThreadListPendingListItem<P>
   | ThreadListProjectFolderListItem
   | ThreadListProjectFolderMoreListItem
+  | StarredListRow
   | ThreadListWorkingShelfListItem
   | ThreadListSnoozedShelfListItem
   | ThreadListSettledShelfListItem;
@@ -957,9 +1001,12 @@ export function threadListRowsAreEqual<P extends ThreadListPendingTask>(
     case "list-project-folder":
     case "list-project-folder-more":
       return projectFolderListItemsAreEqual(previous, item);
+    case "list-starred-thread":
+      return previous.type === "list-starred-thread" && previous.thread === item.thread;
+    case "list-starred-shelf":
     case "list-working-shelf":
       return (
-        previous.type === "list-working-shelf" &&
+        previous.type === item.type &&
         previous.count === item.count &&
         previous.expanded === item.expanded &&
         previous.disabled === item.disabled
@@ -1008,6 +1055,8 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
   readonly items: ReadonlyArray<ThreadListItem>;
   readonly pendingTasks: ReadonlyArray<P>;
   readonly projectFolders?: ThreadListLayout["projectFolders"];
+  readonly starredThreads?: readonly EnvironmentThreadShell[];
+  readonly starredShelfExpanded?: boolean;
   readonly workingCount?: number;
   readonly workingShelfExpanded?: boolean;
   readonly workingShelfHeaderIndex?: number | null;
@@ -1128,6 +1177,7 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
     });
     result.push(...section(snoozedShelfHeaderIndex, snoozedEnd, ["snoozed"]));
   }
+  result.push(...starredListRows(input.starredThreads, input.starredShelfExpanded, shelfDisabled));
   if (settledShelfHeaderIndex !== null && settledCount > 0) {
     result.push({
       type: "list-settled-shelf",
@@ -1264,6 +1314,7 @@ export function buildThreadListItems(input: {
         wokeAt: slim.has(thread) ? null : resolveThreadListWokeAt(thread, { now }),
         isLast: index === results.length - 1,
       })),
+      starredThreads: [],
       hiddenSettledCount: 0,
       listedSettledThreads: [],
       workingCount: 0,
@@ -1382,6 +1433,7 @@ export function buildThreadListItems(input: {
   return {
     items,
     projectFolders: folders,
+    starredThreads: partition.starredThreads,
     hiddenSettledCount: shelves.hiddenSettledCount,
     listedSettledThreads: shelves.listedSettledThreads,
     workingCount: shelves.workingCount,

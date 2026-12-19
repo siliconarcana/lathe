@@ -687,6 +687,7 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "Arbetar",
+  "fa6b2c4ab37f43b8": "Ta bort stjärna",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -726,6 +727,7 @@
   "a7795d3f8e482c38": ["Markera ", ["title"], " som ej klar"],
   "768276567a03861e": "Markera som klar",
   "aad5a5d9845ece1b": ["Markera ", ["title"], " som klar"],
+  "36e6fc7ef011a839": "Stjärnmärk tråd",
   "ab1555e69ea98628": "Ny tråd på gren",
   "646a8bc95b317f8c": "Kopiera tråd",
   "90b4f7b247511d54": "Kopiera tråd-id",
@@ -788,6 +790,7 @@
   "69b2b255571329bf": "Kunde inte väcka tråden",
   "15addf845885ce67": "Miljöns server stöder inte snooze än. Uppdatera servern för att väcka tråden.",
   "62e60c21801387a4": "Tråden kunde inte väckas.",
+  "6463b3671a2eb6c7": "Kunde inte uppdatera stjärnmärkningen",
   "f82afa7fcd46d6f0": "Kunde inte fästa tråden",
   "9ade536105186bfc": "Den här miljöns server stöder inte fästning än. Uppdatera servern för att använda Fäst.",
   "621572aad5273a78": "Tråden kunde inte fästas.",
@@ -12988,6 +12991,18 @@
   ],
   "ef26178bd63b5b75": "Fäller ihop de arbetande trådarna.",
   "59f956b4745a8a17": "Fäller ut de arbetande trådarna.",
+  "47b7ffacac74dd18": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " stjärnmärkt tråd"],
+        "other": [["count"], " stjärnmärkta trådar"]
+      }
+    ]
+  ],
+  "51a4e5bdfc6e0fe3": "Fäller ihop stjärnmärkta trådar.",
+  "ab8d14b5fbec3987": "Visar stjärnmärkta trådar.",
   "e590a7ed65dffcee": [
     [
       "count",
@@ -13661,6 +13676,7 @@
   "1055bdbfa8f7525f": "Trådar i en grupp listas tillsammans, även över projekt och datorer.",
   "1d712cbfb1c36bc6": "Gruppnamn",
   "908656813038aaad": "Ta bort ikon",
+  "cdf39f19c5c8a57d": "Stjärnmärkta",
   "2f50aa20dc2b1bf0": "Trådgrupper",
   "d8869422c5aa73ba": "enkelt sidofält",
   "389e6062b31e2e28": "gruppera per projekt",

@@ -170,6 +170,7 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   /** Server understands thread.highlight.set. Same version-skew contract as
       threadSettlement. */
   threadHighlight: Schema.optionalKey(Schema.Boolean),
+  threadStars: Schema.optionalKey(Schema.Boolean),
   /** Fork: server understands the done-highlight.set fork update. */
   threadDoneHighlightMute: Schema.optionalKey(Schema.Boolean),
   threadPinReorder: Schema.optionalKey(Schema.Boolean),

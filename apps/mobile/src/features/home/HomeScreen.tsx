@@ -96,6 +96,8 @@ import {
   ThreadListSettledShelfHeader,
   ThreadListShowMoreRow,
   ThreadListSnoozedShelfHeader,
+  ThreadListStarredShelfHeader,
+  StarredThreadRow,
   ThreadListWorkingShelfHeader,
 } from "../threads/thread-list-items";
 import { useThreadRowProviderInstanceResolver } from "../threads/thread-provider-instance";
@@ -187,6 +189,10 @@ interface HomeScreenProps {
   readonly onUnsettleThread: (thread: EnvironmentThreadShell) => void;
   readonly onPinThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
   readonly onUnpinThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
+  readonly onSetThreadStarred: (
+    thread: EnvironmentThreadShell,
+    starred: boolean,
+  ) => Promise<boolean>;
   readonly onHighlightThread: (
     thread: EnvironmentThreadShell,
     color: string | null,
@@ -496,6 +502,7 @@ export function HomeScreen(props: HomeScreenProps) {
     settledShelfExpanded,
     snoozedShelfExpanded,
     workingShelfEnabled,
+    starredShelfExpanded,
     workingShelfExpanded,
     toggleBlockedShelf,
     boringSidebarEnabled,
@@ -504,6 +511,7 @@ export function HomeScreen(props: HomeScreenProps) {
     toggleThreadGroup,
     toggleSettledShelf,
     toggleSnoozedShelf,
+    toggleStarredShelf,
     toggleWorkingShelf,
     toggleProjectFolder,
   } = useThreadListShelfPreferences();
@@ -575,6 +583,7 @@ export function HomeScreen(props: HomeScreenProps) {
     pendingOrder,
     shelfPreferencesLoaded,
     workingShelfEnabled,
+    starredShelfExpanded,
     workingShelfExpanded,
     blockedShelfExpanded,
     projectFolders,
@@ -761,6 +770,38 @@ export function HomeScreen(props: HomeScreenProps) {
         pane: sidebarSurface ? "sidebar" : "screen",
       });
     }
+    if (item.type === "list-starred-shelf")
+      return (
+        <ThreadListStarredShelfHeader
+          count={item.count}
+          disabled={item.disabled}
+          expanded={item.expanded}
+          onToggle={toggleStarredShelf}
+          pane={sidebarSurface ? "sidebar" : "screen"}
+        />
+      );
+    if (item.type === "list-starred-thread")
+      return (
+        <StarredThreadRow
+          thread={item.thread}
+          projectTitle={
+            projectByKey.get(scopedProjectKey(item.thread.environmentId, item.thread.projectId))
+              ?.title
+          }
+          sidebar={sidebarSurface}
+          selected={
+            selectedThreadKey === scopedThreadKey(item.thread.environmentId, item.thread.id)
+          }
+          disabled={selectionMode}
+          onSelect={selectThread}
+          onUnstar={
+            listEnvironments.starsEnvironmentIds.has(item.thread.environmentId) &&
+            rowPermissionsByEnvironmentId.get(item.thread.environmentId)?.canOperateThread
+              ? props.onSetThreadStarred
+              : undefined
+          }
+        />
+      );
     if (item.type === "list-working-shelf") {
       return (
         <ThreadListWorkingShelfHeader
@@ -888,6 +929,11 @@ export function HomeScreen(props: HomeScreenProps) {
         snoozeReminderSupported={snoozeReminderEnvironmentIds.has(thread.environmentId)}
         dependenciesSupported={dependencyEnvironmentIds.has(thread.environmentId)}
         pinningSupported={pinningEnvironmentIds.has(thread.environmentId)}
+        onSetThreadStarred={
+          listEnvironments.starsEnvironmentIds.has(thread.environmentId)
+            ? props.onSetThreadStarred
+            : undefined
+        }
         highlightSupported={highlightEnvironmentIds.has(thread.environmentId)}
         autoSettleOptOutSupported={autoSettleOptOutEnvironmentIds.has(thread.environmentId)}
         reorderSupported={item.reorderSupported}

@@ -25,6 +25,7 @@ import { ThreadGroupIcon, ThreadGroupTint } from "./ThreadGroupEditSheet.tsx";
 import { ungroupThreadGroup } from "./threadGroupActions.ts";
 
 const SHELF_LABELS = {
+  starred: msg({ context: "thread list section" })`Starred`,
   working: msg({ context: "thread list section" })`Working`,
   snoozed: msg({ context: "thread list section" })`Snoozed`,
   settled: msg({ context: "thread list section" })`Settled`,
@@ -73,6 +74,61 @@ export function ShelfHeader(props: {
       </Text>
       <Icon name={props.expanded ? "chevron.down" : "chevron.right"} size={12} color={color} />
     </Pressable>
+  );
+}
+
+export function StarredThreadRow(props: {
+  readonly thread: { readonly title: string };
+  readonly projectTitle: string | undefined;
+  readonly sidebarPane: boolean;
+  readonly disabled: boolean;
+  readonly selected: boolean;
+  readonly canUnstar: boolean;
+  readonly onPress: () => void;
+  readonly onUnstar: () => void;
+}) {
+  const theme = useTheme();
+  const inset = props.sidebarPane ? SIDEBAR_EDGE_INSET : 20;
+  return (
+    <View
+      layout={{
+        flexDirection: "row",
+        alignItems: "center",
+        paddingLeft: inset,
+        paddingRight: inset - 12,
+      }}
+    >
+      <Pressable
+        disabled={props.disabled}
+        onPress={props.onPress}
+        layout={{ flex: 1, minHeight: 44, gap: 8, flexDirection: "row", alignItems: "center" }}
+      >
+        <Text
+          color={props.sidebarPane ? theme.drawerForeground : theme.foreground}
+          fontSize={14}
+          fontWeight={props.selected ? "medium" : "regular"}
+          layout={{ flex: 1 }}
+          numberOfLines={1}
+        >
+          {props.thread.title}
+        </Text>
+        <Text
+          color={props.sidebarPane ? theme.drawerForegroundMuted : theme.muted}
+          fontSize={12}
+          layout={{ maxWidth: 100 }}
+          numberOfLines={1}
+        >
+          {props.projectTitle}
+        </Text>
+      </Pressable>
+      <Pressable
+        disabled={props.disabled || !props.canUnstar}
+        onPress={props.onUnstar}
+        layout={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+      >
+        <Icon name="star.fill" size={15} color={theme.warningForeground} />
+      </Pressable>
+    </View>
   );
 }
 

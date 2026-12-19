@@ -502,11 +502,11 @@ it.effect("snoozes a thread indefinitely when an agent gives no wake time", () =
 });
 
 // Fork: done-highlight mute.
-it.effect("mutes and unmutes a thread's done highlight through lathe_thread_organize", () => {
+it.effect("sets and clears stars and completion muting through lathe_thread_organize", () => {
   const dispatched: Array<unknown> = [];
   return Effect.gen(function* () {
     const server = yield* McpServer.McpServer;
-    for (const action of ["mute_done_highlight", "unmute_done_highlight"]) {
+    for (const action of ["star", "unstar", "mute_done_highlight", "unmute_done_highlight"]) {
       const result = yield* server
         .callTool({ name: "lathe_thread_organize", arguments: { action } })
         .pipe(
@@ -516,6 +516,8 @@ it.effect("mutes and unmutes a thread's done highlight through lathe_thread_orga
       expect(result.isError).not.toBe(true);
     }
     expect(dispatched).toMatchObject([
+      { type: "thread.fork.update", update: { kind: "star.set", starred: true } },
+      { type: "thread.fork.update", update: { kind: "star.set", starred: false } },
       { type: "thread.fork.update", update: { kind: "done-highlight.set", muted: true } },
       { type: "thread.fork.update", update: { kind: "done-highlight.set", muted: false } },
     ]);

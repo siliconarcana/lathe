@@ -689,6 +689,7 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "En curso",
+  "fa6b2c4ab37f43b8": "Quitar de destacados",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -728,6 +729,7 @@
   "a7795d3f8e482c38": ["Quitar ", ["title"], " de resueltos"],
   "768276567a03861e": "Resolver",
   "aad5a5d9845ece1b": ["Resolver ", ["title"]],
+  "36e6fc7ef011a839": "Destacar hilo",
   "ab1555e69ea98628": "Nuevo hilo en la rama",
   "646a8bc95b317f8c": "Copiar hilo",
   "90b4f7b247511d54": "Copiar ID del hilo",
@@ -794,6 +796,7 @@
   "69b2b255571329bf": "No se pudo reactivar el hilo",
   "15addf845885ce67": "El servidor de este entorno aún no admite posponer. Actualiza el servidor para reactivar este hilo.",
   "62e60c21801387a4": "No se pudo reactivar el hilo.",
+  "6463b3671a2eb6c7": "No se pudieron actualizar los destacados",
   "f82afa7fcd46d6f0": "No se pudo fijar el hilo",
   "9ade536105186bfc": "El servidor de este entorno aún no permite fijar hilos. Actualiza el servidor para usar Fijar.",
   "621572aad5273a78": "No se pudo fijar el hilo.",
@@ -13110,6 +13113,18 @@
   ],
   "ef26178bd63b5b75": "Contrae los hilos en curso.",
   "59f956b4745a8a17": "Expande los hilos en curso.",
+  "47b7ffacac74dd18": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo destacado"],
+        "other": [["count"], " hilos destacados"]
+      }
+    ]
+  ],
+  "51a4e5bdfc6e0fe3": "Contrae los hilos destacados.",
+  "ab8d14b5fbec3987": "Expande los hilos destacados.",
   "e590a7ed65dffcee": [
     [
       "count",
@@ -13792,6 +13807,7 @@
   "1055bdbfa8f7525f": "Los hilos de un grupo aparecen juntos, también entre proyectos y máquinas.",
   "1d712cbfb1c36bc6": "Nombre del grupo",
   "908656813038aaad": "Quitar icono",
+  "cdf39f19c5c8a57d": "Destacados",
   "2f50aa20dc2b1bf0": "Grupos de hilos",
   "d8869422c5aa73ba": "barra lateral simple",
   "389e6062b31e2e28": "agrupar por proyecto",

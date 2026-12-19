@@ -279,6 +279,7 @@ export const make = Effect.gen(function* () {
       usageModelAliases: true,
       threadPinning: true,
       threadHighlight: true,
+      threadStars: true,
       // Fork: done-highlight mute.
       threadDoneHighlightMute: true,
       threadPinReorder: true,

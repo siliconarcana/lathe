@@ -308,6 +308,7 @@ export function useThreadListActions(): {
   readonly unsettleThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
   readonly pinThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
   readonly unpinThread: (thread: EnvironmentThreadShell) => Promise<boolean>;
+  readonly setThreadStarred: (thread: EnvironmentThreadShell, starred: boolean) => Promise<boolean>;
   /** Sets the thread's highlight color; null clears it. */
   readonly setThreadHighlight: (
     thread: EnvironmentThreadShell,
@@ -354,6 +355,7 @@ export function useThreadListActions(): {
   const unsnoozeMutation = useAtomCommand(threadEnvironment.unsnooze, { reportFailure: false });
   const pinMutation = useAtomCommand(threadEnvironment.pin, { reportFailure: false });
   const unpinMutation = useAtomCommand(threadEnvironment.unpin, { reportFailure: false });
+  const starMutation = useAtomCommand(threadEnvironment.setStarred, { reportFailure: false });
   const highlightMutation = useAtomCommand(threadEnvironment.setHighlight, {
     reportFailure: false,
   });
@@ -875,6 +877,23 @@ export function useThreadListActions(): {
       return false;
     }
     offerUndo(thread, "Unpinned", claim, plan, sequence);
+    return true;
+  };
+  const setThreadStarred = async (thread: EnvironmentThreadShell, starred: boolean) => {
+    const title = m(msg("Could not update star"));
+    if (!checkThreadOperationPermission(m, thread, title)) return false;
+    selectionHaptic();
+    const result = await starMutation({
+      environmentId: thread.environmentId,
+      input: { threadId: thread.id, starred },
+    });
+    if (result._tag === "Failure") {
+      Dialog.alert(
+        title,
+        errorDisplayMessage(Cause.squash(result.cause), m) ?? m(msg("This action is unavailable.")),
+      );
+      return false;
+    }
     return true;
   };
   const setThreadHighlight = async (thread: EnvironmentThreadShell, color: string | null) => {
@@ -1972,6 +1991,7 @@ export function useThreadListActions(): {
     unpinThread: useStableCallback((thread: EnvironmentThreadShell) =>
       unpinThread(liveThread(thread)),
     ),
+    setThreadStarred: useStableCallback(setThreadStarred),
     setThreadHighlight: useStableCallback((thread: EnvironmentThreadShell, color: string | null) =>
       setThreadHighlight(liveThread(thread), color),
     ),

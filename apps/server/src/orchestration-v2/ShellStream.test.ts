@@ -474,7 +474,8 @@ describe("omitOlderSettledShells", () => {
         });
         const old = row("old", 30);
         const moved = row("thread:import:moved", 35);
-        const all = [...newest, old, moved, remoteParent, remoteChildParent, idleChild];
+        const starred = row("starred", 36, { starred: true });
+        const all = [...newest, old, starred, moved, remoteParent, remoteChildParent, idleChild];
         const { snapshot } = yield* loadSubscriberShellSnapshot({
           sql,
           listShellIndex: Effect.succeed(
@@ -501,13 +502,16 @@ describe("omitOlderSettledShells", () => {
         });
         expect(snapshot.threads.map((thread) => thread.id)).toEqual([
           ...newest.map((thread) => thread.id),
+          "starred",
           "thread:import:moved",
           "remote-parent",
           "remote-child-parent",
         ]);
-        expect(snapshot.olderSettled?.counts).toEqual([{ projectId: "project-a", count: 3 }]);
+        expect(snapshot.olderSettled?.counts).toEqual([{ projectId: "project-a", count: 4 }]);
         // Trimming full shells, as the HTTP snapshot does, keeps the same rows.
-        expect(omit(all).threads.map((thread) => thread.id)).toContain("thread:import:moved");
+        expect(omit(all).threads.map((thread) => thread.id)).toEqual(
+          expect.arrayContaining(["starred", "thread:import:moved"]),
+        );
       }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
   );
 });

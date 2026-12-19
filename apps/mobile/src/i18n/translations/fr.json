@@ -696,6 +696,7 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "En cours",
+  "fa6b2c4ab37f43b8": "Retirer des favoris",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -735,6 +736,7 @@
   "a7795d3f8e482c38": ["Rouvrir ", ["title"]],
   "768276567a03861e": "Clore",
   "aad5a5d9845ece1b": ["Clore ", ["title"]],
+  "36e6fc7ef011a839": "Ajouter aux favoris",
   "ab1555e69ea98628": "Nouveau fil sur une branche",
   "646a8bc95b317f8c": "Copier le fil",
   "90b4f7b247511d54": "Copier l’ID du fil",
@@ -801,6 +803,7 @@
   "69b2b255571329bf": "Impossible de réveiller le fil",
   "15addf845885ce67": "Le serveur de cet environnement ne prend pas encore en charge le report. Mettez à jour le serveur pour réveiller ce fil.",
   "62e60c21801387a4": "Le fil n’a pas pu être réveillé.",
+  "6463b3671a2eb6c7": "Impossible de mettre à jour les favoris",
   "f82afa7fcd46d6f0": "Impossible d’épingler le fil",
   "9ade536105186bfc": "Le serveur de cet environnement ne permet pas encore l’épinglage. Mettez à jour le serveur pour utiliser Épingler.",
   "621572aad5273a78": "Le fil n’a pas pu être épinglé.",
@@ -13156,6 +13159,18 @@
   ],
   "ef26178bd63b5b75": "Réduit les fils en cours.",
   "59f956b4745a8a17": "Développe les fils en cours.",
+  "47b7ffacac74dd18": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fil favori"],
+        "other": [["count"], " fils favoris"]
+      }
+    ]
+  ],
+  "51a4e5bdfc6e0fe3": "Réduit les fils favoris.",
+  "ab8d14b5fbec3987": "Développe les fils favoris.",
   "e590a7ed65dffcee": [
     [
       "count",
@@ -13833,6 +13848,7 @@
   "1055bdbfa8f7525f": "Les fils d'un groupe s'affichent ensemble, y compris entre projets et machines.",
   "1d712cbfb1c36bc6": "Nom du groupe",
   "908656813038aaad": "Retirer l’icône",
+  "cdf39f19c5c8a57d": "Favoris",
   "2f50aa20dc2b1bf0": "Groupes de fils",
   "d8869422c5aa73ba": "barre latérale classique",
   "389e6062b31e2e28": "regrouper par projet",

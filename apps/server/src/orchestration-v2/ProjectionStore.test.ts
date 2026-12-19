@@ -17064,6 +17064,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
             forkedFrom: null,
             lastVisitedAt: null,
             delegatedFrom,
+            starred: true,
             settledOverride: null,
             settledAt: null,
             archivedAt: null,
@@ -17081,6 +17082,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
         const traced = traceSqlStatements();
         const entries = yield* store.listActiveShellIndex().pipe(Effect.withTracer(traced.tracer));
         const entry = entries.find((candidate) => candidate.id === threadId);
+        assert.strictEqual(entry?.starred, true);
         assert.deepEqual(entry?.delegatedFrom, delegatedFrom);
 
         const query = traced.statements.find((statement) =>
@@ -17091,6 +17093,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
           .map((row) => row.detail)
           .join("\n");
         assert.include(plan, "orchestration_v2_projection_threads_active_shell_idx");
+        assert.include(plan, "lathe_threads_starred_idx");
         assert.notInclude(plan, "TEMP B-TREE");
 
         const bytecode = yield* sql.unsafe<{ readonly p4: string | null }>(`EXPLAIN ${query}`);

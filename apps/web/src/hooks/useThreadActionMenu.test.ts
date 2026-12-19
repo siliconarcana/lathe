@@ -67,6 +67,7 @@ vi.mock("../state/entities", () => ({
   // Fork: continuation, dependencies, highlight, and snooze reminders.
   readCanContinueThread: () => true,
   readEnvironmentSupportsDependencies: () => true,
+  readEnvironmentSupportsStars: () => true,
   readEnvironmentSupportsHighlight: () => true,
   readEnvironmentSupportsSnoozeReminder: () => true,
   readEnvironmentServerConfigLoaded: () => true,
@@ -184,6 +185,7 @@ vi.mock("./useThreadActions", () => ({
         "unsettleThread",
         "snoozeThread",
         "unsnoozeThread",
+        "setThreadStarred",
         "pinThread",
         "confirmAndUnpinThread",
         "archiveThread",
@@ -224,16 +226,19 @@ beforeEach(() => {
 });
 
 describe("thread menu permissions", () => {
-  it.each(["delete"] as const)("%s rechecks after the native menu closes", async (action) => {
-    state.granted.add("secondary");
-    const choice = deferred<ThreadActionMenuId | null>();
-    state.show.mockReturnValue(choice.promise);
-    createMenu().openMenu(position);
-    state.granted.delete("secondary");
-    choice.resolve(action);
-    await state.completed.promise;
-    expect(state.effects).toEqual([]);
-  });
+  it.each(["delete", "star", "unstar"] as const)(
+    "%s rechecks after the native menu closes",
+    async (action) => {
+      state.granted.add("secondary");
+      const choice = deferred<ThreadActionMenuId | null>();
+      state.show.mockReturnValue(choice.promise);
+      createMenu().openMenu(position);
+      state.granted.delete("secondary");
+      choice.resolve(action);
+      await state.completed.promise;
+      expect(state.effects).toEqual([]);
+    },
+  );
 });
 
 // Fork: done-highlight mute.

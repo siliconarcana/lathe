@@ -689,6 +689,7 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "Trabalhando",
+  "fa6b2c4ab37f43b8": "Remover dos favoritos",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -728,6 +729,7 @@
   "a7795d3f8e482c38": ["Reabrir ", ["title"]],
   "768276567a03861e": "Concluir",
   "aad5a5d9845ece1b": ["Concluir ", ["title"]],
+  "36e6fc7ef011a839": "Adicionar aos favoritos",
   "ab1555e69ea98628": "Nova thread no branch",
   "646a8bc95b317f8c": "Copiar thread",
   "90b4f7b247511d54": "Copiar ID da thread",
@@ -794,6 +796,7 @@
   "69b2b255571329bf": "Não foi possível despertar a thread",
   "15addf845885ce67": "O servidor deste ambiente ainda não suporta adiar. Atualize o servidor para despertar esta thread.",
   "62e60c21801387a4": "Não foi possível despertar a thread.",
+  "6463b3671a2eb6c7": "Não foi possível atualizar os favoritos",
   "f82afa7fcd46d6f0": "Não foi possível fixar a thread",
   "9ade536105186bfc": "O servidor deste ambiente ainda não permite fixar threads. Atualize o servidor para usar Fixar.",
   "621572aad5273a78": "Não foi possível fixar a thread.",
@@ -13099,6 +13102,18 @@
   ],
   "ef26178bd63b5b75": "Recolhe as threads em andamento.",
   "59f956b4745a8a17": "Expande as threads em andamento.",
+  "47b7ffacac74dd18": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " conversa favorita"],
+        "other": [["count"], " conversas favoritas"]
+      }
+    ]
+  ],
+  "51a4e5bdfc6e0fe3": "Recolhe as conversas favoritas.",
+  "ab8d14b5fbec3987": "Expande as conversas favoritas.",
   "e590a7ed65dffcee": [
     [
       "count",
@@ -13780,6 +13795,7 @@
   "1055bdbfa8f7525f": "As threads de um grupo aparecem juntas, também entre projetos e máquinas.",
   "1d712cbfb1c36bc6": "Nome do grupo",
   "908656813038aaad": "Remover ícone",
+  "cdf39f19c5c8a57d": "Favoritos",
   "2f50aa20dc2b1bf0": "Grupos de threads",
   "d8869422c5aa73ba": "barra lateral sem graça",
   "389e6062b31e2e28": "agrupar por projeto",

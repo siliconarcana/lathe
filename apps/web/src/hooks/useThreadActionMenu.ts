@@ -58,6 +58,7 @@ import {
   readEnvironmentServerConfigLoaded,
   readEnvironmentSupportsAutoSettleOptOut,
   readEnvironmentSupportsDependencies,
+  readEnvironmentSupportsStars,
   readEnvironmentSupportsHighlight,
   readEnvironmentSupportsSnoozeReminder,
   readProjects,
@@ -120,6 +121,7 @@ export function useThreadActionMenu(input: {
     releaseThreadDependencies,
     pinThread,
     confirmAndUnpinThread,
+    setThreadStarred,
     setThreadHighlight,
     setThreadAutoSettle,
     archiveThread,
@@ -169,6 +171,7 @@ export function useThreadActionMenu(input: {
       snooze: configLoaded,
       snoozeReminder: readEnvironmentSupportsSnoozeReminder(threadRef.environmentId),
       pinning: configLoaded,
+      stars: readEnvironmentSupportsStars(threadRef.environmentId),
       highlight: readEnvironmentSupportsHighlight(threadRef.environmentId),
       titleRegeneration: configLoaded,
       dependencies: readEnvironmentSupportsDependencies(threadRef.environmentId),
@@ -208,6 +211,7 @@ export function useThreadActionMenu(input: {
         isRegeneratingTitle,
         isRunning: !threadRuntimeCanArchive(thread.runtime),
         hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
+        starred: thread.starred === true,
         // Fork: done-highlight mute.
         doneHighlightMuted: thread.doneHighlightMuted === true,
         supports,
@@ -426,6 +430,10 @@ export function useThreadActionMenu(input: {
           await reportFailure(m(msg("Failed to wake thread")), () => unsnoozeThread(threadRef));
           return;
         case "highlight":
+          return;
+        case "star":
+        case "unstar":
+          await setThreadStarred(threadRef, action === "star");
           return;
         case "pin":
           await reportFailure(m(msg("Failed to pin thread")), () => pinThread(threadRef));

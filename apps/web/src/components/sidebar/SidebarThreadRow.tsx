@@ -64,6 +64,7 @@ import {
   Undo2Icon,
   UnplugIcon,
   XIcon,
+  StarIcon,
 } from "lucide-react";
 import {
   memo,
@@ -1587,6 +1588,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   ) : null;
   const showPin =
     props.isPinned && (!sortable?.isDragging || (props.dragOverPinned && props.dropVerb === null));
+  const starIndicator = thread.starred ? (
+    <StarIcon
+      aria-label={gt({ context: "sidebar section" })`Starred`}
+      className="size-3 shrink-0 fill-current text-warning"
+    />
+  ) : null;
   const pinIndicator = showPin ? (
     props.pinningSupported && canOperateThread && !sortable?.isDragging ? (
       <SharedTooltipTrigger
@@ -2088,6 +2095,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               titleLineItems
             ) : null}
             {pinIndicator}
+            {starIndicator}
             {thread.doneHighlightMuted === true ? <DoneHighlightMutedIndicator /> : null}
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
@@ -2331,6 +2339,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               {/* Left of the status slot, the pin would slide when hover swaps the
                   label for the wider row controls. */}
               {pinIndicator}
+              {starIndicator}
               {thread.doneHighlightMuted === true ? <DoneHighlightMutedIndicator /> : null}
               {hostPressureIcon}
               {renderLine("top", topTokens.slice(leadingTopTokens))}

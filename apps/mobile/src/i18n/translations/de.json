@@ -704,6 +704,7 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "In Arbeit",
+  "fa6b2c4ab37f43b8": "Aus Favoriten entfernen",
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -743,6 +744,7 @@
   "a7795d3f8e482c38": ["Erledigt-Status von ", ["title"], " aufheben"],
   "768276567a03861e": "Erledigen",
   "aad5a5d9845ece1b": [["title"], " erledigen"],
+  "36e6fc7ef011a839": "Zu Favoriten hinzufügen",
   "ab1555e69ea98628": "Neuer Thread auf Branch",
   "646a8bc95b317f8c": "Thread kopieren",
   "90b4f7b247511d54": "Thread-ID kopieren",
@@ -809,6 +811,7 @@
   "69b2b255571329bf": "Thread konnte nicht aufgeweckt werden",
   "15addf845885ce67": "Der Server dieser Umgebung unterstützt das Zurückstellen noch nicht. Aktualisiere den Server, um diesen Thread aufzuwecken.",
   "62e60c21801387a4": "Der Thread konnte nicht aufgeweckt werden.",
+  "6463b3671a2eb6c7": "Favoriten konnten nicht aktualisiert werden",
   "f82afa7fcd46d6f0": "Thread konnte nicht angeheftet werden",
   "9ade536105186bfc": "Der Server dieser Umgebung unterstützt das Anheften noch nicht. Aktualisiere den Server, um „Anheften“ zu nutzen.",
   "621572aad5273a78": "Der Thread konnte nicht angeheftet werden.",
@@ -13150,6 +13153,18 @@
   ],
   "ef26178bd63b5b75": "Klappt die laufenden Threads ein.",
   "59f956b4745a8a17": "Klappt die laufenden Threads aus.",
+  "47b7ffacac74dd18": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " favorisierter Thread"],
+        "other": [["count"], " favorisierte Threads"]
+      }
+    ]
+  ],
+  "51a4e5bdfc6e0fe3": "Blendet die favorisierten Threads aus.",
+  "ab8d14b5fbec3987": "Zeigt die favorisierten Threads an.",
   "e590a7ed65dffcee": [
     [
       "count",
@@ -13826,6 +13841,7 @@
   "1055bdbfa8f7525f": "Threads einer Gruppe stehen zusammen, auch über Projekte und Rechner hinweg.",
   "1d712cbfb1c36bc6": "Gruppenname",
   "908656813038aaad": "Symbol entfernen",
+  "cdf39f19c5c8a57d": "Favoriten",
   "2f50aa20dc2b1bf0": "Thread-Gruppen",
   "d8869422c5aa73ba": "schlichte Seitenleiste",
   "389e6062b31e2e28": "nach Projekt gruppieren",

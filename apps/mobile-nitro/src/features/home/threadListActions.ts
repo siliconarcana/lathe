@@ -530,6 +530,23 @@ export async function unsnoozeThread(input: Thread) {
   }
 }
 
+export async function setThreadStarred(thread: Thread, starred: boolean) {
+  const title = m(msg("Could not update star"));
+  if (!checkPermission(thread, title)) return false;
+  impactHaptic();
+  const result = await runAtomCommand(
+    appAtomRegistry,
+    threadEnvironment.setStarred,
+    { environmentId: thread.environmentId, input: { threadId: thread.id, starred } },
+    { reportFailure: false },
+  );
+  if (result._tag === "Failure") {
+    alert(title, failureText(result.cause, m(msg("This action is unavailable."))));
+    return false;
+  }
+  return true;
+}
+
 export async function pinThread(input: Thread, restoreOrderKey?: string | null) {
   const thread = liveThread(input);
   const title = m(msg("Could not pin thread"));

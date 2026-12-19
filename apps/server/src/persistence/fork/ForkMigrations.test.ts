@@ -135,12 +135,16 @@ it.layer(Layer.fresh(NodeSqliteClient.layer({ filename: ":memory:" })))(
           [13, "RoadmapFocus"],
           [14, "BackgroundGenerationUsage"],
           [15, "RecoveryQueryIndexes"],
+          [16, "StarredThreads"],
         ]);
         const ledgers = yield* readLedgers;
         assert.deepStrictEqual(ledgers.upstream, migrationManifest);
         assert.deepStrictEqual(ledgers.fork, forkMigrationManifest);
         assert.isTrue(yield* hasTable("orchestration_v2_projection_threads"));
         assert.isTrue(yield* hasTable("roadmap_steward_threads"));
+        const stars =
+          yield* sql`SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'lathe_threads_starred_idx'`;
+        assert.strictEqual(stars.length, 1);
 
         // Fork data written by the v1 build is still there for the cutover import.
         const thread = yield* sql<{
