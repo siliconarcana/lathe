@@ -29,6 +29,7 @@ import {
   resolveSpeechPostProcessingModelSelection,
 } from "./serverSettings.ts";
 
+const encodeServerSettings = Schema.encodeSync(ServerSettings);
 const decodeServerSettings = Schema.decodeUnknownSync(ServerSettings);
 const decodeServerSettingsPatch = Schema.decodeUnknownSync(ServerSettingsPatch);
 
@@ -924,5 +925,32 @@ describe("resolveReviewGuideModelSelection", () => {
         null,
       ),
     ).toBe(openCode);
+  });
+});
+
+describe("shared theme library", () => {
+  const palette = { canvas: "#111111", accent: "#8899aa" };
+  const theme = { id: "steel", name: "Steel", light: palette, dark: palette };
+  const write = (items: readonly unknown[]) =>
+    decodeServerSettingsPatch({ updateThemeLibrary: { revision: 0, items } });
+
+  it("rejects stale writes and keeps preferences and CSS off the wire", () => {
+    const first = applyServerSettingsPatch(
+      DEFAULT_SERVER_SETTINGS,
+      write([{ ...theme, css: "body{}", active: true }]),
+    );
+    expect(first.themeLibrary).toEqual({ revision: 1, items: [theme] });
+    expect(applyServerSettingsPatch(first, write([])).themeLibrary).toEqual(first.themeLibrary);
+    expect(decodeServerSettings(encodeServerSettings(first)).themeLibrary).toEqual(
+      first.themeLibrary,
+    );
+  });
+
+  it("rejects unsafe colors, duplicate ids and oversized libraries", () => {
+    expect(() => write([{ ...theme, dark: { ...palette, accent: "url(x)" } }])).toThrow();
+    expect(() => write([theme, theme])).toThrow();
+    expect(() =>
+      write(Array.from({ length: 129 }, (_, i) => ({ ...theme, id: String(i) }))),
+    ).toThrow();
   });
 });

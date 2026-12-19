@@ -3576,6 +3576,14 @@
       }
     ]
   ],
+  "41fcb39fdf498f8f": "Eigene Designs synchronisieren",
+  "eb340831cd1b8970": "Nur dieses Gerät",
+  "2532f400c4b0faf4": "Namen und Farben aller eigenen Designs mit allen in dieser Umgebung teilen. Das aktive Design bleibt auf diesem Gerät.",
+  "6c4f7087bdd2389e": "Offline. Änderungen werden synchronisiert, sobald diese Umgebung wieder verbunden ist.",
+  "0ad6399197e8579d": "Aktualisiere Lathe in dieser Umgebung, um Designs zu synchronisieren.",
+  "e14da7545c3c395e": "Du benötigst die Berechtigung, Einstellungen in dieser Umgebung zu ändern.",
+  "2b495f248f9fbcf2": "Designs konnten nicht synchronisiert werden. Wähle die Umgebung erneut aus, um es noch einmal zu versuchen.",
+  "a9ba6d590efca924": "Die gemeinsame Bibliothek fasst bis zu 128 Designs.",
   "f5655e9e3559a718": "Arbeitet",
   "8f87dd57633cf866": "Genehmigung nötig",
   "775c4a4f12684201": "Braucht deine Eingabe",
@@ -20730,6 +20738,7 @@
   "c631ab6e86f950ef": ["Designs aus „", ["removeDialogCollectionLabel"], "“ entfernen?"],
   "86fd18fbe466175a": ["„", ["label"], "“ entfernen?"],
   "46f452f48c809231": "Wähle die Varianten, die du entfernen möchtest. Du kannst sie wiederherstellen, indem du die Erweiterung erneut importierst.",
+  "d796603d60fd230b": "Dadurch wird das Design auch aus der gemeinsamen Bibliothek entfernt.",
   "fb599b0210c389e2": "Du kannst es jederzeit zurückholen, indem du seine JSON-Datei importierst.",
   "1f359038826418ff": ["Ausgewählte entfernen (", ["count"], ")"],
   "e5d2c41a59c3848f": "Ausgewählte entfernen",

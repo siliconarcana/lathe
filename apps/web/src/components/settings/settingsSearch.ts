@@ -428,7 +428,7 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "theme",
     title: msg("Themes"),
     to: "/settings/appearance",
-    searchTerms: [msg("appearance colors palette custom import")],
+    searchTerms: [msg("appearance colors palette custom import"), msg("Sync custom themes")],
     targetId: "appearance",
   },
   {

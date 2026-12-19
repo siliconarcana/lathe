@@ -438,6 +438,7 @@ export function applyServerSettingsPatch(
   const patch = translateLegacyProjectOverridePatch(current, rawPatch);
   const selectionPatch = patch.textGenerationModelSelection;
   const {
+    updateThemeLibrary,
     migrateModelPreferences,
     setModelFavorites,
     setModelsHidden,
@@ -575,6 +576,15 @@ export function applyServerSettingsPatch(
   const disabled = next.disabledAgentMcpServers;
   const nextWithReplacementsBase = {
     ...next,
+    // Compare inside the settings write lock. A stale writer receives the current library to merge.
+    ...(updateThemeLibrary && updateThemeLibrary.revision === (current.themeLibrary?.revision ?? 0)
+      ? {
+          themeLibrary: {
+            revision: updateThemeLibrary.revision + 1,
+            items: updateThemeLibrary.items,
+          },
+        }
+      : {}),
     ...(stewardModelSelectionPatch === undefined
       ? {}
       : { roadmap: { ...next.roadmap, stewardModelSelection: stewardModelSelectionPatch } }),

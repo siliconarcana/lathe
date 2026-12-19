@@ -8031,6 +8031,14 @@
   ],
   "cb0cedce492117a7": "En caché",
   "37c2334897cd002b": ["Fase ", ["number"]],
+  "41fcb39fdf498f8f": "Sincronizar temas personalizados",
+  "eb340831cd1b8970": "Solo este dispositivo",
+  "2532f400c4b0faf4": "Comparte los nombres y colores de todos tus temas personalizados con todos los usuarios de este entorno. El tema activo se mantiene en este dispositivo.",
+  "6c4f7087bdd2389e": "Sin conexión. Los cambios se sincronizarán cuando se vuelva a conectar este entorno.",
+  "0ad6399197e8579d": "Actualiza Lathe en este entorno para sincronizar los temas.",
+  "e14da7545c3c395e": "Necesitas permiso para cambiar la configuración de este entorno.",
+  "2b495f248f9fbcf2": "No se pudieron sincronizar los temas. Vuelve a seleccionar el entorno para reintentarlo.",
+  "a9ba6d590efca924": "La biblioteca compartida admite hasta 128 temas.",
   "8d8b53f61fcb4f53": [
     [
       "count",
@@ -13564,6 +13572,7 @@
   "e95b7d006b2ddefe": "Restablecer colores",
   "e95098ac39777588": "Eliminar tema",
   "0fb4b62217395eae": "¿Eliminar el tema?",
+  "d796603d60fd230b": "El tema también se eliminará de la biblioteca compartida.",
   "74676ac4a7cd9524": "Prefijo de rama",
   "ea59a37d51ad7dd7": "Instrucciones para nombrar ramas",
   "2bc57a197d6e6d26": "Añade instrucciones al prompt de nombres.",

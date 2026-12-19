@@ -3542,6 +3542,14 @@
       }
     ]
   ],
+  "41fcb39fdf498f8f": "Sincronizar temas personalizados",
+  "eb340831cd1b8970": "Solo este dispositivo",
+  "2532f400c4b0faf4": "Comparte los nombres y colores de todos tus temas personalizados con todos los usuarios de este entorno. El tema activo se mantiene en este dispositivo.",
+  "6c4f7087bdd2389e": "Sin conexión. Los cambios se sincronizarán cuando se vuelva a conectar este entorno.",
+  "0ad6399197e8579d": "Actualiza Lathe en este entorno para sincronizar los temas.",
+  "e14da7545c3c395e": "Necesitas permiso para cambiar la configuración de este entorno.",
+  "2b495f248f9fbcf2": "No se pudieron sincronizar los temas. Vuelve a seleccionar el entorno para reintentarlo.",
+  "a9ba6d590efca924": "La biblioteca compartida admite hasta 128 temas.",
   "f5655e9e3559a718": "Trabajando",
   "8f87dd57633cf866": "Necesita aprobación",
   "775c4a4f12684201": "Necesita tu respuesta",
@@ -20660,6 +20668,7 @@
   "c631ab6e86f950ef": ["¿Quitar temas de «", ["removeDialogCollectionLabel"], "»?"],
   "86fd18fbe466175a": ["¿Quitar «", ["label"], "»?"],
   "46f452f48c809231": "Selecciona las variantes que quieres quitar. Puedes restaurarlas importando la extensión de nuevo.",
+  "d796603d60fd230b": "El tema también se eliminará de la biblioteca compartida.",
   "fb599b0210c389e2": "Puedes recuperarlo cuando quieras importando su archivo JSON.",
   "1f359038826418ff": ["Quitar seleccionados (", ["count"], ")"],
   "e5d2c41a59c3848f": "Quitar seleccionados",

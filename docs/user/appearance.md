@@ -71,6 +71,18 @@ Sidebars, the right panel, and the terminal drawer open immediately by default. 
 
 On web and desktop, choose **Create theme** in **Settings → Appearance** to edit a palette, import a Lathe or VS Code theme, or export your theme as JSON. An imported VS Code theme also colors code with its syntax colors.
 
+On iPhone, tap **New theme** in **Settings → Appearance**. Set the canvas, accent, and message colors for light and dark mode. Tap the pencil on a custom theme to edit or delete it.
+
+### Sync custom themes
+
+In **Settings → Appearance → Sync custom themes**, choose the same environment on both devices. Use an environment you trust. Anyone who can read its settings can see the shared names and colors, and anyone who can change its settings can edit or delete shared themes.
+
+Lathe combines the custom themes already on each device with the selected library. The active theme and light and dark selections stay independent. Your Mac keeps advanced colors, syntax styles, CSS, and installed collections locally. The shared library holds up to 128 themes.
+
+You can keep using and editing themes offline. Changes sync when the environment reconnects. If two devices change the same color before reconnecting, the first change saved to the environment wins. Deleting a shared theme removes it from connected libraries.
+
+Choose **This device only** to stop syncing and keep your local copies. Choosing another environment shares all your current custom theme names and colors with that environment.
+
 ### Custom CSS
 
 Open **Custom CSS** in the theme editor for styling beyond palette colors. Custom CSS is saved with the theme and included in exports.

@@ -1,3 +1,5 @@
+import { useAtomValue } from "@effect/atom-react";
+import { themeSync } from "../../../state/themeSync";
 import { type StaticScreenProps, useNavigation } from "@react-navigation/native";
 import { AsyncResult } from "effect/reactivity";
 import { useGT } from "gt-react-native";
@@ -109,6 +111,7 @@ export function ThemeEditorSheet({
   const navigation = useNavigation();
   const { themeAppearance, themeVariablesByAppearance, customThemes } = useAppearancePreferences();
   const initial = route.params.theme;
+  const { selected } = useAtomValue(themeSync.picker);
   const [mode, setMode] = useState<MobileThemeAppearance>(() => {
     if (initial && customThemes.light !== customThemes.dark) {
       if (customThemes.light === initial.id) return "light";
@@ -239,7 +242,9 @@ export function ThemeEditorSheet({
           onPress={() =>
             void Dialog.confirm({
               title: gt`Delete theme?`,
-              message: initial.name,
+              message: selected
+                ? initial.name + "\n\n" + gt`This also removes the theme from the shared library.`
+                : initial.name,
               confirmText: gt`Delete`,
               destructive: true,
               onConfirm: () => void persist(true),

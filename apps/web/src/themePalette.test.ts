@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   getThemeColorsForMode,
+  portableThemes,
+  applyPortableThemes,
   getThemeModes,
   getCustomThemes,
   getStoredCustomThemeCollection,
@@ -373,4 +375,24 @@ describe("theme files", () => {
     vi.unstubAllGlobals();
     invalidateCustomThemes();
   });
+});
+
+it("round trips phone colors without exporting CSS or overwriting desktop-only styling", () => {
+  const light = { canvas: "#f8f8f8", accent: "#627181" };
+  const dark = { canvas: "#131415", accent: "#93a6bb", messageSurface: "#18222f" };
+  const theme = { id: "phone", name: "Phone", light, dark };
+  const [installed] = applyPortableThemes([], [theme]);
+  expect(portableThemes([installed!])).toEqual([theme]);
+  const advanced = {
+    ...installed!,
+    css: "body{}",
+    managed: false,
+    colors: { ...installed!.colors, border: "#998877" },
+  };
+  expect(portableThemes([advanced])).toEqual([theme]);
+  const changed = { ...theme, dark: { ...dark, accent: "#838f99" } };
+  const [updated] = applyPortableThemes([advanced], [changed]);
+  expect(portableThemes([updated!])).toEqual([changed]);
+  expect(updated?.css).toBe("body{}");
+  expect(updated?.colors.border).toBe("#998877");
 });

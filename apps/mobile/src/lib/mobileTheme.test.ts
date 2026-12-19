@@ -1,6 +1,7 @@
 import { getMobileTerminalTheme } from "../features/terminal/terminalTheme";
 import {
   customThemeColors,
+  replaceCustomThemeItems,
   emptyCustomThemes,
   readCustomThemes,
   removeCustomTheme,
@@ -292,4 +293,16 @@ describe("custom mobile themes", () => {
     ).toBeGreaterThanOrEqual(4.5);
     expect(getMobileTerminalTheme("t3-code", "dark", colors).cursorForeground).toBe("#879bab");
   });
+});
+
+it("receives shared themes without selecting them and clears only a deleted selection", () => {
+  const colors = { canvas: "#112233", accent: "#aabbcc" };
+  const theme = { id: "slate", name: "Slate", light: colors, dark: colors };
+  const library = saveCustomTheme(emptyCustomThemes, theme, "dark");
+  const items = [
+    { ...theme, name: "Stone" },
+    { ...theme, id: "new" },
+  ];
+  expect(replaceCustomThemeItems(library, items)).toEqual({ items, light: null, dark: "slate" });
+  expect(replaceCustomThemeItems(library, [])).toEqual(emptyCustomThemes);
 });

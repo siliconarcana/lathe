@@ -4210,6 +4210,14 @@
       }
     ]
   ],
+  "41fcb39fdf498f8f": "Synchronizuj własne motywy",
+  "eb340831cd1b8970": "Tylko to urządzenie",
+  "2532f400c4b0faf4": "Udostępnij nazwy i kolory wszystkich własnych motywów wszystkim użytkownikom tego środowiska. Aktywny motyw pozostanie na tym urządzeniu.",
+  "6c4f7087bdd2389e": "Brak połączenia. Zmiany zostaną zsynchronizowane po ponownym połączeniu z tym środowiskiem.",
+  "0ad6399197e8579d": "Aby synchronizować motywy, zaktualizuj Lathe w tym środowisku.",
+  "e14da7545c3c395e": "Potrzebujesz uprawnień do zmiany ustawień w tym środowisku.",
+  "2b495f248f9fbcf2": "Nie udało się zsynchronizować motywów. Wybierz środowisko ponownie, aby spróbować jeszcze raz.",
+  "a9ba6d590efca924": "Wspólna biblioteka mieści maksymalnie 128 motywów.",
   "f5655e9e3559a718": "W toku",
   "8f87dd57633cf866": "Wymaga zatwierdzenia",
   "775c4a4f12684201": "Wymaga Twojej odpowiedzi",
@@ -22194,6 +22202,7 @@
   "c631ab6e86f950ef": ["Usunąć motywy z „", ["removeDialogCollectionLabel"], "”?"],
   "86fd18fbe466175a": ["Usunąć „", ["label"], "”?"],
   "46f452f48c809231": "Wybierz warianty do usunięcia. Możesz je przywrócić, importując rozszerzenie ponownie.",
+  "d796603d60fd230b": "Motyw zostanie też usunięty ze wspólnej biblioteki.",
   "fb599b0210c389e2": "Możesz go przywrócić w każdej chwili, importując jego plik JSON.",
   "1f359038826418ff": ["Usuń zaznaczone (", ["count"], ")"],
   "e5d2c41a59c3848f": "Usuń zaznaczone",

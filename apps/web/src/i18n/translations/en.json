@@ -3463,6 +3463,14 @@
       }
     ]
   ],
+  "41fcb39fdf498f8f": "Sync custom themes",
+  "eb340831cd1b8970": "This device only",
+  "2532f400c4b0faf4": "Share all custom theme names and colors with everyone on this environment. Your active theme stays on this device.",
+  "6c4f7087bdd2389e": "Offline. Changes will sync when this environment reconnects.",
+  "0ad6399197e8579d": "Update Lathe on this environment to sync themes.",
+  "e14da7545c3c395e": "You need permission to change settings on this environment.",
+  "2b495f248f9fbcf2": "Could not sync themes. Select the environment again to retry.",
+  "a9ba6d590efca924": "The shared library can hold up to 128 themes.",
   "f5655e9e3559a718": "Working",
   "8f87dd57633cf866": "Needs approval",
   "775c4a4f12684201": "Needs your input",
@@ -20423,6 +20431,7 @@
   "c631ab6e86f950ef": ["Remove themes from “", ["removeDialogCollectionLabel"], "”?"],
   "86fd18fbe466175a": ["Remove “", ["label"], "”?"],
   "46f452f48c809231": "Select the variants you want to remove. You can restore them by importing the extension again.",
+  "d796603d60fd230b": "This also removes the theme from the shared library.",
   "fb599b0210c389e2": "You can bring it back anytime by importing its JSON file.",
   "1f359038826418ff": ["Remove selected (", ["count"], ")"],
   "e5d2c41a59c3848f": "Remove selected",
