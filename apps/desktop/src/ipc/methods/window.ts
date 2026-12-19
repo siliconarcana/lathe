@@ -47,6 +47,7 @@ import * as ElectronDialog from "../../electron/ElectronDialog.ts";
 import * as ElectronMenu from "../../electron/ElectronMenu.ts";
 import * as ElectronShell from "../../electron/ElectronShell.ts";
 import * as ElectronTheme from "../../electron/ElectronTheme.ts";
+import * as SystemBrowsers from "../../electron/SystemBrowsers.ts";
 import * as ElectronWindow from "../../electron/ElectronWindow.ts";
 import * as DesktopWindow from "../../window/DesktopWindow.ts";
 import * as Electron from "electron";
@@ -451,6 +452,33 @@ export const openExternal = DesktopIpc.makeIpcMethod({
   handler: Effect.fn("desktop.ipc.window.openExternal")(function* (url) {
     const shell = yield* ElectronShell.ElectronShell;
     return yield* shell.openExternal(url);
+  }),
+});
+
+const SystemBrowserSchema = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  isDefault: Schema.Boolean,
+  iconImage: Schema.optionalKey(Schema.String),
+});
+
+export const listSystemBrowsers = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.LIST_SYSTEM_BROWSERS_CHANNEL,
+  payload: Schema.Void,
+  result: Schema.Array(SystemBrowserSchema),
+  handler: Effect.fn("desktop.ipc.window.listSystemBrowsers")(function* () {
+    return yield* (yield* SystemBrowsers.SystemBrowsers).list;
+  }),
+});
+
+export const openExternalInBrowser = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.OPEN_EXTERNAL_IN_BROWSER_CHANNEL,
+  payload: Schema.Struct({ url: Schema.String, browserId: Schema.String }),
+  result: Schema.Boolean,
+  handler: Effect.fn("desktop.ipc.window.openExternalInBrowser")(function* (input) {
+    const url = ElectronShell.parseWebExternalUrl(input.url);
+    if (Option.isNone(url)) return false;
+    return yield* (yield* SystemBrowsers.SystemBrowsers).open(url.value, input.browserId);
   }),
 });
 
