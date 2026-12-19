@@ -138,6 +138,20 @@
       "locked": true
     },
     "textGenerators": { "value": {}, "locked": true },
+    "themeLibrary": {
+      "value": {
+        "revision": 1,
+        "items": [
+          {
+            "id": "steel",
+            "name": "Steel",
+            "light": { "canvas": "#ffffff", "accent": "#435566" },
+            "dark": { "canvas": "#151515", "accent": "#667788" }
+          }
+        ]
+      },
+      "locked": true
+    },
     "threadGroupsEnabled": { "value": false, "locked": true },
     "threadTitleInstructions": { "value": "", "locked": true },
     "usageHistoryRetentionDays": { "value": 92, "locked": true },
