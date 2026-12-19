@@ -26,6 +26,7 @@ const FENCE_DISPLAY_NAMES: Readonly<Record<string, string>> = {
   php: "PHP",
   rb: "Ruby",
   scss: "SCSS",
+  sh: "Shell",
   sql: "SQL",
   toml: "TOML",
   xml: "XML",
@@ -41,7 +42,7 @@ const CODE_MENU_ACTIONS = [
   { id: "copy-markdown", title: msg("Copy as Markdown"), image: "doc.text" },
 ];
 
-/** A fence in a language enriched-markdown cannot colour, drawn like its native block. */
+/** A fence with custom highlighting or initial wrapping, drawn like the native block. */
 export function HighlightedCodeBlock(props: {
   readonly code: string;
   readonly fence: string;
@@ -55,7 +56,7 @@ export function HighlightedCodeBlock(props: {
   const { code, codeStyle, textStyle } = props;
   const gt = useGT();
   const resolve = useMessages();
-  const [wrapped, setWrapped] = useState(false);
+  const [wrapped, setWrapped] = useState(textStyle.wrapCodeBlocks ?? false);
   const lines = useMarkdownCodeHighlight({
     code,
     language: props.language,

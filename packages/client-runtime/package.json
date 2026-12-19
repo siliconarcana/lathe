@@ -656,6 +656,7 @@
       "types": "./src/state/optionPreview.ts",
       "default": "./src/state/optionPreview.ts"
     },
+    "./state/question-presentation": "./src/state/questionPresentation.ts",
     "./state/pending-user-input": {
       "types": "./src/state/pendingUserInput.ts",
       "default": "./src/state/pendingUserInput.ts"

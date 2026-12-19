@@ -280,3 +280,33 @@ it("shows the next question from the top after the previous one was scrolled", a
   const current = document.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
   expect(current.scrollTop).toBe(0);
 });
+
+it("shows literals as code and keeps native option values when jumping to choices", async () => {
+  const onToggleOption = vi.fn(() => true);
+  const question = {
+    ...prompt.questions[0]!,
+    question:
+      "Keep CLUSTER_TOOLS_DESTINATION=vin-01? " + "The staging checks are ready. ".repeat(32),
+    options: [
+      { label: "Use `staging`", description: "Leave PROD_TARGET alone.", value: " native " },
+    ],
+  };
+  await using screen = await render(
+    <ComposerPendingUserInputPanel
+      {...panel(onToggleOption).props}
+      pendingUserInputs={[{ ...prompt, questions: [question] }]}
+    />,
+  );
+  await expect.element(screen.getByText("CLUSTER_TOOLS_DESTINATION=vin-01")).toBeVisible();
+  const choice = screen.getByRole("button", { name: /Use staging/ });
+  await userEvent.click(screen.getByRole("button", { name: "Options" }));
+  await expect.element(choice).toBeInViewport();
+  expect(choice.element().querySelector("code")?.textContent).toBe("staging");
+  await expect.element(screen.getByRole("button", { name: "Back" })).toBeVisible();
+  const viewport = choice.element().closest<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+  viewport.scrollTop = 0;
+  await expect.element(screen.getByRole("button", { name: "Options" })).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Options" }));
+  await userEvent.click(choice);
+  expect(onToggleOption.mock.calls).toEqual([["question", " native "]]);
+});
