@@ -1,4 +1,6 @@
+import type { ThemeColors } from "@lathe/shared/themePalettes";
 import {
+  createMobileThemeVariables,
   getMobileThemeColors,
   getMobileThemeVariables,
   themeColorToNativeColor,
@@ -97,11 +99,14 @@ function getPierreTerminalTheme(scheme: TerminalAppearanceScheme): TerminalTheme
 export function getMobileTerminalTheme(
   themeId: MobileThemeId,
   scheme: TerminalAppearanceScheme,
+  custom?: ThemeColors,
 ): TerminalTheme {
   const base = getPierreTerminalTheme(scheme);
   const paletteId = themeId === "material-you" ? "t3-code" : themeId;
-  const palette = getMobileThemeColors(paletteId, scheme);
-  const colors = getMobileThemeVariables(paletteId, scheme);
+  const palette = custom ?? getMobileThemeColors(paletteId, scheme);
+  const colors = custom
+    ? createMobileThemeVariables(custom, scheme)
+    : getMobileThemeVariables(paletteId, scheme);
   const background = themeColorToNativeColor(palette.terminalBackground);
   return {
     ...base,

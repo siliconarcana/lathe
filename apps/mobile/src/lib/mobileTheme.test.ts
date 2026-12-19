@@ -1,3 +1,11 @@
+import { getMobileTerminalTheme } from "../features/terminal/terminalTheme";
+import {
+  customThemeColors,
+  emptyCustomThemes,
+  readCustomThemes,
+  removeCustomTheme,
+  saveCustomTheme,
+} from "./customThemes";
 import { describe, expect, it } from "vite-plus/test";
 import {
   BUILT_IN_THEMES,
@@ -232,4 +240,56 @@ it("keeps custom palettes intact when switching in and out of the iOS workspace"
   expect(
     getMobileThemeRuntimeVariables(DEFAULT_MOBILE_THEME_ID, "dark", "android")["--color-primary"],
   ).toBe(readDefaultMobileThemeVariables("dark")["--color-primary"]);
+});
+
+describe("custom mobile themes", () => {
+  const steel = {
+    id: "steel",
+    name: "Steel",
+    dark: { canvas: "#000000", accent: "#879bab", messageSurface: "#abccee" },
+    light: { canvas: "#f2f4f6", accent: "#486274" },
+  };
+
+  it("restores named palettes and independent selections, dropping only damaged entries", () => {
+    const first = saveCustomTheme(emptyCustomThemes, steel, "dark");
+    const second = saveCustomTheme(first, { ...steel, id: "blue", name: "Blue" }, "light");
+    const stored = JSON.parse(JSON.stringify(second));
+    stored.items.push({ ...steel, id: "broken", dark: { canvas: "no", accent: "#123456" } });
+    expect(readCustomThemes(stored)).toEqual(second);
+    const edited = saveCustomTheme(second, { ...steel, name: "Slate" }, "dark");
+    expect(edited.items.map((item) => item.name)).toEqual(["Slate", "Blue"]);
+    expect(edited.dark).toBe("steel");
+    expect(edited.light).toBe("blue");
+    expect(removeCustomTheme(edited, "steel")).toEqual({
+      items: [second.items[1]],
+      dark: null,
+      light: "blue",
+    });
+    expect(readCustomThemes({ ...stored, dark: "broken" }).dark).toBeNull();
+  });
+
+  it("keeps text readable when generated surfaces cross the midtone boundary", () => {
+    for (const canvas of ["#686868", "#797979"]) {
+      const colors = customThemeColors("dark", { canvas, accent: "#879bab" });
+      expect(colors.canvas).toBe(canvas);
+      for (const [text, surface] of [
+        [colors.text, colors.surfaceRaised],
+        [colors.messageForeground, colors.messageSurface],
+        [colors.codeForeground, colors.codeBackground],
+      ] as const)
+        expect(contrastRatio(text, surface)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keeps custom colors in the preview, primary actions, messages and terminal", () => {
+    const colors = customThemeColors("dark", steel.dark);
+    const variables = getMobileThemeRuntimeVariables("t3-code", "dark", "ios", colors);
+    expect(variables["--color-screen"]).toBe("#000000");
+    expect(variables["--color-primary"]).toBe("#879bab");
+    expect(variables["--color-user-bubble"]).toBe("#abccee");
+    expect(
+      contrastRatio(variables["--color-user-bubble-foreground"], "#abccee"),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(getMobileTerminalTheme("t3-code", "dark", colors).cursorForeground).toBe("#879bab");
+  });
 });

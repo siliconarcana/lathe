@@ -1,3 +1,4 @@
+import type { ThemeColors } from "@lathe/shared/themePalettes";
 import { HTML_RENDER_DEFAULT_FONTS, htmlRenderTheme } from "@lathe/shared/htmlRender";
 
 import {
@@ -11,6 +12,7 @@ import {
 
 /** WebViews cannot load bundled app fonts; use system stacks. */
 export function mobileHtmlRenderTheme(input: {
+  readonly customColors?: ThemeColors | undefined;
   readonly themeId: MobileThemeId;
   readonly appearance: MobileThemeAppearance;
   readonly variables: MobileThemeVariables;
@@ -18,10 +20,12 @@ export function mobileHtmlRenderTheme(input: {
   readonly platform: string;
 }) {
   const { variables: v } = input;
-  const palette = getMobileThemeColors(
-    input.themeId === "material-you" ? DEFAULT_MOBILE_THEME_ID : input.themeId,
-    input.appearance,
-  );
+  const palette =
+    input.customColors ??
+    getMobileThemeColors(
+      input.themeId === "material-you" ? DEFAULT_MOBILE_THEME_ID : input.themeId,
+      input.appearance,
+    );
   const colors = nativeColors(
     input.systemColors
       ? {
