@@ -1,4 +1,5 @@
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
+import { pullRequestTargetIncludes } from "@lathe/client-runtime/pull-request-list";
 import {
   editHeldPullRequestListEntries,
   pullRequestHostAnswer,
@@ -286,11 +287,11 @@ export function usePullRequestList(targets: readonly ListTarget[]) {
     data.entries.map((row) => [scopedPullRequestListKey(row), row]),
   );
   const statsKey = JSON.stringify(
-    targets.flatMap(({ environmentId }) => {
+    targets.flatMap((target) => {
       const refs = visibleRows
         .filter((row) => {
           const base = withoutCachedOverlay.get(scopedPullRequestListKey(row)) ?? row;
-          return row.environmentId === environmentId && base.additions + base.deletions === 0;
+          return pullRequestTargetIncludes(target, row) && base.additions + base.deletions === 0;
         })
         .map(({ projectId, host, repository, number }) => ({
           projectId,
@@ -298,7 +299,7 @@ export function usePullRequestList(targets: readonly ListTarget[]) {
           repository,
           number,
         }));
-      return refs.length ? [{ environmentId, input: { refs } }] : [];
+      return refs.length ? [{ environmentId: target.environmentId, input: { refs } }] : [];
     }),
   );
   const statsAtom = useMemo(() => {
@@ -326,7 +327,7 @@ export function usePullRequestList(targets: readonly ListTarget[]) {
     entry: EnvironmentPullRequestListEntry,
     patch: Partial<EnvironmentPullRequestListEntry>,
   ) => {
-    const target = targets.find((target) => target.environmentId === entry.environmentId);
+    const target = targets.find((target) => pullRequestTargetIncludes(target, entry));
     if (!target) return;
     const pagesAtom = pullRequestListPagesFamily(pullRequestListPagesKey(target));
     const read = <A>(atom: Atom.Atom<A>) => registry.get(atom);

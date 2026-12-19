@@ -48,6 +48,7 @@ import {
   type EnvironmentPullRequestListEntry,
   withoutScratchProjectScope,
   pullRequestProjectChoices,
+  pullRequestProjectTargets,
 } from "./pullRequestList";
 import { useDebouncedValue } from "../../state/queries";
 import {
@@ -158,19 +159,18 @@ export function PullRequestsScreen(
   );
   const targets = useMemo(
     () =>
-      environments
-        .filter(
-          (environment) =>
-            configs.get(environment.environmentId) !== undefined &&
-            (environmentId === null || environment.environmentId === environmentId) &&
-            (!controls.projectEnvironmentId ||
-              environment.environmentId === controls.projectEnvironmentId),
-        )
-        .sort((left, right) => left.environmentId.localeCompare(right.environmentId))
-        .map((environment) => ({
-          environmentId: environment.environmentId,
-          input: pullRequestListInput(controls, query),
-        })),
+      pullRequestProjectTargets(
+        controls,
+        environments
+          .filter(
+            (environment) =>
+              configs.get(environment.environmentId) !== undefined &&
+              (environmentId === null || environment.environmentId === environmentId),
+          )
+          .map((environment) => environment.environmentId)
+          .sort((left, right) => left.localeCompare(right)),
+        pullRequestListInput(controls, query),
+      ),
     [environments, environmentId, configs, controls, query],
   );
   const result = usePullRequestList(targets);
