@@ -33,34 +33,25 @@ export default defineConfig({
   title: "Lathe Docs",
   description:
     "How to install, use, and run Lathe, the open-source control plane for coding agents.",
-  logo: { image: "/logo.svg", text: "Code", href: "https://t3.codes" },
-  github: { owner: "pingdotgg", repo: "t3code", dir: "apps/docs" },
+  logo: { image: "/logo.svg", text: "Lathe", href: "https://lathe.codes" },
+  github: { owner: "siliconarcana", repo: "lathe", dir: "docs/user" },
   theme: { mode: "dark", toggle: false },
   content: { root: DOCS_ROOT },
   navigation: {
     sidebar: sidebarFromReadme(),
-    actions: [{ href: "https://t3.codes/download", label: "Download" }],
+    actions: [{ href: "https://github.com/siliconarcana/lathe/releases", label: "Download" }],
     // The footer lists GitHub as a text link, like lathe.codes.
     repo: false,
   },
-  // Mirrors the lathe.codes footer in apps/marketing/src/layouts/Layout.astro.
   footer: {
     copyright: `© ${new Date().getFullYear()} T3 Tools Inc · MIT licensed`,
     links: [
-      { label: "GitHub", href: "https://github.com/pingdotgg/t3code" },
-      { label: "Discord", href: "https://discord.gg/jn4EGJjrvv" },
-      { label: "Download", href: "https://t3.codes/download" },
-      {
-        label: "iOS app",
-        href: "https://apps.apple.com/us/app/lathe-remote-claude-more/id6787819824",
-      },
-      {
-        label: "Android app",
-        href: "https://play.google.com/store/apps/details?id=com.t3tools.t3code",
-      },
-      { label: "Terms", href: "https://t3.codes/terms-of-service" },
-      { label: "Privacy", href: "https://t3.codes/privacy-policy" },
-      { label: "Security", href: "https://t3.codes/security-policy" },
+      { label: "GitHub", href: "https://github.com/siliconarcana/lathe" },
+      { label: "Download", href: "https://github.com/siliconarcana/lathe/releases" },
+      { label: "Web app", href: "https://app.lathe.codes" },
+      { label: "Terms", href: "https://lathe.codes/terms" },
+      { label: "Privacy", href: "https://lathe.codes/privacy" },
+      { label: "Security", href: "https://github.com/siliconarcana/lathe/blob/main/SECURITY.md" },
     ],
   },
   ai: { openInChat: false },
@@ -68,5 +59,5 @@ export default defineConfig({
   // apps/marketing serves the site-wide robots.txt.
   seo: { robots: false },
   // Served from apps/marketing's output at lathe.codes/docs.
-  deployment: { site: "https://t3.codes", base: "/docs" },
+  deployment: { site: "https://lathe.codes", base: "/docs" },
 });

@@ -12223,7 +12223,6 @@
   ],
   "7f07dbeb56cf7789": ["无法再次检查项目。", ["error"]],
   "37594e7aadec2c39": "手机",
-  "4bed87a2573c9851": "适用于 iPhone 和 Android 的 Lathe 应用",
   "37b0d127c37a4c52": "检查 Lathe Connect",
   "5314e33000ee2048": "Lathe Connect 已开启，但应用无法访问这台电脑。",
   "2a87380f9cfca8b4": "已登录。请共享这台电脑，以便应用访问。",
@@ -12310,7 +12309,6 @@
     " 历史记录"
   ],
   "bb21939eed23b90d": "在手机上使用 Lathe",
-  "37c66042ce1906da": "用手机扫码获取应用。",
   "7fb47ca80951f57b": "无法检查 Lathe Connect。",
   "7b10d40dd15938e5": "你的手机可以访问这台电脑。请在应用中登录同一账号。",
   "46b40d2df585ac5b": "这台电脑已开启 Lathe Connect。请在应用中登录同一账号。",
@@ -16532,9 +16530,7 @@
   "0be6b2546df12f66": "停止",
   "7dbd7e8943e8931f": "正在打开麦克风…",
   "efa31f38b611e912": "无法播放此录音，请重新录音。",
-  "5e863511e8af63b1": "iPhone 和 iPad",
   "9c44d877725e13a7": "从手机或平板电脑连接你的服务器。",
-  "a70037f5ab490816": [["store"], " 链接"],
   "cdcdc54a444a3636": "用手机相机扫描。",
   "23ce6f1508c1cde3": [
     "我们不建议在 Lathe 中管理多个 ",
@@ -19874,7 +19870,6 @@
   "44d8a71d6a8af6ff": "发布渠道 稳定版 latest nightly 预发布",
   "53950e7deed2d40e": "cli 终端 shell 路径 安装 命令行",
   "91b2507cf21becbe": "移动应用",
-  "9fd00997254ee3c0": "手机 平板 iPhone iPad iOS Android App Store Google Play 二维码 QR",
   "85f5f7c3376675f8": "欢迎页",
   "52cc0414cbdbfbcf": "引导 设置 首次运行 入门 智能体 导入 项目",
   "c3bdc69d53bbc007": "隐私政策",
@@ -22443,16 +22438,6 @@
     ]
   ],
   "f92cd9741a2e6b61": "Lathe sends no usage data.",
-  "4824f304ea9c9cb8": [
-    "Lathe Connect and the other T3 services it uses follow T3 Tools'",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
   "29a6a6d521123af2": "CLIProxyAPI hub",
   "22d69d3ab2533f10": "Iris gateway",
   "0ded9605a06570bd": "Add a CLIProxyAPI hub",
@@ -22574,10 +22559,6 @@
   "d9e24da429d4430f": "Copy selected text",
   "e69f1e5f0beb4e31": "Agent thread history",
   "7a2788b6ffb69558": "Recent turns in full",
-  "9fc7aee99bb1bd45": [
-    ["telemetryOff"],
-    " Lathe Connect and the other T3 services it uses follow T3 Tools' privacy policy."
-  ],
   "2957144d2e850ff4": "Reset panel font size to default",
   "089ac3b4855f6ce3": "Tabs, files, pull requests, and agents in the right panel. Code and the terminal keep their own sizes.",
   "d6bc811eac4fa123": "Panel font size",
@@ -22678,5 +22659,21 @@
   "41ba6e15479afc17": "Readouts",
   "6f753f62eed88a9d": "Show readouts",
   "9534bd6c98f7dbe9": "Readouts",
-  "93505312117ad645": "Hide readouts"
+  "93505312117ad645": "Hide readouts",
+  "235ec60207aeb2f7": "Lathe web app",
+  "f43fe1057075d32b": [
+    "Read the Lathe Connect",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "a09fd543a52117fb": "Scan with your phone to open Lathe in your browser.",
+  "7df16334613a6b5d": "Show QR code",
+  "10a5b1176e451388": "Lathe web app",
+  "396f5e2b53b5c7ca": [["telemetryOff"], " See how Lathe Connect handles your data."],
+  "1775bb81924d25e3": "phone tablet iPhone iPad iOS Android browser QR"
 }

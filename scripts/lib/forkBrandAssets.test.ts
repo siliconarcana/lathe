@@ -23,6 +23,15 @@ describe("forkBrandAssetPaths", () => {
     });
   });
 
+  it.each([
+    ["logo.svg", `${FORK_IDENTITY.assetsDir}/prod/logo.svg`],
+    ["favicon.ico", BRAND_ASSET_PATHS.productionWebFaviconIco],
+    ["apple-touch-icon.png", BRAND_ASSET_PATHS.productionWebAppleTouchIconPng],
+  ])("serves the fork's %s in the docs", (name, source) => {
+    const asset = NodeFS.readFileSync(NodePath.join(repoRoot, "apps/docs/public", name));
+    expect(asset.equals(NodeFS.readFileSync(NodePath.join(repoRoot, source)))).toBe(true);
+  });
+
   it("finds every brand asset the build reads in the fork's icon directory", () => {
     const missing = Object.values(BRAND_ASSET_PATHS).filter(
       (relativePath) =>
