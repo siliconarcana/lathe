@@ -576,7 +576,11 @@ function ThreadListShelfHeader(
         disabled: props.disabled,
         expanded: props.expanded,
       }}
-      className={cn("min-h-8 flex-row items-center gap-2", sidebarPane ? "px-3" : "px-5")}
+      className={cn(
+        "flex-row items-center gap-2",
+        props.kind === "starred" ? "min-h-[44px] android:min-h-[48px]" : "min-h-8",
+        sidebarPane ? "px-3" : "px-5",
+      )}
       disabled={props.disabled}
       onPress={props.onToggle}
       style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
@@ -621,7 +625,7 @@ export function StarredThreadRow(props: {
         accessibilityRole="button"
         accessibilityState={{ selected: props.selected, disabled: props.disabled }}
         disabled={props.disabled}
-        className="min-h-11 flex-1 flex-row items-center gap-2 active:opacity-60"
+        className="min-h-[44px] flex-1 flex-row items-center gap-2 active:opacity-60 android:min-h-[48px]"
         onPress={() => props.onSelect(props.thread)}
       >
         <Text
@@ -649,7 +653,7 @@ export function StarredThreadRow(props: {
         accessibilityRole="button"
         disabled={props.disabled || !props.onUnstar}
         onPress={() => props.onUnstar?.(props.thread, false)}
-        className="-mr-3 size-11 items-center justify-center active:opacity-60"
+        className="-mr-3 size-[44px] items-center justify-center active:opacity-60 android:size-[48px]"
       >
         <SymbolView
           name="star.fill"
