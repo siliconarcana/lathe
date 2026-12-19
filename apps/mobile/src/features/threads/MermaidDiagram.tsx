@@ -59,7 +59,9 @@ export const MermaidDiagram = memo(function MermaidDiagram({
         </View>
       ) : (
         <MermaidDom
-          source={source}
+          // On iOS react-native-webview embeds initial props in a template literal.
+          // It consumes JSON escapes like \n before Expo can parse the props.
+          encodedSource={encodeURIComponent(source)}
           theme={themeAppearance}
           expanded={fullScreen}
           showSource={showSource}
