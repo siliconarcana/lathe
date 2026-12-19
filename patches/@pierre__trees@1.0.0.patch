@@ -1,0 +1,36 @@
+diff --git a/dist/components/OverflowText.js b/dist/components/OverflowText.js
+index b986a3c8568d68901f134d391d532fdb2a7b209e..f91b7438bf5291e0471907416a271f0a489af617 100644
+--- a/dist/components/OverflowText.js
++++ b/dist/components/OverflowText.js
+@@ -57,0 +58,11 @@ const splitFirst = (contents, { splitOffset } = {}) => {
++// Letters of Hebrew, Arabic and the other right-to-left scripts.
++const RTL_SCRIPT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
++const isRtlLetter = (char) => char !== void 0 && /\p{L}/u.test(char) && RTL_SCRIPT.test(char);
++// The two segments lay out left to right, so a split inside a right-to-left run (digits after it join the run) swaps its halves.
++const splitsRtlRun = (contents, splitIndex) => {
++	let before = splitIndex - 1;
++	while (before >= 0 && !/\p{L}/u.test(contents[before])) before--;
++	let after = splitIndex;
++	while (after < contents.length && !/[\p{L}\p{N}]/u.test(contents[after])) after++;
++	return isRtlLetter(contents[before]) && after < contents.length && (isRtlLetter(contents[after]) || /\p{N}/u.test(contents[after]));
++};
+@@ -71 +82 @@ function OverflowContent(options) {
+-	const { mode, children } = options;
++	const { mode, children, dir } = options;
+@@ -73,0 +85 @@ function OverflowContent(options) {
++		dir,
+@@ -76,0 +89 @@ function OverflowContent(options) {
++		dir,
+@@ -81 +94 @@ function OverflowContent(options) {
+-function OverflowText({ children, mode = "truncate", marker = "…", variant = "default", ...props }) {
++function OverflowText({ children, mode = "truncate", marker = "…", variant = "default", contentDir, ...props }) {
+@@ -84,0 +98 @@ function OverflowText({ children, mode = "truncate", marker = "…", variant = "
++		dir: contentDir,
+@@ -185,0 +200,7 @@ function MiddleTruncate({ children, contents, priority = "end", split = "center"
++		if (splitsRtlRun(children, firstHalfMessage.length)) return /* @__PURE__ */ jsx(Truncate, {
++			...props,
++			className,
++			style,
++			contentDir: "auto",
++			children
++		});

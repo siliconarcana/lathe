@@ -167,6 +167,11 @@ export const NetworkInterfaces = Context.Reference<
   defaultValue: () => NodeOS.networkInterfaces,
 });
 
+export const AvailableMemoryBytes = Context.Reference<() => number>(
+  "@lathe/shared/HostProcess/AvailableMemoryBytes",
+  { defaultValue: () => process.availableMemory },
+);
+
 export const TotalMemoryBytes = Context.Reference<() => number>(
   "@lathe/shared/HostProcess/TotalMemoryBytes",
   {
