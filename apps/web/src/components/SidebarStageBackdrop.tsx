@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import type { Edition } from "@lathe/contracts";
 import { useId } from "react";
 
+import { isMacDesktop } from "../env";
 import { APP_STAGE_LABEL } from "../branding";
 import { resolveServerBackedAppStageLabel } from "../branding.logic";
 import { getEdition, type EditionStrip } from "../editions/editions";
@@ -45,7 +46,8 @@ export function useEnvironmentStageLabel(): string {
 
 /** Pass whether artwork is on (`useEnvironmentIdentificationMode() === "artwork"`). */
 export function useStageArtworkEdition(enabled: boolean): Edition | null {
-  return resolveStageArtworkEdition(useEdition(), enabled);
+  const edition = useEdition();
+  return resolveStageArtworkEdition(edition, enabled && !(isMacDesktop() && edition === "lathe"));
 }
 
 /** Header art for the user's edition, behind the sidebar brand. */

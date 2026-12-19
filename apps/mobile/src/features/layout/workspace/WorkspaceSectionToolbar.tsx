@@ -1,3 +1,4 @@
+import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useGT, useMessages } from "gt-react-native";
 import { useActiveNewTask } from "../../../state/active-new-task";
 import { selectedNavigationTab, visibleNavigationTabs } from "./navigation-tab-order";
@@ -64,8 +65,12 @@ export function useSectionHeaderCompose() {
   const sidebarTabs = useSidebarWorkspaceTabs();
   const floatingTabs = useFloatingWorkspaceTabs();
   const compose = useWorkspaceCompose();
+  const phone = useDeviceType() === "phone";
   const activeNewTask = useActiveNewTask();
-  return compose !== null && sidebarTabs !== "picker" && !floatingTabs && activeNewTask === null
+  return compose !== null &&
+    sidebarTabs !== "picker" &&
+    (!floatingTabs || phone) &&
+    activeNewTask === null
     ? compose
     : null;
 }

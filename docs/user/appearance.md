@@ -4,6 +4,8 @@ Customize Lathe's theme, light/dark appearance, math rendering, motion, and cust
 
 ## Switch themes and appearance
 
+The standard Mac and iPhone theme uses warm orange accents with light or dark surfaces. Your existing theme, appearance mode, and edition choices stay in place when you update.
+
 - **Web and desktop**: Open **Settings → Appearance** to choose a theme and light, dark, or system mode. Select the light or dark preview on a theme card to pair different themes with each mode.
   - Open theme picker from anywhere: `Cmd+Option+A` (macOS) or `Ctrl+Alt+A` (Windows/Linux), or **Change theme** in the command palette.
   - Cycle System / Light / Dark: `Cmd+Option+Shift+A` (macOS) or `Ctrl+Alt+Shift+A` (Windows/Linux), or **Change appearance** in the command palette.
@@ -33,8 +35,14 @@ Artwork only shows while **Environment identification** is set to **Artwork**. S
 custom ones, hide it. **Use edition accent** tints the open thread and the send button ring with
 the edition's color.
 
-In the desktop app, **Match app icon** shows the edition's icon in the dock or taskbar while Lathe
-runs. Finder, Launchpad, and Linux launchers keep the installed icon.
+On Mac, use **Dock icon** to choose **Dark chuck** or **Transparent chuck** independently of
+the edition. **Match edition** follows your artwork selection and uses the dark chuck for the Lathe
+edition. **Original** restores the installed
+icon. The choice applies while Lathe runs and is remembered on this Mac. Finder and Launchpad
+keep the installed icon.
+
+On Windows and Linux, **Match app icon** shows the edition's icon in the taskbar while Lathe runs.
+Linux launchers keep the installed icon.
 
 ## Math in chat
 

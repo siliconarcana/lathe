@@ -243,6 +243,7 @@ import {
   type SelectableMarkdownSkill,
 } from "../../native/SelectableMarkdownText";
 
+import { LatheWordmark } from "../../components/LatheWordmark";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Toast } from "../../components/ui/Toast";
 import { VideoPreviewModal, type VideoPreviewSource } from "../../components/ui/VideoPreviewModal";
@@ -2243,6 +2244,16 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
       )}
       {...(enterAnimated ? { entering: FadeIn.duration(220) } : {})}
     >
+      {Platform.OS === "ios" && showAssistantMeta ? (
+        <View className="mb-2 flex-row items-center gap-1.5">
+          <ExpoImage
+            source={require("../../../assets/chuck.png")}
+            accessible={false}
+            style={{ width: 28, height: 28 }}
+          />
+          <LatheWordmark lettersOnly height={14} colorClassName="accent-icon" />
+        </View>
+      ) : null}
       {renderedText.trim().length > 0 ? (
         <MarkdownImageAvailableWidthContext value={props.markdownContentWidth}>
           <AssistantMarkdownContent

@@ -105,8 +105,9 @@ it.each([
   ]);
 });
 
-it("ships a light and dark launch image on both native platforms", async () => {
+it("uses the chuck for the production iPhone icon and launch frame, keeping Android themed", async () => {
   const config = await loadConfig("production");
+  expect(config.ios?.icon).toBe("./assets/chuck-ios.png");
   const splash = config.plugins?.find(
     (plugin) => Array.isArray(plugin) && plugin[0] === "expo-splash-screen",
   );
@@ -120,7 +121,10 @@ it("ships a light and dark launch image on both native platforms", async () => {
       backgroundColor: "#ffffff",
       dark: expect.objectContaining({ backgroundColor: "#000000" }),
       android: themedImages,
-      ios: themedImages,
+      ios: expect.objectContaining({
+        image: "./assets/splash/chuck.png",
+        backgroundColor: "#201b29",
+      }),
     }),
   ]);
 });

@@ -1,4 +1,9 @@
-import { selectedNavigationTab, visibleNavigationTabs } from "./navigation-tab-order";
+import { useGT, useMessages } from "gt-react-native";
+import {
+  NAVIGATION_TAB_LABELS,
+  selectedNavigationTab,
+  visibleNavigationTabs,
+} from "./navigation-tab-order";
 import { requireNativeView } from "expo";
 import { View, useWindowDimensions, type NativeSyntheticEvent, type ViewProps } from "react-native";
 import { useControlTheme } from "../../../components/ui/useControlTheme";
@@ -14,6 +19,7 @@ import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 const NativeSidebarTabBar = requireNativeView<
   ViewProps & {
     tabs: readonly string[];
+    tabLabels: readonly string[];
     selectedTab: string;
     selectedColor: string;
     appearance: string;
@@ -30,6 +36,8 @@ const NativeSidebarTabBar = requireNativeView<
  * column; over a page the window hosts it at the column's width, so both draw the same bar.
  */
 export function WorkspaceTabDock(props: { readonly placement: "column" | "window" }) {
+  const gt = useGT();
+  const m = useMessages();
   const workspace = useWorkspaceTabs()!;
   const { layout } = useAdaptiveWorkspaceLayout();
   const deviceType = useDeviceType();
@@ -40,12 +48,12 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
   const selectTab = useSelectWorkspaceTab();
   const { colors, colorScheme } = useControlTheme();
   const compose = useWorkspaceCompose();
-  // Floating tabs carry compose beside them, and keep its room when it's gone so the tabs hold still.
+  const phone = deviceType === "phone";
   const compact = useFloatingWorkspaceTabs();
   // A split view keeps compose in its sidebar, beside the tabs, and never in the detail column.
   const sidebarPicker = useSidebarWorkspaceTabs() === "picker";
   const sidebarCompose = sidebarPicker || (deviceType === "pad" && layout.usesSplitView);
-  const onCompose = compact || sidebarCompose ? compose?.onPress : undefined;
+  const onCompose = !phone && (compact || sidebarCompose) ? compose?.onPress : undefined;
   const width =
     props.placement === "column"
       ? undefined
@@ -70,6 +78,11 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
       <NativeSidebarTabBar
         key={tabBarKey}
         tabs={tabs}
+        tabLabels={
+          phone
+            ? tabs.map((tab) => (tab === "settings" ? gt`Settings` : m(NAVIGATION_TAB_LABELS[tab])))
+            : []
+        }
         selectedTab={selectedNavigationTab(
           order,
           workspace.state.selectedTab,
@@ -92,7 +105,15 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
           bottom: 0,
           left: compact ? 8 : 0,
           maxWidth: layout.variant === "medium" && !sidebarCompose ? 280 : undefined,
-          right: compact ? 12 + (onCompose ? 0 : 64) : sidebarCompose && !onCompose ? 74 : 0,
+          right: phone
+            ? compact
+              ? 8
+              : 0
+            : compact
+              ? 12 + (onCompose ? 0 : 64)
+              : sidebarCompose && !onCompose
+                ? 74
+                : 0,
           height: 128,
         }}
       />

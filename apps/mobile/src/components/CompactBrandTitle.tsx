@@ -1,4 +1,5 @@
 import { NATIVE_WORKSPACE_COLUMNS_SUPPORTED } from "../native/NativeWorkspaceColumns";
+import { Image } from "expo-image";
 import Constants from "expo-constants";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
@@ -52,11 +53,22 @@ export function CompactBrandTitle(
         props.fit && { flexShrink: 0 },
       ]}
     >
-      <LatheWordmark
-        colorClassName="accent-icon"
-        caret={{ colorClassName: "accent-icon-muted" }}
-        height={Math.round(22 * scale)}
-      />
+      {Platform.OS === "ios" ? (
+        <>
+          <Image
+            source={require("../../assets/chuck.png")}
+            accessible={false}
+            style={{ width: 32, height: 32 }}
+          />
+          <LatheWordmark lettersOnly height={17} colorClassName="accent-icon" />
+        </>
+      ) : (
+        <LatheWordmark
+          colorClassName="accent-icon"
+          caret={{ colorClassName: "accent-icon-muted" }}
+          height={Math.round(22 * scale)}
+        />
+      )}
       {showStage ? (
         <View
           className="rounded-full bg-subtle px-1.5 py-0.5"

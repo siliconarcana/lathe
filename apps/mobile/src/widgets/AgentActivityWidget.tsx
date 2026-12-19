@@ -57,7 +57,7 @@ export function AgentActivityWidget(
       case "starting":
       case "running":
       default:
-        return isLightScheme ? "#0284c7" : "#7dd3fc";
+        return isLightScheme ? "#ae3b0b" : "#ff804b";
     }
   };
   const phasePriority = (phase: AgentActivityPhase): number => {
@@ -105,7 +105,7 @@ export function AgentActivityWidget(
       ? `lathe-mobile://${linkRow.deepLink.slice(1)}`
       : null;
 
-  const background = accessory ? "clear" : isLightScheme ? "#ffffff" : "#1c1c1e";
+  const background = accessory ? "clear" : isLightScheme ? "#fbfafc" : "#211d29";
   const rootModifiers = [
     containerBackground(background, "widget"),
     ...(deepLink ? [widgetURL(deepLink)] : []),
@@ -173,7 +173,25 @@ export function AgentActivityWidget(
   return (
     <VStack alignment="leading" spacing={accessory ? 2 : 8} modifiers={rootModifiers}>
       <HStack spacing={6} alignment="center">
-        {accessory ? null : renderLogo(13)}
+        {accessory ? null : monochrome ? (
+          renderLogo(13)
+        ) : (
+          <HStack spacing={4} alignment="center">
+            <HStack modifiers={[frame({ width: 22, height: 22 })]}>
+              <Image assetName="LatheChuck" modifiers={[resizable()]} />
+            </HStack>
+            {small ? null : (
+              <Text
+                modifiers={[
+                  font({ weight: "semibold", size: 14, design: "monospaced" }),
+                  foregroundStyle(primaryForeground),
+                ]}
+              >
+                lathe
+              </Text>
+            )}
+          </HStack>
+        )}
         <Text
           modifiers={[
             font({ weight: "semibold", size: 12 }),

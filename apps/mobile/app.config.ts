@@ -68,7 +68,7 @@ const PREVIEW_ASSETS = {
 
 const RELEASE_ASSETS = {
   appIcon: fromRepoRoot(BRAND_ASSET_PATHS.productionIosIconPng),
-  iosIcon: fromRepoRoot(BRAND_ASSET_PATHS.productionIconComposerProject),
+  iosIcon: "./assets/chuck-ios.png",
   androidAdaptiveForeground,
   androidAdaptiveBackgroundColor: "#231c2b",
   androidAdaptiveBackgroundImage: undefined,
@@ -454,15 +454,11 @@ const config: ExpoConfig = {
           image: "./assets/splash/android-light.png",
           dark: { image: "./assets/splash/android-dark.png" },
         },
-        // The welcome animation starts from this exact frame (WelcomeIntro). The legacy
-        // full-screen mode is the only way to fit it to the screen width.
         ios: {
-          image: "./assets/splash/welcome-light.png",
-          resizeMode: "contain",
-          enableFullScreenImage_legacy: true,
-          dark: {
-            image: "./assets/splash/welcome-dark.png",
-          },
+          image: "./assets/splash/chuck.png",
+          imageWidth: 240,
+          backgroundColor: "#201b29",
+          dark: { image: "./assets/splash/chuck.png", backgroundColor: "#201b29" },
         },
       },
     ],

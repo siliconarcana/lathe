@@ -7,9 +7,9 @@ import {
 import { Menu } from "../../components/ui/Menu";
 import { SettingsRow } from "./components/SettingsRow";
 import { useAtomValue } from "@effect/atom-react";
+import { useThreadRowDefaults } from "../threads/thread-row-layout";
 import { resolveThreadActivityTimestamp } from "@lathe/client-runtime/state/thread-sort";
 import {
-  MOBILE_DEFAULT_STORED_LAYOUT,
   SIDEBAR_ROW_ITEMS,
   findSidebarRowToken,
   insertSidebarRowSpacer,
@@ -215,6 +215,7 @@ const editedAt = (current: { readonly threadRowLayoutSetAt?: string }) =>
   sidebarRowLayoutEditedAt(current.threadRowLayoutSetAt ?? "", new Date().toISOString());
 
 export function SettingsThreadRowsRouteScreen() {
+  const rowDefaults = useThreadRowDefaults();
   const gt = useGT();
   const m = useMessages();
   const insets = useSafeAreaInsets();
@@ -272,7 +273,7 @@ export function SettingsThreadRowsRouteScreen() {
   ] as const;
   const layout = resolveSidebarRowLayout(
     AsyncResult.isSuccess(preferences) ? (preferences.value.threadRowLayout ?? {}) : {},
-    MOBILE_DEFAULT_STORED_LAYOUT,
+    rowDefaults,
   );
   // The thread list does not track terminals, so the preview leaves them out as the list does.
   const rowLayout = withoutSidebarRowItem(layout, "terminals");
@@ -281,10 +282,8 @@ export function SettingsThreadRowsRouteScreen() {
     void save({
       transform: (current) => ({
         threadRowLayout: storedSidebarRowLayout(
-          change(
-            resolveSidebarRowLayout(current.threadRowLayout ?? {}, MOBILE_DEFAULT_STORED_LAYOUT),
-          ),
-          MOBILE_DEFAULT_STORED_LAYOUT,
+          change(resolveSidebarRowLayout(current.threadRowLayout ?? {}, rowDefaults)),
+          rowDefaults,
         ),
         threadRowLayoutSetAt: editedAt(current),
       }),
@@ -499,7 +498,7 @@ export function SettingsThreadRowsRouteScreen() {
             label={gt`Reset to default`}
             tone="text"
             fullWidth
-            disabled={!ready || isDefaultSidebarRowLayout(layout, MOBILE_DEFAULT_STORED_LAYOUT)}
+            disabled={!ready || isDefaultSidebarRowLayout(layout, rowDefaults)}
             onPress={() => {
               void save({
                 transform: (current) => ({

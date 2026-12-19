@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   insertSidebarRowSpacer,
   MOBILE_DEFAULT_STORED_LAYOUT,
+  IPHONE_DEFAULT_STORED_LAYOUT,
   moveSidebarRowToken,
   newestAgentSidebarRowLayout,
   resolveSidebarRowLayout,
@@ -49,9 +50,21 @@ function random(seed: number) {
   };
 }
 
+it("shows the branch on iPhone by default and keeps a saved layout that hides it", () => {
+  const layout = resolveSidebarRowLayout({}, IPHONE_DEFAULT_STORED_LAYOUT);
+  expect(ids(layout.bottom)).toContain("branch");
+  const custom = resolveSidebarRowLayout(
+    MOBILE_DEFAULT_STORED_LAYOUT,
+    IPHONE_DEFAULT_STORED_LAYOUT,
+  );
+  expect(ids(custom.hidden)).toContain("branch");
+  expect(ids(custom.bottom)).not.toContain("branch");
+});
+
 describe.each([
   { name: "web", defaults: undefined },
   { name: "mobile", defaults: MOBILE_DEFAULT_STORED_LAYOUT },
+  { name: "iPhone", defaults: IPHONE_DEFAULT_STORED_LAYOUT },
 ])("$name layout edits", ({ defaults }) => {
   it("keep every item once, the title visible, and survive a save after any edit sequence", () => {
     const next = random(42);

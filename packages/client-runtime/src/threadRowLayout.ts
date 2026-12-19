@@ -86,6 +86,12 @@ export const MOBILE_DEFAULT_STORED_LAYOUT: DefaultStoredSidebarRowLayout = {
   keep: ["middle", "bottom"],
 };
 
+export const IPHONE_DEFAULT_STORED_LAYOUT: DefaultStoredSidebarRowLayout = {
+  ...MOBILE_DEFAULT_STORED_LAYOUT,
+  bottom: ["branch:wide", "spacer", "environment:compact", "pullRequest", "agents"],
+  hidden: ["projectName", "terminals", "subagents", "issues"],
+};
+
 export function resolveSidebarRowLayout(
   stored: StoredSidebarRowLayout,
   defaults: DefaultStoredSidebarRowLayout = DEFAULT_STORED_SIDEBAR_ROW_LAYOUT,

@@ -55,7 +55,7 @@ import {
 } from "../../components/desktopUpdate.logic";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
-import { isElectron } from "../../env";
+import { isElectron, isMacDesktop } from "../../env";
 import { buildHostedChannelSelectionUrl, type HostedAppChannel } from "../../hostedPairing";
 import {
   readAppearanceModePreference,
@@ -534,8 +534,9 @@ export function useSettingsRestore(onRestored?: () => void) {
       : []),
     ...(settings.language !== DEFAULT_UNIFIED_SETTINGS.language ? [gt`Language`] : []),
     ...(settings.edition !== DEFAULT_UNIFIED_SETTINGS.edition ? [gt`Edition`] : []),
-    ...(settings.editionAppIcon !== DEFAULT_UNIFIED_SETTINGS.editionAppIcon
-      ? [gt`Match app icon`]
+    ...(settings.editionAppIcon !== DEFAULT_UNIFIED_SETTINGS.editionAppIcon ||
+    settings.macDockIcon !== DEFAULT_UNIFIED_SETTINGS.macDockIcon
+      ? [isMacDesktop() ? gt`Dock icon` : gt`Match app icon`]
       : []),
     ...(settings.editionAccent !== DEFAULT_UNIFIED_SETTINGS.editionAccent
       ? [gt`Use edition accent`]
@@ -795,6 +796,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       environmentIdentificationMode: DEFAULT_UNIFIED_SETTINGS.environmentIdentificationMode,
       edition: DEFAULT_UNIFIED_SETTINGS.edition,
       editionAppIcon: DEFAULT_UNIFIED_SETTINGS.editionAppIcon,
+      macDockIcon: DEFAULT_UNIFIED_SETTINGS.macDockIcon,
       editionAccent: DEFAULT_UNIFIED_SETTINGS.editionAccent,
       glassOpacity: DEFAULT_UNIFIED_SETTINGS.glassOpacity,
       chatTextColor: DEFAULT_UNIFIED_SETTINGS.chatTextColor,

@@ -1,6 +1,8 @@
+import { LATHE_APPLE_COLORS } from "@lathe/shared/themePalettes";
 import defaultThemeVariables from "../../generated-uniwind-default-theme-variables.json";
 import {
   DEFAULT_MOBILE_THEME_ID,
+  createMobileThemeVariables,
   flattenThemeColor,
   getMobileThemeVariables,
   themeColorWithAlpha,
@@ -55,6 +57,13 @@ function platformThemeVariables(
   appearance: MobileThemeAppearance,
   platform: string,
 ): MobileThemeVariables {
+  if (platform === "ios" && themeId === DEFAULT_MOBILE_THEME_ID) {
+    const colors = LATHE_APPLE_COLORS[appearance];
+    return createMobileThemeVariables(colors, appearance, colors.surfaceRaised, [
+      colors.messageAction,
+      colors.messageActionForeground,
+    ]);
+  }
   const usesDefaultPalette = themeId === DEFAULT_MOBILE_THEME_ID || themeId === "material-you";
   const variables = usesDefaultPalette
     ? defaults[appearance]

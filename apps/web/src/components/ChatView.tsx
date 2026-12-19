@@ -198,7 +198,8 @@ import {
   type AtomCommandResult,
 } from "@lathe/client-runtime/state/runtime";
 import { AsyncResult } from "effect/reactivity";
-import { isElectron } from "../env";
+import { isElectron, isMacDesktop } from "../env";
+import { LiveWorkingTreeReview } from "./chat/WorkingTreeReview";
 import { useActiveThreadRef } from "../hooks/useActiveThreadRef";
 import { formatCitationForComposer } from "../composer-logic";
 import {
@@ -2087,18 +2088,18 @@ export default function ChatView(props: ChatViewProps) {
     workspaceRevision.revision === null || gitStatusCwd === null
       ? undefined
       : `${environmentId}\u0000${gitStatusCwd}\u0000${workspaceRevision.revision}`;
+  const currentGitStatus =
+    gitStatusAtom === null
+      ? null
+      : workspaceRevision.pending
+        ? revisionedQuery(gitStatusAtom, undefined, { startedUnder: gitStatusRevision })
+        : revisionedQuery(
+            gitStatusAtom,
+            workspaceMutationId === null ? undefined : gitStatusRevision,
+          );
   const gitStatusQuery = {
     data: useAtomValue(
-      gitStatusAtom
-        ? chatGitStatusAtom(
-            workspaceRevision.pending
-              ? revisionedQuery(gitStatusAtom, undefined, { startedUnder: gitStatusRevision })
-              : revisionedQuery(
-                  gitStatusAtom,
-                  workspaceMutationId === null ? undefined : gitStatusRevision,
-                ),
-          )
-        : NO_CHAT_GIT_STATUS_ATOM,
+      currentGitStatus ? chatGitStatusAtom(currentGitStatus) : NO_CHAT_GIT_STATUS_ATOM,
     ),
     refresh: useEnvironmentQueryRefresh(gitStatusAtom).refresh,
   };
@@ -2959,6 +2960,7 @@ export default function ChatView(props: ChatViewProps) {
     moveRightPanelSurfacesStable,
     onOpenToolDiffStable,
     openChangesFromThreadPanelStable,
+    openWorkingTreeStable,
     openFileSurfaceStable,
     toggleRightPanelMaximizedStable,
     toggleRightPanelStable,
@@ -3928,10 +3930,22 @@ export default function ChatView(props: ChatViewProps) {
     ]
       .filter((part) => part !== null)
       .join(" · ") || null;
+  const reviewCard =
+    isMacDesktop() &&
+    !embedded &&
+    isServerThread &&
+    !isWorking &&
+    !isProviderSubagent &&
+    !missingWorkspace &&
+    gitStatusQuery.data?.hasWorkingTreeChanges &&
+    currentGitStatus ? (
+      <LiveWorkingTreeReview status={currentGitStatus} onReview={openWorkingTreeStable} />
+    ) : null;
   // The end of the timeline holds the thread's present and next turns: what it is doing now,
   // its lifecycle status, guest messages awaiting you, then your queued messages.
   const timelineFooter =
     !hasThreadNow &&
+    reviewCard === null &&
     threadStatusLine === null &&
     pendingGuestMessageCount === 0 &&
     !hasQueuedTurns &&
@@ -3942,6 +3956,7 @@ export default function ChatView(props: ChatViewProps) {
         {pendingHandoff}
         <ThreadNow key={routeThreadKey} attention={attentionNow} work={workNow} goal={goalNow} />
         {threadStatusLine}
+        {reviewCard}
         {pendingGuestMessageCount > 0 && isServerThread && activeThread ? (
           <GuestPendingMessages
             threadRef={scopeThreadRef(activeThread.environmentId, activeThread.id)}

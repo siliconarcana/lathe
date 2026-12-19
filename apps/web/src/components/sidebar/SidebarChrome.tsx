@@ -11,6 +11,8 @@ import { memo } from "react";
 import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 
 import { useAtomValue } from "@effect/atom-react";
+import chuck from "../../assets/editions/chuck-clear-icon.png";
+import { isMacDesktop } from "../../env";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { shortcutLabelForCommand } from "../../keybindings";
@@ -59,52 +61,83 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
+  connectedHost,
 }: {
+  connectedHost?: string | undefined;
   isElectron: boolean;
 }) {
   const stageLabel = useEnvironmentStageLabel();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
   const gt = useGT();
   const backdropEdition = useStageArtworkEdition(environmentIdentificationMode === "artwork");
+  const mac = isMacDesktop();
+  const showArtwork = backdropEdition !== null;
   const pillLabel =
     environmentIdentificationMode === "pill"
       ? resolveEnvironmentIdentificationPillLabel(stageLabel)
       : null;
 
   return (
-    <div
-      className={cn(
-        "relative flex h-[var(--workspace-topbar-height)] shrink-0 flex-row items-center gap-2 pr-3",
-        isElectron && "drag-region",
-      )}
-    >
-      {backdropEdition ? <SidebarStageBackdrop edition={backdropEdition} /> : null}
-      <div className="relative top-[calc(var(--workspace-controls-top)-env(safe-area-inset-top))] z-10 ml-[calc(var(--workspace-controls-left)-env(safe-area-inset-left))] flex shrink-0 items-center md:hidden">
-        <SidebarTrigger
-          variant={backdropEdition ? "media-navigation" : "ghost"}
-          className="relative top-auto translate-y-0"
-          aria-label={gt`Toggle main sidebar`}
-        />
-      </div>
-      <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
-        <div className="flex shrink-0 items-center gap-1">
-          <SidebarBrand onBackdrop={backdropEdition !== null} />
-          {isElectron ? (
-            <div className="hidden items-center md:flex">
-              <HistoryNavigationButton direction="back" onBackdrop={backdropEdition !== null} />
-              <HistoryNavigationButton direction="forward" onBackdrop={backdropEdition !== null} />
+    <>
+      <div
+        className={cn(
+          "relative flex h-[var(--workspace-topbar-height)] shrink-0 flex-row items-center gap-2 pr-3",
+          isElectron && "drag-region",
+        )}
+      >
+        {showArtwork ? <SidebarStageBackdrop edition={backdropEdition} /> : null}
+        <div className="relative top-[calc(var(--workspace-controls-top)-env(safe-area-inset-top))] z-10 ml-[calc(var(--workspace-controls-left)-env(safe-area-inset-left))] flex shrink-0 items-center md:hidden">
+          <SidebarTrigger
+            variant={showArtwork ? "media-navigation" : "ghost"}
+            className="relative top-auto translate-y-0"
+            aria-label={gt`Toggle main sidebar`}
+          />
+        </div>
+        <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
+          <div className="flex shrink-0 items-center gap-1">
+            {mac ? (
+              <div className="ml-[var(--workspace-titlebar-content-left)]" />
+            ) : (
+              <SidebarBrand onBackdrop={backdropEdition !== null} />
+            )}
+            {isElectron ? (
+              <div className="hidden items-center md:flex">
+                <HistoryNavigationButton direction="back" onBackdrop={showArtwork} />
+                <HistoryNavigationButton direction="forward" onBackdrop={showArtwork} />
+              </div>
+            ) : null}
+          </div>
+          {pillLabel ? (
+            <div className="ml-1 flex h-7 items-center">
+              <Badge data-environment-identification="pill" size="sm" variant="secondary">
+                {pillLabel}
+              </Badge>
             </div>
           ) : null}
         </div>
-        {pillLabel ? (
-          <div className="ml-1 flex h-7 items-center">
-            <Badge data-environment-identification="pill" size="sm" variant="secondary">
-              {pillLabel}
-            </Badge>
-          </div>
-        ) : null}
       </div>
-    </div>
+      {mac ? (
+        <div className="relative flex shrink-0 items-center gap-2 px-4 pb-3">
+          <Link
+            to="/"
+            aria-label={gt`Lathe home`}
+            className="flex shrink-0 items-center gap-2 rounded-md text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            <img alt="" src={chuck} draggable={false} className="size-11" />
+            <LatheWordmark lettersOnly className="h-5 w-auto" />
+          </Link>
+          {connectedHost ? (
+            <span className="ml-auto flex min-w-0 items-center gap-1.5 text-xs text-sidebar-muted-foreground">
+              <span className="size-1.5 shrink-0 rounded-full bg-success" />
+              <SharedTooltipTrigger
+                label={connectedHost}
+                render={<span className="truncate">{connectedHost}</span>}
+              />
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </>
   );
 });
 
@@ -128,7 +161,7 @@ export function SidebarBrandWidthProbe({
       ref={observeWidth}
     >
       <div className="ml-[var(--workspace-titlebar-content-left)] flex gap-1">
-        <SidebarBrandMark onBackdrop={false} />
+        {isMacDesktop() ? null : <SidebarBrandMark onBackdrop={false} />}
         {isElectron ? <div className="w-[calc(2*var(--workspace-titlebar-control-size))]" /> : null}
       </div>
     </div>
@@ -213,28 +246,51 @@ function SidebarUtilityItem({
   label,
   onClick,
   onContextMenu,
+  showLabel = false,
 }: {
+  showLabel?: boolean;
   icon: ReactNode;
   label: string;
   onClick: () => void;
   onContextMenu?: (event: MouseEvent) => void;
 }) {
   return (
-    <SidebarMenuItem className="shrink-0">
+    <SidebarMenuItem className={showLabel ? "min-w-0 flex-1" : "shrink-0"}>
       <SharedTooltipTrigger
         render={
           <SidebarMenuButton
             aria-label={label}
             onClick={onClick}
             onContextMenu={onContextMenu}
-            size="icon"
+            size={showLabel ? "default" : "icon"}
           >
             {icon}
+            {showLabel ? <span>{label}</span> : null}
           </SidebarMenuButton>
         }
         label={label}
       />
     </SidebarMenuItem>
+  );
+}
+
+export function SidebarPullRequestsLink() {
+  const supported = usePullRequestsSupported();
+  const [hidden] = useHiddenNavigationEntries();
+  const gt = useGT();
+  const navigate = useNavigate();
+  const { isMobile, setOpenMobile } = useSidebarMobile();
+  if (!supported || hidden.includes("pullRequests")) return null;
+  return (
+    <SidebarMenuButton
+      onClick={() => {
+        if (isMobile) setOpenMobile(false);
+        void navigate({ to: "/pull-requests", search: readPullRequestListPreferences() });
+      }}
+    >
+      <PullRequestGlyph.pullRequest />
+      <span>{gt`Pull requests`}</span>
+    </SidebarMenuButton>
   );
 }
 
@@ -333,10 +389,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
                 ) : null}
               </>
             }
+            showLabel={isMacDesktop()}
             label={gt`Settings`}
             onClick={handleSettingsClick}
           />
-          {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
+          {!isMacDesktop() && pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem
               icon={<PullRequestGlyph.pullRequest />}
               label={gt`Pull requests`}

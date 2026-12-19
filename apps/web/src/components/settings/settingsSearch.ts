@@ -459,7 +459,12 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "edition-app-icon",
     title: msg("Match app icon"),
     to: "/settings/appearance",
-    searchTerms: [msg("edition dock taskbar desktop icon")],
+    searchTerms: [
+      msg("edition dock taskbar desktop icon"),
+      msg("Dock icon"),
+      msg("Dark chuck"),
+      msg("Transparent chuck"),
+    ],
     // Only the desktop app renders the row, so the section is the stable destination.
     targetId: "appearance-edition",
   },

@@ -38,6 +38,20 @@ function withAssetFiles(config) {
       fs.writeFileSync(path.join(catalogDir, "Contents.json"), CATALOG_CONTENTS);
       fs.writeFileSync(path.join(imageSetDir, "Contents.json"), IMAGE_SET_CONTENTS);
       fs.copyFileSync(source, path.join(imageSetDir, SVG_NAME));
+      const chuck = path.join(catalogDir, "LatheChuck.imageset");
+      fs.mkdirSync(chuck, { recursive: true });
+      fs.writeFileSync(
+        path.join(chuck, "Contents.json"),
+        JSON.stringify({
+          images: [{ idiom: "universal", filename: "chuck.png", scale: "3x" }],
+          info: { author: "expo", version: 1 },
+          properties: { "template-rendering-intent": "original" },
+        }),
+      );
+      fs.copyFileSync(
+        path.join(cfg.modRequest.projectRoot, "assets", "chuck.png"),
+        path.join(chuck, "chuck.png"),
+      );
       return cfg;
     },
   ]);

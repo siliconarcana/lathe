@@ -2815,7 +2815,11 @@ const stageEditionIcons = Effect.fn("build-desktop-artifact.stageEditionIcons")(
       : platform === "win"
         ? { source: "windows.ico", target: "windows.ico" }
         : { source: "universal-1024.png", target: "universal.png" };
-  for (const edition of DESKTOP_EDITION_IDS) {
+  const icons =
+    platform === "mac"
+      ? [...DESKTOP_EDITION_IDS, "chuck-dark", "chuck-clear"]
+      : DESKTOP_EDITION_IDS;
+  for (const edition of icons) {
     // Blueprint is the development brand, so its icons already live in assets/dev.
     const sourceDir =
       edition === "blueprint"

@@ -332,7 +332,16 @@
             effectiveIsThemed && !effectiveCustomTheme && effectiveThemeMode
               ? (BUILT_IN_THEME_PALETTES[effectiveThemeId]?.[effectiveThemeMode] ?? null)
               : null;
-          const fallbackSplash = isDark ? SPLASH_COLORS.dark : SPLASH_COLORS.light;
+          const mac = window.desktopBridge?.getClientPlatform?.() === "darwin";
+          if (mac) document.documentElement.dataset.macDesktop = "true";
+          const macDefault = mac && !effectiveIsThemed;
+          const fallbackSplash = macDefault
+            ? isDark
+              ? { background: "#141319", foreground: "#f4f2f7", accent: "#ff804b" }
+              : { background: "#fbfafc", foreground: "#262626", accent: "#ae3b0b" }
+            : isDark
+              ? SPLASH_COLORS.dark
+              : SPLASH_COLORS.light;
           const customSplash = customColors
             ? {
                 background: isThemeColor(customColors.canvas)
@@ -362,17 +371,21 @@
             delete document.documentElement.dataset.themeSelected;
           }
           document.documentElement.classList.toggle("dark", isDark);
-          const chromeColor = customColors
-            ? isThemeColor(customColors.chrome)
-              ? customColors.chrome
-              : (customDefaults?.chrome ?? fallbackSplash.background)
-            : builtInSplash
-              ? builtInSplash.chrome
-              : isDark
-                ? DARK_BACKGROUND
-                : LIGHT_BACKGROUND;
+          const chromeColor = macDefault
+            ? isDark
+              ? "#19181f"
+              : "#f6f4f8"
+            : customColors
+              ? isThemeColor(customColors.chrome)
+                ? customColors.chrome
+                : (customDefaults?.chrome ?? fallbackSplash.background)
+              : builtInSplash
+                ? builtInSplash.chrome
+                : isDark
+                  ? DARK_BACKGROUND
+                  : LIGHT_BACKGROUND;
           document.documentElement.style.backgroundColor = chromeColor;
-          if (hasSelection) {
+          if (hasSelection || macDefault) {
             const splashColors = customSplash ?? builtInSplash ?? fallbackSplash;
             for (const [name, value] of Object.entries(splashColors)) {
               document.documentElement.style.setProperty(`--boot-${name}`, value);
@@ -425,6 +438,7 @@
         color: inherit;
       }
 
+      html[data-mac-desktop] #boot-shell,
       html[data-theme-selected="true"] #boot-shell {
         background: var(--boot-background);
         color: var(--boot-foreground);
@@ -444,6 +458,12 @@
         width: 64px;
         height: 64px;
         object-fit: contain;
+      }
+
+      html[data-mac-desktop] #boot-shell-logo {
+        content: url("/src/assets/editions/chuck-clear-icon.png");
+        width: 96px;
+        height: 96px;
       }
 
       #boot-shell-progress {

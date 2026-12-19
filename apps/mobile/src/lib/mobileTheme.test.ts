@@ -11,6 +11,7 @@ import {
   readDefaultMobileThemeVariables,
   readGeneratedMobileThemeVariables,
 } from "./mobileTheme.test-support";
+import * as ios from "./mobileTheme.ios";
 import { getMobileThemeRuntimeVariables } from "./mobileThemeVariables";
 
 import {
@@ -207,4 +208,28 @@ describe("mobile themes", () => {
       dark: "grove",
     });
   });
+});
+
+it("keeps custom palettes intact when switching in and out of the iOS workspace", () => {
+  const colors = getMobileThemeRuntimeVariables(DEFAULT_MOBILE_THEME_ID, "dark", "ios");
+  expect(ios.getMobileThemeColors(DEFAULT_MOBILE_THEME_ID, "dark").terminalBackground).toBe(
+    "#15141b",
+  );
+  expect(ios.getMobileThemePreviewColors(DEFAULT_MOBILE_THEME_ID, "dark").canvas).toBe(
+    colors["--color-screen"],
+  );
+  expect(ios.getMobileThemeColors("grove", "dark").accent).toBe(
+    getThemeColorsForAppearance(
+      BUILT_IN_THEMES.find((t) => t.id === "grove")!,
+      "dark",
+    )?.accent,
+  );
+  expect(colors["--color-screen"]).toBe("#141319");
+  expect(colors["--color-primary"]).toBe("#ff804b");
+  expect(getMobileThemeRuntimeVariables("grove", "dark", "ios")["--color-primary"]).toBe(
+    getMobileThemeVariables("grove", "dark")["--color-primary"],
+  );
+  expect(
+    getMobileThemeRuntimeVariables(DEFAULT_MOBILE_THEME_ID, "dark", "android")["--color-primary"],
+  ).toBe(readDefaultMobileThemeVariables("dark")["--color-primary"]);
 });
