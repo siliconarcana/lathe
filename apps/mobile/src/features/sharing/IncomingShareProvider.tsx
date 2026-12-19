@@ -13,7 +13,7 @@ import {
 import { type M, getMessages, msg } from "gt-react-native";
 import { Atom } from "effect/reactivity";
 import { useSyncExternalStore } from "react";
-import { Platform } from "react-native";
+import { Linking, Platform } from "react-native";
 import { CommonActions } from "@react-navigation/native";
 
 import {
@@ -26,6 +26,7 @@ import {
 import { createIncomingSharePayloadReader } from "./incoming-share-native";
 import { IncomingShareInbox } from "./incoming-share-inbox";
 import { persistComposerAttachmentFile } from "../../lib/composerImages";
+import { isIncomingShareURL } from "../../lib/appLinking";
 import { subscribeAppActive } from "../../lib/appState";
 import { coalescedRun } from "../../lib/coalescedRun";
 import { rootNavigationRef } from "../../lib/rootNavigation";
@@ -333,9 +334,16 @@ export function presentPendingIncomingShare(): void {
 /** App-lifetime: loads the inbox and re-ingests native handoffs on every resume. */
 export function startIncomingShareInbox(): () => void {
   void refreshIncomingShares();
-  return receiveSharingEnabled()
-    ? subscribeAppActive(() => void refreshIncomingShares())
-    : () => {};
+  if (!receiveSharingEnabled()) return () => {};
+  const unsubscribe = subscribeAppActive(() => void refreshIncomingShares());
+  // A screenshot share can deliver a new intent while the app stays active.
+  const links = Linking.addEventListener("url", ({ url }) => {
+    if (isIncomingShareURL(url)) void refreshIncomingShares();
+  });
+  return () => {
+    unsubscribe();
+    links.remove();
+  };
 }
 
 async function consumeShare(shareId: string) {

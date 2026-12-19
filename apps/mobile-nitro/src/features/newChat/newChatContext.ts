@@ -43,6 +43,25 @@ export const newChatTargetsAtom = Atom.make((get) =>
   ),
 ).pipe(Atom.withLabel("nitro:new-chat-targets"));
 
+export const newChatTargetAtom = Atom.family((environmentId: EnvironmentId | null) =>
+  Atom.make((get) => {
+    const targets = get(newChatTargetsAtom);
+    const targetById = new Map(targets.map((entry) => [entry.environmentId, entry]));
+    const defaultTargets = [...get(environmentCatalog.catalogValueAtom).entries.keys()].flatMap(
+      (id) => {
+        const entry = targetById.get(id);
+        return entry !== undefined ? [entry] : [];
+      },
+    );
+    return (
+      (environmentId !== null ? targetById.get(environmentId) : undefined) ??
+      defaultTargets.find((entry) => entry.connected) ??
+      defaultTargets[0] ??
+      null
+    );
+  }).pipe(Atom.withLabel("nitro:new-chat-target")),
+);
+
 /** The project a draft opens on: the one with the latest thread, else the first listed. */
 function useDefaultProject(
   environmentId: EnvironmentId | null,
@@ -100,19 +119,9 @@ export function useNewChatContext(draft: NewChatDraft) {
   const m = useMessages();
   const useLastProject = useAtomValue(preferencesAtom, (p) => p.useLastProjectForNewThreads);
   const projectGroupingMode = useAtomValue(preferencesAtom, (p) => p.projectGroupingMode);
-  const catalog = useAtomValue(environmentCatalog.catalogValueAtom);
   const targets = useAtomValue(newChatTargetsAtom);
   const allProjects = useAtomValue(environmentProjects.projectsAtom);
-  const targetById = new Map(targets.map((entry) => [entry.environmentId, entry]));
-  const defaultTargets = [...catalog.entries.keys()].flatMap((id) => {
-    const entry = targetById.get(id);
-    return entry !== undefined ? [entry] : [];
-  });
-  const target =
-    (draft.environmentId !== null ? targetById.get(draft.environmentId) : undefined) ??
-    defaultTargets.find((entry) => entry.connected) ??
-    defaultTargets[0] ??
-    null;
+  const target = useAtomValue(newChatTargetAtom(draft.environmentId));
   const environmentId = target?.environmentId ?? null;
   const config = useAtomValue(serverEnvironment.configValueAtom(environmentId));
   const environmentAllProjects = allProjects.filter(

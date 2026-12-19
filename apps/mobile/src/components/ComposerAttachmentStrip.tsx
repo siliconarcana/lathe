@@ -346,7 +346,7 @@ export function ComposerAttachmentStrip(props: ComposerAttachmentStripProps) {
               className="relative"
               style={{
                 paddingTop: removeButtonGutter,
-                paddingRight: voiceMessageDuration(attachment) === null ? removeButtonGutter : 28,
+                paddingRight: voiceMessageDuration(attachment) === null ? 24 : 48,
               }}
             >
               <ComposerAttachmentThumbnail
@@ -361,21 +361,18 @@ export function ComposerAttachmentStrip(props: ComposerAttachmentStripProps) {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={gt`Remove ${{ name: voiceMessageDuration(attachment) === null ? attachment.name : audio }}`}
-                className="absolute h-[22px] w-[22px] items-center justify-center rounded-[11px] bg-black/55"
-                style={{
-                  top: removeButtonPlacement === "gutter" ? 0 : 4,
-                  right: removeButtonPlacement === "gutter" ? 0 : 4,
-                }}
-                hitSlop={6}
+                className="absolute right-0 top-0 size-[44px] items-center pt-1 android:size-[48px]"
                 onPress={() => props.onRemove(attachment.id)}
               >
-                <SymbolView
-                  name="xmark"
-                  size={9}
-                  tintColor="#ffffff"
-                  type="monochrome"
-                  weight="bold"
-                />
+                <View className="size-[22px] items-center justify-center rounded-full bg-black/55">
+                  <SymbolView
+                    name="xmark"
+                    size={9}
+                    tintColor="#ffffff"
+                    type="monochrome"
+                    weight="bold"
+                  />
+                </View>
               </Pressable>
             </View>
           ))}

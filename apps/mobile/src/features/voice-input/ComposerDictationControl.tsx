@@ -180,7 +180,7 @@ function VoiceActionButton(props: {
       accessibilityRole="button"
       accessibilityState={{ busy: props.loading, disabled: props.disabled && !loading }}
       className={cn(
-        "size-[44px] shrink-0 items-center justify-center",
+        "size-[44px] shrink-0 items-center justify-center android:size-[48px]",
         !props.disabled && "active:opacity-70",
       )}
       accessibilityActions={

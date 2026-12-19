@@ -123,6 +123,41 @@ describe("resolveDraftProjectSelection", () => {
   const projects = [makeProject("t3code"), makeProject("t3code-2")];
   const draft = { incomingShareId: undefined, pickerClosed: false };
 
+  it("waits for a shared screenshot's project on launch and preserves a later picker choice", () => {
+    const share = {
+      ...draft,
+      incomingShareId: "screenshot",
+      lastProject: { environmentId: "environment", projectId: "t3code-2" },
+    };
+    const scopes = projects.map((project) => makeScope([project]));
+    expect(resolveDraftProjectSelection(null, [], [], { ...share, loading: true })).toEqual({
+      kind: "pending",
+    });
+    expect(resolveDraftProjectSelection(null, projects, scopes, share)).toEqual({
+      kind: "select",
+      project: projects[1],
+    });
+    const destination = { environmentId: "environment", projectId: "t3code" };
+    expect(resolveDraftProjectSelection(null, projects, scopes, { ...share, destination })).toEqual(
+      {
+        kind: "select",
+        project: projects[0],
+      },
+    );
+    expect(
+      resolveDraftProjectSelection(null, projects.slice(1), scopes.slice(1), {
+        ...share,
+        destination,
+      }),
+    ).toEqual({ kind: "pick" });
+    expect(resolveDraftProjectSelection("environment:t3code", projects, scopes, share)).toEqual({
+      kind: "preserve",
+    });
+    expect(
+      resolveDraftProjectSelection(null, projects, scopes, { ...share, useLastProject: false }),
+    ).toEqual({ kind: "pick" });
+  });
+
   it("selects the only logical project for shared content", () => {
     expect(
       resolveDraftProjectSelection(null, projects, [makeScope(projects)], {

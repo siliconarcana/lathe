@@ -19,6 +19,7 @@ import type { HomeProjectScope } from "../home/homeThreadList";
 type ProjectRef = { readonly environmentId: string; readonly projectId: string };
 
 type DraftProjectSelectionResolution =
+  | { readonly kind: "pending" }
   | { readonly kind: "preserve" }
   | { readonly kind: "select"; readonly project: EnvironmentProject }
   | { readonly kind: "pick" }
@@ -178,6 +179,8 @@ export function resolveDraftProjectSelection(
   projectScopes: ReadonlyArray<HomeProjectScope>,
   draft: {
     readonly incomingShareId: string | undefined;
+    readonly loading?: boolean;
+    readonly destination?: ProjectRef | undefined;
     /** The draft's first project picker closed and the draft is showing again. */
     readonly pickerClosed: boolean;
     readonly useLastProject?: boolean | undefined;
@@ -199,6 +202,16 @@ export function resolveDraftProjectSelection(
 
   if (draft.incomingShareId === undefined) {
     return { kind: "pick" };
+  }
+  if (draft.loading) return { kind: "pending" };
+  // A resumed import can only finish in its reserved project. The picker releases stale reservations.
+  const destination = draft.destination;
+  if (destination) {
+    const project = projects.find(
+      (entry) =>
+        entry.environmentId === destination.environmentId && entry.id === destination.projectId,
+    );
+    return project ? { kind: "select", project } : { kind: "pick" };
   }
   const last =
     draft.useLastProject === false
