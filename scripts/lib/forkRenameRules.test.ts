@@ -29,6 +29,22 @@ describe("findRenameOccurrences", () => {
 
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
+    ["apps/desktop/src/app/DesktopClerk.test.ts", 'execPath: "/opt/Lathe/t3code"', "identifier"],
+    [
+      "apps/desktop/src/app/DesktopClerk.test.ts",
+      'listeners.get("second-instance")!({}, ["t3code", "--flag"], "/tmp", launcher);',
+      "identifier",
+    ],
+    [
+      "apps/web/src/components/CommandBlock.browser.test.tsx",
+      "curl -fsSL https://t3.codes/install.sh | sh",
+      "display",
+    ],
+    [
+      "apps/server/src/provider/Drivers/CodexHomeLayout.test.ts",
+      'makeTempDir("t3code-codex-shadow-root-")',
+      "identifier",
+    ],
     ["apps/desktop/src/wsl/wslCliCommand.ts", 'runtime="$runtime_dir/t3"', "identifier"],
     ["apps/desktop/src/wsl/wslCliCommand.ts", 'candidate="$local_bin/t3"', "identifier"],
     ["apps/desktop/src/wsl/wslCliCommand.ts", 'printf "%s" \\"${entry%/}/t3\\"', "identifier"],
