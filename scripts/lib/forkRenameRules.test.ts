@@ -29,6 +29,8 @@ describe("findRenameOccurrences", () => {
 
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
+    ["packages/ssh/src/tunnel.ts", 'raise "has no t3 release archive."', "display"],
+    ["scripts/install.sh", "npm install -g @jamesainslie/t3code@$version", "identifier"],
     ["packages/ssh/src/tunnel.ts", "t3_claim_guard() {", "identifier"],
     ["packages/ssh/src/tunnel.ts", "t3_acquire_lock() {", "identifier"],
     ["packages/ssh/src/tunnel.ts", "t3_release_lock() {", "identifier"],

@@ -241,7 +241,9 @@ cli_executable() {
 versions_dir="${lathe_home}/runtime/versions"
 target_dir="${versions_dir}/${version}"
 
-if [ -f "${target_dir}/.install-complete" ] && [ "$(cat "${target_dir}/.install-complete")" = "$version" ]; then
+cached_cli="$(cli_executable "$target_dir")"
+if [ -f "$cached_cli" ] && [ -x "$cached_cli" ] &&
+  [ -f "${target_dir}/.install-complete" ] && [ "$(cat "${target_dir}/.install-complete")" = "$version" ]; then
   step "Version ${version} is already downloaded."
 else
   mkdir -p "$versions_dir"
@@ -257,7 +259,7 @@ else
   fetch_status=0
   fetch "${base_url}/v${version}/SHA256SUMS" "${staging}/SHA256SUMS" || fetch_status=$?
   if [ "$fetch_status" -eq 44 ]; then
-    fail "lathe ${version} has no release archive for ${platform}-${arch}; releases before the self-contained CLI can only be installed with \`npm install -g @jamesainslie/t3code@${version}\`"
+    fail "lathe ${version} has no release archive for ${platform}-${arch}; releases before the self-contained CLI can only be installed with \`npm install -g @jamesainslie/lathe@${version}\`"
   elif [ "$fetch_status" -ne 0 ]; then
     fail "could not download the release checksums"
   fi

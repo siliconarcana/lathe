@@ -36,6 +36,7 @@ import {
 } from "./scopedSettings";
 import { settingsScopeEnvironmentLabels } from "./settingsScopeAxis";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { textDirection } from "../../textDirection";
 
 interface InheritanceLayer {
   readonly key: "project" | "environment" | "lathe.json" | "built-in";
@@ -51,7 +52,6 @@ const WRITING_STYLE_LABELS: Record<string, string> = {
   custom: msg("Custom instructions"),
 };
 
-// Matches the agent feedback picker in LabsSettingsPanel.
 const AGENT_FEEDBACK_MODE_LABELS: Record<string, string> = {
   off: msg("Off"),
   "on-request": msg("When I ask"),
@@ -532,7 +532,9 @@ export function SettingInheritance({
                               className="min-w-0 max-w-full justify-start"
                               onClick={project.open}
                             >
-                              <span className="truncate">{project.label}</span>
+                              <span className="truncate" dir={textDirection(project.label)}>
+                                {project.label}
+                              </span>
                             </InlineButton>
                             {hasMultipleEnvironments ? (
                               <span className="max-w-full truncate text-xs text-muted-foreground">

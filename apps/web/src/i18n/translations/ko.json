@@ -2352,6 +2352,9 @@
   "b069ded57ef01684": "온보딩 문구 검토하기",
   "01f591cca48d38b4": "편집기를 새 API로 업그레이드하기",
   "10205cfa484b5416": "분할 보기에서 창 크기를 바꿀 때 사이드바가 튀는 이유 찾기",
+  "d6064ab3de2ceb9b": "이번 전송 시도를 잊을까요?",
+  "95f6e6eb39eb739a": "전송 여부를 확인할 수 없습니다. 원래 메시지가 나중에 도착할 수도 있습니다.",
+  "5862b59a59f2ffb3": "초안은 여기에 남습니다. 이번 시도를 잊으면 다시 보낼 때 별도의 사이드 채팅이 시작됩니다.",
   "df4fdf30955a7955": "캐시가 만료되기 전에 압축하는 중…",
   "01072a167f10eb08": "압축하는 중…",
   "cd7b04b6cf312a8e": "캐시 만료 전에 자동 압축됨",
@@ -3166,14 +3169,6 @@
       }
     ]
   ],
-  "41fcb39fdf498f8f": "사용자 지정 테마 동기화",
-  "eb340831cd1b8970": "이 기기에서만",
-  "2532f400c4b0faf4": "모든 사용자 지정 테마의 이름과 색상을 이 환경의 모든 사용자와 공유합니다. 사용 중인 테마는 기기별로 유지됩니다.",
-  "6c4f7087bdd2389e": "오프라인입니다. 이 환경에 다시 연결되면 변경 사항이 동기화됩니다.",
-  "0ad6399197e8579d": "테마를 동기화하려면 이 환경에서 Lathe를 업데이트하세요.",
-  "e14da7545c3c395e": "이 환경의 설정을 변경할 권한이 필요합니다.",
-  "2b495f248f9fbcf2": "테마를 동기화할 수 없습니다. 환경을 다시 선택하여 재시도하세요.",
-  "a9ba6d590efca924": "공유 라이브러리에 테마를 최대 128개까지 저장할 수 있습니다.",
   "f5655e9e3559a718": "작업 중",
   "8f87dd57633cf866": "승인 필요",
   "775c4a4f12684201": "입력 필요",
@@ -5501,6 +5496,7 @@
   "68a6002c522ab033": ["파일 읽음 외 ", ["count"], "개"],
   "27b24e3e8eaada60": [["path"], " 읽음 외 ", ["count"], "개"],
   "1eda8f0046341481": [["path"], " 읽음"],
+  "9934be8a15d616f3": [["amount"], " (일부)"],
   "730cbd27813906fc": [
     [
       "count",
@@ -7479,13 +7475,13 @@
   "3b9253caa570fffe": "활성",
   "abfca5724188e907": "작업 중",
   "738ac7479292dfc6": "다시 알림 설정됨",
-  "19d87da0dc31b018": "즐겨찾기",
   "663f4b255cfd45d7": "정리됨",
   "3fa8f2db539948b2": "불러오는 중",
   "b655b62eded46c1a": "이전 스레드를 불러올 수 없습니다. 다시 시도",
   "08ff4b5e32bc46b8": "일치하는 프로젝트가 없습니다.",
   "6392f9e0f61ae70c": "아직 프로젝트가 없습니다",
   "19df05d390e2c3ae": "모든 프로젝트 표시",
+  "2c9a9539e606d4fd": "선택한 환경에 스레드가 없습니다",
   "84fa7d3765db7e84": "아직 스레드가 없습니다",
   "5a1318ba39deca58": [
     {
@@ -8354,6 +8350,16 @@
   "3b890173a6021412": "활성 스레드 순서를 바꾸려면 이 환경의 서버를 업데이트하세요.",
   "54604e3f4e62f601": ["\"", ["name"], "\" 그룹의 고정을 해제할까요?"],
   "a7c968e6e1d16e87": "그룹의 스레드가 고정 섹션에서 빠집니다.",
+  "7bac7ac07f4f49f6": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["스레드 ", ["count"], "개의 고정을 해제할까요?"]
+      }
+    ]
+  ],
+  "d6c1accd646153b4": "이 스레드들이 고정 섹션에서 빠집니다.",
   "d1b05dce314d9c1e": "\"이 스레드\"의 고정을 해제할까요?",
   "d76787f796274a3c": ["스레드 \"", ["title"], "\"의 고정을 해제할까요?"],
   "6695b76e97426e7a": "스레드가 고정 섹션에서 빠집니다.",
@@ -9513,27 +9519,9 @@
   "af6bc7ae73374c91": "작업 기록 불러오는 중",
   "015a485547489ae6": "아직 메시지 없음",
   "70267e0b78c1df51": "대화를 시작하려면 메시지를 보내세요.",
-  "8c2d81e40e6a8454": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 토큰 ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    {
-      "t": "ArrowRightIcon",
-      "i": 3
-    },
-    {
-      "i": 4,
-      "v": "v"
-    }
-  ],
-  "1ef62b9636671aea": [
-    "컨텍스트 압축됨: 토큰 ",
+  "34cd7ecdba15034c": "컨텍스트 압축됨",
+  "6e66ea25a61c51a4": [
+    "(토큰 ",
     {
       "i": 1,
       "v": "v"
@@ -9545,7 +9533,8 @@
     {
       "i": 3,
       "v": "v"
-    }
+    },
+    ")"
   ],
   "5e304d3afa0b58f1": "방향 조정으로 중단됨",
   "a060187e70ab99ff": "새 모델",
@@ -10497,6 +10486,7 @@
       }
     }
   ],
+  "08e4f118ba567126": "다시 시도할 때까지 기다리는 중입니다",
   "46119b67f9a0235a": [["time"], "에 재개"],
   "d476966d0432c477": [["time"], "에 초기화됨"],
   "48ccf4190b671dc7": [["time"], "에 초기화"],
@@ -10686,7 +10676,6 @@
     ]
   ],
   "e72703927086da32": "스냅샷을 복사하려면 보안 브라우저 연결이 필요합니다.",
-  "083385cd8c251ce3": "기본",
   "e23a337ce7f03a2c": "시스템 브라우저에서 열기",
   "65f3b974446a77d7": "링크 복사",
   "46f3ce2313cc1fbf": "스레드에 연결",
@@ -13096,6 +13085,7 @@
       }
     ]
   ],
+  "ddadb39f4b251309": ["파일 ", ["count"], "+개"],
   "f192df1431dc553d": [["app"], "에서 확인함"],
   "b220feac2662ad6e": "확인함",
   "5ed25b84783d8069": "이 체크 표시는 호스트가 아닌 여기에 보관됩니다",
@@ -14946,8 +14936,6 @@
   "1c8dbd99150e8f2e": "HTML 미리 보기 너비 기본값으로 재설정",
   "42f01328ce4aba60": "HTML 미리 보기 너비",
   "c940675f5257fa3a": "채팅에 맞춤(기본값)",
-  "98d160f21abfd5c0": "답변 브랜드 표시를 기본값으로 재설정",
-  "3e75b3bd340fe590": "답변 브랜드 표시",
   "00364d9cedf7c909": "입력창에서 추론 수준을 High 같은 이름 또는 막대로 표시합니다.",
   "8945d4f46f6f548f": "추론 수준 표시 기본값으로 재설정",
   "ed11c79aa6b8865d": "추론 수준 표시",
@@ -15986,12 +15974,6 @@
   "a0115a6c72e4a254": "세션 요금은 프로젝트의 Expo 계정에 청구됩니다. \"스레드의 프로젝트에서\"는 프로젝트 앱 구성의 extra.eas.projectId를 읽습니다.",
   "0e195fc3051aab63": "Expo Simulators는 유료 Expo 계정이 필요합니다. 세션은 최대 115분 동안 실행되며 유휴 시간(분)만큼 유휴 상태이면 일찍 중지됩니다. 따라서 유휴 시간은 세션 시간보다 짧아야 합니다.",
   "51871067d54921fa": "저장하면 이 호스트가 다시 시작되고 실행 중인 세션이 중지됩니다.",
-  "0eb1b4e22ecf927f": "에디션에 맞춤",
-  "7f3f00f5e06f37bf": "기본 아이콘",
-  "efc5dc91fc52c875": "어두운 척",
-  "f792e4d12d2d6ded": "투명한 척",
-  "b58fe44ce05efff5": "Dock 아이콘",
-  "8835419c29755104": "앱을 실행하는 동안 Dock에 표시할 아이콘을 선택하세요.",
   "36e52cafc2686202": "아이콘을 변경하려면 이 환경에 연결하세요.",
   "3668294eefc55e68": "이 환경의 현재 세션으로는 설정을 변경할 수 없습니다.",
   "9296fad97c2a6585": "감지됨",
@@ -16618,6 +16600,16 @@
   "eaa192350a5a77de": "빠른 워크트리 체크아웃",
   "c883c4e2a030429c": "선택한 컴퓨터의 에이전트 피드백 모드가 서로 다릅니다.",
   "81db114dcfa23e26": "에이전트 피드백",
+  "aec89f768f64167c": [
+    "브라우저에서 실시간으로 지켜보고 승인한 메시지를 보낼 수 있는 게스트와 스레드를 공유합니다. Lathe Connect가 필요합니다. 로그인한 뒤",
+    " ",
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "공유 및 액세스"
+    },
+    "에서 이 머신을 연결하세요. 끄면 모든 게스트 링크가 중지됩니다."
+  ],
   "863366aafbed6f71": [
     "기기 패널이",
     " ",
@@ -19636,7 +19628,6 @@
   "c631ab6e86f950ef": ["“", ["removeDialogCollectionLabel"], "”에서 테마를 제거할까요?"],
   "86fd18fbe466175a": ["“", ["label"], "”을(를) 제거할까요?"],
   "46f452f48c809231": "제거할 변형을 선택하세요. 확장을 다시 가져오면 복원할 수 있습니다.",
-  "d796603d60fd230b": "공유 라이브러리에서도 이 테마가 삭제됩니다.",
   "fb599b0210c389e2": "JSON 파일을 가져오면 언제든지 다시 추가할 수 있습니다.",
   "1f359038826418ff": ["선택 항목 제거(", ["count"], ")"],
   "e5d2c41a59c3848f": "선택 항목 제거",
@@ -20147,7 +20138,6 @@
   "43641551d79f7e37": "넓게 전체 너비 인라인 페이지 렌더링 차트 대시보드 아티팩트 가운데",
   "817c75fd131771b6": "사용자 지정 표시 숨기기 패널 카드 환경 편집기 스크립트 브랜치 풀 리퀘스트 git 변경 사항 서버 자동화 계보 사용량 한도 5시간 주간 할당량 토큰 컨텍스트 창",
   "b5c67211f1634ede": "사용자 지정 레이아웃 사이드바 스레드 행 카드 줄 브랜치 워크트리 환경 머신 프로젝트 풀 리퀘스트 이슈 터미널 에이전트 숨기기 이동",
-  "f372a2b7ed36c35b": "Lathe 로고",
   "a9c3ac6e1ee4a822": "추론 수준 생각 막대 그래프 단어 레이블 수준 입력창",
   "d588ba32a73e7116": "latex tex katex 수식 공식 마크다운",
   "083607c9731cf2e5": "dev nightly latest 채널 아트워크 알약 레이블 숨기기 없음",
@@ -22514,6 +22504,7 @@
   "1c62629150f90c20": "이 소유자의 모든 저장소",
   "d474542c17ada902": "재정의 추가",
   "8077d6efcae6cf94": "이슈 목록 불러오는 중",
+  "cd87cdd348f8dc82": "이슈 목록을 불러올 수 없습니다",
   "c23f44fe8607a8e9": [
     [
       "count",
@@ -22715,15 +22706,23 @@
   "c06ba92117a35535": ["The ", ["packageSpec"], " update committed."],
   "4486ffd4b5bb85b4": ["The ", ["packageSpec"], " update rolled-back."],
   "c2fb15094cc40c49": ["The ", ["packageSpec"], " update failed."],
+  "41fcb39fdf498f8f": "Sync custom themes",
+  "eb340831cd1b8970": "This device only",
+  "2532f400c4b0faf4": "Share all custom theme names and colors with everyone on this environment. Your active theme stays on this device.",
+  "6c4f7087bdd2389e": "Offline. Changes will sync when this environment reconnects.",
+  "0ad6399197e8579d": "Update Lathe on this environment to sync themes.",
+  "e14da7545c3c395e": "You need permission to change settings on this environment.",
+  "2b495f248f9fbcf2": "Could not sync themes. Select the environment again to retry.",
+  "a9ba6d590efca924": "The shared library can hold up to 128 themes.",
   "6c2fb43251bb66d0": [["rate"], " ", ["unit"], "/s"],
   "78c45740060bef13": [["rate"], "/s"],
   "b87d666323a53d73": ["updated ", ["duration"], " ago"],
   "bebce1b489dc90e1": [["duration"], " left"],
-  "b647f53a6b1b9128": "아이콘",
-  "16d8f9b97cd8e130": "표시 안 함",
-  "7ff1c892cf8339d6": "강조선",
-  "72813f3787043920": "클래식",
-  "69b1dc1ed22acb7b": "아이콘과 강조선은 작업 요약에 표시됩니다. 클래식은 답변 위에 Lathe 로고와 이름을 표시합니다.",
+  "b647f53a6b1b9128": "Icon",
+  "16d8f9b97cd8e130": "Plain",
+  "7ff1c892cf8339d6": "Accent line",
+  "72813f3787043920": "Classic",
+  "69b1dc1ed22acb7b": "Icon and Accent line mark the work summary. Classic shows the Lathe logo and name above replies.",
   "faca08f4402a9841": ["Continue: ", ["title"]],
   "5f3a282cd84e6e9e": "Unable to add repair request",
   "931ceeb630e6fe9e": "Depends on",
@@ -22744,6 +22743,7 @@
   "506ed202dac0a8e3": "Snooze",
   "2d00a782d27cd5ec": "Reminder",
   "70e2ce85a4e3bed9": ["Reconnected on ", ["packageSpec"], "."],
+  "19d87da0dc31b018": "Starred",
   "f0c7e80d86964918": "Failed to highlight thread",
   "390350d82f4ee4e7": "Depends on",
   "f88a35352a1f522a": "Unmute completions",
@@ -22760,8 +22760,8 @@
   "a5d9553f3e3a1c6b": "Highlight",
   "6fa8e96c5530514f": "Default ✓",
   "96ea5f71569c5cae": "Default",
-  "fa6b2c4ab37f43b8": "즐겨찾기에서 삭제",
-  "36e6fc7ef011a839": "즐겨찾기에 추가",
+  "fa6b2c4ab37f43b8": "Unstar thread",
+  "36e6fc7ef011a839": "Star thread",
   "5d17cc8341b19ee1": "Thread link",
   "1eb5cce6a03e3035": "Thread chip",
   "c4e399907d1c525b": "Failed to change completion muting",
@@ -22821,6 +22821,7 @@
     " waiting on you"
   ],
   "025538a612b475ea": "Skip",
+  "083385cd8c251ce3": "Default",
   "f477afbc1585b3b7": "That thread",
   "dca5688ebbc63280": "Could not link the threads",
   "207749023c4cf9a6": [["thread"], " now waits on this thread"],
@@ -22858,6 +22859,18 @@
     ]
   ],
   "f92cd9741a2e6b61": "Lathe sends no usage data.",
+  "235ec60207aeb2f7": "Lathe web app",
+  "f43fe1057075d32b": [
+    "Read the Lathe Connect",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "a09fd543a52117fb": "Scan with your phone to open Lathe in your browser.",
   "29a6a6d521123af2": "CLIProxyAPI hub",
   "22d69d3ab2533f10": "Iris gateway",
   "0ded9605a06570bd": "Add a CLIProxyAPI hub",
@@ -22894,6 +22907,8 @@
   "bc90c0ed2575714e": "The text cursor in the box you write prompts in.",
   "6e1e547426706487": "Thread cards",
   "dfb9a2f04d1f577e": "Resting background of thread cards in the sidebar. Hover and active tints are layered on top.",
+  "98d160f21abfd5c0": "Reset reply branding to default",
+  "3e75b3bd340fe590": "Reply branding",
   "54314a4d51da5aad": "Highlight palette",
   "13490aabda6a113f": "Colors offered when you right-click a thread and choose Highlight. Each slot has a menu label and a color.",
   "cef74c872582cedb": "Reset highlight palette to default",
@@ -22929,6 +22944,12 @@
     ["cli"],
     "`."
   ],
+  "0eb1b4e22ecf927f": "Match edition",
+  "7f3f00f5e06f37bf": "Original",
+  "efc5dc91fc52c875": "Dark chuck",
+  "f792e4d12d2d6ded": "Transparent chuck",
+  "b58fe44ce05efff5": "Dock icon",
+  "8835419c29755104": "Choose the icon shown in the Dock while the app runs.",
   "4f6e2a176a8447b1": ["Unavailable on ", ["environment"]],
   "0246bb3a6fa8f173": "Unavailable on this environment",
   "caf49df0872da330": "Resource warnings",
@@ -22947,16 +22968,8 @@
   "97b782758cd98e43": "Roadmap: Open",
   "0609393b26a9f189": "Roadmap: Toggle",
   "e96a3fc4b655727b": "Composer: Send",
-  "aec89f768f64167c": [
-    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs Lathe Connect: sign in and link this host in",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Sharing & access"
-    },
-    ". Turning it off stops every guest link."
-  ],
+  "7df16334613a6b5d": "Show QR code",
+  "10a5b1176e451388": "Lathe web app",
   "91e693a8402c3b60": ["gh commands in this project's checkouts run as ", ["account"], "."],
   "19130e40b85bb7a5": "GitHub account",
   "56fd638f6cb44f39": [["login"], " (active)"],
@@ -22979,6 +22992,8 @@
   "d9e24da429d4430f": "Copy selected text",
   "e69f1e5f0beb4e31": "Agent thread history",
   "7a2788b6ffb69558": "Recent turns in full",
+  "396f5e2b53b5c7ca": [["telemetryOff"], " See how Lathe Connect handles your data."],
+  "d796603d60fd230b": "This also removes the theme from the shared library.",
   "2957144d2e850ff4": "Reset panel font size to default",
   "089ac3b4855f6ce3": "Tabs, files, pull requests, and agents in the right panel. Code and the terminal keep their own sizes.",
   "d6bc811eac4fa123": "Panel font size",
@@ -23025,6 +23040,7 @@
   "dca75a276bae36c4": "edition dock taskbar desktop icon",
   "4e3ccbb91b52f8b9": "edition accent color tint send button sidebar row",
   "d2cd7f917ecfd0ac": "code highlighting colors tokens shiki subtle muted monochrome chat files diffs pierre",
+  "f372a2b7ed36c35b": "Lathe logo",
   "b0db2f6dc6f2dd79": "Chat text color",
   "a466dc25f9648407": "colors message font foreground white stark assistant response",
   "4bff238d5004cc0b": "Markdown preview text color",
@@ -23051,6 +23067,7 @@
   "3919b44d041bd7b2": "Steward model",
   "6c78c11e5a44b49e": "roadmap steward cheap acceptance criteria ticks evidence background",
   "825ce233c804a131": [["cli"], " command"],
+  "1775bb81924d25e3": "phone tablet iPhone iPad iOS Android browser QR",
   "1d0e73699664d204": "overload warning resource pressure diagnose investigate model provider effort cpu memory disk",
   "e38d38694375585c": "overload warning resource pressure diagnose investigate prompt instructions template cpu memory disk",
   "8a1bfd26247b6583": "read other threads conversations continue work referenced project all projects off tools project override",
@@ -23060,8 +23077,8 @@
   "4506c5289ad74a7d": "gh login multiple accounts owner pattern rules personal work",
   "d5491696e9ae3330": "Completions muted",
   "4c9722b5edec19fa": "Completions muted",
-  "35c0d6016de1fb9b": "사이드바 헤더 펼치기",
-  "50c3e77d633a5951": "사이드바 헤더 최소화",
+  "35c0d6016de1fb9b": "Expand sidebar header",
+  "50c3e77d633a5951": "Minimize sidebar header",
   "f9a19c64479d4bfe": "Open in New Window",
   "48fd5559566d388a": "Dismiss notice",
   "6b907186dd513c0c": ["Investigate ", ["name"]],
@@ -23081,21 +23098,5 @@
   "41ba6e15479afc17": "Readouts",
   "6f753f62eed88a9d": "Show readouts",
   "9534bd6c98f7dbe9": "Readouts",
-  "93505312117ad645": "Hide readouts",
-  "235ec60207aeb2f7": "Lathe web app",
-  "f43fe1057075d32b": [
-    "Read the Lathe Connect",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "a09fd543a52117fb": "Scan with your phone to open Lathe in your browser.",
-  "7df16334613a6b5d": "Show QR code",
-  "10a5b1176e451388": "Lathe web app",
-  "396f5e2b53b5c7ca": [["telemetryOff"], " See how Lathe Connect handles your data."],
-  "1775bb81924d25e3": "phone tablet iPhone iPad iOS Android browser QR"
+  "93505312117ad645": "Hide readouts"
 }

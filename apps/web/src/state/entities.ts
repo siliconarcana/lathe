@@ -1,5 +1,6 @@
 import type * as DateTime from "effect/DateTime";
 import * as Equal from "effect/Equal";
+import * as Option from "effect/Option";
 import { msg } from "gt-react";
 import { delegatedChildIsWorking } from "@lathe/client-runtime/state/models";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
@@ -128,6 +129,59 @@ export function useProjects(): ReadonlyArray<EnvironmentProject> {
  */
 export function useServerConfigs() {
   return useAtomValue(environmentPresentations.serverConfigsAtom);
+}
+
+function sameEnvironmentIdSet(
+  previous: ReadonlySet<EnvironmentId>,
+  next: ReadonlySet<EnvironmentId>,
+): boolean {
+  if (previous.size !== next.size) return false;
+  const previousValues = previous.values();
+  for (const id of next) {
+    if (previousValues.next().value !== id) return false;
+  }
+  return true;
+}
+
+const serverConfigEnvironmentIdsAtom = Atom.make((get) => {
+  const next = new Set<EnvironmentId>(get(environmentPresentations.serverConfigsAtom).keys());
+  const previous = Option.getOrNull(get.self<ReadonlySet<EnvironmentId>>());
+  return previous !== null && sameEnvironmentIdSet(previous, next) ? previous : next;
+}).pipe(Atom.withLabel("web-server-config-environment-ids"));
+
+function environmentIdsWithCapability(
+  capability: "projectOrganization" | "threadDependencies" | "threadSnoozeReminder",
+) {
+  return Atom.make((get) => {
+    const next = new Set<EnvironmentId>();
+    for (const [environmentId, config] of get(environmentPresentations.serverConfigsAtom)) {
+      if (config.environment.capabilities[capability] === true) next.add(environmentId);
+    }
+    const previous = Option.getOrNull(get.self<ReadonlySet<EnvironmentId>>());
+    return previous !== null && sameEnvironmentIdSet(previous, next) ? previous : next;
+  }).pipe(Atom.withLabel(`web-${capability}-environment-ids`));
+}
+
+const projectOrganizationEnvironmentIdsAtom = environmentIdsWithCapability("projectOrganization");
+const dependencyEnvironmentIdsAtom = environmentIdsWithCapability("threadDependencies");
+const reminderEnvironmentIdsAtom = environmentIdsWithCapability("threadSnoozeReminder");
+
+export function useDependencyEnvironmentIds() {
+  return useAtomValue(dependencyEnvironmentIdsAtom);
+}
+
+export function useReminderEnvironmentIds() {
+  return useAtomValue(reminderEnvironmentIdsAtom);
+}
+
+/** Enabled environments whose server config has loaded; skips unrelated config pushes. */
+export function useServerConfigEnvironmentIds(): ReadonlySet<EnvironmentId> {
+  return useAtomValue(serverConfigEnvironmentIdsAtom);
+}
+
+/** Enabled environments whose server supports pinning and archiving projects. */
+export function useProjectOrganizationEnvironmentIds(): ReadonlySet<EnvironmentId> {
+  return useAtomValue(projectOrganizationEnvironmentIdsAtom);
 }
 
 /** Whether any connected environment is hiding tagged threads right now. */

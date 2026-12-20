@@ -2,7 +2,7 @@ import type { AgentFeedbackMode } from "@lathe/contracts";
 
 import type { ProviderAdapterRuntimePolicy } from "./ProviderAdapter.ts";
 
-/** None while agent feedback is off, so users who never opt in pay no context for it. */
+/** Omit feedback instructions when the tool is disabled. */
 export const AGENT_FEEDBACK_INSTRUCTIONS = {
   off: "",
   "on-request": "Use `lathe_feedback` only when the user asks you to send Lathe feedback.",

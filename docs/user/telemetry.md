@@ -20,10 +20,10 @@ Lathe Connect sends connection timings, request paths, environment/thread IDs, a
 
 ## Agent feedback
 
-Optional tool for agents to report Lathe bugs or missing capabilities. Configure in **Settings → Labs → Agent feedback**:
+Ask your agent to report a Lathe bug or missing capability to the Lathe team. Choose how reports are sent in **Settings → Maintenance → Agent feedback**.
 
-- **Off** (default): Feedback tools and `lathe feedback` are disabled.
-- **When I ask**: Agents submit a report only when you ask, shown as an interactive approval card before anything leaves your machine.
+- **When I ask** shows you a report when you ask for one. Nothing is sent until you approve it.
+- **Off** (default) disables feedback tools and `lathe feedback`.
 - **Automatic** also lets agents report Lathe problems on their own. These reports can include the problem kind, tool or command name, error code, provider, and model. They exclude report and conversation text. This mode enables `lathe feedback` CLI reporting (up to 10 reports per hour).
 
 Approval cards show exact payloads (expected/actual/workaround, turn outline with no text, and optional **Include the conversation** up to 16 KB). File paths, usernames, hostnames, git remotes, and secret-like strings are scrubbed before saving, and reports use one-off random IDs. Inspect local reports with `lathe feedback list [--json]`.

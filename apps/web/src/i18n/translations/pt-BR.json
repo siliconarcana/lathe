@@ -2669,6 +2669,9 @@
   "b069ded57ef01684": "Revisar os textos de boas-vindas",
   "01f591cca48d38b4": "Atualizar o editor para a nova API",
   "10205cfa484b5416": "Descobrir por que a barra lateral pula ao redimensionar a janela na tela dividida",
+  "d6064ab3de2ceb9b": "Esquecer esta tentativa de envio?",
+  "95f6e6eb39eb739a": "A entrega não foi confirmada. A mensagem original ainda pode chegar.",
+  "5862b59a59f2ffb3": "Seu rascunho ficará aqui. Se você esquecer esta tentativa, o próximo envio iniciará outro chat lateral.",
   "df4fdf30955a7955": "Compactando antes de o cache expirar…",
   "01072a167f10eb08": "Compactando…",
   "cd7b04b6cf312a8e": "Compactado automaticamente antes de o cache expirar",
@@ -3545,14 +3548,6 @@
       }
     ]
   ],
-  "41fcb39fdf498f8f": "Sincronizar temas personalizados",
-  "eb340831cd1b8970": "Somente neste dispositivo",
-  "2532f400c4b0faf4": "Compartilhe os nomes e as cores de todos os seus temas personalizados com todos neste ambiente. O tema ativo continua neste dispositivo.",
-  "6c4f7087bdd2389e": "Sem conexão. As alterações serão sincronizadas quando este ambiente se reconectar.",
-  "0ad6399197e8579d": "Atualize o Lathe neste ambiente para sincronizar temas.",
-  "e14da7545c3c395e": "Você precisa de permissão para alterar as configurações deste ambiente.",
-  "2b495f248f9fbcf2": "Não foi possível sincronizar os temas. Selecione o ambiente novamente para tentar de novo.",
-  "a9ba6d590efca924": "A biblioteca compartilhada comporta até 128 temas.",
   "f5655e9e3559a718": "Trabalhando",
   "8f87dd57633cf866": "Precisa de aprovação",
   "775c4a4f12684201": "Precisa da sua resposta",
@@ -5928,6 +5923,7 @@
   "68a6002c522ab033": ["Leu um arquivo e mais ", ["count"]],
   "27b24e3e8eaada60": ["Leu ", ["path"], " e mais ", ["count"]],
   "1eda8f0046341481": ["Leu ", ["path"]],
+  "9934be8a15d616f3": [["amount"], " (parcial)"],
   "730cbd27813906fc": [
     [
       "count",
@@ -7967,13 +7963,13 @@
   "3b9253caa570fffe": "Ativas",
   "abfca5724188e907": "Trabalhando",
   "738ac7479292dfc6": "Adiadas",
-  "19d87da0dc31b018": "Favoritos",
   "663f4b255cfd45d7": "Concluídas",
   "3fa8f2db539948b2": "Carregando",
   "b655b62eded46c1a": "Não foi possível carregar threads mais antigas. Tentar novamente",
   "08ff4b5e32bc46b8": "Nenhum projeto correspondente.",
   "6392f9e0f61ae70c": "Nenhum projeto ainda",
   "19df05d390e2c3ae": "Mostrar todos os projetos",
+  "2c9a9539e606d4fd": "Nenhuma thread nos ambientes selecionados",
   "84fa7d3765db7e84": "Nenhuma thread ainda",
   "5a1318ba39deca58": [
     {
@@ -8981,6 +8977,17 @@
   "3b890173a6021412": "Atualize o servidor deste ambiente para reordenar as threads ativas.",
   "54604e3f4e62f601": ["Desafixar o grupo \"", ["name"], "\"?"],
   "a7c968e6e1d16e87": "As threads do grupo sairão da seção de fixadas.",
+  "7bac7ac07f4f49f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Desafixar ", ["count"], " thread?"],
+        "other": ["Desafixar ", ["count"], " threads?"]
+      }
+    ]
+  ],
+  "d6c1accd646153b4": "Essas threads sairão da seção de fixadas.",
   "d1b05dce314d9c1e": "Desafixar a thread \"esta thread\"?",
   "d76787f796274a3c": ["Desafixar a thread \"", ["title"], "\"?"],
   "6695b76e97426e7a": "A thread sairá da seção de fixadas.",
@@ -10171,28 +10178,9 @@
   "af6bc7ae73374c91": "Carregando o histórico de trabalho",
   "015a485547489ae6": "Nenhuma mensagem ainda",
   "70267e0b78c1df51": "Envie uma mensagem para iniciar a conversa.",
-  "8c2d81e40e6a8454": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    {
-      "t": "ArrowRightIcon",
-      "i": 3
-    },
-    {
-      "i": 4,
-      "v": "v"
-    },
-    " tokens"
-  ],
-  "1ef62b9636671aea": [
-    "Contexto compactado de ",
+  "34cd7ecdba15034c": "Contexto compactado",
+  "6e66ea25a61c51a4": [
+    "(",
     {
       "i": 1,
       "v": "v"
@@ -10205,7 +10193,7 @@
       "i": 3,
       "v": "v"
     },
-    " tokens"
+    " tokens)"
   ],
   "5e304d3afa0b58f1": "Interrompido por um redirecionamento",
   "a060187e70ab99ff": "Novo modelo",
@@ -11185,6 +11173,7 @@
       }
     }
   ],
+  "08e4f118ba567126": "Aguardando nova tentativa",
   "46119b67f9a0235a": ["Retoma ", ["time"]],
   "d476966d0432c477": ["Renovado ", ["time"]],
   "48ccf4190b671dc7": ["Renova ", ["time"]],
@@ -11386,7 +11375,6 @@
     ]
   ],
   "e72703927086da32": "Copiar o snapshot exige uma conexão segura no navegador.",
-  "083385cd8c251ce3": "Padrão",
   "e23a337ce7f03a2c": "Abrir no navegador do sistema",
   "65f3b974446a77d7": "Copiar link",
   "46f3ce2313cc1fbf": "Vincular à thread",
@@ -13865,6 +13853,7 @@
       }
     ]
   ],
+  "ddadb39f4b251309": [["count"], "+ arquivos"],
   "f192df1431dc553d": ["vistos no ", ["app"]],
   "b220feac2662ad6e": "vistos",
   "5ed25b84783d8069": "Estas marcações ficam aqui, não no host",
@@ -15876,8 +15865,6 @@
   "1c8dbd99150e8f2e": "Redefinir a largura da pré-visualização HTML para o padrão",
   "42f01328ce4aba60": "Largura da pré-visualização HTML",
   "c940675f5257fa3a": "Igual ao chat (padrão)",
-  "98d160f21abfd5c0": "Restaurar a marca padrão nas respostas",
-  "3e75b3bd340fe590": "Marca nas respostas",
   "00364d9cedf7c909": "Mostra o esforço de raciocínio no editor de mensagens pelo nome, como Alto, ou como barras.",
   "8945d4f46f6f548f": "Redefinir a exibição do esforço para o padrão",
   "ed11c79aa6b8865d": "Exibição do esforço",
@@ -16949,12 +16936,6 @@
   "a0115a6c72e4a254": "As sessões são cobradas na conta Expo do projeto. \"Do projeto da thread\" lê extra.eas.projectId da configuração do app do projeto.",
   "0e195fc3051aab63": "O Expo Simulators exige uma conta Expo paga. Uma sessão dura até 115 minutos e para antes quando fica inativa pelos minutos de inatividade, então os minutos de inatividade devem ser menores que os minutos de sessão.",
   "51871067d54921fa": "Salvar reinicia este host e encerra as sessões em execução.",
-  "0eb1b4e22ecf927f": "Usar a edição",
-  "7f3f00f5e06f37bf": "Original",
-  "efc5dc91fc52c875": "Mandril escuro",
-  "f792e4d12d2d6ded": "Mandril transparente",
-  "b58fe44ce05efff5": "Ícone do Dock",
-  "8835419c29755104": "Escolha o ícone exibido no Dock enquanto o aplicativo estiver em execução.",
   "36e52cafc2686202": "Conecte-se a este ambiente para alterar o ícone.",
   "3668294eefc55e68": "Sua sessão neste ambiente não pode alterar as configurações.",
   "9296fad97c2a6585": "detectado",
@@ -17596,6 +17577,16 @@
   "eaa192350a5a77de": "Checkout rápido de worktree",
   "c883c4e2a030429c": "As máquinas selecionadas usam modos diferentes de feedback dos agentes.",
   "81db114dcfa23e26": "Feedback dos agentes",
+  "aec89f768f64167c": [
+    "Compartilhe uma thread com um convidado que a acompanha ao vivo no navegador e envia mensagens que você aprova. Requer Lathe Connect: entre e vincule esta máquina em",
+    " ",
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "Compartilhamento"
+    },
+    ". Desativar encerra todos os links de convidado."
+  ],
   "863366aafbed6f71": [
     "Permite que o painel Dispositivo reserve simuladores e emuladores do seu próprio pool",
     " ",
@@ -20696,7 +20687,6 @@
   "c631ab6e86f950ef": ["Remover temas de “", ["removeDialogCollectionLabel"], "”?"],
   "86fd18fbe466175a": ["Remover “", ["label"], "”?"],
   "46f452f48c809231": "Selecione as variantes que deseja remover. Você pode restaurá-las importando a extensão novamente.",
-  "d796603d60fd230b": "O tema também será removido da biblioteca compartilhada.",
   "fb599b0210c389e2": "Você pode trazê-lo de volta a qualquer momento importando o arquivo JSON dele.",
   "1f359038826418ff": ["Remover selecionados (", ["count"], ")"],
   "e5d2c41a59c3848f": "Remover selecionados",
@@ -21212,7 +21202,6 @@
   "43641551d79f7e37": "largo largura total em linha página renderizar gráfico painel artefato centralizado",
   "817c75fd131771b6": "personalizar mostrar ocultar painel cartão ambiente editor scripts branch pull request git alterações servidores automações linhagem uso limites 5 horas semanal cota tokens janela de contexto",
   "b5c67211f1634ede": "personalizar layout barra lateral thread linha cartão branch worktree ambiente máquina projeto pull request issues terminais agentes ocultar mover",
-  "f372a2b7ed36c35b": "Logotipo do Lathe",
   "a9c3ac6e1ee4a822": "esforço de raciocínio pensamento barras gráfico palavra rótulo nível editor de mensagens",
   "d588ba32a73e7116": "latex tex katex equações fórmulas markdown",
   "083607c9731cf2e5": "dev nightly latest canal arte pílula rótulo ocultar nenhum",
@@ -23737,6 +23726,7 @@
   "1c62629150f90c20": "Todos os repositórios deste proprietário",
   "d474542c17ada902": "Adicionar substituição",
   "8077d6efcae6cf94": "Carregando issues",
+  "cd87cdd348f8dc82": "Não foi possível carregar as issues",
   "c23f44fe8607a8e9": [
     [
       "count",
@@ -23938,15 +23928,23 @@
   "c06ba92117a35535": ["The ", ["packageSpec"], " update committed."],
   "4486ffd4b5bb85b4": ["The ", ["packageSpec"], " update rolled-back."],
   "c2fb15094cc40c49": ["The ", ["packageSpec"], " update failed."],
+  "41fcb39fdf498f8f": "Sync custom themes",
+  "eb340831cd1b8970": "This device only",
+  "2532f400c4b0faf4": "Share all custom theme names and colors with everyone on this environment. Your active theme stays on this device.",
+  "6c4f7087bdd2389e": "Offline. Changes will sync when this environment reconnects.",
+  "0ad6399197e8579d": "Update Lathe on this environment to sync themes.",
+  "e14da7545c3c395e": "You need permission to change settings on this environment.",
+  "2b495f248f9fbcf2": "Could not sync themes. Select the environment again to retry.",
+  "a9ba6d590efca924": "The shared library can hold up to 128 themes.",
   "6c2fb43251bb66d0": [["rate"], " ", ["unit"], "/s"],
   "78c45740060bef13": [["rate"], "/s"],
   "b87d666323a53d73": ["updated ", ["duration"], " ago"],
   "bebce1b489dc90e1": [["duration"], " left"],
-  "b647f53a6b1b9128": "Ícone",
-  "16d8f9b97cd8e130": "Sem marca",
-  "7ff1c892cf8339d6": "Linha de destaque",
-  "72813f3787043920": "Clássico",
-  "69b1dc1ed22acb7b": "Ícone e Linha de destaque identificam o resumo do trabalho. Clássico mostra o logotipo e o nome do Lathe acima das respostas.",
+  "b647f53a6b1b9128": "Icon",
+  "16d8f9b97cd8e130": "Plain",
+  "7ff1c892cf8339d6": "Accent line",
+  "72813f3787043920": "Classic",
+  "69b1dc1ed22acb7b": "Icon and Accent line mark the work summary. Classic shows the Lathe logo and name above replies.",
   "faca08f4402a9841": ["Continue: ", ["title"]],
   "5f3a282cd84e6e9e": "Unable to add repair request",
   "931ceeb630e6fe9e": "Depends on",
@@ -23967,6 +23965,7 @@
   "506ed202dac0a8e3": "Snooze",
   "2d00a782d27cd5ec": "Reminder",
   "70e2ce85a4e3bed9": ["Reconnected on ", ["packageSpec"], "."],
+  "19d87da0dc31b018": "Starred",
   "f0c7e80d86964918": "Failed to highlight thread",
   "390350d82f4ee4e7": "Depends on",
   "f88a35352a1f522a": "Unmute completions",
@@ -23983,8 +23982,8 @@
   "a5d9553f3e3a1c6b": "Highlight",
   "6fa8e96c5530514f": "Default ✓",
   "96ea5f71569c5cae": "Default",
-  "fa6b2c4ab37f43b8": "Remover dos favoritos",
-  "36e6fc7ef011a839": "Adicionar aos favoritos",
+  "fa6b2c4ab37f43b8": "Unstar thread",
+  "36e6fc7ef011a839": "Star thread",
   "5d17cc8341b19ee1": "Thread link",
   "1eb5cce6a03e3035": "Thread chip",
   "c4e399907d1c525b": "Failed to change completion muting",
@@ -24044,6 +24043,7 @@
     " waiting on you"
   ],
   "025538a612b475ea": "Skip",
+  "083385cd8c251ce3": "Default",
   "f477afbc1585b3b7": "That thread",
   "dca5688ebbc63280": "Could not link the threads",
   "207749023c4cf9a6": [["thread"], " now waits on this thread"],
@@ -24081,6 +24081,18 @@
     ]
   ],
   "f92cd9741a2e6b61": "Lathe sends no usage data.",
+  "235ec60207aeb2f7": "Lathe web app",
+  "f43fe1057075d32b": [
+    "Read the Lathe Connect",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "a09fd543a52117fb": "Scan with your phone to open Lathe in your browser.",
   "29a6a6d521123af2": "CLIProxyAPI hub",
   "22d69d3ab2533f10": "Iris gateway",
   "0ded9605a06570bd": "Add a CLIProxyAPI hub",
@@ -24117,6 +24129,8 @@
   "bc90c0ed2575714e": "The text cursor in the box you write prompts in.",
   "6e1e547426706487": "Thread cards",
   "dfb9a2f04d1f577e": "Resting background of thread cards in the sidebar. Hover and active tints are layered on top.",
+  "98d160f21abfd5c0": "Reset reply branding to default",
+  "3e75b3bd340fe590": "Reply branding",
   "54314a4d51da5aad": "Highlight palette",
   "13490aabda6a113f": "Colors offered when you right-click a thread and choose Highlight. Each slot has a menu label and a color.",
   "cef74c872582cedb": "Reset highlight palette to default",
@@ -24152,6 +24166,12 @@
     ["cli"],
     "`."
   ],
+  "0eb1b4e22ecf927f": "Match edition",
+  "7f3f00f5e06f37bf": "Original",
+  "efc5dc91fc52c875": "Dark chuck",
+  "f792e4d12d2d6ded": "Transparent chuck",
+  "b58fe44ce05efff5": "Dock icon",
+  "8835419c29755104": "Choose the icon shown in the Dock while the app runs.",
   "4f6e2a176a8447b1": ["Unavailable on ", ["environment"]],
   "0246bb3a6fa8f173": "Unavailable on this environment",
   "caf49df0872da330": "Resource warnings",
@@ -24170,16 +24190,8 @@
   "97b782758cd98e43": "Roadmap: Open",
   "0609393b26a9f189": "Roadmap: Toggle",
   "e96a3fc4b655727b": "Composer: Send",
-  "aec89f768f64167c": [
-    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs Lathe Connect: sign in and link this host in",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Sharing & access"
-    },
-    ". Turning it off stops every guest link."
-  ],
+  "7df16334613a6b5d": "Show QR code",
+  "10a5b1176e451388": "Lathe web app",
   "91e693a8402c3b60": ["gh commands in this project's checkouts run as ", ["account"], "."],
   "19130e40b85bb7a5": "GitHub account",
   "56fd638f6cb44f39": [["login"], " (active)"],
@@ -24202,6 +24214,8 @@
   "d9e24da429d4430f": "Copy selected text",
   "e69f1e5f0beb4e31": "Agent thread history",
   "7a2788b6ffb69558": "Recent turns in full",
+  "396f5e2b53b5c7ca": [["telemetryOff"], " See how Lathe Connect handles your data."],
+  "d796603d60fd230b": "This also removes the theme from the shared library.",
   "2957144d2e850ff4": "Reset panel font size to default",
   "089ac3b4855f6ce3": "Tabs, files, pull requests, and agents in the right panel. Code and the terminal keep their own sizes.",
   "d6bc811eac4fa123": "Panel font size",
@@ -24248,6 +24262,7 @@
   "dca75a276bae36c4": "edition dock taskbar desktop icon",
   "4e3ccbb91b52f8b9": "edition accent color tint send button sidebar row",
   "d2cd7f917ecfd0ac": "code highlighting colors tokens shiki subtle muted monochrome chat files diffs pierre",
+  "f372a2b7ed36c35b": "Lathe logo",
   "b0db2f6dc6f2dd79": "Chat text color",
   "a466dc25f9648407": "colors message font foreground white stark assistant response",
   "4bff238d5004cc0b": "Markdown preview text color",
@@ -24274,6 +24289,7 @@
   "3919b44d041bd7b2": "Steward model",
   "6c78c11e5a44b49e": "roadmap steward cheap acceptance criteria ticks evidence background",
   "825ce233c804a131": [["cli"], " command"],
+  "1775bb81924d25e3": "phone tablet iPhone iPad iOS Android browser QR",
   "1d0e73699664d204": "overload warning resource pressure diagnose investigate model provider effort cpu memory disk",
   "e38d38694375585c": "overload warning resource pressure diagnose investigate prompt instructions template cpu memory disk",
   "8a1bfd26247b6583": "read other threads conversations continue work referenced project all projects off tools project override",
@@ -24283,8 +24299,8 @@
   "4506c5289ad74a7d": "gh login multiple accounts owner pattern rules personal work",
   "d5491696e9ae3330": "Completions muted",
   "4c9722b5edec19fa": "Completions muted",
-  "35c0d6016de1fb9b": "Expandir cabeçalho da barra lateral",
-  "50c3e77d633a5951": "Minimizar cabeçalho da barra lateral",
+  "35c0d6016de1fb9b": "Expand sidebar header",
+  "50c3e77d633a5951": "Minimize sidebar header",
   "f9a19c64479d4bfe": "Open in New Window",
   "48fd5559566d388a": "Dismiss notice",
   "6b907186dd513c0c": ["Investigate ", ["name"]],
@@ -24304,21 +24320,5 @@
   "41ba6e15479afc17": "Readouts",
   "6f753f62eed88a9d": "Show readouts",
   "9534bd6c98f7dbe9": "Readouts",
-  "93505312117ad645": "Hide readouts",
-  "235ec60207aeb2f7": "Lathe web app",
-  "f43fe1057075d32b": [
-    "Read the Lathe Connect",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "a09fd543a52117fb": "Scan with your phone to open Lathe in your browser.",
-  "7df16334613a6b5d": "Show QR code",
-  "10a5b1176e451388": "Lathe web app",
-  "396f5e2b53b5c7ca": [["telemetryOff"], " See how Lathe Connect handles your data."],
-  "1775bb81924d25e3": "phone tablet iPhone iPad iOS Android browser QR"
+  "93505312117ad645": "Hide readouts"
 }

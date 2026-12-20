@@ -32,4 +32,22 @@ describe("userMessageMarkdown", () => {
       "title\n\\===",
     );
   });
+
+  it("escapes a list marker label whose space sits outside the chip", () => {
+    expect(userMessageMarkdown("[1.](lathe-context://v1/mention/ctx1) hello", "1. hello")).toBe(
+      "1\\. hello",
+    );
+    expect(userMessageMarkdown("[1)](lathe-context://v1/mention/ctx2) hello", "1) hello")).toBe(
+      "1\\) hello",
+    );
+    expect(userMessageMarkdown("[+](lathe-context://v1/mention/ctx3) hello", "+ hello")).toBe(
+      "\\+ hello",
+    );
+    expect(
+      userMessageMarkdown(
+        "[+page.svelte](lathe-context://v1/mention/ctx4) [1.5](lathe-context://v1/mention/ctx5) https://example.com",
+        "+page.svelte 1.5 https://example.com",
+      ),
+    ).toBe("+page.svelte 1.5 https://example.com");
+  });
 });

@@ -204,7 +204,7 @@ describe("ssh tunnel scripts", () => {
           );
         } else {
           assert.notInclude(result.stderr, "download attempt");
-          assert.include(result.stderr, "has no t3 release archive.");
+          assert.include(result.stderr, "has no lathe release archive.");
         }
       } finally {
         NodeFS.rmSync(root, { recursive: true, force: true });
@@ -277,7 +277,7 @@ describe("ssh tunnel scripts", () => {
           assert.equal(result.stdout, `host ${cliBin} serve\n`);
         } else {
           assert.notEqual(result.status, 0);
-          assert.include(result.stderr, "has no t3 release archive.");
+          assert.include(result.stderr, "has no lathe release archive.");
         }
       } finally {
         NodeFS.rmSync(root, { recursive: true, force: true });
@@ -1848,7 +1848,12 @@ describe("archive runner script", () => {
 
         const result = yield* runRunner(home, runner);
         assert.equal(result.exitCode, 0, result.stderr);
-        assert.deepEqual(yield* fs.readDirectory(`${home}/.t3f/runtime/versions`), [
+        assert.equal(result.stdout.trim(), `lathe v${archiveVersion}`);
+        const cached = yield* runRunner(home, runner);
+        assert.equal(cached.exitCode, 0, cached.stderr);
+        assert.equal(cached.stdout.trim(), `lathe v${archiveVersion}`);
+        assert.deepEqual((yield* fs.readDirectory(`${home}/.t3f/runtime/versions`)).sort(), [
+          `.${archiveVersion}.install.lock.guard`,
           archiveVersion,
         ]);
         assert.isFalse(yield* fs.exists(`${home}/.lathe`));
@@ -2574,6 +2579,78 @@ describe("SSH launch during desktop update", () => {
     }),
   );
 
+  // The claim names a boot and PID namespace, which only Linux exposes.
+  const noMachineId = !NodeFS.existsSync("/proc/self/ns/pid");
+  const bothLaunchers = Effect.gen(function* () {
+    return [
+      { archive: false, script: yield* captureLauncher },
+      { archive: true, script: yield* captureLauncherFor({ archiveVersion: "1.2.3" }) },
+    ];
+  });
+
+  it.effect.skipIf(noMachineId)(
+    "names the other machine whose server holds a shared home instead of waiting",
+    () =>
+      Effect.gen(function* () {
+        for (const { archive, script } of yield* bothLaunchers) {
+          const result = runLauncher(script, {
+            archive,
+            serverOwner: { machine: "another-boot-pid1@host-a.sqlite", held: true },
+            allowFailure: true,
+          });
+          assert.equal(result.status, 1);
+          assert.include(result.stderr, "runs on host-a, which shares this home directory");
+          assert.equal(result.now, 0);
+          assert.isFalse(result.events.some((event) => event.startsWith("start ")));
+        }
+      }),
+  );
+
+  it.effect.skipIf(noMachineId)(
+    "waits for a local server beside the claim a crashed machine left in a shared home",
+    () =>
+      Effect.gen(function* () {
+        for (const { archive, script } of yield* bothLaunchers) {
+          const result = runLauncher(script, {
+            archive,
+            serverOwner: { machine: "another-boot-pid1@host-a.sqlite", held: false },
+            readyAt: 3_000,
+          });
+          assert.deepEqual(result.output, {
+            remotePort: 4888,
+            serverKind: "external",
+            action: "adopted-external",
+          });
+          assert.equal(result.now, 3_000);
+        }
+      }),
+  );
+
+  it.effect.skipIf(noMachineId)(
+    "waits for this machine's server when it claimed the home under an earlier hostname",
+    () =>
+      Effect.gen(function* () {
+        const machine =
+          `${NodeFS.readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim()}-${NodeFS.readlinkSync("/proc/self/ns/pid")}`.replace(
+            /[^a-z0-9-]/gi,
+            "",
+          );
+        for (const { archive, script } of yield* bothLaunchers) {
+          const result = runLauncher(script, {
+            archive,
+            serverOwner: { machine: `${machine}@earlier-name.sqlite`, held: true },
+            readyAt: 3_000,
+          });
+          assert.deepEqual(result.output, {
+            remotePort: 4888,
+            serverKind: "external",
+            action: "adopted-external",
+          });
+          assert.equal(result.now, 3_000);
+        }
+      }),
+  );
+
   it.effect("starts immediately without a marker", () =>
     Effect.gen(function* () {
       const result = runLauncher(yield* captureLauncher, {});
@@ -2590,18 +2667,19 @@ describe("SSH launch during desktop update", () => {
     ["dead owner", "99999999\n", 0],
     ["empty file", "", 4_000],
   ] as const)(
-    "fails fast without deleting an abandoned recovery lock (%s)",
+    "launches without deleting an abandoned recovery lock (%s)",
     ([, breakLock, expectedNow]) =>
       Effect.gen(function* () {
         const result = runLauncher(yield* captureLauncher, {
           launchLocks: { lock: "99999999\n", breakLock },
-          allowFailure: true,
         });
-        assert.equal(result.status, 1);
+        assert.deepEqual(result.output, {
+          remotePort: 5999,
+          serverKind: "managed",
+          action: "started",
+        });
         assert.equal(result.now, expectedNow);
         assert.isTrue(result.breakLockExists);
-        assert.include(result.stderr, "A Lathe server launch stopped while recovering");
-        assert.include(result.stderr, ".launch.lock.break");
       }),
   );
 
@@ -2611,6 +2689,7 @@ describe("SSH launch during desktop update", () => {
         launchLocks: { lock: "99999999\n", breakLock: `${process.pid}\n`, releaseAt: 2_000 },
       });
       assert.equal(result.now, 2_000);
+      assert.deepEqual(result.phases, ["lock", "start"]);
       assert.deepInclude(result.output, { remotePort: 5999, serverKind: "managed" });
     }),
   );

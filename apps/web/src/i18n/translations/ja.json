@@ -2397,6 +2397,9 @@
   "b069ded57ef01684": "オンボーディングの文言を見直す",
   "01f591cca48d38b4": "エディターを新しい API に移行",
   "10205cfa484b5416": "分割表示でウィンドウをリサイズするとサイドバーが跳ねる原因を調べる",
+  "d6064ab3de2ceb9b": "この送信の記録を削除しますか？",
+  "95f6e6eb39eb739a": "配信を確認できません。元のメッセージが後から届く可能性があります。",
+  "5862b59a59f2ffb3": "下書きはここに残ります。この記録を削除すると、次に送信したときに別のサイドチャットが始まります。",
   "df4fdf30955a7955": "キャッシュの期限切れ前に圧縮しています…",
   "01072a167f10eb08": "圧縮しています…",
   "cd7b04b6cf312a8e": "キャッシュの期限切れ前に自動圧縮しました",
@@ -3254,14 +3257,6 @@
       }
     ]
   ],
-  "41fcb39fdf498f8f": "カスタムテーマを同期",
-  "eb340831cd1b8970": "このデバイスのみ",
-  "2532f400c4b0faf4": "すべてのカスタムテーマの名前と色をこの環境の全員と共有します。使用するテーマはデバイスごとに選べます。",
-  "6c4f7087bdd2389e": "オフラインです。この環境に再接続すると変更が同期されます。",
-  "0ad6399197e8579d": "テーマを同期するには、この環境の Lathe を更新してください。",
-  "e14da7545c3c395e": "この環境の設定を変更する権限が必要です。",
-  "2b495f248f9fbcf2": "テーマを同期できませんでした。環境を選択し直して再試行してください。",
-  "a9ba6d590efca924": "共有ライブラリには最大 128 件のテーマを保存できます。",
   "f5655e9e3559a718": "作業中",
   "8f87dd57633cf866": "承認が必要",
   "775c4a4f12684201": "入力が必要",
@@ -5604,6 +5599,7 @@
   "68a6002c522ab033": ["ファイルと他 ", ["count"], " 件を読み取りました"],
   "27b24e3e8eaada60": [["path"], " と他 ", ["count"], " 件を読み取りました"],
   "1eda8f0046341481": [["path"], " を読み取りました"],
+  "9934be8a15d616f3": [["amount"], "（一部）"],
   "730cbd27813906fc": [
     [
       "count",
@@ -7581,13 +7577,13 @@
   "3b9253caa570fffe": "アクティブ",
   "abfca5724188e907": "作業中",
   "738ac7479292dfc6": "スヌーズ中",
-  "19d87da0dc31b018": "スター付き",
   "663f4b255cfd45d7": "対応済み",
   "3fa8f2db539948b2": "読み込み中",
   "b655b62eded46c1a": "以前のスレッドを読み込めませんでした。再試行",
   "08ff4b5e32bc46b8": "一致するプロジェクトはありません。",
   "6392f9e0f61ae70c": "プロジェクトはまだありません",
   "19df05d390e2c3ae": "すべてのプロジェクトを表示",
+  "2c9a9539e606d4fd": "選択した環境にスレッドはありません",
   "84fa7d3765db7e84": "スレッドはまだありません",
   "5a1318ba39deca58": [
     {
@@ -8447,6 +8443,16 @@
   "3b890173a6021412": "アクティブなスレッドを並べ替えるには、この環境のサーバーを更新してください。",
   "54604e3f4e62f601": ["グループ「", ["name"], "」のピン留めを解除しますか？"],
   "a7c968e6e1d16e87": "グループのスレッドがピン留めセクションから移動します。",
+  "7bac7ac07f4f49f6": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件のスレッドのピン留めを解除しますか？"]
+      }
+    ]
+  ],
+  "d6c1accd646153b4": "これらのスレッドがピン留めセクションから移動します。",
   "d1b05dce314d9c1e": "スレッド「このスレッド」のピン留めを解除しますか？",
   "d76787f796274a3c": ["スレッド「", ["title"], "」のピン留めを解除しますか？"],
   "6695b76e97426e7a": "スレッドがピン留めセクションから移動します。",
@@ -9616,28 +9622,9 @@
   "af6bc7ae73374c91": "作業履歴を読み込んでいます",
   "015a485547489ae6": "まだメッセージはありません",
   "70267e0b78c1df51": "メッセージを送信して会話を始めましょう。",
-  "8c2d81e40e6a8454": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    {
-      "t": "ArrowRightIcon",
-      "i": 3
-    },
-    {
-      "i": 4,
-      "v": "v"
-    },
-    " トークン"
-  ],
-  "1ef62b9636671aea": [
-    "コンテキストを圧縮しました ",
+  "34cd7ecdba15034c": "コンテキストを圧縮しました",
+  "6e66ea25a61c51a4": [
+    "(",
     {
       "i": 1,
       "v": "v"
@@ -9650,7 +9637,7 @@
       "i": 3,
       "v": "v"
     },
-    " トークン"
+    " トークン)"
   ],
   "5e304d3afa0b58f1": "軌道修正で中断",
   "a060187e70ab99ff": "新しいモデル",
@@ -10632,6 +10619,7 @@
       }
     }
   ],
+  "08e4f118ba567126": "再試行を待っています",
   "46119b67f9a0235a": [["time"], " に再開"],
   "d476966d0432c477": [["time"], " にリセット済み"],
   "48ccf4190b671dc7": [["time"], " にリセット"],
@@ -10821,7 +10809,6 @@
     ]
   ],
   "e72703927086da32": "スナップショットのコピーには安全なブラウザー接続が必要です。",
-  "083385cd8c251ce3": "デフォルト",
   "e23a337ce7f03a2c": "システムのブラウザーで開く",
   "65f3b974446a77d7": "リンクをコピー",
   "46f3ce2313cc1fbf": "スレッドにリンク",
@@ -13239,6 +13226,7 @@
       }
     ]
   ],
+  "ddadb39f4b251309": [["count"], "+ 個のファイル"],
   "f192df1431dc553d": [["app"], " で確認済み"],
   "b220feac2662ad6e": "確認済み",
   "5ed25b84783d8069": "これらの確認済みマークはホストではなく、ここに保存されます",
@@ -15020,8 +15008,6 @@
   "1c8dbd99150e8f2e": "HTML プレビューの幅をデフォルトにリセット",
   "42f01328ce4aba60": "HTML プレビューの幅",
   "c940675f5257fa3a": "チャットに合わせる (デフォルト)",
-  "98d160f21abfd5c0": "返信のブランド表示を初期設定に戻す",
-  "3e75b3bd340fe590": "返信のブランド表示",
   "00364d9cedf7c909": "入力欄での推論レベルの表示を、名前 (High など) またはバーから選択します。",
   "8945d4f46f6f548f": "推論レベルの表示をデフォルトにリセット",
   "ed11c79aa6b8865d": "推論レベルの表示",
@@ -16072,12 +16058,6 @@
   "a0115a6c72e4a254": "セッションはプロジェクトの Expo アカウントに課金されます。「スレッドのプロジェクトから」は、プロジェクトのアプリ設定から extra.eas.projectId を読み取ります。",
   "0e195fc3051aab63": "Expo Simulators には有料の Expo アカウントが必要です。セッションは最長 115 分実行され、アイドル時間 (分) の間操作がないと早めに停止します。そのため、アイドル時間はセッション時間より短くする必要があります。",
   "51871067d54921fa": "保存するとこのホストが再起動し、実行中のセッションは停止します。",
-  "0eb1b4e22ecf927f": "エディションに合わせる",
-  "7f3f00f5e06f37bf": "オリジナル",
-  "efc5dc91fc52c875": "チャック（ダーク）",
-  "f792e4d12d2d6ded": "チャック（透明）",
-  "b58fe44ce05efff5": "Dock アイコン",
-  "8835419c29755104": "アプリの起動中に Dock に表示するアイコンを選択します。",
   "36e52cafc2686202": "アイコンを変更するには、この環境に接続してください。",
   "3668294eefc55e68": "この環境でのあなたのセッションでは設定を変更できません。",
   "9296fad97c2a6585": "検出",
@@ -16710,6 +16690,16 @@
   "eaa192350a5a77de": "高速ワークツリーチェックアウト",
   "c883c4e2a030429c": "選択したマシンでは、エージェントのフィードバックモードが異なります。",
   "81db114dcfa23e26": "エージェントのフィードバック",
+  "aec89f768f64167c": [
+    "スレッドをゲストと共有します。ゲストはブラウザーでライブで閲覧し、あなたが承認したメッセージを送信できます。Lathe Connect が必要です。サインインして、",
+    " ",
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "共有とアクセス"
+    },
+    " でこのマシンをリンクしてください。オフにするとすべてのゲストリンクが停止します。"
+  ],
   "863366aafbed6f71": [
     "デバイスパネルが、",
     " ",
@@ -19758,7 +19748,6 @@
   "c631ab6e86f950ef": ["「", ["removeDialogCollectionLabel"], "」からテーマを削除しますか？"],
   "86fd18fbe466175a": ["「", ["label"], "」を削除しますか？"],
   "46f452f48c809231": "削除するバリエーションを選択してください。拡張機能を再度インポートすると元に戻せます。",
-  "d796603d60fd230b": "共有ライブラリからもこのテーマが削除されます。",
   "fb599b0210c389e2": "JSON ファイルをインポートすればいつでも元に戻せます。",
   "1f359038826418ff": ["選択したものを削除 (", ["count"], ")"],
   "e5d2c41a59c3848f": "選択したものを削除",
@@ -20275,7 +20264,6 @@
   "43641551d79f7e37": "幅 全幅 インライン ページ レンダリング グラフ ダッシュボード アーティファクト 中央 wide width",
   "817c75fd131771b6": "カスタマイズ 表示 非表示 パネル カード 環境 エディター スクリプト ブランチ プルリクエスト Git 変更 サーバー オートメーション 系譜 使用量 上限 5 時間 週間 クォータ トークン コンテキストウィンドウ panel card",
   "b5c67211f1634ede": "カスタマイズ レイアウト サイドバー スレッド 行 カード ブランチ ワークツリー 環境 マシン プロジェクト プルリクエスト イシュー ターミナル エージェント 非表示 移動",
-  "f372a2b7ed36c35b": "Lathe のロゴ",
   "a9c3ac6e1ee4a822": "推論レベル 思考 バー グラフ 単語 ラベル レベル 入力欄 reasoning effort",
   "d588ba32a73e7116": "LaTeX TeX KaTeX 数式 方程式 Markdown latex math",
   "083607c9731cf2e5": "dev nightly latest チャンネル アートワーク ピル ラベル 非表示 なし channel",
@@ -22668,6 +22656,7 @@
   "1c62629150f90c20": "このオーナーのすべてのリポジトリ",
   "d474542c17ada902": "上書きを追加",
   "8077d6efcae6cf94": "Issue 一覧を読み込んでいます",
+  "cd87cdd348f8dc82": "Issue 一覧を読み込めませんでした",
   "c23f44fe8607a8e9": [
     [
       "count",
@@ -22869,15 +22858,23 @@
   "c06ba92117a35535": ["The ", ["packageSpec"], " update committed."],
   "4486ffd4b5bb85b4": ["The ", ["packageSpec"], " update rolled-back."],
   "c2fb15094cc40c49": ["The ", ["packageSpec"], " update failed."],
+  "41fcb39fdf498f8f": "Sync custom themes",
+  "eb340831cd1b8970": "This device only",
+  "2532f400c4b0faf4": "Share all custom theme names and colors with everyone on this environment. Your active theme stays on this device.",
+  "6c4f7087bdd2389e": "Offline. Changes will sync when this environment reconnects.",
+  "0ad6399197e8579d": "Update Lathe on this environment to sync themes.",
+  "e14da7545c3c395e": "You need permission to change settings on this environment.",
+  "2b495f248f9fbcf2": "Could not sync themes. Select the environment again to retry.",
+  "a9ba6d590efca924": "The shared library can hold up to 128 themes.",
   "6c2fb43251bb66d0": [["rate"], " ", ["unit"], "/s"],
   "78c45740060bef13": [["rate"], "/s"],
   "b87d666323a53d73": ["updated ", ["duration"], " ago"],
   "bebce1b489dc90e1": [["duration"], " left"],
-  "b647f53a6b1b9128": "アイコン",
-  "16d8f9b97cd8e130": "なし",
-  "7ff1c892cf8339d6": "アクセントライン",
-  "72813f3787043920": "クラシック",
-  "69b1dc1ed22acb7b": "「アイコン」と「アクセントライン」は作業の概要に表示されます。「クラシック」は返信の上に Lathe のロゴと名前を表示します。",
+  "b647f53a6b1b9128": "Icon",
+  "16d8f9b97cd8e130": "Plain",
+  "7ff1c892cf8339d6": "Accent line",
+  "72813f3787043920": "Classic",
+  "69b1dc1ed22acb7b": "Icon and Accent line mark the work summary. Classic shows the Lathe logo and name above replies.",
   "faca08f4402a9841": ["Continue: ", ["title"]],
   "5f3a282cd84e6e9e": "Unable to add repair request",
   "931ceeb630e6fe9e": "Depends on",
@@ -22898,6 +22895,7 @@
   "506ed202dac0a8e3": "Snooze",
   "2d00a782d27cd5ec": "Reminder",
   "70e2ce85a4e3bed9": ["Reconnected on ", ["packageSpec"], "."],
+  "19d87da0dc31b018": "Starred",
   "f0c7e80d86964918": "Failed to highlight thread",
   "390350d82f4ee4e7": "Depends on",
   "f88a35352a1f522a": "Unmute completions",
@@ -22914,8 +22912,8 @@
   "a5d9553f3e3a1c6b": "Highlight",
   "6fa8e96c5530514f": "Default ✓",
   "96ea5f71569c5cae": "Default",
-  "fa6b2c4ab37f43b8": "スレッドのスターを外す",
-  "36e6fc7ef011a839": "スレッドにスターを付ける",
+  "fa6b2c4ab37f43b8": "Unstar thread",
+  "36e6fc7ef011a839": "Star thread",
   "5d17cc8341b19ee1": "Thread link",
   "1eb5cce6a03e3035": "Thread chip",
   "c4e399907d1c525b": "Failed to change completion muting",
@@ -22975,6 +22973,7 @@
     " waiting on you"
   ],
   "025538a612b475ea": "Skip",
+  "083385cd8c251ce3": "Default",
   "f477afbc1585b3b7": "That thread",
   "dca5688ebbc63280": "Could not link the threads",
   "207749023c4cf9a6": [["thread"], " now waits on this thread"],
@@ -23012,6 +23011,18 @@
     ]
   ],
   "f92cd9741a2e6b61": "Lathe sends no usage data.",
+  "235ec60207aeb2f7": "Lathe web app",
+  "f43fe1057075d32b": [
+    "Read the Lathe Connect",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "a09fd543a52117fb": "Scan with your phone to open Lathe in your browser.",
   "29a6a6d521123af2": "CLIProxyAPI hub",
   "22d69d3ab2533f10": "Iris gateway",
   "0ded9605a06570bd": "Add a CLIProxyAPI hub",
@@ -23048,6 +23059,8 @@
   "bc90c0ed2575714e": "The text cursor in the box you write prompts in.",
   "6e1e547426706487": "Thread cards",
   "dfb9a2f04d1f577e": "Resting background of thread cards in the sidebar. Hover and active tints are layered on top.",
+  "98d160f21abfd5c0": "Reset reply branding to default",
+  "3e75b3bd340fe590": "Reply branding",
   "54314a4d51da5aad": "Highlight palette",
   "13490aabda6a113f": "Colors offered when you right-click a thread and choose Highlight. Each slot has a menu label and a color.",
   "cef74c872582cedb": "Reset highlight palette to default",
@@ -23083,6 +23096,12 @@
     ["cli"],
     "`."
   ],
+  "0eb1b4e22ecf927f": "Match edition",
+  "7f3f00f5e06f37bf": "Original",
+  "efc5dc91fc52c875": "Dark chuck",
+  "f792e4d12d2d6ded": "Transparent chuck",
+  "b58fe44ce05efff5": "Dock icon",
+  "8835419c29755104": "Choose the icon shown in the Dock while the app runs.",
   "4f6e2a176a8447b1": ["Unavailable on ", ["environment"]],
   "0246bb3a6fa8f173": "Unavailable on this environment",
   "caf49df0872da330": "Resource warnings",
@@ -23101,16 +23120,8 @@
   "97b782758cd98e43": "Roadmap: Open",
   "0609393b26a9f189": "Roadmap: Toggle",
   "e96a3fc4b655727b": "Composer: Send",
-  "aec89f768f64167c": [
-    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs Lathe Connect: sign in and link this host in",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Sharing & access"
-    },
-    ". Turning it off stops every guest link."
-  ],
+  "7df16334613a6b5d": "Show QR code",
+  "10a5b1176e451388": "Lathe web app",
   "91e693a8402c3b60": ["gh commands in this project's checkouts run as ", ["account"], "."],
   "19130e40b85bb7a5": "GitHub account",
   "56fd638f6cb44f39": [["login"], " (active)"],
@@ -23133,6 +23144,8 @@
   "d9e24da429d4430f": "Copy selected text",
   "e69f1e5f0beb4e31": "Agent thread history",
   "7a2788b6ffb69558": "Recent turns in full",
+  "396f5e2b53b5c7ca": [["telemetryOff"], " See how Lathe Connect handles your data."],
+  "d796603d60fd230b": "This also removes the theme from the shared library.",
   "2957144d2e850ff4": "Reset panel font size to default",
   "089ac3b4855f6ce3": "Tabs, files, pull requests, and agents in the right panel. Code and the terminal keep their own sizes.",
   "d6bc811eac4fa123": "Panel font size",
@@ -23179,6 +23192,7 @@
   "dca75a276bae36c4": "edition dock taskbar desktop icon",
   "4e3ccbb91b52f8b9": "edition accent color tint send button sidebar row",
   "d2cd7f917ecfd0ac": "code highlighting colors tokens shiki subtle muted monochrome chat files diffs pierre",
+  "f372a2b7ed36c35b": "Lathe logo",
   "b0db2f6dc6f2dd79": "Chat text color",
   "a466dc25f9648407": "colors message font foreground white stark assistant response",
   "4bff238d5004cc0b": "Markdown preview text color",
@@ -23205,6 +23219,7 @@
   "3919b44d041bd7b2": "Steward model",
   "6c78c11e5a44b49e": "roadmap steward cheap acceptance criteria ticks evidence background",
   "825ce233c804a131": [["cli"], " command"],
+  "1775bb81924d25e3": "phone tablet iPhone iPad iOS Android browser QR",
   "1d0e73699664d204": "overload warning resource pressure diagnose investigate model provider effort cpu memory disk",
   "e38d38694375585c": "overload warning resource pressure diagnose investigate prompt instructions template cpu memory disk",
   "8a1bfd26247b6583": "read other threads conversations continue work referenced project all projects off tools project override",
@@ -23214,8 +23229,8 @@
   "4506c5289ad74a7d": "gh login multiple accounts owner pattern rules personal work",
   "d5491696e9ae3330": "Completions muted",
   "4c9722b5edec19fa": "Completions muted",
-  "35c0d6016de1fb9b": "サイドバーのヘッダーを展開",
-  "50c3e77d633a5951": "サイドバーのヘッダーを最小化",
+  "35c0d6016de1fb9b": "Expand sidebar header",
+  "50c3e77d633a5951": "Minimize sidebar header",
   "f9a19c64479d4bfe": "Open in New Window",
   "48fd5559566d388a": "Dismiss notice",
   "6b907186dd513c0c": ["Investigate ", ["name"]],
@@ -23235,21 +23250,5 @@
   "41ba6e15479afc17": "Readouts",
   "6f753f62eed88a9d": "Show readouts",
   "9534bd6c98f7dbe9": "Readouts",
-  "93505312117ad645": "Hide readouts",
-  "235ec60207aeb2f7": "Lathe web app",
-  "f43fe1057075d32b": [
-    "Read the Lathe Connect",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "a09fd543a52117fb": "Scan with your phone to open Lathe in your browser.",
-  "7df16334613a6b5d": "Show QR code",
-  "10a5b1176e451388": "Lathe web app",
-  "396f5e2b53b5c7ca": [["telemetryOff"], " See how Lathe Connect handles your data."],
-  "1775bb81924d25e3": "phone tablet iPhone iPad iOS Android browser QR"
+  "93505312117ad645": "Hide readouts"
 }

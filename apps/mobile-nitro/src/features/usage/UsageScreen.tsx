@@ -13,7 +13,7 @@ import {
   formatUsd,
   makeWindow,
 } from "@lathe/shared/usageFormat";
-import { usageSourceMessages } from "@lathe/shared/usageFormatCopy";
+import { formatCacheSavings, usageSourceMessages } from "@lathe/shared/usageFormatCopy";
 import { CHATGPT_USAGE_URL } from "@lathe/shared/usageLimits";
 import { collectExternalUsageLinks } from "@lathe/shared/usageLimitsCopy";
 import {
@@ -762,9 +762,9 @@ function TotalsSection(props: { readonly merged: MergedUsage; readonly isPast24H
     },
     {
       label: m(msg("Cache savings")),
-      value: formatUsd(merged.costQuality.cacheSavingsUsd, locale),
+      value: formatCacheSavings(merged.costQuality, m, locale),
       detail:
-        merged.costUsd > 0
+        merged.costQuality.cacheSavingsStatus === "complete" && merged.costUsd > 0
           ? m(
               msg`${{
                 ratio: new Intl.NumberFormat(locale, {

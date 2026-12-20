@@ -706,6 +706,186 @@ ensure_remote_node_path() {
 }
 `;
 
+const REMOTE_LOCK_SCRIPT = `lathe_claim_guard() {
+  if command -v flock >/dev/null 2>&1; then
+    flock -n 9
+  elif command -v perl >/dev/null 2>&1; then
+    # macOS ships Perl but no flock command.
+    perl -MFcntl=:flock -e 'flock(STDOUT, LOCK_EX | LOCK_NB) or do {
+      exit 1 if $!{EWOULDBLOCK};
+      die "Failed to lock $ARGV[0]: $!\\n";
+    }' "$1" >&9
+  else
+    LATHE_GUARDED=0
+  fi
+}
+LATHE_LOCK_HELD=0
+LATHE_BREAK_HELD=0
+lathe_release_lock() {
+  if [ "$LATHE_LOCK_HELD" = 1 ] && [ "$(cat "$1" 2>/dev/null || true)" = "$$" ]; then
+    if [ "$LATHE_GUARDED" = 1 ]; then
+      rm -f "$1"
+    else
+      # A waiter with a different PATH may have flock. Keep it from
+      # reclaiming our PID while this unguarded unlink is pending.
+      : >> "$1.releasing.$$"
+      rm -f "$1"
+      rm -f "$1.releasing.$$"
+    fi
+  fi
+  LATHE_LOCK_HELD=0
+  if [ "$LATHE_BREAK_HELD" = 1 ]; then
+    rm -f "$1.break"
+    LATHE_BREAK_HELD=0
+  fi
+  exec 9>&-
+}
+lathe_pid_alive() {
+  case "$1" in "" | 0* | *[!0-9]*) return 1 ;; esac
+  kill -0 "$1" 2>/dev/null
+}
+lathe_acquire_lock() {
+  # Keep the guard inode in place. Even if the shell dies mid-release, its
+  # rm inherits fd 9 and excludes the next owner until the unlink completes.
+  exec 9>>"$1.guard"
+  LATHE_GUARDED=1
+  LATHE_LOCK_WAITED=0
+  LATHE_LOCK_UNOWNED=0
+  LATHE_BREAK_UNOWNED=0
+  LATHE_WRITE_FAILURES=0
+  while true; do
+    LATHE_RC=0
+    lathe_claim_guard "$1" || LATHE_RC=$?
+    if [ "$LATHE_RC" -gt 1 ]; then exit 1; fi
+    # Older launchers serialize stale removal only on .break. Claim it
+    # before reading the PID, or leave an abandoned marker in place.
+    if [ "$LATHE_RC" = 0 ] && [ "$LATHE_BREAK_HELD" = 0 ]; then
+      if (umask 077; set -C; { printf '%s\\n' "$$" || { rm -f "$1.break"; exit 3; }; } >"$1.break") 2>/dev/null; then
+        LATHE_BREAK_HELD=1
+      elif [ "$?" = 3 ] || ! LATHE_BREAK_OWNER="$(cat "$1.break" 2>/dev/null)"; then
+        LATHE_RC=3
+        LATHE_WRITE_PATH="$1.break"
+      elif [ -z "$LATHE_BREAK_OWNER" ]; then
+        LATHE_BREAK_UNOWNED=$((LATHE_BREAK_UNOWNED + 1))
+        if [ "$LATHE_BREAK_UNOWNED" -lt 5 ]; then LATHE_RC=1; fi
+      else
+        LATHE_BREAK_UNOWNED=0
+        if lathe_pid_alive "$LATHE_BREAK_OWNER"; then LATHE_RC=1; fi
+      fi
+    fi
+    if [ "$LATHE_RC" = 0 ]; then
+      if [ "$LATHE_GUARDED" = 0 ] && [ "$LATHE_BREAK_HELD" = 0 ]; then
+        printf 'Cannot safely recover %s.break. If no %s is running, remove %s.break and retry.\\n' "$1" "$4" "$1" >&2
+        exit 1
+      fi
+      LATHE_UNSAFE=0
+      if [ -d "$1" ] && [ ! -L "$1" ] && [ "$4" = installation ]; then
+        # Older installers rename pid.tmp to pid and never take the guard.
+        LATHE_ENTRY=
+        if [ -e "$1/pid" ]; then LATHE_ENTRY=pid
+        elif [ -e "$1/pid.tmp" ]; then LATHE_ENTRY=pid.tmp
+        fi
+        LATHE_OWNER=
+        LATHE_STALE=0
+        if [ -n "$LATHE_ENTRY" ] && { [ ! -f "$1/$LATHE_ENTRY" ] ||
+          ! LATHE_OWNER="$(cat "$1/$LATHE_ENTRY" 2>/dev/null)" || lathe_pid_alive "$LATHE_OWNER"; }; then
+          LATHE_LOCK_UNOWNED=0
+        elif [ "$LATHE_ENTRY" != pid ]; then
+          LATHE_LOCK_UNOWNED=$((LATHE_LOCK_UNOWNED + 1))
+          if [ "$LATHE_LOCK_UNOWNED" -ge 5 ]; then LATHE_STALE=1; fi
+        else
+          LATHE_LOCK_UNOWNED=0
+          case "$LATHE_OWNER" in "" | 0* | *[!0-9]*) ;; *) LATHE_STALE=1 ;; esac
+        fi
+        if [ "$LATHE_STALE" = 1 ]; then
+          if [ "$LATHE_GUARDED" = 0 ]; then
+            LATHE_UNSAFE=1
+          else
+            # Pin the directory across the reread and unlink. A replacement
+            # directory keeps its own pid, and rmdir refuses a late publication.
+            (
+              cd "$1" 2>/dev/null || exit 0
+              if [ "$LATHE_ENTRY" != pid ] && [ -e pid ]; then exit 0; fi
+              if [ -f "$LATHE_ENTRY" ] && LATHE_CURRENT_OWNER="$(cat "$LATHE_ENTRY" 2>/dev/null)" &&
+                [ "$LATHE_CURRENT_OWNER" = "$LATHE_OWNER" ] && ! lathe_pid_alive "$LATHE_CURRENT_OWNER"; then
+                rm -f "$LATHE_ENTRY"
+              fi
+              if [ . -ef "$1" ]; then rmdir "$1" 2>/dev/null || true; fi
+            )
+          fi
+        fi
+      elif [ -f "$1" ] && LATHE_OWNER="$(cat "$1" 2>/dev/null)"; then
+        if [ -z "$LATHE_OWNER" ]; then
+          LATHE_LOCK_UNOWNED=$((LATHE_LOCK_UNOWNED + 1))
+        else
+          LATHE_LOCK_UNOWNED=0
+        fi
+        if { [ -n "$LATHE_OWNER" ] || [ "$LATHE_LOCK_UNOWNED" -ge 5 ]; } && ! lathe_pid_alive "$LATHE_OWNER"; then
+          if [ "$LATHE_GUARDED" = 0 ] || [ -e "$1.releasing.$LATHE_OWNER" ]; then LATHE_UNSAFE=1; fi
+          if ! LATHE_CURRENT_OWNER="$(cat "$1" 2>/dev/null)" || [ "$LATHE_CURRENT_OWNER" != "$LATHE_OWNER" ]; then
+            LATHE_UNSAFE=0
+          elif [ "$LATHE_UNSAFE" = 0 ] && [ "$4" = installation ]; then
+            # Old installers can replace the file without taking either guard.
+            # Update the opened inode only. Trailing newlines cover a longer old PID.
+            if [ ! -L "$1" ] && (
+              [ "$(cat "$1" 2>/dev/null)" = "$LATHE_OWNER" ] || exit 1
+              printf '%s\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n' "$$" >&8 || exit 3
+            ) 8<>"$1"; then
+              if [ "$(cat "$1" 2>/dev/null)" = "$$" ]; then
+                LATHE_LOCK_HELD=1
+                return 0
+              fi
+            elif [ "$?" = 3 ]; then
+              LATHE_RC=3
+              LATHE_WRITE_PATH="$1"
+            fi
+          elif [ "$LATHE_UNSAFE" = 0 ]; then
+            rm -f "$1"
+          fi
+        fi
+      else
+        LATHE_LOCK_UNOWNED=0
+      fi
+      if [ "$LATHE_UNSAFE" = 1 ]; then
+        printf 'Cannot safely recover %s. If no %s is running, remove %s and retry.\\n' "$1" "$4" "$1" >&2
+        exit 1
+      fi
+      # Desktop also claims the PID file with exclusive create.
+      if [ ! -e "$1" ]; then
+        if (umask 077; set -C; { printf '%s\\n' "$$" || exit 3; } >"$1") 2>/dev/null; then
+          LATHE_LOCK_HELD=1
+          return 0
+        elif [ "$?" = 3 ]; then
+          if [ "$LATHE_GUARDED" = 0 ]; then
+            printf 'Failed to write lock %s. If no %s is running, remove %s and retry.\\n' "$1" "$4" "$1" >&2
+            exit 1
+          fi
+          rm -f "$1"
+          LATHE_RC=3
+        elif [ ! -e "$1" ]; then
+          LATHE_RC=3
+        fi
+        LATHE_WRITE_PATH="$1"
+      fi
+    fi
+    if [ "$LATHE_RC" = 3 ]; then
+      LATHE_WRITE_FAILURES=$((LATHE_WRITE_FAILURES + 1))
+      if [ "$LATHE_WRITE_FAILURES" -gt 5 ] || [ "$LATHE_LOCK_WAITED" -ge "$2" ]; then
+        printf 'Failed to write lock %s.\\n' "$LATHE_WRITE_PATH" >&2
+        exit 1
+      fi
+    fi
+    if [ "$LATHE_LOCK_WAITED" -ge "$2" ]; then break; fi
+    if [ "$LATHE_LOCK_WAITED" = 0 ]; then
+      if [ "$4" = installation ]; then lathe_progress install-wait; else lathe_phase lock; fi
+    fi
+    sleep 1
+    LATHE_LOCK_WAITED=$((LATHE_LOCK_WAITED + 1))
+  done
+  printf 'Another %s %s has held %s for too long.\\n' "$3" "$4" "$1" >&2
+  exit 1
+}`;
+
 const REMOTE_RUNNER_SCRIPT = `#!/bin/sh
 set -eu
 @@LATHE_NODE_ENV_SCRIPT@@
@@ -722,7 +902,7 @@ if [ -n "$LATHE_NODE_SCRIPT_PATH" ]; then
 fi
 LATHE_ARCHIVE_VERSION=@@LATHE_ARCHIVE_VERSION@@
 if [ -z "$LATHE_ARCHIVE_VERSION" ]; then
-  printf 'No t3 release version was provided for the remote runtime.\\n' >&2
+  printf 'No lathe release version was provided for the remote runtime.\\n' >&2
   exit 1
 fi
 LATHE_SYSTEM_EXECUTABLE="$(command -v ${FORK_IDENTITY.cliBin} 2>/dev/null || true)"
@@ -732,7 +912,7 @@ if [ -n "$LATHE_SYSTEM_EXECUTABLE" ] && LATHE_SYSTEM_VERSION="$("$LATHE_SYSTEM_E
   exec "$LATHE_SYSTEM_EXECUTABLE" "$@"
 fi
 # Self-contained release archive: no Node, npm, or compiler on the remote.
-# Unpacked into the pinned-runtime layout so \`t3 service install\` reuses it.
+# Unpacked into the pinned-runtime layout so \`lathe service install\` reuses it.
 LATHE_RELEASE_BASE_URL=@@LATHE_RELEASE_BASE_URL@@
 LATHE_RELEASE_BASE_URL_SHOWN=@@LATHE_RELEASE_BASE_URL_SHOWN@@
 # The launch asks for install progress on fd 3 (see LATHE_PHASE in launchProgress.ts);
@@ -746,52 +926,38 @@ LATHE_RUNTIME_DIR="${FORK_HOME_SHELL}/runtime/versions/$LATHE_ARCHIVE_VERSION"
 lathe_runtime_ready() {
   [ -x "${forkCliExecutableShell("$LATHE_RUNTIME_DIR")}" ] && [ "$(cat "$LATHE_RUNTIME_DIR/.install-complete" 2>/dev/null)" = "$LATHE_ARCHIVE_VERSION" ]
 }
-if ! lathe_runtime_ready; then
-  mkdir -p "${FORK_HOME_SHELL}/runtime/versions"
-  LATHE_LOCK="${FORK_HOME_SHELL}/runtime/versions/.$LATHE_ARCHIVE_VERSION.install.lock"
-  # uutils mkdir can report success on EEXIST, so use shell noclobber.
-  # An empty lock gets a short grace period for its owner to publish a PID.
-  LATHE_LOCK_WAITED=0
-  LATHE_LOCK_UNOWNED=0
-  while ! (set -C; printf '%s\\n' "$$" > "$LATHE_LOCK") 2>/dev/null; do
-    LATHE_LOCK_OWNER="$(cat "$LATHE_LOCK" 2>/dev/null || true)"
-    if [ -n "$LATHE_LOCK_OWNER" ]; then
-      LATHE_LOCK_UNOWNED=0
-      if ! kill -0 "$LATHE_LOCK_OWNER" 2>/dev/null; then
-        rm -rf "$LATHE_LOCK"
-        continue
-      fi
-    else
-      LATHE_LOCK_UNOWNED=$((LATHE_LOCK_UNOWNED + 1))
-      if [ "$LATHE_LOCK_UNOWNED" -ge 5 ]; then
-        rm -rf "$LATHE_LOCK"
-        continue
-      fi
-    fi
-    if [ "$LATHE_LOCK_WAITED" -ge @@LATHE_ARCHIVE_LOCK_WAIT_SECONDS@@ ]; then
-      printf 'Another t3 %s installation has held %s for too long.\\n' "$LATHE_ARCHIVE_VERSION" "$LATHE_LOCK" >&2
-      exit 1
-    fi
-    if [ "$LATHE_LOCK_WAITED" -eq 0 ]; then lathe_progress install-wait; fi
-    sleep 1
-    LATHE_LOCK_WAITED=$((LATHE_LOCK_WAITED + 1))
-  done
-  trap 'rm -rf "$LATHE_LOCK"' EXIT
-fi
+lathe_run_runtime() {
+  if [ "$(cat "$LATHE_RUNTIME_DIR/.launcher" 2>/dev/null)" = "node" ]; then
+    ensure_remote_node_path || true
+    exec node "$LATHE_RUNTIME_DIR/bin.mjs" "$@"
+  fi
+  exec "${forkCliExecutableShell("$LATHE_RUNTIME_DIR")}" "$@"
+}
+if lathe_runtime_ready; then lathe_run_runtime "$@"; fi
+mkdir -p "${FORK_HOME_SHELL}/runtime/versions"
+LATHE_LOCK="${FORK_HOME_SHELL}/runtime/versions/.$LATHE_ARCHIVE_VERSION.install.lock"
+LATHE_STAGING=
+${REMOTE_LOCK_SCRIPT}
+lathe_cleanup_install() {
+  if [ -n "$LATHE_STAGING" ]; then rm -rf "$LATHE_STAGING"; fi
+  lathe_release_lock "$LATHE_LOCK"
+}
+trap lathe_cleanup_install EXIT
+trap 'exit 1' HUP INT PIPE TERM
+lathe_acquire_lock "$LATHE_LOCK" @@LATHE_ARCHIVE_LOCK_WAIT_SECONDS@@ "lathe $LATHE_ARCHIVE_VERSION" installation
 if ! lathe_runtime_ready; then
   # Keep aligned with CLI_ARCHIVE_PLATFORM_KEYS in packages/shared/src/cliRelease.ts.
   case "$(uname -s) $(uname -m)" in
     "Darwin arm64") LATHE_PLATFORM_KEY="darwin-arm64" ;;
     "Linux arm64" | "Linux aarch64") LATHE_PLATFORM_KEY="linux-arm64" ;;
     "Linux x86_64" | "Linux amd64") LATHE_PLATFORM_KEY="linux-x64" ;;
-    *) printf 'Remote host %s has no t3 release archive.\\n' "$(uname -s) $(uname -m)" >&2; exit 1 ;;
+    *) printf 'Remote host %s has no lathe release archive.\\n' "$(uname -s) $(uname -m)" >&2; exit 1 ;;
   esac
   if ! command -v tar >/dev/null 2>&1; then
     printf 'Remote host needs tar to unpack the %s release archive for %s. Install tar on it and try again.\\n' "$LATHE_ARCHIVE_VERSION" "$LATHE_PLATFORM_KEY" >&2
     exit 1
   fi
   LATHE_STAGING="$(mktemp -d "${FORK_HOME_SHELL}/runtime/versions/.staging-XXXXXX")"
-  trap 'rm -rf "$LATHE_STAGING" "$LATHE_LOCK"' EXIT
   lathe_fetch() {
     if command -v curl >/dev/null 2>&1; then curl -fsSL --connect-timeout 30 --max-time "$3" "$1" -o "$2"
     elif command -v wget >/dev/null 2>&1; then wget -q --timeout=30 --tries=1 "$1" -O "$2"
@@ -832,21 +998,15 @@ if ! lathe_runtime_ready; then
   elif ensure_remote_node_path && node "$LATHE_STAGING/bin.mjs" --version >/dev/null 2>&1; then
     printf 'node\\n' > "$LATHE_STAGING/.launcher"
   else
-    printf 'The t3 %s executable does not run on this host, and no compatible node is on PATH to run it as a script.\\n' "$LATHE_ARCHIVE_VERSION" >&2; exit 1
+    printf 'The lathe %s executable does not run on this host, and no compatible node is on PATH to run it as a script.\\n' "$LATHE_ARCHIVE_VERSION" >&2; exit 1
   fi
   printf '%s\\n' "$LATHE_ARCHIVE_VERSION" > "$LATHE_STAGING/.install-complete"
   rm -rf "$LATHE_RUNTIME_DIR"
   mv "$LATHE_STAGING" "$LATHE_RUNTIME_DIR"
 fi
-if [ -n "\${LATHE_LOCK:-}" ]; then
-  rm -rf "$LATHE_LOCK"
-  trap - EXIT
-fi
-if [ "$(cat "$LATHE_RUNTIME_DIR/.launcher" 2>/dev/null)" = "node" ]; then
-  ensure_remote_node_path || true
-  exec node "$LATHE_RUNTIME_DIR/bin.mjs" "$@"
-fi
-exec "${forkCliExecutableShell("$LATHE_RUNTIME_DIR")}" "$@"
+lathe_release_lock "$LATHE_LOCK"
+trap - EXIT HUP INT PIPE TERM
+lathe_run_runtime "$@"
 `;
 
 // kill -0 also passes for a zombie, a thread ID, and for root any account's process, so a PID
@@ -910,18 +1070,14 @@ LOG_FILE="$STATE_DIR/server.log"
 RUNNER_FILE="$STATE_DIR/run-lathe.sh"
 RUNNER_NEXT="$STATE_DIR/run-lathe.next.$$"
 LAUNCH_LOCK="$DEFAULT_SERVER_HOME/ssh-launch/.launch.lock"
-LAUNCH_BREAK_LOCK="$LAUNCH_LOCK.break"
+${REMOTE_LOCK_SCRIPT}
 @@LATHE_ENSURE_LATHE_HOME_SCRIPT@@
 mkdir -p "$STATE_DIR"
 # The state directory and log are for their owner only. A umask set here would reach the server.
 chmod 700 "$STATE_DIR"
 cleanup_launch() {
   rm -f "$RUNNER_NEXT"
-  for OWNED_LOCK in "$LAUNCH_LOCK" "$LAUNCH_BREAK_LOCK"; do
-    if [ "$(cat "$OWNED_LOCK" 2>/dev/null || true)" = "$$" ]; then
-      rm -f "$OWNED_LOCK"
-    fi
-  done
+  lathe_release_lock "$LAUNCH_LOCK"
 }
 trap cleanup_launch EXIT
 # A dropped SSH session signals the launch (PIPE on its next write); exit so
@@ -947,77 +1103,8 @@ elif ! ensure_remote_node_path; then
   fi
   exit 1
 fi
-# Writing the owner runs only once noclobber has created the file, so a failed
-# write (a full disk) removes this launch's own empty lock and never another's.
-claim_launch_lock() {
-  (set -C; { printf '%s\\n' "$$" || { rm -f "$1"; exit 1; }; } >"$1") 2>/dev/null
-}
-# Recovery runs under its own lock and re-reads the owner there, so a waiter
-# that judged an earlier lock stale cannot remove its successor's lock. No
-# launch removes another's recovery lock: only SIGKILL inside these lines
-# leaves one behind, and the wait below then fails naming it.
-discard_stale_launch_lock() {
-  claim_launch_lock "$LAUNCH_BREAK_LOCK" || return 1
-  if [ "$(cat "$LAUNCH_LOCK" 2>/dev/null || true)" = "$1" ]; then
-    rm -f "$LAUNCH_LOCK"
-  fi
-  rm -f "$LAUNCH_BREAK_LOCK"
-}
-launch_pid_alive() {
-  case "$1" in "" | 0* | *[!0-9]*) return 1 ;; esac
-  kill -0 "$1" 2>/dev/null
-}
-# Concurrent launches share this home's owner lock and may share this record.
-# Hold the lock from comparing the runner until the server is recorded and
-# ready, so a waiting launch reuses that server instead of starting or
-# replacing one.
-LAUNCH_BREAK_UNOWNED=0
-LAUNCH_LOCK_WAITED=0
-LAUNCH_LOCK_UNOWNED=0
-while ! claim_launch_lock "$LAUNCH_LOCK"; do
-  LAUNCH_LOCK_OWNER="$(cat "$LAUNCH_LOCK" 2>/dev/null || true)"
-  if [ -n "$LAUNCH_LOCK_OWNER" ]; then
-    LAUNCH_LOCK_UNOWNED=0
-  else
-    LAUNCH_LOCK_UNOWNED=$((LAUNCH_LOCK_UNOWNED + 1))
-  fi
-  LAUNCH_BREAK_ABANDONED=0
-  if { [ -n "$LAUNCH_LOCK_OWNER" ] && ! launch_pid_alive "$LAUNCH_LOCK_OWNER"; } || [ "$LAUNCH_LOCK_UNOWNED" -ge 5 ]; then
-    if discard_stale_launch_lock "$LAUNCH_LOCK_OWNER"; then
-      LAUNCH_LOCK_UNOWNED=0
-      LAUNCH_BREAK_UNOWNED=0
-      continue
-    fi
-    if LAUNCH_BREAK_OWNER="$(cat "$LAUNCH_BREAK_LOCK" 2>/dev/null)"; then
-      if [ -n "$LAUNCH_BREAK_OWNER" ]; then
-        LAUNCH_BREAK_UNOWNED=0
-        if ! launch_pid_alive "$LAUNCH_BREAK_OWNER" && [ "$(cat "$LAUNCH_BREAK_LOCK" 2>/dev/null || true)" = "$LAUNCH_BREAK_OWNER" ]; then
-          LAUNCH_BREAK_ABANDONED=1
-        fi
-      else
-        LAUNCH_BREAK_UNOWNED=$((LAUNCH_BREAK_UNOWNED + 1))
-        if [ "$LAUNCH_BREAK_UNOWNED" -ge 5 ]; then
-          LAUNCH_BREAK_ABANDONED=1
-        fi
-      fi
-    else
-      LAUNCH_BREAK_UNOWNED=0
-    fi
-  else
-    LAUNCH_BREAK_UNOWNED=0
-  fi
-  if [ "$LAUNCH_BREAK_ABANDONED" = "1" ] || [ "$LAUNCH_LOCK_WAITED" -ge @@LATHE_LAUNCH_LOCK_WAIT_SECONDS@@ ]; then
-    if [ "$LAUNCH_BREAK_ABANDONED" = "1" ] || [ -e "$LAUNCH_BREAK_LOCK" ]; then
-      printf 'A Lathe server launch stopped while recovering %s. If no launch is running, delete %s.\\n' "$LAUNCH_LOCK" "$LAUNCH_BREAK_LOCK" >&2
-    else
-      printf 'Another Lathe server launch has held %s for too long.\\n' "$LAUNCH_LOCK" >&2
-    fi
-    exit 1
-  fi
-  if [ "$LAUNCH_LOCK_WAITED" -eq 0 ]; then lathe_phase lock; fi
-  sleep 1
-  LAUNCH_LOCK_WAITED=$((LAUNCH_LOCK_WAITED + 1))
-done
+# Hold the home lock until the server is recorded and ready for other launches to reuse.
+lathe_acquire_lock "$LAUNCH_LOCK" @@LATHE_LAUNCH_LOCK_WAIT_SECONDS@@ "Lathe server" launch
 RUNNER_CHANGED=0
 if [ ! -f "$RUNNER_FILE" ] || ! cmp -s "$RUNNER_NEXT" "$RUNNER_FILE"; then
   RUNNER_CHANGED=1
@@ -1140,6 +1227,43 @@ process.exitCode =
   held(path.join(home, "userdata", "server-owner.sqlite"))
     ? 0
     : 1;
+NODE
+}
+# A home shared between machines has one owner lock for all of them. The server
+# also locks a file named <boot and PID namespace>@<hostname> (serverOwnerMachine.ts),
+# so one held under another machine's name is a server that no PID or loopback
+# port here reaches. Prints that hostname. Linux only.
+owner_elsewhere() {
+  if [ "$LATHE_ARCHIVE_MODE" = "1" ]; then
+    "$RUNNER_FILE" __ssh-helper owner-elsewhere "$DEFAULT_SERVER_HOME" 2>/dev/null
+    return
+  fi
+  node - "$DEFAULT_SERVER_HOME/userdata/server-owner-machines" 2>/dev/null <<'NODE'
+const fs = require("node:fs");
+const path = require("node:path");
+const { DatabaseSync } = require("node:sqlite");
+const dir = process.argv[2];
+const machine = (
+  fs.readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim() +
+  "-" +
+  fs.readlinkSync("/proc/self/ns/pid")
+).replace(/[^a-z0-9-]/gi, "");
+for (const entry of fs.readdirSync(dir)) {
+  const at = entry.indexOf("@");
+  if (at <= 0 || !entry.endsWith(".sqlite") || entry.slice(0, at) === machine) continue;
+  let db;
+  try {
+    db = new DatabaseSync(path.join(dir, entry), { readOnly: true });
+    db.exec("PRAGMA busy_timeout = 0; SELECT 1 FROM sqlite_schema;");
+  } catch (error) {
+    if (error?.errcode === 5) {
+      process.stdout.write(entry.slice(at + 1, -".sqlite".length));
+      break;
+    }
+  } finally {
+    db?.close();
+  }
+}
 NODE
 }
 resolve_default_runtime_port() {
@@ -1432,6 +1556,11 @@ while [ -z "$REMOTE_PORT" ] && ! managed_server_running "$(cat "$PID_FILE" 2>/de
   REMOTE_PID=""
   REMOTE_PORT=""
   REMOTE_MANAGED=""
+  OWNER_HOST="$(owner_elsewhere || true)"
+  if [ -n "$OWNER_HOST" ]; then
+    printf 'The Lathe server that holds %s runs on %s, which shares this home directory, so no server was started here. To use Lathe on both machines, stop that server and replace %s with a symlink to a directory on a disk the machines do not share. Each machine then has its own Lathe home.\\n' "$DEFAULT_SERVER_HOME" "$OWNER_HOST" "$DEFAULT_SERVER_HOME" >&2
+    exit 1
+  fi
   if [ "$OWNER_WAITED" -ge @@LATHE_READY_TIMEOUT_SECONDS@@ ] || [ "$(date +%s)" -ge "$OWNER_DEADLINE" ]; then
     printf 'A Lathe server or boot service holds %s but did not become ready, so no second server was started. Retry once it has started.\\n' "$DEFAULT_SERVER_HOME" >&2
     exit 1
@@ -1456,7 +1585,7 @@ if [ -z "$REMOTE_PORT" ]; then
   # earlier launch can still hold the old log open and keep writing to it.
   rm -f "$LOG_FILE"
   (umask 077 && : >"$LOG_FILE")
-  nohup env LATHE_NO_BROWSER=1 "$RUNNER_FILE" serve --host 127.0.0.1 --port "$REMOTE_PORT" --base-dir "$DEFAULT_SERVER_HOME" >>"$LOG_FILE" 2>&1 < /dev/null &
+  nohup env LATHE_NO_BROWSER=1 "$RUNNER_FILE" serve --host 127.0.0.1 --port "$REMOTE_PORT" --base-dir "$DEFAULT_SERVER_HOME" 9>&- >>"$LOG_FILE" 2>&1 < /dev/null &
   REMOTE_PID="$!"
   printf '%s\\n' "$REMOTE_PID" >"$PID_FILE"
   printf '%s\\n' "$REMOTE_PORT" >"$PORT_FILE"
@@ -1615,7 +1744,7 @@ export class SshInvalidArchiveVersionError extends Schema.TaggedError<SshInvalid
   { archiveVersion: Schema.String },
 ) {
   override get message(): string {
-    return `'${this.archiveVersion}' is not an exact t3 version and cannot name a runtime directory.`;
+    return `'${this.archiveVersion}' is not an exact lathe version and cannot name a runtime directory.`;
   }
 }
 
@@ -1630,7 +1759,7 @@ export class SshMissingRunnerError extends Schema.TaggedError<SshMissingRunnerEr
   {},
 ) {
   override get message(): string {
-    return "A remote t3 runner needs an archive version or a node script path.";
+    return "A remote lathe runner needs an archive version or a node script path.";
   }
 }
 

@@ -403,6 +403,23 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     line: /oxlint-(?:disable|enable)/,
   },
   {
+    id: "display-ssh-runner",
+    class: "display",
+    reason:
+      "SSH runner diagnostics and lock descriptions name the CLI, independent of the archive alias.",
+    path: /^packages\/ssh\/src\/tunnel(?:\.test)?\.ts$/,
+    token: /^t3$/,
+    line: /(?:[Nn]o t3 release|The t3 %s executable|exact t3 version|remote t3 runner|t3 service install|t3 \$(?:T3|LATHE)_ARCHIVE_VERSION)/,
+  },
+  {
+    id: "id-installer-package-hint",
+    class: "identifier",
+    reason: "Both installers recommend the published Lathe package when an archive is unavailable.",
+    path: /^scripts\/install\.(?:sh|ps1)$/,
+    line: /npm install -g @jamesainslie\/t3code@/,
+    test: (o) => o.line.slice(0, o.column).endsWith("@jamesainslie/"),
+  },
+  {
     id: "id-package-scope",
     class: "identifier",
     reason:

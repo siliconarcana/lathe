@@ -13,6 +13,9 @@ import {
   AGENT_THREAD_HISTORY_RECENT_TURNS_MAX,
   type AgentThreadHistoryAccess,
   DEFAULT_SERVER_SETTINGS,
+  type AgentFeedbackMode,
+  type EnvironmentId,
+  isManagedSettingPath,
   type ResponseStreamingMode,
   type ServerSettings,
   type ThreadEnvMode,
@@ -20,6 +23,8 @@ import {
   PROJECT_SCOPED_SERVER_SETTING_KEYS,
   type ProjectScopedServerSettingKey,
 } from "@lathe/contracts";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { serverEnvironment } from "../../state/server";
 import { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -43,7 +48,7 @@ import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { IssueTrackerSection } from "./components/IssueTrackerSection";
 import { SourceControlProvidersSection } from "./components/SourceControlProvidersSection";
 import { SettingsProjectOverridesSection } from "./components/SettingsProjectOverridesSection";
-import { useSettingsEnvironmentFilter } from "./settings-environment-filter";
+import { useSettingsEnvironmentFilter, type SettingsTarget } from "./settings-environment-filter";
 import { useSettingsWriter } from "./useSettingsWriter";
 import {
   managedSettingReason,
@@ -874,20 +879,26 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                   </View>
                 </SettingsSection>
                 {!projectSelected ? (
-                  <HostPressureDiagnosisSettings
-                    key={targetsKey}
-                    environmentIds={selectedTargets.map((target) => target.environmentId)}
-                    modelSelections={targets.map(
-                      (target) => target.settings.hostPressureDiagnosisModelSelection,
-                    )}
-                    prompt={uniform("hostPressureDiagnosisPrompt")}
-                    promptPermissionDenied={canWriteSettings && !canOperateThreads}
-                    disabled={{
-                      model: disabledFor("hostPressureDiagnosisModelSelection"),
-                      prompt: disabledFor("hostPressureDiagnosisPrompt") || !canOperateThreads,
-                    }}
-                    onChange={write}
-                  />
+                  <>
+                    <HostPressureDiagnosisSettings
+                      key={targetsKey}
+                      environmentIds={selectedTargets.map((target) => target.environmentId)}
+                      modelSelections={targets.map(
+                        (target) => target.settings.hostPressureDiagnosisModelSelection,
+                      )}
+                      prompt={uniform("hostPressureDiagnosisPrompt")}
+                      promptPermissionDenied={canWriteSettings && !canOperateThreads}
+                      disabled={{
+                        model: disabledFor("hostPressureDiagnosisModelSelection"),
+                        prompt: disabledFor("hostPressureDiagnosisPrompt") || !canOperateThreads,
+                      }}
+                      onChange={write}
+                    />
+                    <AgentFeedbackSection
+                      targets={selectedTargets}
+                      writable={writableEnvironments}
+                    />
+                  </>
                 ) : null}
               </>
             ) : null}
@@ -895,6 +906,94 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
         )}
       </ScrollView>
     </SettingsScreen>
+  );
+}
+
+const AGENT_FEEDBACK_CHOICES: ReadonlyArray<{
+  readonly mode: AgentFeedbackMode;
+  readonly label: string;
+  readonly description: string;
+}> = [
+  {
+    mode: "off",
+    label: msg("Off"),
+    description: msg("Agents send no feedback to the Lathe team."),
+  },
+  {
+    mode: "on-request",
+    label: msg("When I ask"),
+    description: msg("When you ask, you see a short report and send it if you approve."),
+  },
+  {
+    mode: "auto",
+    label: msg("Automatic"),
+    description: msg("Agents also report Lathe problems they hit on their own."),
+  },
+];
+
+/** One choice list per connected machine that offers it, since each machine's own setting decides. */
+function AgentFeedbackSection({
+  targets,
+  writable,
+}: {
+  readonly targets: readonly SettingsTarget[];
+  readonly writable: ReadonlySet<EnvironmentId>;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const supported = targets.filter(
+    (environment) => environment.serverConfig.environment.capabilities.agentFeedback === true,
+  );
+  const updateSettings = useAtomCommand(serverEnvironment.updateSettings, {
+    label: "agentFeedback update",
+    reportFailure: true,
+  });
+  if (supported.length === 0) return null;
+  return (
+    <View className="gap-3">
+      {supported.map((environment) => {
+        const policy = environment.serverConfig.managedPolicy;
+        const managed = isManagedSettingPath(policy, "agentFeedback");
+        const mode = environment.serverConfig.settings.agentFeedback.mode;
+        return (
+          <SettingsSection
+            key={environment.environmentId}
+            title={
+              targets.length === 1
+                ? gt`Agent feedback`
+                : gt`Agent feedback · ${{ label: environment.label }}`
+            }
+            {...(managed
+              ? { footer: gt`Managed by ${{ organization: policy?.organization }}.` }
+              : {})}
+          >
+            {AGENT_FEEDBACK_CHOICES.map((choice, index) => (
+              <SettingsChoiceRow
+                key={choice.mode}
+                label={m(choice.label)}
+                description={m(choice.description)}
+                selected={mode === choice.mode}
+                separated={index > 0}
+                disabled={managed || !writable.has(environment.environmentId)}
+                onPress={() =>
+                  void updateSettings({
+                    environmentId: environment.environmentId,
+                    input: { patch: { agentFeedback: { mode: choice.mode } } },
+                  })
+                }
+              />
+            ))}
+          </SettingsSection>
+        );
+      })}
+      <Text className="px-2 text-sm text-foreground-muted">
+        <T>
+          Reports go to the Lathe team. A report you ask for is shown to you first in a card, with
+          an outline of recent turns. Turn on Include the conversation there to add the messages of
+          the turns the report is about.
+        </T>
+      </Text>
+    </View>
   );
 }
 
