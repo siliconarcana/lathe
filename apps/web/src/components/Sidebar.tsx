@@ -4086,16 +4086,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     shortcutLabelForCommand(keybindings, "chat.new") ??
     (canReuseCurrentProject ? shortcutLabelForCommand(keybindings, "chat.newLocal") : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
+  const connectedHost =
+    primaryEnvironmentId && connectedEnvironmentIds.includes(primaryEnvironmentId)
+      ? environmentLabelById.get(primaryEnvironmentId)
+      : undefined;
   return (
     <SidebarFolderDrop>
-      <SidebarChromeHeader
-        isElectron={isElectron}
-        connectedHost={
-          primaryEnvironmentId && connectedEnvironmentIds.includes(primaryEnvironmentId)
-            ? environmentLabelById.get(primaryEnvironmentId)
-            : undefined
-        }
-      />
+      <SidebarChromeHeader isElectron={isElectron} connectedHost={connectedHost} />
       <SidebarContent
         ref={sidebarContentRef}
         className={cn(
@@ -4125,6 +4122,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           >
             <SidebarThreadHeader
               hasProjects={projects.length > 0 || excludedIds.length > 0}
+              connectedHost={connectedHost}
               projectScope={
                 <SidebarProjectScopeMenu
                   environments={environments}

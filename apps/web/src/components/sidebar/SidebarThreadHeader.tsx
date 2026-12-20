@@ -13,12 +13,15 @@ import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { isMacDesktop } from "../../env";
-import { SidebarPullRequestsLink } from "./SidebarChrome";
+import { useSidebarHeaderMinimized } from "../../hooks/useSidebarHeaderMinimized";
+import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
+import { SidebarCompactBrand, SidebarPullRequestsLink, useOpenPullRequests } from "./SidebarChrome";
 import { textDirection } from "~/textDirection";
 
 export interface SidebarThreadHeaderProps {
   hasProjects: boolean;
   projectScope: ReactNode;
+  connectedHost: string | undefined;
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
   newThreadShortcutLabel: string | null | undefined;
@@ -38,6 +41,7 @@ export interface SidebarThreadHeaderProps {
 export function SidebarThreadHeader({
   hasProjects,
   projectScope,
+  connectedHost,
   onNewThread,
   newThreadDisabled,
   newThreadShortcutLabel,
@@ -55,6 +59,8 @@ export function SidebarThreadHeader({
 }: SidebarThreadHeaderProps) {
   const gt = useGT();
   const mac = isMacDesktop();
+  const [minimized] = useSidebarHeaderMinimized();
+  const stacked = mac && !minimized;
   const resultsVisible = searchResultCount > 0;
   // Shrinking results can remove the active option; never leave aria-activedescendant pointing at it.
   const activeResultExists =
@@ -67,10 +73,12 @@ export function SidebarThreadHeader({
     <div
       className={cn(
         "isolate flex gap-1",
-        mac ? "flex-col border-b border-sidebar-border pb-2" : "items-center",
+        stacked ? "flex-col" : "items-center",
+        mac && "border-b border-sidebar-border pb-2",
       )}
     >
-      {mac ? (
+      {minimized ? <SidebarCompactBrand connectedHost={connectedHost} /> : null}
+      {stacked ? (
         <SharedTooltipTrigger
           label={
             showNewThreadInProjectHint
@@ -97,7 +105,7 @@ export function SidebarThreadHeader({
           }
         />
       ) : null}
-      <div className={mac ? "flex min-w-0 items-center gap-1" : "contents"}>
+      <div className={stacked ? "flex min-w-0 items-center gap-1" : "contents"}>
         <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
           <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
           <SidebarInput
@@ -140,7 +148,8 @@ export function SidebarThreadHeader({
         </div>
         <div className="flex shrink-0 items-center">
           {hasProjects ? projectScope : null}
-          {!mac ? (
+          {minimized ? <MinimizedPullRequestsButton /> : null}
+          {!stacked ? (
             <SidebarHeaderIconButton
               label={gt`New thread`}
               tooltip={
@@ -160,13 +169,30 @@ export function SidebarThreadHeader({
               disabled={newThreadDisabled}
               onClick={onNewThread}
             >
-              <SquarePenIcon />
+              {minimized ? (
+                <span className="text-primary">
+                  <SquarePenIcon className="size-4" />
+                </span>
+              ) : (
+                <SquarePenIcon />
+              )}
             </SidebarHeaderIconButton>
           ) : null}
         </div>
       </div>
-      {mac ? <SidebarPullRequestsLink /> : null}
+      {stacked ? <SidebarPullRequestsLink /> : null}
     </div>
+  );
+}
+
+function MinimizedPullRequestsButton() {
+  const gt = useGT();
+  const openPullRequests = useOpenPullRequests();
+  if (!openPullRequests) return null;
+  return (
+    <SidebarHeaderIconButton label={gt`Pull requests`} onClick={openPullRequests}>
+      <PullRequestGlyph.pullRequest />
+    </SidebarHeaderIconButton>
   );
 }
 

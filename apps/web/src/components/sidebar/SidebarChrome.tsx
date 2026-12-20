@@ -2,6 +2,8 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   ChartNoAxesColumnIcon,
+  ChevronsDownUpIcon,
+  ChevronsUpDownIcon,
   MapIcon,
   SettingsIcon,
 } from "lucide-react";
@@ -15,6 +17,7 @@ import chuck from "../../assets/editions/chuck-clear-icon.png";
 import { isMacDesktop } from "../../env";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
+import { useSidebarHeaderMinimized } from "../../hooks/useSidebarHeaderMinimized";
 import { shortcutLabelForCommand } from "../../keybindings";
 import {
   navigateHistory,
@@ -71,6 +74,8 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   const gt = useGT();
   const backdropEdition = useStageArtworkEdition(environmentIdentificationMode === "artwork");
   const mac = isMacDesktop();
+  const [minimized, setMinimized] = useSidebarHeaderMinimized();
+  const toggleLabel = minimized ? gt`Expand sidebar header` : gt`Minimize sidebar header`;
   const showArtwork = backdropEdition !== null;
   const pillLabel =
     environmentIdentificationMode === "pill"
@@ -115,8 +120,33 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
             </div>
           ) : null}
         </div>
+        {mac ? (
+          <SharedTooltipTrigger
+            render={
+              <Button
+                aria-expanded={!minimized}
+                aria-label={toggleLabel}
+                className={cn(
+                  "z-10 [-webkit-app-region:no-drag]",
+                  showArtwork ? "relative top-auto translate-y-0" : "relative",
+                )}
+                onClick={() => setMinimized(!minimized)}
+                size="icon-sm"
+                variant={showArtwork ? "media-navigation" : "ghost"}
+              />
+            }
+            label={toggleLabel}
+            side="bottom"
+          >
+            {minimized ? (
+              <ChevronsUpDownIcon className="size-3.5" />
+            ) : (
+              <ChevronsDownUpIcon className="size-3.5" />
+            )}
+          </SharedTooltipTrigger>
+        ) : null}
       </div>
-      {mac ? (
+      {mac && !minimized ? (
         <div className="relative flex shrink-0 items-center gap-2 px-4 pb-3">
           <Link
             to="/"
@@ -274,20 +304,46 @@ function SidebarUtilityItem({
   );
 }
 
-export function SidebarPullRequestsLink() {
+export function SidebarCompactBrand({ connectedHost }: { connectedHost: string | undefined }) {
+  const gt = useGT();
+  const home = gt`Lathe home`;
+  return (
+    <SharedTooltipTrigger
+      label={connectedHost ?? home}
+      render={
+        <Link
+          to="/"
+          aria-label={home}
+          className="relative mx-1 flex shrink-0 rounded-md focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        />
+      }
+    >
+      <img alt="" src={chuck} draggable={false} className="size-6" />
+      {connectedHost ? (
+        <span className="absolute -right-0.5 -bottom-0.5 size-1.5 rounded-full bg-success ring-2 ring-sidebar" />
+      ) : null}
+    </SharedTooltipTrigger>
+  );
+}
+
+export function useOpenPullRequests() {
   const supported = usePullRequestsSupported();
   const [hidden] = useHiddenNavigationEntries();
-  const gt = useGT();
   const navigate = useNavigate();
   const { isMobile, setOpenMobile } = useSidebarMobile();
   if (!supported || hidden.includes("pullRequests")) return null;
+  return () => {
+    if (isMobile) setOpenMobile(false);
+    void navigate({ to: "/pull-requests", search: readPullRequestListPreferences() });
+  };
+}
+
+export function SidebarPullRequestsLink() {
+  const gt = useGT();
+  const openPullRequests = useOpenPullRequests();
+  if (!openPullRequests) return null;
   return (
-    <SidebarMenuButton
-      onClick={() => {
-        if (isMobile) setOpenMobile(false);
-        void navigate({ to: "/pull-requests", search: readPullRequestListPreferences() });
-      }}
-    >
+    <SidebarMenuButton onClick={openPullRequests}>
       <PullRequestGlyph.pullRequest />
       <span>{gt`Pull requests`}</span>
     </SidebarMenuButton>
