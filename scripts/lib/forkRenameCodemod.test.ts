@@ -12,6 +12,11 @@ const rename = (path: string, text: string) => renameForkText(path, text).text;
 describe("renameForkText", () => {
   it.each<readonly [string, string, string]>([
     [
+      "packages/ssh/src/tunnel.ts",
+      'trap t3_cleanup_install EXIT\nt3_acquire_lock "$T3_LOCK"',
+      'trap lathe_cleanup_install EXIT\nlathe_acquire_lock "$LATHE_LOCK"',
+    ],
+    [
       "apps/desktop/src/app/DesktopClerk.test.ts",
       'execPath: "/opt/T3 Code/t3code"',
       'execPath: "/opt/Lathe/lathe"',

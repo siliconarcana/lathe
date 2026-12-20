@@ -1710,6 +1710,13 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
       /\)\(\s*["'`]t3\/|Context\.|Service|Tag|^\s*["'`]t3\/[A-Za-z/]+["'`],?\s*$/.test(o.line),
   },
   {
+    id: "id-ssh-lock-helpers",
+    class: "identifier",
+    reason: "Shell functions shared by the remote SSH installer and launcher.",
+    path: /^packages\/ssh\/src\/tunnel\.ts$/,
+    token: /^t3_(?:claim_guard|acquire_lock|release_lock|pid_alive|cleanup_install)$/,
+  },
+  {
     id: "id-shell-helpers",
     class: "identifier",
     reason:

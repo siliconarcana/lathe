@@ -29,6 +29,11 @@ describe("findRenameOccurrences", () => {
 
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
+    ["packages/ssh/src/tunnel.ts", "t3_claim_guard() {", "identifier"],
+    ["packages/ssh/src/tunnel.ts", "t3_acquire_lock() {", "identifier"],
+    ["packages/ssh/src/tunnel.ts", "t3_release_lock() {", "identifier"],
+    ["packages/ssh/src/tunnel.ts", "t3_pid_alive() {", "identifier"],
+    ["packages/ssh/src/tunnel.ts", "t3_cleanup_install() {", "identifier"],
     ["apps/desktop/src/app/DesktopClerk.test.ts", 'execPath: "/opt/Lathe/t3code"', "identifier"],
     [
       "apps/desktop/src/app/DesktopClerk.test.ts",
