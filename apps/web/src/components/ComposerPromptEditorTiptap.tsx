@@ -3,7 +3,10 @@ import { useNativeFileDrag } from "../useNativeFileDrag";
 import { resolvePathLinkTarget } from "@lathe/shared/fileLinks";
 import { useAtomValue } from "@effect/atom-react";
 import { documentChipKindForFileName } from "~/pierre-icons";
-import { isProviderSkillUserInvocable } from "@lathe/client-runtime/providerSkills";
+import {
+  isProviderSkillUserInvocable,
+  providerSkillHasFile,
+} from "@lathe/client-runtime/providerSkills";
 import { formatProviderSkillDisplayName } from "@lathe/shared/inlineSkills";
 import {
   Extension,
@@ -564,7 +567,9 @@ function ComposerSkillNodeView({ node }: NodeViewProps) {
         label={skillLabel}
         description={skill ? skillPopoverDescription(skill) : skillDescription}
         onViewInstructions={
-          skill?.path && actions.environmentId ? () => actions.openMention(skill.path) : undefined
+          skill?.path && providerSkillHasFile(skill) && actions.environmentId
+            ? () => actions.openMention(skill.path)
+            : undefined
         }
       />
     </NodeViewWrapper>
