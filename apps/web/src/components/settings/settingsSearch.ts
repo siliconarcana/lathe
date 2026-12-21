@@ -1023,6 +1023,19 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("clipboard copy selection select highlight automatic")],
   },
   {
+    id: "notifications-only-when-needed",
+    title: msg("Only when a thread needs you"),
+    to: "/settings/general",
+    searchTerms: [msg("notification sound quiet completion finished approval input failure")],
+  },
+  {
+    id: "host-request-notifications",
+    title: msg("Lathe Connect join requests"),
+    to: "/settings/general",
+    desktopOnly: true,
+    searchTerms: [msg("Notifications"), msg("Add machine")],
+  },
+  {
     id: "in-app-notifications",
     title: msg("In-app notifications"),
     to: "/settings/general",

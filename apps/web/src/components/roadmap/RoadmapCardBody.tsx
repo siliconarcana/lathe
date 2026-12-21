@@ -43,7 +43,8 @@ import ChatMarkdown from "../ChatMarkdown";
 import { cn, randomUUID } from "~/lib/utils";
 import { PullRequestLinkPreview } from "../pullRequest/PullRequestLinkPreview";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@lathe/client-runtime/relative-time";
+import { mSource } from "gt-react";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
@@ -466,7 +467,7 @@ function HoursField(props: {
                     <span className="truncate text-2xs text-muted-foreground">
                       {[
                         roadmapActorLabel(entry.actor),
-                        formatRelativeTimeLabel(entry.at),
+                        formatRelativeTimeLabel(entry.at, mSource),
                         entry.note,
                       ]
                         .filter((part) => part !== null && part.length > 0)
@@ -583,7 +584,9 @@ function CriterionRow(props: {
           <span className="text-2xs text-muted-foreground">
             {[
               criterion.tickedBy === null ? null : roadmapActorLabel(criterion.tickedBy),
-              criterion.tickedAt === null ? null : formatRelativeTimeLabel(criterion.tickedAt),
+              criterion.tickedAt === null
+                ? null
+                : formatRelativeTimeLabel(criterion.tickedAt, mSource),
             ]
               .filter((part) => part !== null && part.length > 0)
               .join(" · ")}
@@ -745,7 +748,7 @@ function NotesSection(props: {
                   </Badge>
                 ) : null}
                 <span className="truncate">
-                  {[note.actor, formatRelativeTimeLabel(note.at), note.criterion]
+                  {[note.actor, formatRelativeTimeLabel(note.at, mSource), note.criterion]
                     .filter((part) => part !== null && part.length > 0)
                     .join(" · ")}
                 </span>
@@ -1069,7 +1072,7 @@ export function RoadmapItemDetails(
         <div className="flex items-center gap-1.5 border-t border-border/60 pt-2 text-2xs text-muted-foreground">
           <ClockIcon className="size-3" aria-hidden />
           <span className="truncate">
-            Updated {formatRelativeTimeLabel(item.updatedAt)}, created by{" "}
+            Updated {formatRelativeTimeLabel(item.updatedAt, mSource)}, created by{" "}
             {roadmapActorLabel(item.createdBy)}
           </span>
         </div>

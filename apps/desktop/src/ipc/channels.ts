@@ -10,6 +10,7 @@ export const COPY_TEXT_CHANNEL = "desktop:copy-text";
 export const LIST_SYSTEM_BROWSERS_CHANNEL = "desktop:list-system-browsers";
 export const OPEN_EXTERNAL_IN_BROWSER_CHANNEL = "desktop:open-external-in-browser";
 export const READ_MEDIA_CHANNEL = "desktop:read-media";
+export const TAKE_WSL_IMAGE_PASTE_CHANNEL = "desktop:take-wsl-image-paste";
 export const WRITE_CLIPBOARD_PNG_CHANNEL = "desktop:write-clipboard-png";
 export const OPEN_SYSTEM_SETTINGS_CHANNEL = "desktop:open-system-settings";
 export const PROBE_REMOTE_EDITORS_CHANNEL = "desktop:probe-remote-editors";

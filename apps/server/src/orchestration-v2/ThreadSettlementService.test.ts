@@ -520,13 +520,14 @@ it.effect("rechecks an unpinned thread right away", () =>
         Effect.map(Orchestrator.OrchestratorV2, (orchestrator) =>
           Orchestrator.OrchestratorV2.of({
             ...orchestrator,
-            streamDomainEvents: Stream.make({
-              type: "thread.unpinned" as const,
-              id: EventId.make("event:unpinned"),
-              threadId: thread.id,
-              occurredAt: at(0),
-              payload: { ...thread, lastVisitedAt: null, deletedAt: null, pinnedAt: null },
-            }),
+            streamReactorEvents: () =>
+              Stream.make({
+                type: "thread.unpinned" as const,
+                id: EventId.make("event:unpinned"),
+                threadId: thread.id,
+                occurredAt: at(0),
+                payload: { ...thread, lastVisitedAt: null, deletedAt: null, pinnedAt: null },
+              }),
           }),
         ),
       ),

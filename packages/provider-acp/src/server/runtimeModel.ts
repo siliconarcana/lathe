@@ -1078,6 +1078,10 @@ const LATHE_MCP_TITLE_CALL =
 
 const LATHE_MCP_COMMAND_CALL = /^\s*(?<program>mcp__[A-Za-z0-9_.-]+)(?<args>(?:\s[\s\S]*)?)$/;
 
+// The deferred proxy as a shell command: `<tool_call program> <tool> --arguments '<json>'`.
+const LATHE_MCP_COMMAND_PROXY_ARGS =
+  /^\s+(?<name>[A-Za-z0-9_.-]+)(?:\s+--arguments(?:=|\s+)(?<arguments>[\s\S]*))?$/;
+
 const LATHE_MCP_TITLE_SUFFIX_CALL =
   /^(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*?)(?: \((?:lathe|t3[-_ ]?code) MCP Server\)(?::|$)|[-_.](?:lathe|t3[-_ ]?code)$)/i;
 
@@ -1225,6 +1229,14 @@ export function extractMcpToolCallIdentity(
   const commandCall = LATHE_MCP_COMMAND_CALL.exec(toolCall.command ?? "")?.groups;
   if (commandCall?.program !== undefined && !/^\s*(?:--help|-h)\s*$/.test(commandCall.args ?? "")) {
     const commandTool = LATHE_MCP_TITLE_CALL.exec(commandCall.program)?.groups?.tool;
+    if (commandTool === LATHE_MCP_TOOL_CALL_PROXY) {
+      const proxied = LATHE_MCP_COMMAND_PROXY_ARGS.exec(commandCall.args ?? "")?.groups;
+      const input = acpMcpFallbackInput(proxied?.arguments);
+      return unwrapLatheToolCallProxy(
+        { server: "lathe", tool: LATHE_MCP_TOOL_CALL_PROXY },
+        { name: proxied?.name, ...(input === undefined ? {} : { arguments: input }) },
+      );
+    }
     if (commandTool !== undefined && LATHE_MCP_TOOL_NAMES.has(commandTool)) {
       return { server: "lathe", tool: commandTool };
     }

@@ -1,4 +1,8 @@
-import { detectPastedSecret, secretRequestPrivacyNote } from "@lathe/client-runtime/secret-request";
+import {
+  pastedSecretNameProblem,
+  secretRequestPrivacyNote,
+} from "@lathe/client-runtime/secret-request";
+import type { SecretReference } from "@lathe/contracts";
 import { T, useGT, useMessages } from "gt-react";
 import {
   ChevronDownIcon,
@@ -17,6 +21,8 @@ export type PastedKey = {
   readonly name: string;
   readonly value: string;
   readonly text: string;
+  /** Saved by reading this through a secret provider; `value` then holds the reference text. */
+  readonly reference?: SecretReference;
 };
 
 interface PastedSecretChipsProps {
@@ -78,10 +84,8 @@ function KeyDetails(props: PastedSecretChipsProps & { item: PastedKey; duplicate
   const [name, setName] = useState(item.name);
   const canRename =
     name !== item.name &&
-    /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name) &&
-    !detectPastedSecret(name) &&
-    !props.savedNames.includes(name) &&
-    !props.items.some((key) => key.name === name);
+    pastedSecretNameProblem(name, [...props.savedNames, ...props.items.map((key) => key.name)]) ===
+      null;
   if (confirming)
     return (
       <div className="space-y-2 text-xs">

@@ -212,6 +212,26 @@ describe("parseAppLink", () => {
     expect(parseAppLink("lathenitro://workflows/env")).toBeNull();
     expect(parseAppLink("lathenitro://pull-requests/env/proj/repo/abc")).toBeNull();
     expect(parseAppLink("lathe-mobile://settings/constructor")).toBeNull();
+    expect(parseAppLink("lathe-mobile://settings/voice/advanced/extra")).toBeNull();
+    expect(parseAppLink("lathe-mobile://settings/voice/other")).toBeNull();
+    expect(parseAppLink("lathe-mobile://new/other")).toBeNull();
+    expect(parseAppLink("lathe-mobile://new/project/extra")).toBeNull();
+  });
+
+  it("maps classic thread-preferences, voice/advanced, and new/project links", () => {
+    expect(parseAppLink("lathe-mobile://settings/thread-preferences")).toEqual({
+      kind: "settings",
+      screen: { name: "ServerSettings", page: "threads" },
+    });
+    expect(parseAppLink("https://app.lathe.codes/settings/voice/advanced")).toEqual({
+      kind: "settings",
+      screen: { name: "VoiceAdvanced" },
+    });
+    expect(parseAppLink("lathe-mobile://new/project")).toEqual({ kind: "new-chat" });
+    expect(parseAppLink("https://app.lathe.codes/new/project?prompt=Start+app")).toEqual({
+      kind: "new-chat",
+      promptSearch: "prompt=Start+app",
+    });
   });
 });
 

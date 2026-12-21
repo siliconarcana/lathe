@@ -2,9 +2,13 @@ import { type ClockStore, durationClock, secondTick } from "@lathe/client-runtim
 import { formatLiveDuration } from "@lathe/shared/orchestrationTimingCopy";
 import type { MessageResolver } from "~/i18n/messages";
 
-export function tickLiveDuration(startedAtMs: number, resolve: MessageResolver) {
+export function tickLiveDuration(
+  startedAtMs: number,
+  resolve: MessageResolver,
+  locale: string | undefined,
+) {
   return tickTextContent(
-    (nowMs) => formatLiveDuration(nowMs - startedAtMs, resolve),
+    (nowMs) => formatLiveDuration(nowMs - startedAtMs, resolve, locale),
     true,
     durationClock(startedAtMs),
   );

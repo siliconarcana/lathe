@@ -1,8 +1,62 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { userMessageMarkdown } from "./userMessageText.ts";
+import { formatAssistantCitationHref, serializeCitation } from "@lathe/shared/assistantCitations";
+
+import { userMessageMarkdown, withoutAssistantCitations } from "./userMessageText.ts";
 
 const markdown = (text: string) => userMessageMarkdown(text, text);
+
+const citation = (text: string, comment?: string) =>
+  `[Assistant quote](${formatAssistantCitationHref({
+    version: 1,
+    environmentId: "env" as never,
+    threadId: "thread" as never,
+    messageId: "message" as never,
+    text,
+    start: 0,
+    end: text.length,
+    prefix: "",
+    suffix: "",
+    ...(comment === undefined ? {} : { comment }),
+  })})`;
+
+describe("withoutAssistantCitations", () => {
+  it("keeps document quotes inline when an assistant quote becomes a chip", () => {
+    const document = serializeCitation({
+      version: 1,
+      kind: "document",
+      environmentId: "env" as never,
+      threadId: "thread" as never,
+      filePath: "notes.md",
+      startLine: 1,
+      endLine: 1,
+      text: "draft",
+      start: 0,
+      end: 5,
+      prefix: "",
+      suffix: "",
+    });
+    expect(withoutAssistantCitations(`${citation("answer")} ${document} revised`)).toBe(
+      "draft revised",
+    );
+  });
+
+  it("keeps only the typed text, because the bubble shows each citation as a chip", () => {
+    expect(withoutAssistantCitations(`${citation("fixture")} next`)).toBe("next");
+    expect(
+      withoutAssistantCitations(`first ${citation("a")} then ${citation("b", "why")} last`),
+    ).toBe("first then last");
+    expect(withoutAssistantCitations(citation("only"))).toBe("");
+    expect(withoutAssistantCitations("no [link](https://example.com) here")).toBe(
+      "no [link](https://example.com) here",
+    );
+  });
+
+  it("is what a markdown bubble renders too", () => {
+    const source = `${citation("fixture")} see https://example.com`;
+    expect(userMessageMarkdown(source, "see https://example.com")).toBe("see https://example.com");
+  });
+});
 
 describe("userMessageMarkdown", () => {
   it("leaves text without links or markdown to the plain text node", () => {

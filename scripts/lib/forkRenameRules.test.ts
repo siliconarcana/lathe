@@ -859,6 +859,16 @@ describe("FORK_RENAME_RULES", () => {
       "kept",
     ],
     [
+      "packages/provider-pi/src/server/mcpExtension.ts",
+      '  const ALIAS_PREFIX = "mcp__t3_code__";',
+      "kept",
+    ],
+    [
+      "packages/provider-pi/src/server/mcpExtension.ts",
+      '    registered.has("mcp__t3-code__" + name) &&',
+      "agent-facing",
+    ],
+    [
       "packages/provider-pi/src/server/mcpExtensionSource.test.ts",
       '        "mcp__t3_code__orchestrator_capabilities",',
       "kept",

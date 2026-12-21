@@ -277,7 +277,7 @@ const config: ExpoConfig = {
       ...(clerkFrontendApiHost ? [`webcredentials:${clerkFrontendApiHost}`] : []),
     ],
     entitlements: {
-      "keychain-access-groups": [`$(AppIdentifierPrefix)${variant.iosBundleIdentifier}`],
+      "keychain-access-groups": [`$(AppIdentifierPrefix)${iosBundleIdentifier}`],
     },
     infoPlist: {
       UISupportedInterfaceOrientations: [

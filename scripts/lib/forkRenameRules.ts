@@ -1474,7 +1474,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     class: "kept",
     reason:
       "Pi's hidden canonical tool names (mcp__t3_code__*), which reserve ownership against Pi's configured MCP servers and keep pre-rename tool names resolvable; the public names become mcp__lathe__*.",
-    path: /provider-pi\/src\/server\/mcpExtensionSource(?:\.test)?\.ts$/,
+    path: /provider-pi\/src\/server\/mcpExtension(?:Source)?(?:\.test)?\.ts$/,
     token: /mcp__t3_code__/,
   },
   {
