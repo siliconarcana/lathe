@@ -92,6 +92,8 @@ On web and desktop, set **Settings → General → Project order** to **Manual**
 
 > Tip: If a scheduled task targets a thread, settle it instead of archiving—archiving causes scheduled runs to fail.
 
+On web and desktop, choose **Settle if ready** beside the paperclip to ask the agent to check for unfinished work. If everything is complete, the agent settles the thread at the end of its turn. Otherwise, it leaves the thread open and explains what remains. The check sends a separate message and leaves your draft untouched.
+
 ### Settlement rules and hooks
 
 - **Automatic settlement** runs even while your apps are closed. By default, the server settles a thread after 7 days of inactivity or when [its PR](#link-a-pull-request) merges or closes. Active work, pending questions or approvals, and background work the agent is waiting for block automatic settlement. Configure rules in **Settings → Threads** (per environment or **All environments**), including **Keep threads with a PR**.

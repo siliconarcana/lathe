@@ -3947,6 +3947,27 @@ export default function ChatView(props: ChatViewProps) {
         message.inputIntent === "queued_turn" &&
         !serverProjection?.messages.some((committed) => committed.id === message.id),
     );
+  const canAskToSettle =
+    activeMessageCount > 0 &&
+    activeThreadShell?.settledOverride !== "settled" &&
+    serverConfig?.environment.capabilities.threadSettlement === true &&
+    canOperateThread &&
+    clientSettingsHydrated &&
+    !isWorking &&
+    !hasQueuedTurns &&
+    pendingApprovals.length === 0 &&
+    pendingUserInputs.length === 0 &&
+    pendingHandoff === null &&
+    !freshSessionPending &&
+    multipleModelSelections === null;
+  const askToSettle = useStableCallback(() => {
+    if (!canAskToSettle || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
+      return;
+    void sendStandaloneCommand(
+      'Can this thread be settled? If the requested work is complete and nothing needs follow-up, use lathe_thread_organize with action "settle" on this thread. Otherwise, leave it open and briefly explain what remains. Do not do further work.',
+      gt`Failed to send message.`,
+    );
+  });
   const scrollToEndSummary =
     [
       childInputNow?.waitingLabel ?? null,
@@ -4662,6 +4683,7 @@ export default function ChatView(props: ChatViewProps) {
                                 onPageScrollKeyUp={onComposerPageScrollKeyUpStable}
                                 onPageScrollRelease={onComposerPageScrollReleaseStable}
                                 onCompactContext={onComposerCompactContextStable}
+                                onAskToSettle={canAskToSettle ? askToSettle : undefined}
                                 onSend={onComposerSendStable}
                                 onSteerNextQueuedMessage={steerNextQueuedMessageStable}
                                 captureDetachedSend={captureDetachedSend}

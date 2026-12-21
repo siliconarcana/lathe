@@ -309,11 +309,12 @@ import { observeResize } from "~/lib/observeResize";
 const isEnvironmentRequestInvalidError = Schema.is(EnvironmentRequestInvalidError);
 import { toastManager } from "../ui/toast";
 
-import { ArrowRightIcon, BuildingIcon, PlayIcon, ReplyIcon } from "lucide-react";
+import { ArrowRightIcon, BuildingIcon, CircleCheckIcon, PlayIcon, ReplyIcon } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { assistantCitationLabel } from "@lathe/shared/assistantCitations";
 import { openAssistantCitation, sideChatParentId } from "../../lib/assistantCitationNavigation";
 import { Button } from "../ui/button";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { closeOpenPopups } from "../ui/open-popups";
 import { Spinner } from "../ui/spinner";
 import { useManagedPolicy } from "../../state/managedPolicy";
@@ -603,6 +604,7 @@ export interface ChatComposerProps {
     | undefined;
 
   onCompactContext: () => void;
+  onAskToSettle?: (() => void) | undefined;
   onSend: (
     e?: { preventDefault: () => void },
     dispatchMode?: ComposerDispatchMode,
@@ -4827,6 +4829,31 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
       />
     ) : null;
+  const settleLabel = gt`Settle if ready`;
+  const settleButton =
+    props.onAskToSettle &&
+    !isSendBusy &&
+    !isPreparingWorktree &&
+    !isEditingQueuedMessage &&
+    !voiceInputActive &&
+    !submissionBlocked &&
+    environmentUnavailable === null ? (
+      <SharedTooltipTrigger
+        label={gt`Ask the agent to settle this thread if the work is complete`}
+        render={
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost-muted"
+            aria-label={settleLabel}
+            onClick={props.onAskToSettle}
+          />
+        }
+      >
+        <CircleCheckIcon aria-hidden="true" />
+        <span className="@max-[560px]/composer-surface:hidden">{settleLabel}</span>
+      </SharedTooltipTrigger>
+    ) : null;
   // Resolved outside the footer's JSX: inline, the prompt becomes a dependency of the whole footer and every typed character rebuilds it.
   const alternateSendShortcutLabel = shortcutLabelForCommand(
     keybindings,
@@ -5306,6 +5333,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 )}
               >
                 {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
+                {settleButton}
                 {keys.length > 0 ? (
                   <Button
                     type="button"
