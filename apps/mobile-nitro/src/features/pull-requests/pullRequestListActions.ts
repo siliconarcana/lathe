@@ -23,7 +23,7 @@ import {
 } from "./pullRequestActions.ts";
 import { pullRequestTarget } from "./pullRequestDiff.ts";
 import type { EnvironmentPullRequestListEntry } from "./pullRequestList.ts";
-import { canPerformPullRequestAction } from "./pullRequestPresentation.ts";
+import { canPerformPullRequestAction } from "@lathe/client-runtime/pull-request-actions";
 
 function entryParams(entry: EnvironmentPullRequestListEntry): DetailRoutes["PullRequest"] {
   return {

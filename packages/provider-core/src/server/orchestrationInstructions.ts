@@ -1,5 +1,6 @@
 import type { ProviderInteractionMode } from "@lathe/contracts";
 import type { McpToolExposureMode } from "./mcpSession.ts";
+import { AGENT_FEEDBACK_INSTRUCTIONS } from "./runtimeInstructions.ts";
 
 // In the evals only an OpenAI model (GPT-6 Luna) edited files when asked to restyle Lathe, so
 // only Codex carries this line.
@@ -42,7 +43,7 @@ Ordinary coding tasks need no Lathe tools.
 - Another machine: \`lathe_environment_links\` lists linked ones. Pass its \`environmentId\` and that machine's \`threadId\` to Lathe tools. Continuing this thread there: \`lathe_thread_handoff\`, not a delegate.
 - Unlinked ("delegate this to my vps"): \`lathe_environment_link\` with a \`hint\` from the user's words, never a pairing code in chat.
 - In your reply, mention a thread by its \`link\`, verbatim, never a plain title or bare id.
-- A login, token, PIN, pairing code or sudo password only the user can give: call \`request_secret\`, not a chat ask or a handoff. Not for access you have. Sudo: if \`sudo -n <cmd>\` needs a password, use \`delivery: "file"\` and run \`sudo -S -p '' <cmd> < "$file"\`; the password takes stdin, so give other input as a file argument. Asked only to schedule: \`schedule_task\` without running its prompt.
+- A login, token, PIN, pairing code or sudo password only the user can give: call \`request_secret\`, not a chat ask or a handoff. Not for access you have. If \`sudo -n\` needs a password, reuse this thread's valid sudo file (<24h, same user@host), else \`delivery: "file"\`. \`sudo -S -p '' <cmd> < "$file"\` (other input: file arg). Asked only to schedule: \`schedule_task\` without running its prompt.
 - Adding or changing an MCP server for Lathe's agents: \`lathe_mcp_server_update\`, never settings.json.
 ${widgetRouting ? WIDGET_ROUTING : ""}${themeRouting ? THEME_ROUTING : ""}- ${
     // Leading with the tool makes a harness that reads its description peek at Lathe's theme before a project edit.
@@ -119,8 +120,6 @@ export function latheAcpPromptWithInstructions(input: {
   readonly state: LatheAcpInstructionState;
   readonly previousState?: LatheAcpInstructionState;
 }): string {
-  // Native slash commands must remain at the start of the prompt.
-  if (input.prompt.trimStart().startsWith("/")) return input.prompt;
   if (
     input.previousState?.interactionMode === input.state.interactionMode &&
     input.previousState.hasLatheMcp === input.state.hasLatheMcp &&
@@ -149,23 +148,65 @@ export function latheAcpPromptWithInstructions(input: {
   return `<lathe_instructions>\n${instructions.join("\n\n")}\n</lathe_instructions>\n\n<user_request>\n${input.prompt}\n</user_request>`;
 }
 
+const LATHE_PROMPT_START = /^<lathe(?:_orchestration)?_instructions>/;
 const LATHE_PROMPT_INSTRUCTIONS_ENVELOPE =
   /^<lathe(?:_orchestration)?_instructions>[\s\S]*?<\/lathe(?:_orchestration)?_instructions>\s*<user_request>(?:\r?\n([\s\S]*)\r?\n|([\s\S]*))<\/user_request>(?=\s*$|\s*<runtime_info>)/;
-// buildRuntimeInstructions' block always opens with this and is always the prompt's last block.
-const LATHE_RUNTIME_INSTRUCTIONS =
-  /^\s*<runtime_info>In case you're asked: you are running in Lathe/;
+const LATHE_RUNTIME_START = "<runtime_info>In case you're asked: you are running in Lathe";
+const FEEDBACK_LINES = Object.values(AGENT_FEEDBACK_INSTRUCTIONS).filter((line) => line !== "");
+
+/** Skips an optional `open...close` section; indexOf keeps the scan linear. */
+const skipSection = (text: string, open: string, close: string): string | null => {
+  if (!text.startsWith(open)) return text;
+  const end = text.indexOf(close, open.length);
+  return end === -1 ? null : text.slice(end + close.length).trimStart();
+};
+
+/** Whether `text` is exactly a buildRuntimeInstructions block; a quoted one with more text after is not. */
+function isLatheRuntimeBlock(text: string): boolean {
+  const infoEnd = text.indexOf("</runtime_info>");
+  if (infoEnd === -1 || /[\r\n]/.test(text.slice(0, infoEnd))) return false;
+  const rest = skipSection(
+    text.slice(infoEnd + "</runtime_info>".length).trimStart(),
+    "<pull_request_linking>",
+    "</pull_request_linking>",
+  );
+  if (rest === null) return false;
+  const feedback = FEEDBACK_LINES.find((line) => rest.startsWith(line)) ?? "";
+  return (
+    skipSection(
+      rest.slice(feedback.length).trimStart(),
+      "<workspace_folders>",
+      "</workspace_folders>",
+    ) === ""
+  );
+}
 
 /** Whether text opens like Lathe's prompt envelope, before its end has been seen. */
 export function startsWithLathePromptInstructions(text: string): boolean {
-  return /^<lathe(?:_orchestration)?_instructions>/.test(text);
+  return LATHE_PROMPT_START.test(text);
+}
+
+/** The display cut can split the envelope or a trailing runtime block. */
+export function mayContainLathePromptInstructions(text: string): boolean {
+  return LATHE_PROMPT_START.test(text) || text.includes(LATHE_RUNTIME_START);
+}
+
+/** Where the user's text ends before a trailing runtime block, or -1 when the text ends otherwise. */
+export function latheRuntimeSuffixStart(text: string): number {
+  const start = text.lastIndexOf(LATHE_RUNTIME_START);
+  if (start === -1 || !isLatheRuntimeBlock(text.slice(start))) return -1;
+  return text.slice(0, start).replace(/(?:^\s+|\r?\n)$/, "").length;
 }
 
 /** Unwraps Lathe's prompt envelope and drops its runtime block when a provider echoes or replays a user prompt. */
 export function stripLathePromptInstructions(text: string): string {
-  if (LATHE_RUNTIME_INSTRUCTIONS.test(text)) return "";
-  const match = LATHE_PROMPT_INSTRUCTIONS_ENVELOPE.exec(text);
-  if (match === null) return text;
-  return match[1] ?? match[2] ?? "";
+  if (LATHE_PROMPT_START.test(text)) {
+    const match = LATHE_PROMPT_INSTRUCTIONS_ENVELOPE.exec(text);
+    return match?.[1] ?? match?.[2] ?? text;
+  }
+  // ACP can append changed runtime instructions to a plain follow-up without a separator.
+  const end = latheRuntimeSuffixStart(text);
+  return end === -1 ? text : text.slice(0, end);
 }
 
 const orchestrationInstructions = (hasDeviceTools: boolean, hasBrowserTools: boolean) =>

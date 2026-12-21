@@ -2,8 +2,8 @@ import type { AgentFeedbackMode } from "@lathe/contracts";
 
 import type { ProviderAdapterRuntimePolicy } from "./ProviderAdapter.ts";
 
-/** None while agent feedback is off, so users who never opt in pay no context for it. */
-const AGENT_FEEDBACK_INSTRUCTIONS = {
+/** Omit feedback instructions when the tool is disabled. */
+export const AGENT_FEEDBACK_INSTRUCTIONS = {
   off: "",
   "on-request": "Use `lathe_feedback` only when the user asks you to send Lathe feedback.",
   auto: "`lathe_feedback` reports are wanted and cheap. Send one, then continue, when a Lathe tool or `lathe` command fails or gives a wrong result, the user corrects how you use Lathe, or a Lathe capability you looked for is missing. Once per problem; also when the user asks. Only about Lathe, never the user's code or other tools.",
