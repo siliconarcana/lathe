@@ -75,6 +75,19 @@ const toGoldenUsage = (u: ReturnType<typeof extractUsage>) => ({
 });
 
 describe("billing", () => {
+  it("prices Claude 5.6 input, output, cache writes and cache reads", () => {
+    const usage = {
+      inputTokens: 1_000_000,
+      outputTokens: 500_000,
+      cacheCreationInputTokens: 1_100_000,
+      cacheCreation5m: 1_000_000,
+      cacheCreation1h: 100_000,
+      cacheReadInputTokens: 10_000_000,
+    };
+    expect(estimateUsd("claude-opus-5-6", usage)).toBeCloseTo(4 + 10 + 5 + 0.8 + 2, 12);
+    expect(estimateUsd("claude-sonnet-5-6", usage)).toBeCloseTo(2 + 5 + 2.5 + 0.4 + 1, 12);
+  });
+
   it.effect("matches 100% of billing.json golden cases", () =>
     Effect.gen(function* () {
       const golden = yield* loadBillingGolden;

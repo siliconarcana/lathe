@@ -27,6 +27,7 @@ export const EMPTY_USAGE: Usage = {
 interface Price {
   readonly inUsd: number;
   readonly outUsd: number;
+  readonly cacheReadUsd?: number;
 }
 
 const CACHE_WRITE_5M_MULT = 1.25;
@@ -41,7 +42,9 @@ const PRICES: Readonly<Record<string, Price>> = {
   fable: { inUsd: 10.0, outUsd: 50.0 },
 };
 
-const LEGACY_PRICES: ReadonlyArray<{ readonly prefix: string; readonly rate: Price }> = [
+const MODEL_PRICES: ReadonlyArray<{ readonly prefix: string; readonly rate: Price }> = [
+  { prefix: "claude-opus-5-6", rate: { inUsd: 4, outUsd: 20, cacheReadUsd: 0.2 } },
+  { prefix: "claude-sonnet-5-6", rate: { inUsd: 2, outUsd: 10, cacheReadUsd: 0.1 } },
   { prefix: "claude-opus-4-1", rate: { inUsd: 15.0, outUsd: 75.0 } },
   { prefix: "claude-opus-4-0", rate: { inUsd: 15.0, outUsd: 75.0 } },
   { prefix: "claude-opus-4-2025", rate: { inUsd: 15.0, outUsd: 75.0 } },
@@ -54,9 +57,9 @@ const FALLBACK_PRICE: Price = { inUsd: 15.0, outUsd: 75.0 };
 
 const priceFor = (model: string): Price => {
   const m = model.toLowerCase();
-  for (const legacy of LEGACY_PRICES) {
-    if (m.startsWith(legacy.prefix)) {
-      return legacy.rate;
+  for (const { prefix, rate } of MODEL_PRICES) {
+    if (m.startsWith(prefix)) {
+      return rate;
     }
   }
   const fam = modelFamily(model);
@@ -82,7 +85,7 @@ export const estimateUsd = (model: string, u: Usage): number => {
     u.inputTokens * p.inUsd +
     u.outputTokens * p.outUsd +
     cacheWrite * p.inUsd +
-    u.cacheReadInputTokens * p.inUsd * CACHE_READ_MULT;
+    u.cacheReadInputTokens * (p.cacheReadUsd ?? p.inUsd * CACHE_READ_MULT);
   return cost / PER_MILLION;
 };
 
