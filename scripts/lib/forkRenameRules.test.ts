@@ -30,6 +30,16 @@ describe("findRenameOccurrences", () => {
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
     [
+      "packages/client-runtime/src/connection/routes.ts",
+      'export type IndirectUploadRoute = "t3-connect" | "other";',
+      "identifier",
+    ],
+    [
+      "packages/client-runtime/src/connection/routes.ts",
+      'return connection.target._tag === "RelayConnectionTarget" ? "t3-connect" : "other";',
+      "identifier",
+    ],
+    [
       "apps/desktop/src/window/MacKeyHold.ts",
       'const library = "t3-macos-core-graphics";',
       "identifier",
@@ -300,6 +310,11 @@ describe("FORK_RENAME_RULES", () => {
     ],
     ["apps/server/src/x.ts", '"mcp__t3-code__t3_thread_list",', "agent-facing"],
     ["apps/server/src/x.ts", "  t3_mcp_servers_read: McpToolAccess.reads(() =>", "agent-facing"],
+    [
+      "apps/server/src/speech/customWords.test.ts",
+      '  expect(correct(["T3", "T3 Code"], "t 3 codex")).toBe("T3 codex");',
+      "kept",
+    ],
     [
       "apps/server/src/speech/SpeechService.test.ts",
       '        { term: "T3 Code", aliases: [] },',

@@ -1052,6 +1052,14 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
       ),
   },
   {
+    id: "id-indirect-upload-route",
+    class: "identifier",
+    reason: "The transient upload route selects the Lathe Connect size warning.",
+    path: /^packages\/client-runtime\/src\/connection\/routes\.ts$/,
+    token: /^t3-connect$/,
+    line: /export type IndirectUploadRoute =|=== "RelayConnectionTarget" \?/,
+  },
+  {
     id: "kept-connection-profile",
     class: "kept",
     reason:
@@ -1618,7 +1626,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     class: "kept",
     reason:
       'The speech test\'s letter-and-digit vocabulary term (T3 Code matched from the spoken "T 3 code"); Lathe has no digits to split.',
-    path: /^apps\/server\/src\/speech\/SpeechService\.test\.ts$/,
+    path: /^apps\/server\/src\/speech\/(?:SpeechService|customWords)\.test\.ts$/,
     test: (o) => o.token.slice(o.offset) === "T3" && /T3 Code\b/.test(o.line),
   },
   {
