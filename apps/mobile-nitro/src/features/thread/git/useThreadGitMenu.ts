@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { resolveCheckoutBranch } from "@lathe/client-runtime/checkout-branch";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import type { ThreadStructure } from "@lathe/client-runtime/state/models";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
@@ -273,7 +274,8 @@ export function useThreadGitMenu(input: {
     });
   };
 
-  const branchLabel = status?.refName ?? shell?.branch ?? m(msg("Detached HEAD"));
+  const branchLabel =
+    resolveCheckoutBranch(status, shell?.branch ?? null) ?? m(msg("Detached HEAD"));
   const statusPrUrl = status?.pr?.state === "open" ? status.pr.url : null;
   const linkedPrPlan = selectInlineLinkedPullRequests(
     supportsPullRequestLinks ? reconciledPullRequests : [],

@@ -43,6 +43,7 @@ public final class LatheNativeControlsModule: Module {
       Events("onSelectionChange", "onCompose")
       Prop("tabs") { (view: LatheSidebarTabBarView, value: [String]) in view.tabs = value }
       Prop("selectedTab") { (view: LatheSidebarTabBarView, value: String) in view.selectedTab = value }
+      Prop("tabLabels") { (view: LatheSidebarTabBarView, value: [String: String]) in view.tabLabels = value }
       Prop("selectedColor") { (view: LatheSidebarTabBarView, value: UIColor) in view.selectedColor = value }
       Prop("showsCompose") { (view: LatheSidebarTabBarView, value: Bool) in view.showsCompose = value }
       Prop("composeLabel") { (view: LatheSidebarTabBarView, value: String) in view.composeLabel = value }

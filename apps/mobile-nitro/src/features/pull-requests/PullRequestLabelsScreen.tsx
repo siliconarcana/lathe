@@ -9,6 +9,7 @@ import {
 } from "@lathe/client-runtime/pull-request-selection";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import type { PullRequestLabelCandidate } from "@lathe/contracts";
+import { withTextDirectionMark } from "@lathe/shared/textDirection";
 import { AsyncResult } from "effect/reactivity";
 import { msg } from "gt-i18n";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -182,7 +183,9 @@ export function PullRequestLabelsScreen() {
                 <SelectionRow
                   key={label.name}
                   title={label.name}
-                  {...(label.description ? { subtitle: label.description } : {})}
+                  {...(label.description
+                    ? { subtitle: withTextDirectionMark(label.description) }
+                    : {})}
                   selected={isSelected(draft, label.name, label.isApplied)}
                   disabled={!allowed}
                   leading={

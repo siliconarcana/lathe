@@ -1,7 +1,8 @@
 import type { ThreadPullRequestLink } from "@lathe/contracts";
 import { ProjectId } from "@lathe/contracts";
 import { describe, expect, it } from "vite-plus/test";
-import { savedPullRequestStack, pullRequestStackView } from "./pullRequestStackSnapshot";
+import { savedPullRequestStack } from "@lathe/client-runtime/pull-request-stack";
+import { pullRequestStackView } from "./pullRequestStackSnapshot";
 
 const reference = {
   projectId: ProjectId.make("project"),

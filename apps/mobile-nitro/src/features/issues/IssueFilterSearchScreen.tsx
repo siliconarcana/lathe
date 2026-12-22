@@ -1,6 +1,7 @@
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { unofferedIssueFilters } from "@lathe/client-runtime/issue-list";
 import { foldSearchText } from "@lathe/shared/path";
+import { withTextDirectionMark } from "@lathe/shared/textDirection";
 import { msg } from "gt-i18n";
 import { useState } from "react";
 import { type StackNavigationProp, useNavigation, useRoute } from "nitro-ui-navigation";
@@ -43,7 +44,7 @@ export function IssueFilterSearchScreen() {
         .map((label) => ({
           key: label.name,
           title: label.name,
-          ...(label.description ? { subtitle: label.description } : {}),
+          ...(label.description ? { subtitle: withTextDirectionMark(label.description) } : {}),
           leading: <LabelDot color={labelColor(label.color)} />,
           selected: filters.labels.includes(label.name),
         }))

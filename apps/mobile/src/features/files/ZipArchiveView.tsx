@@ -15,6 +15,13 @@ import {
 } from "@lathe/client-runtime/zip/bounded-zip";
 import { isZipError } from "@lathe/client-runtime/zip/error";
 import { zipErrorText } from "@lathe/client-runtime/zip/error-messages";
+import {
+  buildZipTree,
+  flattenZipTree,
+  zipFolderLabel,
+  type ZipEntry,
+  type ZipTreeRow,
+} from "@lathe/client-runtime/zip/tree";
 import type { EnvironmentId } from "@lathe/contracts";
 import { filePreviewDelimiter, parseDelimitedPreview } from "@lathe/shared/delimitedPreview";
 import {
@@ -66,14 +73,7 @@ import {
 import { appendComposerDraftAttachments } from "../../state/use-composer-drafts";
 import { AttachmentDocumentBody, nativeViewerKind } from "./AttachmentDocumentBody";
 import { FilePreviewLoading } from "./FilePreviewFeedback";
-import {
-  buildZipTree,
-  flattenZipTree,
-  zipDownloadTimeLeft,
-  zipFolderLabel,
-  type ZipEntry,
-  type ZipTreeRow,
-} from "./zipTree";
+import { zipDownloadTimeLeft } from "./zipFile";
 
 export function isZipFile(file: { readonly name: string; readonly mimeType: string }) {
   const mime = file.mimeType.split(";", 1)[0]?.trim().toLowerCase();

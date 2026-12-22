@@ -15,13 +15,15 @@ import { EnvironmentId, ServerConfig, ServerProviders } from "@lathe/contracts";
 import { ServerSettingsFullWire } from "@lathe/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as Hex from "effect/encoding/Hex";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import { lathePlatform } from "../platform/native.ts";
+import { lathePlatform, toArrayBuffer } from "../platform/native.ts";
 import { onLiveThreadShellDrawn } from "../platform/startupTrace.ts";
 import { isListScrolling, waitForScrollIdle } from "../ui/uikit.ts";
+import { createImageStore } from "./imageStore.ts";
 import { createEnvironmentQueryStore } from "./queryCache.ts";
 
 const waitUntilScrollIdle = Effect.suspend(() =>
@@ -279,6 +281,19 @@ const sharedQueryStore = createEnvironmentQueryStore({
 
 export const queryStoreLayer = Layer.succeed(EnvironmentQueryStore, sharedQueryStore.store);
 
+export const imageStore = createImageStore({
+  readFile: (path) => lathePlatform().readCacheFileBytes(path),
+  writeFile: (path, bytes) => lathePlatform().writeCacheFileBytes(path, bytes),
+  removeFiles: (path) => lathePlatform().removeCacheFiles(path),
+  filesSize: (path) => lathePlatform().cacheFilesSize(path),
+  fileName: (key) =>
+    Hex.encode(
+      new Uint8Array(
+        lathePlatform().digest("SHA-256", toArrayBuffer(new TextEncoder().encode(key))),
+      ),
+    ),
+});
+
 /** Bytes the environment's cached files take on disk; 0 when it has none or the read fails. */
 export const environmentCacheSize = (environmentId: EnvironmentId): Promise<number> =>
   lathePlatform()
@@ -455,10 +470,11 @@ export const layer = Layer.sync(Persistence.EnvironmentCacheStore, () => {
     saveVcsRefs: Effect.fn("NitroCache.saveVcsRefs")(() => Effect.void),
     removeVcsRefs: Effect.fn("NitroCache.removeVcsRefs")(() => Effect.void),
     clearVcsRefs: Effect.fn("NitroCache.clearVcsRefs")(() => Effect.void),
-    clear: Effect.fn("NitroCache.clear")((environmentId) => {
+    clear: Effect.fn("NitroCache.clear")(function* (environmentId) {
       threadWriteOrder.clearEnvironment(environmentId);
       sharedQueryStore.clearEnvironment(environmentId);
-      return remove(paths.environment(environmentId), "clear-environment");
+      yield* Effect.promise(() => imageStore.clearEnvironment(environmentId));
+      yield* remove(paths.environment(environmentId), "clear-environment");
     }),
   });
 });
