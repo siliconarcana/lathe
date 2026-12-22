@@ -1689,6 +1689,27 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     path: /^apps\/desktop\/|^scripts\/|\.vscode\//,
   },
   {
+    id: "id-mac-key-hold",
+    class: "identifier",
+    reason: "The local Core Graphics library label used to read the Mac key state.",
+    path: /^apps\/desktop\/src\/window\/MacKeyHold\.ts$/,
+    token: /^t3-macos-core-graphics$/,
+  },
+  {
+    id: "id-claude-mcp-shell",
+    class: "identifier",
+    reason: "The shell's argv[0] when Claude launches a local MCP process in a systemd scope.",
+    path: /^apps\/server\/src\/orchestration-v2\/Adapters\/ClaudeStdio\.ts$/,
+    token: /^t3-mcp$/,
+  },
+  {
+    id: "id-asset-image-cache",
+    class: "identifier",
+    reason: "Local image cache keys for attachments, immutable media and versioned files.",
+    path: /^packages\/client-runtime\/src\/state\/assetImageCacheKey\.ts$/,
+    token: /^t3-(?:attachment|media|file):\$$/,
+  },
+  {
     id: "id-compile-cache",
     class: "identifier",
     reason:

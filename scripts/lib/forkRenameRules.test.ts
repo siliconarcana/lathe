@@ -29,6 +29,19 @@ describe("findRenameOccurrences", () => {
 
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
+    [
+      "apps/desktop/src/window/MacKeyHold.ts",
+      'const library = "t3-macos-core-graphics";',
+      "identifier",
+    ],
+    ["apps/server/src/orchestration-v2/Adapters/ClaudeStdio.ts", '"t3-mcp",', "identifier"],
+    [
+      "packages/client-runtime/src/state/assetImageCacheKey.ts",
+      "return `t3-attachment:${id}`;",
+      "identifier",
+    ],
+    ["packages/client-runtime/src/state/assetImageCacheKey.ts", "? `t3-media:${id}`", "identifier"],
+    ["packages/client-runtime/src/state/assetImageCacheKey.ts", ": `t3-file:${id}`;", "identifier"],
     ["packages/ssh/src/tunnel.ts", 'raise "has no t3 release archive."', "display"],
     ["scripts/install.sh", "npm install -g @jamesainslie/t3code@$version", "identifier"],
     ["packages/ssh/src/tunnel.ts", "t3_claim_guard() {", "identifier"],
