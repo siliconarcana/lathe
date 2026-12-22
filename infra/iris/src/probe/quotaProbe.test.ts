@@ -74,6 +74,44 @@ describe("quotaProbe", () => {
     }
   });
 
+  it("counts banked weekly grants but only targets a usable grant for redemption", () => {
+    const banked = {
+      id: "holiday",
+      resets_left: 1,
+      ends_at: "2026-12-24T00:00:00Z",
+      clears: ["five_hour", "seven_day", "seven_day_overage_included"],
+      usable_now: false,
+    };
+    const read = (grants: ReadonlyArray<unknown>) =>
+      Option.getOrThrow(
+        parseAnthropicUsageBody(
+          JSON.stringify({ cedar_ember: { eligible: true, next_grant_id: banked.id, grants } }),
+          NOW_MS,
+        ),
+      );
+    const waiting = read([
+      banked,
+      { ...banked, id: "paused", paused: true },
+      { ...banked, id: "expired", ends_at: "2026-01-01T00:00:00Z" },
+      { ...banked, id: "spent", resets_left: 0 },
+    ]);
+    expect(waiting.resetCredits).toMatchObject({
+      weekly: 1,
+      usableNow: 0,
+      fable: 0,
+      nextWeekly: { at: Date.parse(banked.ends_at) },
+    });
+    expect(waiting.nextWeeklyGrantId).toBeUndefined();
+
+    const mixed = read([
+      banked,
+      { ...banked, id: "ready", usable_now: true, resets_left: 2, ends_at: null },
+      { ...banked, id: "unknown", usable_now: undefined },
+    ]);
+    expect(mixed.resetCredits).toMatchObject({ weekly: 4, usableNow: 2 });
+    expect(mixed.nextWeeklyGrantId).toBe("ready");
+  });
+
   it.effect(
     "probes Anthropic & Codex and redeems Anthropic reset credits via EgressTransport",
     () =>
@@ -85,10 +123,27 @@ describe("quotaProbe", () => {
             Effect.sync(() => {
               seenUrls.push(req.url);
               if (req.url.includes("/api/oauth/usage")) {
+                const reportsGrants =
+                  /^claude-cli\/\d+\.\d+\.\d+ \(external, cli\)$/.test(
+                    req.headers.get("user-agent") ?? "",
+                  ) && new URL(req.url).searchParams.get("cedar_ember") === "1";
                 return new Response(
                   JSON.stringify({
                     five_hour: { utilization: 12, resets_at: "2026-12-12T00:00:00Z" },
                     seven_day: { utilization: 40, resets_at: "2026-12-18T00:00:00Z" },
+                    cedar_ember: reportsGrants
+                      ? {
+                          eligible: true,
+                          grants: [
+                            {
+                              id: "grant-1",
+                              resets_left: 1,
+                              clears: ["seven_day"],
+                              usable_now: true,
+                            },
+                          ],
+                        }
+                      : { eligible: false, ineligible_reason: "surface" },
                   }),
                   { status: 200 },
                 );
@@ -110,6 +165,7 @@ describe("quotaProbe", () => {
 
         const ant = yield* probeAnthropicUsage("tok-ant").pipe(Effect.provide(mockTransport));
         expect(ant.quota.util5h).toBeCloseTo(0.12);
+        expect(ant.resetCredits).toMatchObject({ weekly: 1, checkedAt: NOW_MS });
 
         const codex = yield* probeCodexResetCredits("tok-codex", "acct-1").pipe(
           Effect.provide(mockTransport),

@@ -820,6 +820,7 @@ export const layer = GatewayDO.make(
             _tag: "AccountQuotaPatched",
             accountId: account.id,
             windows: quotaToWindows(quotaRow),
+            ...(reading.resetCredits ? { resetCredits: reading.resetCredits } : {}),
             ...(quotaRow.perModel !== undefined ? { perModel: quotaRow.perModel } : {}),
             observedAt: quotaRow.observedAt,
           });

@@ -376,6 +376,7 @@ export function applyIrisDelta(snapshot: GatewaySnapshot, delta: GatewayDelta): 
         accounts: patchAccount(delta.accountId, (account) => ({
           ...account,
           windows: delta.windows,
+          ...(delta.resetCredits ? { resetCredits: delta.resetCredits } : {}),
           ...(delta.perModel !== undefined ? { perModel: delta.perModel } : {}),
           ...(delta.purchasedCredits !== undefined
             ? { purchasedCredits: delta.purchasedCredits }

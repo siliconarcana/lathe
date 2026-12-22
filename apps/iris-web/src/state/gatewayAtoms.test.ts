@@ -55,7 +55,15 @@ describe("@lathe/iris-web gatewayAtoms", () => {
     registry.set(gatewaySnapshotAtom, baseSnapshot);
     expect(registry.get(accountsCountAtom)).toBe(1);
 
-    const withInflight = applyGatewayDelta(baseSnapshot, {
+    const resetCredits = { weekly: 1, usableNow: 0, fable: 1, checkedAt: TS };
+    const withCredits = applyGatewayDelta(baseSnapshot, {
+      _tag: "AccountQuotaPatched",
+      accountId: "acc-1",
+      windows: [],
+      observedAt: TS,
+      resetCredits,
+    });
+    const withInflight = applyGatewayDelta(withCredits, {
       _tag: "InflightDelta",
       accountId: "acc-1",
       inflight: 3,
@@ -87,6 +95,7 @@ describe("@lathe/iris-web gatewayAtoms", () => {
     });
 
     registry.set(gatewaySnapshotAtom, withPresence);
+    expect(withPresence.accounts[0]?.resetCredits).toEqual(resetCredits);
     expect(registry.get(inflightTotalAtom)).toBe(3);
     expect(registry.get(gatewaySnapshotAtom)?.routes).toHaveLength(1);
     expect(registry.get(gatewaySnapshotAtom)?.connectedEnvironments[0]?.label).toBe("zeus");
