@@ -424,6 +424,12 @@ export function makeManagedProviders(
       )
         ? settings.hostPressureDiagnosisModelSelection
         : null,
+      speechPostProcessingModelSelection: allowedSelection(
+        settings,
+        settings.speechPostProcessingModelSelection,
+      )
+        ? settings.speechPostProcessingModelSelection
+        : null,
     };
     cache.set(settings, result);
     return result;

@@ -16,7 +16,7 @@ import { useEffect } from "react";
 
 import { useNowMinute } from "~/hooks/useNowMinute";
 import { cn } from "~/lib/utils";
-import { formatRelativeTime } from "~/timestampFormat";
+import { formatRelativeElapsed, relativeTimeElapsedMs } from "@lathe/client-runtime/relative-time";
 import { useProject } from "../../state/entities";
 import { useEnvironment, usePrimaryEnvironmentId } from "../../state/environments";
 import { environmentThreadShells } from "../../state/threads";
@@ -73,7 +73,8 @@ function WaitingThreadItem({
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const environment = useEnvironment(thread.ref.environmentId);
   const machine = thread.ref.environmentId === primaryEnvironmentId ? null : environment?.label;
-  const age = formatRelativeTime(thread.since, nowMs, messages)?.value ?? null;
+  const elapsed = relativeTimeElapsedMs(thread.since, nowMs);
+  const age = elapsed === null ? null : formatRelativeElapsed(elapsed, messages).value;
   return (
     <MenuItem aria-current={current ? "page" : undefined} onClick={() => onChoose(thread.ref)}>
       <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", dot)} />

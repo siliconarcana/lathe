@@ -9,6 +9,7 @@ import {
 import type { ThreadRepositorySection } from "@lathe/client-runtime/state/thread-repositories";
 import { EnvironmentId, ThreadId } from "@lathe/contracts";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
+import { resolveCheckoutBranch } from "@lathe/client-runtime/checkout-branch";
 import { changeRequestTermKind } from "../../../lib/changeRequestTerm";
 import {
   CommonActions,
@@ -150,7 +151,8 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
           ((taskFolder === null ? null : selectedThread?.branch) ??
           selectedThreadProject?.title ??
           gt`Repositories`)
-        : (gitStatus.data?.refName ?? selectedThread?.branch ?? gt`Detached HEAD`);
+        : (resolveCheckoutBranch(gitStatus.data, selectedThread?.branch ?? null) ??
+          gt`Detached HEAD`);
   const currentStatusSummary =
     repository !== undefined
       ? gitStatus.data?.isRepo

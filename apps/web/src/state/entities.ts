@@ -1,5 +1,6 @@
 import type * as DateTime from "effect/DateTime";
 import * as Equal from "effect/Equal";
+import * as Option from "effect/Option";
 import { msg } from "gt-react";
 import { delegatedChildIsWorking } from "@lathe/client-runtime/state/models";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
@@ -24,7 +25,12 @@ import {
   threadKey,
 } from "@lathe/client-runtime/state/entities";
 import { supportsSnoozeReminder } from "@lathe/client-runtime/state/thread-settled";
-import type { ScopedProjectRef, ScopedThreadRef, ThreadIssueLink } from "@lathe/contracts";
+import type {
+  ModelSelection,
+  ScopedProjectRef,
+  ScopedThreadRef,
+  ThreadIssueLink,
+} from "@lathe/contracts";
 import type {
   EnvironmentId,
   OrchestrationV2ProjectedTurnItem,
@@ -40,6 +46,7 @@ import { canContinueThread } from "@lathe/shared/threadContextReference";
 import { Atom } from "effect/reactivity";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { environmentProjects } from "./projects";
+import { useEnvironmentQuery } from "./query";
 import { environmentPresentations } from "./presentation";
 import { environmentServerConfigsAtom, serverEnvironment } from "./server";
 import {
@@ -130,6 +137,59 @@ export function useServerConfigs() {
   return useAtomValue(environmentPresentations.serverConfigsAtom);
 }
 
+function sameEnvironmentIdSet(
+  previous: ReadonlySet<EnvironmentId>,
+  next: ReadonlySet<EnvironmentId>,
+): boolean {
+  if (previous.size !== next.size) return false;
+  const previousValues = previous.values();
+  for (const id of next) {
+    if (previousValues.next().value !== id) return false;
+  }
+  return true;
+}
+
+const serverConfigEnvironmentIdsAtom = Atom.make((get) => {
+  const next = new Set<EnvironmentId>(get(environmentPresentations.serverConfigsAtom).keys());
+  const previous = Option.getOrNull(get.self<ReadonlySet<EnvironmentId>>());
+  return previous !== null && sameEnvironmentIdSet(previous, next) ? previous : next;
+}).pipe(Atom.withLabel("web-server-config-environment-ids"));
+
+function environmentIdsWithCapability(
+  capability: "projectOrganization" | "threadDependencies" | "threadSnoozeReminder",
+) {
+  return Atom.make((get) => {
+    const next = new Set<EnvironmentId>();
+    for (const [environmentId, config] of get(environmentPresentations.serverConfigsAtom)) {
+      if (config.environment.capabilities[capability] === true) next.add(environmentId);
+    }
+    const previous = Option.getOrNull(get.self<ReadonlySet<EnvironmentId>>());
+    return previous !== null && sameEnvironmentIdSet(previous, next) ? previous : next;
+  }).pipe(Atom.withLabel(`web-${capability}-environment-ids`));
+}
+
+const projectOrganizationEnvironmentIdsAtom = environmentIdsWithCapability("projectOrganization");
+const dependencyEnvironmentIdsAtom = environmentIdsWithCapability("threadDependencies");
+const reminderEnvironmentIdsAtom = environmentIdsWithCapability("threadSnoozeReminder");
+
+export function useDependencyEnvironmentIds() {
+  return useAtomValue(dependencyEnvironmentIdsAtom);
+}
+
+export function useReminderEnvironmentIds() {
+  return useAtomValue(reminderEnvironmentIdsAtom);
+}
+
+/** Enabled environments whose server config has loaded; skips unrelated config pushes. */
+export function useServerConfigEnvironmentIds(): ReadonlySet<EnvironmentId> {
+  return useAtomValue(serverConfigEnvironmentIdsAtom);
+}
+
+/** Enabled environments whose server supports pinning and archiving projects. */
+export function useProjectOrganizationEnvironmentIds(): ReadonlySet<EnvironmentId> {
+  return useAtomValue(projectOrganizationEnvironmentIdsAtom);
+}
+
 /** Whether any connected environment is hiding tagged threads right now. */
 export function useAnyEnvironmentHiding(): boolean {
   return useAtomValue(environmentThreadShells.anyEnvironmentHidingAtom);
@@ -216,6 +276,26 @@ export function useQuietThreadShellSelector<A>(
     ref === null ? EMPTY_THREAD_SHELL_ATOM : environmentThreadShells.quietThreadShellAtom(ref),
     select,
   );
+}
+
+const selectShellModelInstanceId = (shell: EnvironmentThreadShell | null) =>
+  shell === null ? null : shell.modelSelection.instanceId;
+const selectShellModel = (shell: EnvironmentThreadShell | null) =>
+  shell === null ? null : shell.modelSelection.model;
+
+/** A thread's model. The shell can leave the thread out; its family read still carries the row. */
+export function useThreadModelSelection(
+  ref: ScopedThreadRef | null,
+): Pick<ModelSelection, "instanceId" | "model"> | null {
+  const instanceId = useQuietThreadShellSelector(ref, selectShellModelInstanceId);
+  const model = useQuietThreadShellSelector(ref, selectShellModel);
+  const family = useEnvironmentQuery(
+    ref !== null && instanceId === null
+      ? threadFamilies.familyAtom(ref.environmentId, ref.threadId)
+      : null,
+  );
+  if (instanceId !== null && model !== null) return { instanceId, model };
+  return family.data?.threads.find((row) => row.id === ref?.threadId)?.modelSelection ?? null;
 }
 
 /** The thread's `{ projectId, worktreePath }`, holding through non-workspace shell changes. */
@@ -540,6 +620,22 @@ export function readEnvironmentSupportsAutoSettleOptOut(environmentId: Environme
   return (
     appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.environment.capabilities
       .threadAutoSettleOptOut === true
+  );
+}
+
+const environmentSupportsReviewFileGroupsAtomFamily = Atom.family((environmentId: EnvironmentId) =>
+  Atom.make(
+    (get) =>
+      get(serverEnvironment.configValueAtom(environmentId))?.environment.capabilities
+        .reviewFileGroups === true,
+  ).pipe(Atom.withLabel(`web-env-supports-review-file-groups:${environmentId}`)),
+);
+
+export function useEnvironmentSupportsReviewFileGroups(environmentId: EnvironmentId | null) {
+  return useAtomValue(
+    environmentId === null
+      ? FALSE_BOOLEAN_ATOM
+      : environmentSupportsReviewFileGroupsAtomFamily(environmentId),
   );
 }
 

@@ -265,6 +265,11 @@ it("keeps broadcast mode and panel width changes in client patches", () => {
 });
 
 describe("ClientSettings notifications", () => {
+  it("persists host request and thread alert preferences in client patches", () => {
+    const patch = { hostRequestNotificationsEnabled: false, notificationsOnlyWhenNeeded: true };
+    expect(decodeClientSettingsPatch(patch)).toEqual(patch);
+  });
+
   it.each([true, false])(
     "round-trips in-app notifications set to %s",
     (inAppNotificationsEnabled) => {

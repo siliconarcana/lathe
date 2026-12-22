@@ -31,6 +31,7 @@ import { formatBytes } from "../../lib/formatBytes";
 import { useServerConfigs, useQuietThreadShell } from "../../state/entities";
 import { environmentHostPressureAtom, environmentPresentations } from "../../state/presentation";
 import { canMoveThreadsAtom, openThreadHandoffDialog } from "../../state/threadHandoff";
+import { textDirection } from "../../textDirection";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { useForceStopThread } from "../chat/useForceStopThread";
 import { useDiagnoseHostPressure } from "./useDiagnoseHostPressure";
@@ -194,7 +195,9 @@ function MachinesDetails(props: {
       {props.strained.map((entry) => (
         <section key={entry.environmentId} className="mt-3 border-t border-border/60 pt-2">
           <div className="flex items-center gap-2">
-            <p className="min-w-0 flex-1 truncate text-xs font-medium">{entry.label}</p>
+            <p dir="auto" className="min-w-0 flex-1 truncate text-xs font-medium">
+              {entry.label}
+            </p>
             <HostPressureDiagnoseButton entry={entry} onStarted={props.onStarted} />
           </div>
           {kinds.length > 1 ? (
@@ -346,7 +349,9 @@ function HostPressureAgentRow(props: {
   return (
     <li className="flex min-w-0 items-center gap-2 text-xs">
       {threadRef === null ? (
-        <span className="min-w-0 flex-1 truncate">{name}</span>
+        <span dir="auto" className="min-w-0 flex-1 truncate">
+          {name}
+        </span>
       ) : (
         <span className="min-w-0 flex-1 truncate">
           <InlineButton
@@ -357,7 +362,9 @@ function HostPressureAgentRow(props: {
               })
             }
           >
-            {name}
+            <span dir={textDirection(name)} className="truncate">
+              {name}
+            </span>
           </InlineButton>
         </span>
       )}

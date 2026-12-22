@@ -49,6 +49,7 @@ import {
 } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import {
+  type AssetImageDimensions,
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
   type CommandDisplayMode,
   type EnvironmentId,
@@ -114,10 +115,10 @@ import {
   resolveWorkEntryToolPresentation,
   toolGroupAction,
   type ToolGroupSummaryKind,
+  workEntryViewedImageDimensions,
   workEntryViewedImagePath,
 } from "@lathe/client-runtime/work-log/presentation";
 import { notificationChildThreadId } from "@lathe/client-runtime/state/thread-execution";
-import type { MarkdownImageRenderer } from "../../native/SelectableMarkdownText";
 import type { FilePreviewSource } from "../../components/ui/FilePreviewModal";
 import { FilePreviewGallery } from "../../components/ui/FilePreviewGallery";
 import { ThreadMarkdownImage } from "./ThreadMarkdownImage";
@@ -490,6 +491,13 @@ export function collapsedWorkLogHeight(
   );
 }
 
+export type ViewedImageRenderer = (
+  path: string,
+  storedSize: AssetImageDimensions | undefined,
+  /** Defaults to the feed's content width, which an expanded row spans. */
+  availableWidth?: number,
+) => ReactNode;
+
 export type RenderReasoning = (
   text: string,
   options?: { readonly sourceId?: MessageId; readonly copyThought?: boolean },
@@ -512,7 +520,7 @@ interface ThreadWorkLogProps {
   readonly onCopyRow: (request: WorkRowCopyRequest) => void;
   /** `groupId` is the group a lone call stands in for; it opens and closes with the row. */
   readonly onToggleRow: (rowId: string, anchorKey: string, groupId?: string) => void;
-  readonly renderImage: MarkdownImageRenderer;
+  readonly renderImage: ViewedImageRenderer;
   readonly renderReasoning: RenderReasoning;
   readonly onPressPreview: (source: FilePreviewSource) => void;
 }
@@ -1308,9 +1316,12 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
     ? getQuestionAnswerHistory(answer, userInputRequestQuestions(row.projectedItem.item), messages)
     : null;
   const answerPreview = history?.preview;
-  const accessiblePreview = [previewText, answerPreview].filter(Boolean).join(": ");
   const displayText =
     readTitle ?? row.groupStandIn?.label ?? workEntryRowLabel(workEntry, expanded, messages);
+  const expandedRetry = expanded && notice.type === "error" && notice.retry !== undefined;
+  const accessiblePreview = [previewText, expandedRetry ? displayText : answerPreview]
+    .filter(Boolean)
+    .join(": ");
   const commandNotice =
     notice.type === "notification" && notice.summary === displayText
       ? commandNotificationLabel(notice)
@@ -1478,6 +1489,7 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
             ) : (
               <WorkLogLabel
                 tone={isUsageLimit ? "warning" : iconIsDestructive ? "danger" : "default"}
+                wrap={expandedRetry}
               >
                 {displayText}
               </WorkLogLabel>
@@ -1558,7 +1570,7 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
           ) : null}
           {viewedImagePath ? (
             <View className="pb-1.5">
-              {props.renderImage({ href: viewedImagePath, alt: null, title: null })}
+              {props.renderImage(viewedImagePath, workEntryViewedImageDimensions(row.workEntry))}
             </View>
           ) : null}
           <FilePreviewGallery

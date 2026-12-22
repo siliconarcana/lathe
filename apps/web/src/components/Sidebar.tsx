@@ -3,7 +3,6 @@ import { type M, msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { useSearchQueryHistoryStore } from "../searchQueryHistoryStore";
 import { attachSidebarTree } from "../lib/sidebarTree";
 import { type EnvironmentId, type ScopedProjectRef } from "@lathe/contracts";
-import type { EnvironmentServerConfig } from "@lathe/client-runtime/connection";
 import {
   dropThreadContext,
   endThreadContextDrag,
@@ -35,7 +34,6 @@ import {
   dependencyWaitLabel,
   effectiveBlocked,
   effectiveSnoozed,
-  supportsSnoozeReminder,
 } from "@lathe/client-runtime/state/thread-settled";
 import {
   asLaunchingThread,
@@ -44,6 +42,7 @@ import {
   isThreadWorking,
 } from "@lathe/client-runtime/state/thread-inbox";
 import {
+  createMemoizedSettledThreadSorter,
   deriveThreadListShelves,
   partitionThreadList,
   PROJECT_FOLDER_PREVIEW_COUNT,
@@ -53,7 +52,10 @@ import {
   THREAD_LIST_SETTLED_PAGE_COUNT,
 } from "@lathe/client-runtime/state/thread-list";
 import { activeSortKeys, sortSettledThreads } from "@lathe/client-runtime/state/thread-sort";
-import { threadGroups } from "@lathe/client-runtime/state/thread-groups";
+import {
+  pinnedThreadsByGroup,
+  threadGroupPinTargets,
+} from "@lathe/client-runtime/state/thread-groups";
 import {
   filterSearchableThreads,
   groupProjectIdsByEnvironment,
@@ -158,6 +160,7 @@ import { registerAdvanceToNextThread } from "../advanceToNextThread";
 import { registerSettleAndAdvance, registerSnoozeAndAdvance } from "../settleAndAdvance";
 import { resolveThreadActionProjectRef, startNewThreadFromContext } from "../lib/chatThreadActions";
 import { copyThreadChip } from "../lib/copyThreadChip";
+import { readNewThreadProjectRef } from "../lib/newThreadProject";
 import { useClientSettings } from "../hooks/useSettings";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
@@ -173,8 +176,12 @@ import {
   useAllEnvironmentProjectSnapshotsReady,
   useDelegatedUnderParent,
   useProjects,
-  useServerConfigs,
+  useServerConfigEnvironmentIds,
+  useDependencyEnvironmentIds,
+  useReminderEnvironmentIds,
   useQuietThreadShells,
+  readEnvironmentSupportsHighlight,
+  readEnvironmentSupportsStars,
   readEnvironmentThreadGroupsEnabled,
 } from "../state/entities";
 import { environmentPresentations } from "../state/presentation";
@@ -264,7 +271,10 @@ import {
 // Fork: roadmap.
 import { useRoadmapThreadActions } from "./roadmap/useRoadmapThreadActions";
 // Fork: done-highlight mute.
-import { useDoneHighlightMuteActions } from "../hooks/useForkDoneHighlightMute";
+import {
+  readEnvironmentSupportsDoneHighlightMute,
+  useDoneHighlightMuteActions,
+} from "../hooks/useForkDoneHighlightMute";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { titleRegenerationToast } from "./threadTitleRegenerationToast";
 import { copyThreadReference } from "../lib/copyThreadReference";
@@ -436,6 +446,7 @@ const SNOOZED_SHELF_EXPANDED_KEY = "lathe:sidebar:snoozed-expanded";
 const WORKING_SHELF_EXPANDED_KEY = "lathe:sidebar:working-expanded";
 
 const inboxReturns = createInboxReturnTracker();
+const sortSettled = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
 
 type SidebarOptimisticDrop = {
   readonly key: string;
@@ -456,7 +467,8 @@ interface SidebarThreadPartitionInput {
   readonly scopedProjectKeys: ReadonlySet<string> | null;
   /** Tasks linked environments run for a listed thread; they show under it. */
   readonly delegatedUnderParent: ReadonlySet<string>;
-  readonly serverConfigs: ReadonlyMap<EnvironmentId, EnvironmentServerConfig>;
+  readonly serverConfigs: ReadonlySet<EnvironmentId>;
+  readonly dependencyEnvironmentIds: ReadonlySet<EnvironmentId>;
   readonly connectedEnvironmentIds: readonly EnvironmentId[];
   readonly optimisticDrop: SidebarOptimisticDrop | null;
   readonly workingShelfEnabled: boolean;
@@ -547,7 +559,8 @@ function routeThreadOnly(
 function useSidebarThreads(input: {
   readonly projectScopeKey: string | null;
   readonly scopedProjectKeys: ReadonlySet<string> | null;
-  readonly serverConfigs: ReadonlyMap<EnvironmentId, EnvironmentServerConfig>;
+  readonly serverConfigs: ReadonlySet<EnvironmentId>;
+  readonly dependencyEnvironmentIds: ReadonlySet<EnvironmentId>;
   readonly connectedEnvironmentIds: readonly EnvironmentId[];
   readonly optimisticDrop: SidebarOptimisticDrop | null;
   readonly threads: readonly EnvironmentThreadShell[];
@@ -624,6 +637,7 @@ function useSidebarThreads(input: {
       : THREAD_LIST_SETTLED_INITIAL_COUNT;
 
   const partition = partitionSidebarThreads({
+    dependencyEnvironmentIds: input.dependencyEnvironmentIds,
     threads,
     scopedProjectKeys,
     delegatedUnderParent,
@@ -812,6 +826,7 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     sortActiveBySend,
     isWorking: inboxObservation.isWorking,
     inboxReturnAt: inboxObservation.returnedAt,
+    sortSettled,
     overrideThread:
       optimisticDrop === null
         ? undefined
@@ -868,8 +883,7 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
   const unblocked = (list: readonly EnvironmentThreadShell[]) =>
     list.filter((thread) => {
       const waits =
-        serverConfigs.get(thread.environmentId)?.environment?.capabilities?.threadDependencies ===
-          true &&
+        input.dependencyEnvironmentIds.has(thread.environmentId) &&
         effectiveBlocked(thread) &&
         optimisticDrop?.key !== threadShellKey(thread);
       if (waits) blocked.push(thread);
@@ -1015,11 +1029,11 @@ function isOptimisticDropReleased(input: {
 function useSidebarLookups(excludedEnvironmentIds: ReadonlySet<EnvironmentId>) {
   const projects = useProjects();
   const environments = useEnvironmentIdentities();
-  const allServerConfigs = useServerConfigs();
+  const allServerConfigs = useServerConfigEnvironmentIds();
   const serverConfigs =
     excludedEnvironmentIds.size === 0
       ? allServerConfigs
-      : new Map([...allServerConfigs].filter(([id]) => !excludedEnvironmentIds.has(id)));
+      : new Set([...allServerConfigs].filter((id) => !excludedEnvironmentIds.has(id)));
   const providerEntriesByEnvironment = useAtomValue(sidebarProviderEntriesAtom);
   const projectGroups = useSidebarProjectGroups(excludedEnvironmentIds);
   const groupingSettings = useClientSettings(selectProjectGroupingSettings);
@@ -1194,6 +1208,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     projectDisplayNameByKey,
     projectIconFallbacksByKey,
   } = useSidebarLookups(excludedEnvironmentIds);
+  const dependencyEnvironmentIds = useDependencyEnvironmentIds();
+  const reminderEnvironmentIds = useReminderEnvironmentIds();
   const delegatedUnderParent = useDelegatedUnderParent();
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebarMobile();
@@ -1217,6 +1233,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     unpinThread,
     confirmAndUnpinThread,
     requestThreadGroupUnpinConfirmation,
+    requestThreadsUnpinConfirmation,
     turnThreadIntoProject,
     reorderPinnedThread,
     reorderActiveThread,
@@ -1577,7 +1594,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       }),
     });
     const target = entry?.targetProject ?? group;
-    void handleNewThread(scopeProjectRef(target.environmentId, target.id));
+    void handleNewThread(readNewThreadProjectRef(scopeProjectRef(target.environmentId, target.id)));
   });
   const handleProjectFolderContextMenu = useStableCallback(
     (
@@ -1673,6 +1690,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     pinnedKeys,
     activeKeys,
   } = useSidebarThreads({
+    dependencyEnvironmentIds,
     projectScopeKey,
     scopedProjectKeys,
     serverConfigs,
@@ -1707,15 +1725,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       settledThreads,
       loadedThreads: threads,
     });
-  // Unpin group also covers pinned members the outline hides (other projects, snoozed, settled),
-  // since any of them would bring the group back to Pinned.
-  const pinnedThreadsByGroup = threadGroups(
-    threads.filter((thread) => thread.archivedAt === null && thread.pinnedAt != null),
-  );
+  const pinnedByGroup = pinnedThreadsByGroup(threads);
   const groupPinTargets = (outline: Parameters<typeof SidebarThreadGroup>[0]["outline"]) =>
-    outline.section === "pinned"
-      ? (pinnedThreadsByGroup.get(outline.group.id) ?? EMPTY_THREADS)
-      : outline.members;
+    outline.section === "blocked"
+      ? []
+      : threadGroupPinTargets(
+          { section: outline.section, groupId: outline.group.id },
+          outline.members,
+          pinnedByGroup,
+        );
   // Ranked across environments as the palette ranks them, so one
   // environment's list does not sit above another's better matches; rows
   // lock in place once multi-environment responses settle or the user navigates.
@@ -2096,8 +2114,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         );
       });
       if (nextRef) navigateToThread(nextRef);
-      else if (shell) void handleNewThread(scopeProjectRef(shell.environmentId, shell.projectId));
-      else void router.navigate({ to: "/" });
+      else if (shell) {
+        void handleNewThread(
+          readNewThreadProjectRef(scopeProjectRef(shell.environmentId, shell.projectId)),
+        );
+      } else void router.navigate({ to: "/" });
     };
   };
 
@@ -2443,8 +2464,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           thread !== undefined &&
           sectionByThreadKeyRef.current.get(key) === originSection &&
           (action === "release"
-            ? serverConfigs.get(thread.environmentId)?.environment?.capabilities
-                ?.threadDependencies === true
+            ? dependencyEnvironmentIds.has(thread.environmentId)
             : serverConfigs.has(thread.environmentId))
         );
       };
@@ -2682,6 +2702,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       !Object.entries(store.draftThreadsByThreadKey).some(
         ([draftKey, session]) =>
           session.promotedTo == null &&
+          !excludedEnvironmentIds.has(session.environmentId) &&
           (scopedProjectKeys === null ||
             scopedProjectKeys.has(`${session.environmentId}:${session.projectId}`)) &&
           (draftTerminalLabel(session, draftTerminalLabels) !== null ||
@@ -3428,8 +3449,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         return;
       }
       if (clicked.value === "unpin") {
+        const confirmation =
+          pinnedSelectedThreads.length > 1
+            ? requestThreadsUnpinConfirmation(pinnedSelectedThreads.length)
+            : undefined;
         for (const thread of pinnedSelectedThreads) {
-          attemptUnpin(scopeThreadRef(thread.environmentId, thread.id));
+          attemptUnpin(scopeThreadRef(thread.environmentId, thread.id), confirmation);
         }
         clearSelection();
         return;
@@ -3612,10 +3637,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           projectByKey.get(`${thread.environmentId}:${thread.projectId}`)?.workspaceRoot ??
           null;
         const configLoaded = serverConfigs.has(thread.environmentId);
-        const capabilities = serverConfigs.get(thread.environmentId)?.environment?.capabilities;
-        const reminderSupported = supportsSnoozeReminder(capabilities);
-        const supportsDependencies = capabilities?.threadDependencies === true;
-        const supportsHighlight = capabilities?.threadHighlight === true;
+        const reminderSupported = reminderEnvironmentIds.has(thread.environmentId);
+        const supportsDependencies = dependencyEnvironmentIds.has(thread.environmentId);
+        const supportsHighlight = readEnvironmentSupportsHighlight(thread.environmentId);
         const isRegeneratingTitle = thread.titleRegeneration != null;
         const isSettled = settledThreadKeysRef.current.has(threadKey);
         const isSnoozed = snoozedThreadKeysRef.current.has(threadKey);
@@ -3682,9 +3706,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   dependencies: supportsDependencies,
                   // Fork: roadmap.
                   roadmap: roadmapAvailability.supported,
-                  stars: capabilities?.threadStars === true,
+                  stars: readEnvironmentSupportsStars(thread.environmentId),
                   // Fork: done-highlight mute.
-                  doneHighlightMute: capabilities?.threadDoneHighlightMute === true,
+                  doneHighlightMute: readEnvironmentSupportsDoneHighlightMute(thread.environmentId),
                 },
                 snoozePresets,
                 // Fork: roadmap.
@@ -4062,7 +4086,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     });
     if (scopedProjectRef) {
       if (isMobile) setOpenMobile(false);
-      void handleNewThread(scopedProjectRef);
+      void handleNewThread(readNewThreadProjectRef(scopedProjectRef));
       return;
     }
     if (event?.shiftKey || canReuseCurrentProject) {
@@ -4072,7 +4096,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         activeDraftThread: newThreadContext.activeDraftThread,
         activeThread: newThreadContext.activeThread ?? undefined,
         defaultProjectRef: newThreadContext.defaultProjectRef,
-        handleNewThread,
+        handleNewThread: (ref) => handleNewThread(readNewThreadProjectRef(ref)),
       }).then((started) => {
         if (!started) openCommandPalette({ open: "new-thread-in" });
       });
@@ -4356,6 +4380,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     <T>Show all projects</T>
                   </button>
                 </>
+              ) : hasEnvironmentFilter ? (
+                <>
+                  <span>
+                    <T>No threads in the selected environments</T>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => changeEnvironmentFilter(new Set())}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-sidebar-border px-2.5 py-1 text-2xs font-medium text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
+                  >
+                    <T>Show all environments</T>
+                  </button>
+                </>
               ) : (
                 <T>No threads yet</T>
               )}
@@ -4481,13 +4518,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           settlementSupported={serverConfigs.has(thread.environmentId)}
                           snoozeSupported={serverConfigs.has(thread.environmentId)}
-                          snoozeReminderSupported={supportsSnoozeReminder(
-                            serverConfigs.get(thread.environmentId)?.environment?.capabilities,
-                          )}
-                          dependenciesSupported={
-                            serverConfigs.get(thread.environmentId)?.environment?.capabilities
-                              ?.threadDependencies === true
-                          }
+                          snoozeReminderSupported={reminderEnvironmentIds.has(thread.environmentId)}
+                          dependenciesSupported={dependencyEnvironmentIds.has(thread.environmentId)}
                           pinningSupported={serverConfigs.has(thread.environmentId)}
                           multiplePullRequestsSupported={serverConfigs.has(thread.environmentId)}
                           isPinned={thread.pinnedAt != null}

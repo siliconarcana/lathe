@@ -192,13 +192,14 @@ $stem = "t3-$version-win32-$arch"
 # Lathe rename holds only t3.exe (forkCliExecutablePath).
 function Get-CliExecutable($dir) {
   $lathe = Join-Path $dir "lathe.exe"
-  if (Test-Path $lathe) { $lathe } else { Join-Path $dir "t3.exe" }
+  if (Test-Path -LiteralPath $lathe -PathType Leaf) { $lathe } else { Join-Path $dir "t3.exe" }
 }
 $versionsDir = Join-Path $latheHome "runtime\versions"
 $targetDir = Join-Path $versionsDir $version
 $marker = Join-Path $targetDir ".install-complete"
 
-if ((Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $version)) {
+if ((Test-Path -LiteralPath (Get-CliExecutable $targetDir) -PathType Leaf) -and
+    (Test-Path -LiteralPath $marker -PathType Leaf) -and ((Get-Content -LiteralPath $marker -Raw).Trim() -eq $version)) {
   Step "Version $version is already downloaded."
 } else {
   New-Item -ItemType Directory -Force -Path $versionsDir | Out-Null
@@ -213,7 +214,7 @@ if ((Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $version)) {
     } catch {
       $status = $_.Exception.Response.StatusCode.value__
       if ($status -eq 404) {
-        Fail "lathe $version has no release archive for win32-$arch; releases before the self-contained CLI can only be installed with 'npm install -g @jamesainslie/t3code@$version'"
+        Fail "lathe $version has no release archive for win32-$arch; releases before the self-contained CLI can only be installed with 'npm install -g @jamesainslie/lathe@$version'"
       }
       throw
     }

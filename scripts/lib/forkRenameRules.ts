@@ -403,6 +403,23 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     line: /oxlint-(?:disable|enable)/,
   },
   {
+    id: "display-ssh-runner",
+    class: "display",
+    reason:
+      "SSH runner diagnostics and lock descriptions name the CLI, independent of the archive alias.",
+    path: /^packages\/ssh\/src\/tunnel(?:\.test)?\.ts$/,
+    token: /^t3$/,
+    line: /(?:[Nn]o t3 release|The t3 %s executable|exact t3 version|remote t3 runner|t3 service install|t3 \$(?:T3|LATHE)_ARCHIVE_VERSION)/,
+  },
+  {
+    id: "id-installer-package-hint",
+    class: "identifier",
+    reason: "Both installers recommend the published Lathe package when an archive is unavailable.",
+    path: /^scripts\/install\.(?:sh|ps1)$/,
+    line: /npm install -g @jamesainslie\/t3code@/,
+    test: (o) => o.line.slice(0, o.column).endsWith("@jamesainslie/"),
+  },
+  {
     id: "id-package-scope",
     class: "identifier",
     reason:
@@ -1035,6 +1052,14 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
       ),
   },
   {
+    id: "id-indirect-upload-route",
+    class: "identifier",
+    reason: "The transient upload route selects the Lathe Connect size warning.",
+    path: /^packages\/client-runtime\/src\/connection\/routes\.ts$/,
+    token: /^t3-connect$/,
+    line: /export type IndirectUploadRoute =|=== "RelayConnectionTarget" \?/,
+  },
+  {
     id: "kept-connection-profile",
     class: "kept",
     reason:
@@ -1457,7 +1482,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     class: "kept",
     reason:
       "Pi's hidden canonical tool names (mcp__t3_code__*), which reserve ownership against Pi's configured MCP servers and keep pre-rename tool names resolvable; the public names become mcp__lathe__*.",
-    path: /provider-pi\/src\/server\/mcpExtensionSource(?:\.test)?\.ts$/,
+    path: /provider-pi\/src\/server\/mcpExtension(?:Source)?(?:\.test)?\.ts$/,
     token: /mcp__t3_code__/,
   },
   {
@@ -1601,7 +1626,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     class: "kept",
     reason:
       'The speech test\'s letter-and-digit vocabulary term (T3 Code matched from the spoken "T 3 code"); Lathe has no digits to split.',
-    path: /^apps\/server\/src\/speech\/SpeechService\.test\.ts$/,
+    path: /^apps\/server\/src\/speech\/(?:SpeechService|customWords)\.test\.ts$/,
     test: (o) => o.token.slice(o.offset) === "T3" && /T3 Code\b/.test(o.line),
   },
   {
@@ -1672,6 +1697,27 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     path: /^apps\/desktop\/|^scripts\/|\.vscode\//,
   },
   {
+    id: "id-mac-key-hold",
+    class: "identifier",
+    reason: "The local Core Graphics library label used to read the Mac key state.",
+    path: /^apps\/desktop\/src\/window\/MacKeyHold\.ts$/,
+    token: /^t3-macos-core-graphics$/,
+  },
+  {
+    id: "id-claude-mcp-shell",
+    class: "identifier",
+    reason: "The shell's argv[0] when Claude launches a local MCP process in a systemd scope.",
+    path: /^apps\/server\/src\/orchestration-v2\/Adapters\/ClaudeStdio\.ts$/,
+    token: /^t3-mcp$/,
+  },
+  {
+    id: "id-asset-image-cache",
+    class: "identifier",
+    reason: "Local image cache keys for attachments, immutable media and versioned files.",
+    path: /^packages\/client-runtime\/src\/state\/assetImageCacheKey\.ts$/,
+    token: /^t3-(?:attachment|media|file):\$$/,
+  },
+  {
     id: "id-compile-cache",
     class: "identifier",
     reason:
@@ -1708,6 +1754,13 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     test: (o) =>
       /^["'`]?t3\/[A-Za-z]/.test(o.token.slice(Math.max(0, o.offset - 1))) &&
       /\)\(\s*["'`]t3\/|Context\.|Service|Tag|^\s*["'`]t3\/[A-Za-z/]+["'`],?\s*$/.test(o.line),
+  },
+  {
+    id: "id-ssh-lock-helpers",
+    class: "identifier",
+    reason: "Shell functions shared by the remote SSH installer and launcher.",
+    path: /^packages\/ssh\/src\/tunnel\.ts$/,
+    token: /^t3_(?:claim_guard|acquire_lock|release_lock|pid_alive|cleanup_install)$/,
   },
   {
     id: "id-shell-helpers",

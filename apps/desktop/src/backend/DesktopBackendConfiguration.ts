@@ -771,7 +771,10 @@ const resolveWslStartConfig = Effect.fn("desktop.backendConfiguration.resolveWsl
       "--cd",
       "~",
       "--exec",
+      // Older wsl.exe builds set SHELL to the exec'd program (env); unset it so the server reads the account's shell.
       "env",
+      "-u",
+      "SHELL",
       `PATH=${launchPath}`,
       ...(preflight.latheHome === null ? [] : [`LATHE_HOME=${preflight.latheHome}`]),
       ...command,

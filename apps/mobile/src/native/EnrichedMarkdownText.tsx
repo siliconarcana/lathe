@@ -1,12 +1,10 @@
-import { decodeComposerContextFragment } from "@lathe/shared/composerContextClipboard";
 import {
-  markdownForNativeRendering,
-  markdownWithFileEmbeds,
   markdownForNativeParsing,
-  markdownWithInlineFileLinks,
   markdownWithTableBreaks,
   markdownWithTextDirection,
 } from "../lib/markdownDocument";
+import { decodeComposerContextFragment } from "@lathe/shared/composerContextClipboard";
+import { nativeMarkdown } from "../lib/nativeMarkdownStream";
 import { useGT } from "gt-react-native";
 import { isValidElement, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { Platform, Share, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -275,26 +273,23 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     [gt],
   );
   const { windowsDrivePaths } = props;
-  const { markdown, fileHrefs } = useMemo(() => {
-    const fileLink = inlineCodeFileLinkRegexFor(windowsDrivePaths);
-    if (!fileEmbedLabel) {
-      return {
-        markdown: markdownWithTextDirection(
-          props.literalFilePaths
-            ? markdownWithTableBreaks(markdownForNativeParsing(props.markdown))
-            : markdownForNativeRendering(props.markdown, fileLink),
-          mathEnabled,
-        ),
-        fileHrefs: new Set<string>(),
-      };
-    }
-    const content = markdownWithInlineFileLinks(markdownForNativeParsing(props.markdown), fileLink);
-    const files = markdownWithFileEmbeds(content, fileEmbedLabel);
-    return {
-      ...files,
-      markdown: markdownWithTextDirection(markdownWithTableBreaks(files.markdown), mathEnabled),
-    };
-  }, [props.markdown, props.literalFilePaths, fileEmbedLabel, mathEnabled, windowsDrivePaths]);
+  const { markdown, fileHrefs } = useMemo(
+    () =>
+      props.literalFilePaths && !fileEmbedLabel
+        ? {
+            markdown: markdownWithTextDirection(
+              markdownWithTableBreaks(markdownForNativeParsing(props.markdown)),
+              mathEnabled,
+            ),
+            fileHrefs: new Set<string>(),
+          }
+        : nativeMarkdown(props.markdown, {
+            fileLink: inlineCodeFileLinkRegexFor(windowsDrivePaths),
+            math: mathEnabled,
+            fileEmbedLabel,
+          }),
+    [props.markdown, props.literalFilePaths, fileEmbedLabel, mathEnabled, windowsDrivePaths],
+  );
   const [parsedLinkUrls, setParsedLinkUrls] = useState<ReadonlyArray<string>>([]);
   const onLinksChange = (links: MarkdownLinkOccurrence[]) => {
     const urls = [...new Set(links.map((link) => link.url))];

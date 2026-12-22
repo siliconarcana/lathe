@@ -7,11 +7,8 @@ import {
 } from "@lathe/shared/reviewCommentFormat";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
-import {
-  DIFF_SURFACE_THEME_UNSAFE_CSS,
-  getRenderablePatch,
-  resolveFileDiffPath,
-} from "../../lib/diffRendering";
+import diffThemeCss from "../../lib/diffTheme.css?inline";
+import { getRenderablePatch, resolveFileDiffPath } from "../../lib/diffRendering";
 import { useDiffThemeName } from "../../hooks/useDiffThemeName";
 import { PREFERRED_HIGHLIGHTER } from "../../lib/syntaxHighlighting";
 import ChatMarkdown from "../ChatMarkdown";
@@ -85,7 +82,7 @@ export default function UserMessageReviewCommentCard({
                 theme: diffThemeName,
                 themeType: renderedAppearance,
                 preferredHighlighter: PREFERRED_HIGHLIGHTER,
-                unsafeCSS: DIFF_SURFACE_THEME_UNSAFE_CSS,
+                unsafeCSS: diffThemeCss,
               }}
             />
           ))}

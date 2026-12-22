@@ -29,6 +29,36 @@ describe("findRenameOccurrences", () => {
 
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
+    [
+      "packages/client-runtime/src/connection/routes.ts",
+      'export type IndirectUploadRoute = "t3-connect" | "other";',
+      "identifier",
+    ],
+    [
+      "packages/client-runtime/src/connection/routes.ts",
+      'return connection.target._tag === "RelayConnectionTarget" ? "t3-connect" : "other";',
+      "identifier",
+    ],
+    [
+      "apps/desktop/src/window/MacKeyHold.ts",
+      'const library = "t3-macos-core-graphics";',
+      "identifier",
+    ],
+    ["apps/server/src/orchestration-v2/Adapters/ClaudeStdio.ts", '"t3-mcp",', "identifier"],
+    [
+      "packages/client-runtime/src/state/assetImageCacheKey.ts",
+      "return `t3-attachment:${id}`;",
+      "identifier",
+    ],
+    ["packages/client-runtime/src/state/assetImageCacheKey.ts", "? `t3-media:${id}`", "identifier"],
+    ["packages/client-runtime/src/state/assetImageCacheKey.ts", ": `t3-file:${id}`;", "identifier"],
+    ["packages/ssh/src/tunnel.ts", 'raise "has no t3 release archive."', "display"],
+    ["scripts/install.sh", "npm install -g @jamesainslie/t3code@$version", "identifier"],
+    ["packages/ssh/src/tunnel.ts", "t3_claim_guard() {", "identifier"],
+    ["packages/ssh/src/tunnel.ts", "t3_acquire_lock() {", "identifier"],
+    ["packages/ssh/src/tunnel.ts", "t3_release_lock() {", "identifier"],
+    ["packages/ssh/src/tunnel.ts", "t3_pid_alive() {", "identifier"],
+    ["packages/ssh/src/tunnel.ts", "t3_cleanup_install() {", "identifier"],
     ["apps/desktop/src/app/DesktopClerk.test.ts", 'execPath: "/opt/Lathe/t3code"', "identifier"],
     [
       "apps/desktop/src/app/DesktopClerk.test.ts",
@@ -280,6 +310,11 @@ describe("FORK_RENAME_RULES", () => {
     ],
     ["apps/server/src/x.ts", '"mcp__t3-code__t3_thread_list",', "agent-facing"],
     ["apps/server/src/x.ts", "  t3_mcp_servers_read: McpToolAccess.reads(() =>", "agent-facing"],
+    [
+      "apps/server/src/speech/customWords.test.ts",
+      '  expect(correct(["T3", "T3 Code"], "t 3 codex")).toBe("T3 codex");',
+      "kept",
+    ],
     [
       "apps/server/src/speech/SpeechService.test.ts",
       '        { term: "T3 Code", aliases: [] },',
@@ -850,6 +885,16 @@ describe("FORK_RENAME_RULES", () => {
       "apps/server/src/orchestration-v2/Adapters/OpenCode2AdapterV2.test.ts",
       '          key: "t3-code",',
       "kept",
+    ],
+    [
+      "packages/provider-pi/src/server/mcpExtension.ts",
+      '  const ALIAS_PREFIX = "mcp__t3_code__";',
+      "kept",
+    ],
+    [
+      "packages/provider-pi/src/server/mcpExtension.ts",
+      '    registered.has("mcp__t3-code__" + name) &&',
+      "agent-facing",
     ],
     [
       "packages/provider-pi/src/server/mcpExtensionSource.test.ts",

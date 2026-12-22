@@ -1,5 +1,6 @@
 import {
   pullRequestListKey,
+  sortByUpdatedAtDesc,
   type PullRequestListControls,
 } from "@lathe/client-runtime/pull-request-list";
 import {
@@ -16,7 +17,6 @@ import type {
   PullRequestListStatsInput,
 } from "@lathe/contracts";
 import { mSource, msg, plural, part } from "gt-react-native";
-import { compareTimestamps } from "../../lib/time";
 import type { MessageResolver } from "../../i18n/messages";
 
 export const PR_LIST_PAGE_SIZE = 30;
@@ -193,7 +193,7 @@ export function mergePullRequestListEntries(
     const held = entries.get(key);
     if (!held || (entry.observedAt ?? 0) >= (held.observedAt ?? 0)) entries.set(key, entry);
   }
-  return [...entries.values()].sort((a, b) => compareTimestamps(b.updatedAt, a.updatedAt));
+  return sortByUpdatedAtDesc([...entries.values()]);
 }
 
 export interface PullRequestListPages {

@@ -4,6 +4,7 @@
  * deployment, so the graph mirrors `infra/relay/src/worker.ts` and the compiler flags any service
  * upstream adds that is not provided here.
  */
+import * as Aead from "effect/crypto/Aead";
 import * as Digest from "effect/crypto/Digest";
 import * as Mac from "effect/crypto/Mac";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -48,6 +49,7 @@ import * as EnvironmentLinks from "../../../relay/src/environments/EnvironmentLi
 import * as EnvironmentPublishSignatures from "../../../relay/src/environments/EnvironmentPublishSignatures.ts";
 import * as HostRequests from "../../../relay/src/environments/HostRequests.ts";
 import * as ManagedEndpointAllocations from "../../../relay/src/environments/ManagedEndpointAllocations.ts";
+import * as ManagedEndpointConnectorTokens from "../../../relay/src/environments/ManagedEndpointConnectorTokens.ts";
 import type * as ManagedEndpointProvider from "../../../relay/src/environments/ManagedEndpointProvider.ts";
 import * as ManagedEndpointReaper from "../../../relay/src/environments/ManagedEndpointReaper.ts";
 import * as ManagedEndpointReleaseQueue from "../../../relay/src/environments/ManagedEndpointReleaseQueue.ts";
@@ -85,6 +87,7 @@ export interface LatheConnectPlatform<EP, RP, EA, RA> {
 }
 
 export const layerWebcrypto = Layer.mergeAll(
+  Aead.layerWebCrypto,
   Digest.layerWebCrypto,
   Mac.layerWebCrypto,
   Signature.layerWebCrypto,
@@ -181,6 +184,7 @@ export const makeLatheConnectRuntime = <EP, RP, EA, RA>(
           CloudflareApiPause.layer,
           EnvironmentLinks.layer,
           ManagedEndpointAllocations.layer,
+          ManagedEndpointConnectorTokens.layer,
           ManagedTunnelLimits.layer,
         ),
       ),
