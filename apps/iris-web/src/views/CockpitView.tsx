@@ -328,7 +328,7 @@ export function CockpitView({ rpc, onNotify }: CockpitViewProps) {
                     account.state === "reauthentication_required" ||
                     account.state === "pending_login";
                   const isSuspended = account.state === "entitlement_suspended";
-                  const usableCredits = account.resetCredits?.usableNow ?? 0;
+                  const credits = account.resetCredits;
                   const cooldownRemaining = formatCountdown(
                     account.cooldownUntil ?? account.circuitOpenUntil,
                     nowMs,
@@ -374,6 +374,17 @@ export function CockpitView({ rpc, onNotify }: CockpitViewProps) {
                             <span className="iris-num">· {account.purchasedCredits} cr</span>
                           ) : null}
                         </div>
+                        {credits && credits.weekly > 0 ? (
+                          <div className="iris-num text-[12px] text-[var(--fg-soft)]">
+                            {credits.weekly} weekly reset{credits.weekly === 1 ? "" : "s"} ·{" "}
+                            {credits.usableNow} usable now
+                          </div>
+                        ) : null}
+                        {credits && credits.fable > 0 ? (
+                          <div className="iris-num text-[12px] text-[var(--fg-soft)]">
+                            {credits.fable} Fable reset{credits.fable === 1 ? "" : "s"}
+                          </div>
+                        ) : null}
                       </div>
 
                       {/* Middle 3 columns: quota windows, metered spend, or blocked explanation */}
@@ -465,7 +476,7 @@ export function CockpitView({ rpc, onNotify }: CockpitViewProps) {
 
                       {/* Action column */}
                       <div className="flex flex-wrap items-center justify-end gap-1.5">
-                        {usableCredits > 0 ? (
+                        {credits && credits.usableNow > 0 ? (
                           <button
                             type="button"
                             className="iris-btn"

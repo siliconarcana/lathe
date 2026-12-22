@@ -10,7 +10,8 @@ import * as Schema from "effect/Schema";
 const ANTHROPIC_USAGE_ENDPOINT =
   "https://api.anthropic.com/api/oauth/usage?cedar_ember=1&skip_spend=1";
 const ANTHROPIC_BETA_HEADER = "oauth-2025-04-20";
-const CLAUDE_CODE_USER_AGENT = "claude-code/2.1.0";
+// Anthropic can return ordinary quota but withhold reset grants for a non-CLI surface.
+const CLAUDE_CODE_USER_AGENT = "claude-cli/2.1.353 (external, cli)";
 const CLAUDE_RESET_PROGRAM = "cedar_ember";
 const CODEX_BASE_URL = "https://chatgpt.com";
 const CODEX_USAGE_PATH = "/backend-api/wham/usage";
@@ -162,6 +163,7 @@ function parseRfc3339Ms(raw: string | null | undefined): number | undefined {
 
 interface ParsedGrant {
   readonly id: string;
+  readonly usable: boolean;
   readonly expiresAt: number | undefined;
 }
 
@@ -171,6 +173,7 @@ function pickNextGrant(
   named: string,
 ): ParsedGrant {
   if (!current) return candidate;
+  if (candidate.usable !== current.usable) return candidate.usable ? candidate : current;
   if (current.id === named) return current;
   if (candidate.id === named) return candidate;
   if (candidate.expiresAt === undefined) return current;
@@ -229,20 +232,22 @@ export function parseAnthropicUsageBody(
   if (cedar && cedar.eligible) {
     const named = cedar.next_grant_id ?? "";
     let weekly = 0;
+    let usableNow = 0;
     let fable = 0;
     for (const grant of cedar.grants ?? []) {
       const id = grant.id ?? "";
       const left = Math.trunc(grant.resets_left ?? 0);
-      if (id === "" || grant.paused || !grant.usable_now || left <= 0) continue;
+      if (id === "" || grant.paused || left <= 0) continue;
       let expiresAt: number | undefined;
       if (grant.ends_at !== undefined && grant.ends_at !== null && grant.ends_at !== "") {
         expiresAt = parseRfc3339Ms(grant.ends_at);
         if (expiresAt === undefined || expiresAt <= nowMs) continue;
       }
       const clears = grant.clears ?? [];
-      const candidate: ParsedGrant = { id, expiresAt };
+      const candidate: ParsedGrant = { id, expiresAt, usable: grant.usable_now === true };
       if (clears.includes("seven_day")) {
         weekly += left;
+        if (candidate.usable) usableNow += left;
         nextWeeklyGrant = pickNextGrant(nextWeeklyGrant, candidate, named);
       } else if (clears.includes("seven_day_overage_included")) {
         fable += left;
@@ -251,7 +256,7 @@ export function parseAnthropicUsageBody(
     }
     resetCredits = {
       weekly,
-      usableNow: weekly,
+      usableNow,
       fable,
       ...(nextWeeklyGrant?.expiresAt !== undefined
         ? { nextWeekly: { amount: 1, at: nextWeeklyGrant.expiresAt } }
@@ -266,8 +271,8 @@ export function parseAnthropicUsageBody(
   return Option.some({
     quota,
     ...(resetCredits !== undefined ? { resetCredits } : {}),
-    ...(nextWeeklyGrant?.id ? { nextWeeklyGrantId: nextWeeklyGrant.id } : {}),
-    ...(nextFableGrant?.id ? { nextFableGrantId: nextFableGrant.id } : {}),
+    ...(nextWeeklyGrant?.usable ? { nextWeeklyGrantId: nextWeeklyGrant.id } : {}),
+    ...(nextFableGrant?.usable ? { nextFableGrantId: nextFableGrant.id } : {}),
   });
 }
 

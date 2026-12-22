@@ -242,6 +242,8 @@ describe("@lathe/iris-web views", () => {
 
     expect(html).toContain("claude-max-1");
     expect(html).toContain("Pinned");
+    expect(html).toContain("2 weekly resets · 1 usable now");
+    expect(html).toContain("1 Fable reset");
     expect(html).toContain("Redeem 7d");
     expect(html).toContain("Cooling");
     expect(html).toContain("Paused");
@@ -431,7 +433,7 @@ describe("@lathe/iris-web views", () => {
     ));
     expect(dockedHtml).toContain('data-mini-mode="docked"');
     expect(dockedHtml).toContain("in flight");
-    expect(dockedHtml).toContain("1 paused · 1 reset banked");
+    expect(dockedHtml).toContain("1 paused · 2 weekly resets banked");
 
     const narrowRegistry = AtomRegistry.make();
     narrowRegistry.set(

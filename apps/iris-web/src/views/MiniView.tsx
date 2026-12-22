@@ -94,10 +94,7 @@ export function MiniView({ onOpenCommandPalette }: MiniViewProps) {
 
   const reauthAccount = attentionAccounts.find((a) => a.state === "reauthentication_required");
   const pausedCount = snapshot.accounts.filter((a) => a.state === "paused").length;
-  const bankedResets = snapshot.accounts.reduce(
-    (sum, a) => sum + (a.resetCredits?.usableNow ?? 0),
-    0,
-  );
+  const bankedResets = snapshot.accounts.reduce((sum, a) => sum + (a.resetCredits?.weekly ?? 0), 0);
   const visibleAccounts = sortAccountsByAvailability(
     snapshot.accounts.filter(
       (a) =>
@@ -269,7 +266,9 @@ export function MiniView({ onOpenCommandPalette }: MiniViewProps) {
       <footer className="mt-auto flex items-center justify-between pt-2.5 text-[12px] text-[var(--fg-faint)]">
         <span>
           {pausedCount > 0 ? `${pausedCount} paused` : "All active"}
-          {bankedResets > 0 ? ` · ${bankedResets} reset banked` : ""}
+          {bankedResets > 0
+            ? ` · ${bankedResets} weekly reset${bankedResets === 1 ? "" : "s"} banked`
+            : ""}
         </span>
         <button
           type="button"

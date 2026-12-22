@@ -43,6 +43,7 @@ export const AccountQuotaPatched = Schema.TaggedStruct("AccountQuotaPatched", {
   windows: Schema.Array(UsageWindow),
   perModel: Schema.optional(Schema.Record(Schema.String, UsageWindow)),
   purchasedCredits: Schema.optional(Schema.Int),
+  resetCredits: Schema.optional(ResetCredits),
   observedAt: Schema.Int,
 });
 export type AccountQuotaPatched = typeof AccountQuotaPatched.Type;

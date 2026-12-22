@@ -469,6 +469,15 @@ describe("makeIrisApi.streamStatus", () => {
       yield* Effect.yieldNow;
       expect(socket.state.opened).toEqual(["wss://iris.test/v2/ws?token=access-token"]);
       socket.send({ _tag: "Snapshot", snapshot: { ...snapshot, inflightTotal: 7 } });
+      const quota = {
+        _tag: "AccountQuotaPatched",
+        accountId: "id-james-max",
+        windows: snapshot.accounts[0]?.windows,
+        observedAt: now,
+      };
+      const resetCredits = { weekly: 1, usableNow: 0, fable: 1, checkedAt: now };
+      socket.send({ _tag: "Delta", delta: { ...quota, resetCredits } });
+      socket.send({ _tag: "Delta", delta: { ...quota, observedAt: now + 1 } });
       socket.send({
         _tag: "Delta",
         delta: {
@@ -487,7 +496,8 @@ describe("makeIrisApi.streamStatus", () => {
       });
       socket.close();
       yield* Fiber.join(fiber);
-      expect(collected.map((s) => s.inflightTotal)).toEqual([7, 9, 9]);
+      expect(collected.map((s) => s.inflightTotal)).toEqual([7, 7, 7, 9, 9]);
+      expect(collected.at(-1)?.accounts[0]?.resetCredits).toEqual(resetCredits);
       expect(socket.state.closedByClient).toBe(1);
     }),
   );

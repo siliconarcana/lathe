@@ -61,6 +61,7 @@ export function applyGatewayDelta(snapshot: GatewaySnapshot, delta: GatewayDelta
             ? {
                 ...account,
                 windows: delta.windows,
+                ...(delta.resetCredits ? { resetCredits: delta.resetCredits } : {}),
                 ...(delta.perModel !== undefined ? { perModel: delta.perModel } : {}),
                 ...(delta.purchasedCredits !== undefined
                   ? { purchasedCredits: delta.purchasedCredits }
