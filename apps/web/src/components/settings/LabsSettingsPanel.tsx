@@ -320,8 +320,8 @@ function GuestLinksRow() {
       managed={settings.guestSharingEnabled ? undefined : connectDenial}
       description={
         <T>
-          Share a thread with a guest who watches it live in a browser and sends messages you
-          approve. Needs Lathe Connect: sign in and link this host in{" "}
+          A guest can watch a thread live in a browser and send messages you approve. Sign in to
+          Lathe Connect and link this machine in{" "}
           <Link to="/settings/access" className="underline underline-offset-2">
             Sharing & access
           </Link>
@@ -452,7 +452,7 @@ function McpGatewayRow() {
       serverScoped
       {...searchableSetting("mcp-gateway-beta")}
       settingKeys={["mcpGatewayEnabled"]}
-      description={gt`Agents reach HTTP MCP servers through Lathe, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.`}
+      description={gt`Lathe handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once Lathe knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts.`}
       control={
         <ScopedSwitch
           settingKeys={["mcpGatewayEnabled"]}

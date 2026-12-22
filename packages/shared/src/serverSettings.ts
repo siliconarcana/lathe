@@ -431,6 +431,11 @@ export function setProjectMcpServer(
   };
 }
 
+function setMembership(names: readonly string[], name: string, include: boolean) {
+  if (names.includes(name) === include) return names;
+  return include ? [...names, name] : names.filter((entry) => entry !== name);
+}
+
 export function applyServerSettingsPatch(
   current: ServerSettings,
   rawPatch: ServerSettingsPatch,
@@ -461,6 +466,7 @@ export function applyServerSettingsPatch(
     rememberCodexMcpToolApproval,
     revokeCodexMcpToolApprovals,
     setAgentMcpServerOff,
+    setMcpServerEager,
     // Entry replacement: deepMerge would keep keys the client meant to clear.
     projectSettingsOverrides: projectSettingsOverridesPatch,
     // Ordered list: replaced whole, never merged by index.
@@ -573,7 +579,6 @@ export function applyServerSettingsPatch(
   const next = deepMerge(current, patchForMerge);
   // Fork: roadmap. A model selection is replaced whole; deepMerge would keep stale options.
   const stewardModelSelectionPatch = patch.roadmap?.stewardModelSelection;
-  const disabled = next.disabledAgentMcpServers;
   const nextWithReplacementsBase = {
     ...next,
     // Compare inside the settings write lock. A stale writer receives the current library to merge.
@@ -588,13 +593,16 @@ export function applyServerSettingsPatch(
     ...(stewardModelSelectionPatch === undefined
       ? {}
       : { roadmap: { ...next.roadmap, stewardModelSelection: stewardModelSelectionPatch } }),
-    disabledAgentMcpServers:
-      !setAgentMcpServerOff ||
-      disabled.includes(setAgentMcpServerOff.name) === setAgentMcpServerOff.off
-        ? disabled
-        : setAgentMcpServerOff.off
-          ? [...disabled, setAgentMcpServerOff.name]
-          : disabled.filter((name) => name !== setAgentMcpServerOff.name),
+    disabledAgentMcpServers: setAgentMcpServerOff
+      ? setMembership(
+          next.disabledAgentMcpServers,
+          setAgentMcpServerOff.name,
+          setAgentMcpServerOff.off,
+        )
+      : next.disabledAgentMcpServers,
+    eagerMcpServers: setMcpServerEager
+      ? setMembership(next.eagerMcpServers, setMcpServerEager.name, setMcpServerEager.eager)
+      : next.eagerMcpServers,
     favorites,
     providerModelPreferences: nextModelPreferences,
     ...(worktreeCleanupPatch === undefined

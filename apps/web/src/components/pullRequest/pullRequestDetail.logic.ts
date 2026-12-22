@@ -8,7 +8,7 @@ import { stripInlineContextReferences } from "@lathe/client-runtime/composer-edi
 import type { PullRequestDetailTab } from "~/rightPanelStore";
 import type { Nodes } from "hast";
 import { GITHUB_ALERT_MARKER } from "@lathe/shared/markdownGithubAlerts";
-import { scriptNumber } from "@lathe/shared/markdownClipboard";
+import { scriptNumber } from "@lathe/shared/scriptNumber";
 import { graphemeCutIndex, trimCutPrefix } from "@lathe/shared/String";
 import { expandGithubEmojiAliases } from "@lathe/client-runtime/pull-request-markdown";
 import { orderByTime } from "@lathe/client-runtime/time-order";
@@ -880,10 +880,9 @@ export function pullRequestLinkSubject(
     author: found.author,
     createdAt: found.createdAt,
     reviewState: comment?.reviewState ?? null,
-    // The comment renders GitHub's emoji shortcodes, so its excerpt does too.
     ...markdownExcerpt(
       found.body,
-      sourceControlClients.parseChangeRequestUrl(url)?.definition.kind === "github",
+      sourceControlClients.parseChangeRequestUrl(url)?.definition.githubEmoji ?? false,
     ),
   };
 }

@@ -482,6 +482,14 @@ export function classifyMarkdownImageSource(
   return { _tag: "WorkspaceFile", path: joinWorkspacePath(workspaceRoot, path), relative: true };
 }
 
+/**
+ * A tool reports the literal path it read, not a markdown destination. Escape what markdown
+ * resolution would decode or split off, so a name like Grok's `sessions/%2FUsers...` survives.
+ */
+export function viewedImageMarkdownSource(path: string): string {
+  return /^file:/i.test(path) ? path : path.replace(/[%#?]/g, encodeURIComponent);
+}
+
 export function shouldRenderMarkdownImageAsFileLink(
   source: MarkdownImageSource,
   mediaKind: ReturnType<typeof mediaKindFromPath>,
@@ -1363,10 +1371,8 @@ function throughFullWidthGroups(candidate: string, cut: number): string {
   return candidate.slice(0, end);
 }
 
-// A file name may hold a dash (`a.md\u2014b.md`), so only a candidate that is not a file
-// ends where prose runs a dash into the next word (`/src/a.ts\u2014the handler`), at the
-// last dash that leaves a file (`/tmp/draft\u2014final.md\u2014the latest`). Only the last few
-// dashes and the first one are tried so a long run of dashes stays linear.
+// A dash can belong to a filename or separate a path from prose. Try the entire
+// path first, then the last few dashes and the first one to keep the search linear.
 function bareFilePathBeforeDash(source: string): string | null {
   const start = nameStart(source, isWindowsDrivePath(source));
   let path = bareFilePath(source);

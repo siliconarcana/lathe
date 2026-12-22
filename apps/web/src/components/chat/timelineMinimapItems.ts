@@ -4,7 +4,7 @@ import {
   splitsSurrogatePair,
 } from "@lathe/shared/assistantCitations";
 import { GITHUB_ALERT_MARKER } from "@lathe/shared/markdownGithubAlerts";
-import { scriptNumber } from "@lathe/shared/markdownClipboard";
+import { scriptNumber } from "@lathe/shared/scriptNumber";
 import { parseThreadLinkHref } from "@lathe/shared/threadLinks";
 import {
   isAttachmentOnlyBootstrapPrompt,

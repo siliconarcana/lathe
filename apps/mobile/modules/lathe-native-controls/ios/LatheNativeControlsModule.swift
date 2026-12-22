@@ -44,6 +44,7 @@ public final class LatheNativeControlsModule: Module {
       Prop("tabLabels") { (view: LatheSidebarTabBarView, value: [String]) in view.tabLabels = value }
       Prop("tabs") { (view: LatheSidebarTabBarView, value: [String]) in view.tabs = value }
       Prop("selectedTab") { (view: LatheSidebarTabBarView, value: String) in view.selectedTab = value }
+      Prop("tabAccessibilityLabels") { (view: LatheSidebarTabBarView, value: [String: String]) in view.tabAccessibilityLabels = value }
       Prop("selectedColor") { (view: LatheSidebarTabBarView, value: UIColor) in view.selectedColor = value }
       Prop("showsCompose") { (view: LatheSidebarTabBarView, value: Bool) in view.showsCompose = value }
       Prop("composeLabel") { (view: LatheSidebarTabBarView, value: String) in view.composeLabel = value }

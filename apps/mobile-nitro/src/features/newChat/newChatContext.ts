@@ -16,6 +16,7 @@ import { composerDraftsAtom } from "../../state/composerDrafts.ts";
 import { environmentCatalog } from "../../state/environments.ts";
 import { filesystemEnvironment } from "../../state/filesystem.ts";
 import { defaultWorkspaceMode, type NewChatDraft, projectSettingsOf } from "../../state/newChat.ts";
+import { newChatFallbackProject } from "../../state/newThreadProject.ts";
 import { preferencesAtom } from "../../state/preferences.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { serverEnvironment, useEnvironmentScope } from "../../state/server.ts";
@@ -61,19 +62,6 @@ export const newChatTargetAtom = Atom.family((environmentId: EnvironmentId | nul
     );
   }).pipe(Atom.withLabel("nitro:new-chat-target")),
 );
-
-/** The project a draft opens on: the one with the latest thread, else the first listed. */
-function useDefaultProject(
-  environmentId: EnvironmentId | null,
-  projects: ReadonlyArray<EnvironmentProject>,
-) {
-  const threads = useAtomValue(environmentThreadShells.navigationThreadShellsAtom);
-  if (environmentId === null) return null;
-  const latest = threads
-    .filter((thread) => thread.environmentId === environmentId && thread.archivedAt === null)
-    .toSorted((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt))[0];
-  return projects.find((project) => project.id === latest?.projectId) ?? projects[0] ?? null;
-}
 
 /**
  * The project's tracked Git folders a new worktree can take, like apps/mobile's
@@ -130,12 +118,13 @@ export function useNewChatContext(draft: NewChatDraft) {
   const projects = environmentAllProjects.filter(
     (project) => !isScratchProject(project, config?.scratchWorkspaceRoot),
   );
-  const latestProject = useDefaultProject(environmentId, projects);
-  const fallbackProject = useLastProject
-    ? latestProject
-    : projects.length === 1
-      ? (projects[0] ?? null)
-      : null;
+  const threads = useAtomValue(environmentThreadShells.navigationThreadShellsAtom);
+  const fallbackProject = newChatFallbackProject({
+    environmentId,
+    projects,
+    threads,
+    useLastProject,
+  });
   const hasSavedProject = useAtomValue(
     composerDraftsAtom,
     (drafts) =>

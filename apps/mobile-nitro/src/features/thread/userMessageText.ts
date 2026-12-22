@@ -69,7 +69,11 @@ export function withoutAssistantCitations(text: string): string {
     // The composer follows a chip with one space, which would double the space before it.
     if (text[cursor] === " " && (typed === "" || /\s$/.test(typed))) cursor += 1;
   }
-  return assistantCitationsToPlainText(typed + text.slice(cursor));
+  const rest = text.slice(cursor);
+  // A chip on its own first line leaves that line empty, and plain text would draw it.
+  return assistantCitationsToPlainText(
+    typed === "" ? rest.replace(/^(?:[ \t]*\r?\n)+/, "") : typed + rest,
+  );
 }
 
 const cache = new Map<string, string>();

@@ -1,5 +1,6 @@
 import { foldSearchText } from "@lathe/shared/path";
 import { useAtomValue } from "@effect/atom-react";
+import { errorDisplayMessage } from "@lathe/client-runtime/errors";
 import { createOrchestrationEnvironmentAtoms } from "@lathe/client-runtime/state/orchestration";
 import { orderPinnedEnvironmentsFirst } from "@lathe/client-runtime/state/presentation";
 import { runAtomCommand, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
@@ -165,7 +166,7 @@ async function runThreadAction(
   const failure = squashAtomCommandFailure(result);
   const message =
     failure instanceof Error && failure.message.trim() !== ""
-      ? failure.message
+      ? (errorDisplayMessage(failure, mNow) ?? failure.message)
       : action === "unarchive"
         ? mNow(msg("The thread could not be unarchived."))
         : mNow(msg("The thread could not be deleted."));

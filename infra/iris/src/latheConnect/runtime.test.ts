@@ -56,6 +56,7 @@ const makeApp = Effect.gen(function* () {
       cloudMintPublicKey: "unused",
       managedEndpointBaseDomain: "lathe.codes",
       managedEndpointNamespace: "test",
+      managedEndpointConnectorTokenKey: Redacted.make("connector-token-test-key"),
     }),
     accountEmail: { from: "noreply@mail.lathe.codes", send: () => Effect.void },
     hookInbox: {

@@ -1,6 +1,6 @@
 import { filePreviewKind } from "@lathe/shared/filePreview";
 
-import { isZipFile } from "./zipTree.ts";
+import { isZipFile } from "./zipFile.ts";
 
 export type AttachmentViewer =
   | "text"

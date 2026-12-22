@@ -57,6 +57,10 @@ import { LatheConnectHyperdrive } from "./database.ts";
 import { makeLatheConnectRuntime } from "./runtime.ts";
 
 const CloudMintKeyPair = Alchemy.KeyPair("LatheConnectCloudMintKeyPair");
+const ManagedEndpointConnectorTokenKey = Alchemy.makeRandom(
+  "LatheConnectManagedEndpointConnectorTokenKey",
+  { bytes: 32 },
+);
 const ApnsDeliveryJobSigningSecret = Alchemy.makeRandom(
   "LatheConnectApnsDeliveryJobSigningSecret",
   {
@@ -132,6 +136,7 @@ export const layer = LatheConnect.make(
     const fcmDeliveryDeadLetterQueue = yield* RelayFcmDeliveryDeadLetterQueue;
     const cloudMintKeyPair = yield* CloudMintKeyPair;
     const randomApnsDeliveryJobSigningSecret = yield* ApnsDeliveryJobSigningSecret;
+    const randomConnectorTokenKey = yield* ManagedEndpointConnectorTokenKey;
 
     const apnsEnabled = yield* Config.Boolean("LATHE_CONNECT_APNS_ENABLED").pipe(
       Config.withDefault(false),
@@ -160,6 +165,7 @@ export const layer = LatheConnect.make(
     const managedEndpointCleanupMode = yield* RelayConfiguration.managedEndpointCleanupModeConfig;
 
     const apnsDeliveryJobSigningSecret = yield* randomApnsDeliveryJobSigningSecret;
+    const connectorTokenKey = yield* randomConnectorTokenKey;
     const apnsDeliveryQueueSender = yield* Cloudflare.Queues.WriteQueue(apnsDeliveryQueue);
     const tunnelReleaseQueueSender = yield* Cloudflare.Queues.WriteQueue(tunnelReleaseQueue);
     const fcmDeliveryQueueSender = yield* Cloudflare.Queues.WriteQueue(fcmDeliveryQueue);
@@ -233,6 +239,7 @@ export const layer = LatheConnect.make(
         ...(fcmServiceAccount ? { fcmServiceAccount } : {}),
         apns: apnsCredentials,
         apnsDeliveryJobSigningSecret: yield* apnsDeliveryJobSigningSecret,
+        managedEndpointConnectorTokenKey: yield* connectorTokenKey,
         clerkSecretKey,
         clerkPublishableKey,
         clerkJwtAudience,
