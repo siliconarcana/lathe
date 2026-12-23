@@ -8,7 +8,6 @@ import {
   makeQueuedRunsAtom,
   queuedRunEditBlockedReason,
 } from "@lathe/client-runtime/queued-run-edit";
-import { derivePendingThreadRequests } from "@lathe/client-runtime/state/thread-requests";
 import type { ComposerDispatchMode } from "@lathe/client-runtime/state/composer-dispatch";
 import type { ThreadStructure } from "@lathe/client-runtime/state/shell";
 import { deriveThreadQueueWorkflowState } from "@lathe/client-runtime/state/thread-workflows";
@@ -235,7 +234,8 @@ export function useQueuedRunEdit(input: {
   readonly currentRouteThreadKeyRef: { readonly current: string | null };
   readonly threadDraftTarget: ComposerThreadTarget;
   readonly activeThreadId: ThreadId | null;
-  readonly serverProjection: ThreadStructure | null;
+  readonly serverProjection: Pick<ThreadStructure, "thread" | "runs" | "messages"> | null;
+  readonly openQuestionCount: number;
   readonly promptRef: { current: string };
   readonly composerRef: RefObject<ChatComposerHandle | null>;
 }) {
@@ -247,6 +247,7 @@ export function useQueuedRunEdit(input: {
     threadDraftTarget,
     activeThreadId,
     serverProjection,
+    openQuestionCount,
     promptRef,
     composerRef,
   } = input;
@@ -479,9 +480,7 @@ export function useQueuedRunEdit(input: {
   const resumeBlocked =
     savedEditRun !== undefined &&
     serverProjection !== null &&
-    queuedRunEditBlockedReason({
-      openQuestionCount: derivePendingThreadRequests(serverProjection).userInputs.length,
-    }) !== null;
+    queuedRunEditBlockedReason({ openQuestionCount }) !== null;
   // oxlint-disable-next-line lathe/no-unreasoned-state-sync -- the saved draft and its message load from outside React
   useEffect(() => {
     if (savedEditRun === undefined || savedEditMessage === undefined) return;
