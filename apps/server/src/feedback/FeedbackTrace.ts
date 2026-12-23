@@ -6,7 +6,7 @@ import {
   type FeedbackTrace,
   resolveLatheToolName,
 } from "./FeedbackReport.ts";
-import { scrubFeedbackText } from "./scrubFeedback.ts";
+import { scrubFeedbackText } from "@lathe/shared/telemetryScrub";
 
 const MAX_ENTRIES = 80;
 const MAX_TEXT_CHARS = 1_000;

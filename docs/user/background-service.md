@@ -22,7 +22,7 @@ Install the `lathe` CLI first ([Command line](./install.md#command-line)), then 
 
 ## Local network access
 
-With Lathe Connect on, your signed-in desktop and mobile apps connect directly over your LAN or Tailscale when they can reach the host there, and through Lathe Connect otherwise. There is nothing to turn on. Direct connections use plain HTTP, so on a network you don't trust, add `LATHE_HOST=127.0.0.1` to `service.env` to keep every connection inside Lathe Connect. Hosted `app.lathe.codes` always uses Lathe Connect.
+With Lathe Connect on, your signed-in desktop and mobile apps connect directly over your LAN or Tailscale when they can reach the host there, and through Lathe Connect otherwise. There is nothing to turn on. A Linux virtual machine opens only Tailscale by itself, because its other network can belong to a hosting provider. If it is on your own LAN, run `lathe up --lan`. Direct connections use plain HTTP, so on a network you don't trust, add `LATHE_HOST=127.0.0.1` to `service.env` to keep every connection inside Lathe Connect. Hosted `app.lathe.codes` always uses Lathe Connect.
 
 To pair devices over your LAN or tailnet without Lathe Connect, run `lathe up --lan` (sets `LATHE_LAN=true` in `service.env`), or `lathe up --no-lan` to stop. `LATHE_HOST` overrides `LATHE_LAN`.
 
@@ -91,7 +91,17 @@ For Lathe Connect issues, see [Lathe Connect troubleshooting](./lathe-connect-tr
 
 ## Reclaim database space
 
-Lathe automatically prunes old internal history while keeping conversations. Older databases that still hold freed space show a **Reclaim** button in **Settings → Maintenance** when at least 1 GiB is reclaimable (pauses the server/agents during repair).
+Lathe automatically prunes old internal history while keeping conversations. To keep large databases small, turn on **Settings → Labs → Delete old tool calls** on each machine. Once its database passes 1 GiB, Lathe then permanently deletes tool calls, their output and reasoning that nobody has needed for a while:
+
+- **Subagents:** after 2 days without activity. The parent thread keeps the prompt and the answer.
+- **Other threads:** after 30 days without activity.
+- **Compacted threads:** 2 days after a compaction, long tool input and output from before it goes. The calls stay with the start and end of a long input, and commands keep the last 2,000 characters of their output.
+
+Messages, answers, plans, failed steps, checkpoints, rendered pages, side chats and anything a live fork still shows stay. Turning it off stops the deletion but does not bring anything back. The provider's own session files are separate and are not changed.
+
+With or without it, very long tool input and output is shortened when it is saved.
+
+Older databases that still hold freed space show a **Reclaim** button in **Settings → Maintenance** when at least 1 GiB is reclaimable (pauses the server/agents during repair).
 
 For manually started servers (or CLI use), stop any hand-started server or desktop app and run:
 

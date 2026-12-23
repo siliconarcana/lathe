@@ -8,6 +8,7 @@ import {
   type ProviderInstanceId,
   type ProviderInteractionMode,
   type OrchestrationV2LinkedSender,
+  type OrchestrationV2ThreadReference,
   type RuntimeMode,
   type ThreadId,
 } from "@lathe/contracts";
@@ -185,6 +186,12 @@ export interface McpInvocationScope {
   /** Set from `lathe-tool-exposure` when an ACP client defers optional Lathe MCP tools. */
   readonly toolExposure?: McpToolExposureMode | undefined;
 }
+
+/** The thread whose agent is calling: one here, or a linked environment's calling through its link. */
+export const callerThread = (
+  scope: Pick<McpInvocationScope, "thread" | "client">,
+): OrchestrationV2ThreadReference | undefined =>
+  scope.thread === undefined ? scope.client?.senderThread : { threadId: scope.thread.threadId };
 
 /**
  * Lathe renders `lathe-thread://` links as thread chips. Other MCP clients cannot open them, so

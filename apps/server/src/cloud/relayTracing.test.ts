@@ -14,6 +14,7 @@ const tracesTo = (policy?: ManagedPolicyDocument) =>
     Effect.provide(
       relayLayer(
         { serviceName: "lathe-server", runtime: "node", client: "environment-server" },
+        (set) => Effect.sync(() => set("minimal")),
         { tracesUrl: "https://traces.example.com", tracesDataset: "relay", tracesToken: "token" },
       ).pipe(Layer.provide(ManagedPolicy.layerTest(policy)), Layer.provide(FetchHttpClient.layer)),
     ),
@@ -38,6 +39,8 @@ it("reports the server's relay tracing policy to clients", () => {
   assert.isFalse(allowedFor({ LATHE_TELEMETRY_ENABLED: "false" }, undefined));
   assert.isFalse(allowedFor({ CI: "true" }, undefined));
   assert.isTrue(allowedFor({ CI: "true", LATHE_TELEMETRY_ENABLED: "true" }, undefined));
+  assert.isFalse(allowedFor({}, undefined, "off"));
+  assert.isFalse(allowedFor({ LATHE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" }, undefined, "full"));
   assert.isFalse(
     allowedFor(
       { LATHE_TELEMETRY_ENABLED: "true" },
