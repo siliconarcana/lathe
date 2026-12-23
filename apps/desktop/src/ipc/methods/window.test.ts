@@ -310,17 +310,23 @@ describe("installRelayTelemetryEnabled", () => {
 
   it.effect("reads the desktop host opt-out before returning the renderer policy", () =>
     Effect.gen(function* () {
+      assert.deepEqual(yield* relayTelemetryEnabled({}), {
+        beforeDiscovery: false,
+        afterDiscovery: false,
+      });
       assert.deepEqual(yield* relayTelemetryEnabled({ LATHE_TELEMETRY_ENABLED: "false" }), {
         beforeDiscovery: false,
         afterDiscovery: false,
       });
       // Undecided until the login shell is read, so the renderer asks again instead of opting out.
-      assert.deepEqual(yield* relayTelemetryEnabled({}), {
+      assert.deepEqual(yield* relayTelemetryEnabled({ LATHE_TELEMETRY_ENABLED: "true" }), {
         beforeDiscovery: null,
         afterDiscovery: true,
       });
       assert.deepEqual(
-        yield* relayTelemetryEnabled({}, undefined, { LATHE_TELEMETRY_ENABLED: "false" }),
+        yield* relayTelemetryEnabled({ LATHE_TELEMETRY_ENABLED: "true" }, undefined, {
+          LATHE_TELEMETRY_ENABLED: "false",
+        }),
         { beforeDiscovery: null, afterDiscovery: false },
       );
     }),
@@ -333,14 +339,17 @@ describe("installRelayTelemetryEnabled", () => {
         organization: "Example Corp",
         limits,
       });
-      const after = function* (...args: Parameters<typeof relayTelemetryEnabled>) {
-        return (yield* relayTelemetryEnabled(...args)).afterDiscovery;
+      const after = function* (
+        managedPolicy: Parameters<typeof DesktopManagedPolicy.layerTest>[0],
+      ) {
+        return (yield* relayTelemetryEnabled({ LATHE_TELEMETRY_ENABLED: "true" }, managedPolicy))
+          .afterDiscovery;
       };
-      assert.isFalse(yield* after({}, policy({ telemetry: false })));
-      assert.isTrue(yield* after({}, policy({ webhookTasks: false })));
+      assert.isFalse(yield* after(policy({ telemetry: false })));
+      assert.isTrue(yield* after(policy({ webhookTasks: false })));
       // A policy that cannot be read fails closed.
       assert.isFalse(
-        yield* after({}, new ManagedPolicyFileError({ path: "/test", reason: "bad JSON" })),
+        yield* after(new ManagedPolicyFileError({ path: "/test", reason: "bad JSON" })),
       );
     }),
   );
