@@ -76,6 +76,7 @@ import {
   deriveProactiveSubagentsKey,
   hasActiveFamilySubagents,
 } from "./chat/threadSubagentsPanel.logic";
+import { ASK_TO_SETTLE_PROMPT } from "@lathe/client-runtime/state/thread-settled";
 import { subagentRequest } from "@lathe/client-runtime/state/threads";
 import { usePendingThreadRequests } from "./chat/usePendingThreadRequests";
 import { isScratchProject } from "@lathe/client-runtime/state/projects";
@@ -3979,10 +3980,7 @@ export default function ChatView(props: ChatViewProps) {
   const askToSettle = useStableCallback(() => {
     if (!canAskToSettle || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
       return;
-    void sendStandaloneCommand(
-      'Can this thread be settled? If the requested work is complete and nothing needs follow-up, use lathe_thread_organize with action "settle" on this thread. Otherwise, leave it open and briefly explain what remains. Do not do further work.',
-      gt`Failed to send message.`,
-    );
+    void sendStandaloneCommand(ASK_TO_SETTLE_PROMPT, gt`Failed to send message.`);
   });
   const scrollToEndSummary =
     [

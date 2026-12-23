@@ -15,9 +15,37 @@ import {
   type SnoozePresetSetting,
 } from "@lathe/contracts/settings";
 
-import type { EnvironmentThreadShell, PendingSubagentRequest } from "./models.ts";
+import {
+  threadRuntimeIsActive,
+  type EnvironmentThreadShell,
+  type PendingSubagentRequest,
+  type ThreadRunSummary,
+} from "./models.ts";
 import { mSource, msg, plural, part } from "gt-i18n";
 import type { M } from "gt-i18n";
+
+export const ASK_TO_SETTLE_PROMPT =
+  'Can this thread be settled? If the requested work is complete and nothing needs follow-up, use lathe_thread_organize with action "settle" on this thread. Otherwise, leave it open and briefly explain what remains. Do not do further work.';
+
+// The shell and the visible transcript can catch up in either order.
+export function canAskToSettleReply(
+  shell: EnvironmentThreadShell | null,
+  run: Pick<ThreadRunSummary, "runId" | "status" | "completedAt"> | null,
+): boolean {
+  return (
+    shell !== null &&
+    run?.status === "completed" &&
+    run.completedAt !== null &&
+    shell.latestRun?.runId === run.runId &&
+    shell.latestRun.status === "completed" &&
+    (shell.latestUserMessageAt === null || shell.latestUserMessageAt <= run.completedAt) &&
+    shell.settledOverride !== "settled" &&
+    !isSyncedThreadId(shell.id) &&
+    !threadRuntimeIsActive(shell.runtime) &&
+    !shell.remoteWorking &&
+    !threadAsksForUser(shell)
+  );
+}
 
 interface SettlementRunLike {
   readonly turnId?: unknown;

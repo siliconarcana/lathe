@@ -29,9 +29,12 @@ import { UsageLimitRecoveryCard } from "./UsageLimitRecoveryCard";
 import { threadHandoffClosesComposer } from "@lathe/client-runtime/state/peerLinks";
 import { ThreadHandoffCard } from "./ThreadHandoffCard";
 import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
+import { isModelSelectionUnavailable } from "../../lib/modelOptions";
 import { useStableCallback } from "../../lib/useStableCallback";
 import { useAppActive } from "../../lib/appState";
 import {
+  ASK_TO_SETTLE_PROMPT,
+  canAskToSettleReply,
   effectiveSnoozed,
   threadWokeAt,
   isIndefiniteSnooze,
@@ -159,6 +162,7 @@ import type { StatusTone } from "../../components/StatusPill";
 import {
   captureComposerDraftInsertion,
   getComposerDraftSnapshot,
+  useComposerDraftSettings,
   setFreshSessionPending,
   insertComposerDraftText,
 } from "../../state/use-composer-drafts";
@@ -544,7 +548,14 @@ function ThreadTimelineFeed(
     feedProps.queuedMessages.length === 0 &&
     pendingAcknowledgments.length === 0 &&
     hasPendingMergeBack(feedProps.threadId, structure?.projection.contextTransfers);
-  return <ThreadFeed {...feedProps} feed={feed} mergeBackPending={mergeBackPending} />;
+  return (
+    <ThreadFeed
+      {...feedProps}
+      feed={feed}
+      mergeBackPending={mergeBackPending}
+      onAskToSettle={pendingAcknowledgments.length === 0 ? feedProps.onAskToSettle : undefined}
+    />
+  );
 }
 
 // Anchors, the submitted message, follow state and pending scrolls belong to
@@ -874,22 +885,20 @@ function ThreadDetailBody(
       );
     }
   };
-  const [goalCommandPending, setGoalCommandPending] = useState(false);
+  const [threadCommandPending, setThreadCommandPending] = useState(false);
   const [goalSheetThreadKey, setGoalSheetThreadKey] = useState<string | null>(null);
-  const runGoalCommand = async (command: string) => {
-    if (goalCommandPending || !props.canOperateThread) return;
-    setGoalCommandPending(true);
+  const runThreadCommand = async (command: string, errorTitle: string) => {
+    if (threadCommandPending || !props.canOperateThread) return;
+    setThreadCommandPending(true);
     // No `finally`: React Compiler cannot lower it.
     try {
       await props.onSendCommand(command);
     } catch (error) {
-      Dialog.alert(
-        gt`Could not update goal`,
-        error instanceof Error ? error.message : gt`Try again.`,
-      );
+      Dialog.alert(errorTitle, error instanceof Error ? error.message : gt`Try again.`);
     }
-    setGoalCommandPending(false);
+    setThreadCommandPending(false);
   };
+  const runGoalCommand = (command: string) => runThreadCommand(command, gt`Could not update goal`);
   const tasks = props.selectedThread.pendingBackgroundTasks;
   const { userAction, background } = splitPendingBackgroundWork(tasks, messages);
   const extensionStatus = props.extensionStatuses?.length
@@ -999,7 +1008,7 @@ function ThreadDetailBody(
           busy: props.activeThreadBusy,
         })
       : null;
-  const goalActionsDisabled = !props.canOperateThread || goalCommandPending;
+  const goalActionsDisabled = !props.canOperateThread || threadCommandPending;
   const canClearGoal = goalControls?.canClear ?? false;
   const canResumeGoal = goalControls?.canResume ?? false;
   if (
@@ -1726,6 +1735,31 @@ function ThreadDetailBody(
     !props.isSavingQueuedEdit &&
     !props.draftMode?.interactionLocked &&
     pendingSendOwnerKey !== props.composerDraftKey;
+  const freshSession = useComposerDraftSettings(props.composerDraftKey).freshContext;
+  const canAskToSettle =
+    canRunThreadCommand &&
+    canCiteAssistantText &&
+    !props.activeThreadBusy &&
+    !props.isCompacting &&
+    !threadCommandPending &&
+    !freshSession &&
+    !props.syncing &&
+    !props.missingWorkspace &&
+    props.connectionStateLabel === "connected" &&
+    props.serverConfig?.environment.capabilities.threadSettlement === true &&
+    props.activeWorkStartedAt === null &&
+    props.pendingHandoff == null &&
+    queuedCount === 0 &&
+    props.queuedMessages.length === 0 &&
+    canAskToSettleReply(props.selectedThread, props.activityRun) &&
+    !isModelSelectionUnavailable(
+      props.serverConfig,
+      props.selectedThread.modelSelection,
+      props.selectedThread.projectId,
+    );
+  const askToSettle = useStableCallback(() => {
+    if (canAskToSettle) void runThreadCommand(ASK_TO_SETTLE_PROMPT, gt`Failed to send message.`);
+  });
   const handleCiteAssistantText = useStableCallback((citation: AssistantCitation) => {
     if (!canCiteAssistantText || props.composerDraftKey === null) return;
     const target = captureComposerDraftInsertion(props.composerDraftKey);
@@ -1907,6 +1941,7 @@ function ThreadDetailBody(
     onHeaderMaterialVisibilityChange: props.onHeaderMaterialVisibilityChange,
     onIsAtEndChange: setIsAtEnd,
     skills: selectedProviderSkills,
+    onAskToSettle: canAskToSettle ? askToSettle : undefined,
     onCiteAssistantText: canCiteAssistantText ? handleCiteAssistantText : undefined,
     onAttachPreviewFile:
       props.canOperateThread &&

@@ -558,6 +558,7 @@ export interface ThreadFeedProps {
   readonly onIsAtEndChange?: (isAtEnd: boolean) => void;
   readonly skills?: ReadonlyArray<SelectableMarkdownSkill>;
   readonly onUseArtifactTemplate?: (template: CodexArtifactTemplate) => void;
+  readonly onAskToSettle?: (() => void) | undefined;
   readonly onRepairMermaid?: ((prompt: string) => void) | undefined;
   readonly onCiteAssistantText?: (citation: AssistantCitation) => void;
   readonly onAttachPreviewFile?: AttachPreviewFile | undefined;
@@ -2226,6 +2227,8 @@ const EMPTY_ASSISTANT_MESSAGE_TEXT_ATOM = Atom.make<string | null>(null).pipe(
 );
 
 type AssistantMessageRowProps = {
+  readonly onAskToSettle: (() => void) | undefined;
+  readonly showToast: (message: string) => void;
   readonly onRepairMermaid?: ((prompt: string) => void) | undefined;
   readonly message: Extract<ThreadFeedRow, { type: "message" }>["message"];
   readonly detailRef: ScopedThreadRef | null;
@@ -2354,7 +2357,27 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
             iconSize={props.replyActionSize.icon}
             windowsDrivePaths={props.markdownLinkHandlers.windowsDrivePaths}
           />
-          <Text className="font-lathe-medium text-xs tabular-nums text-foreground-secondary">
+          {props.onAskToSettle ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={m(msg("Settle if ready"))}
+              accessibilityHint={m(
+                msg("Ask the agent to settle this thread if the work is complete"),
+              )}
+              onPress={props.onAskToSettle}
+              onLongPress={() => props.showToast(m(msg("Settle if ready")))}
+              className="items-center justify-center"
+              style={{ width: 44, height: 44 }}
+            >
+              <SymbolView
+                name="checkmark.circle"
+                size={props.replyActionSize.icon}
+                tintColor={iconSubtleColor}
+                type="monochrome"
+              />
+            </Pressable>
+          ) : null}
+          <Text className="shrink font-lathe-medium text-xs tabular-nums text-foreground-secondary">
             {props.formatMessageTime(message.updatedAt)}
           </Text>
         </View>
@@ -2385,6 +2408,7 @@ function renderFeedEntry(
     | "environmentId"
     | "onOpenAgents"
     | "onUseArtifactTemplate"
+    | "onAskToSettle"
     | "onRepairMermaid"
     | "onCiteAssistantText"
     | "skills"
@@ -2405,6 +2429,7 @@ function renderFeedEntry(
     readonly expandedWorkRows: Record<string, boolean>;
     readonly workRowSizing: ReturnType<typeof deriveThreadWorkLogSizing>;
     readonly workGroupScrollPositions: Map<string, ThreadWorkGroupScrollPosition>;
+    readonly showToast: (message: string) => void;
     readonly unsettledTurnId: RunId | null;
     readonly compactionLabelsByEntryId: ReadonlyMap<string, { title: string; compacting: string }>;
     readonly locale: string;
@@ -3272,6 +3297,8 @@ function renderFeedEntry(
 
     return (
       <AssistantMessageRow
+        onAskToSettle={props.onAskToSettle}
+        showToast={props.showToast}
         onRepairMermaid={props.onRepairMermaid}
         message={message}
         detailRef={props.detailRef}
@@ -4660,6 +4687,8 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     syncing: props.syncing,
     setupDetailsOpen,
     disclosureLayout,
+    onAskToSettle: props.onAskToSettle,
+    settleRunId: props.onAskToSettle ? props.latestRun?.runId : null,
     onCiteAssistantText: props.onCiteAssistantText,
     formatMessageTime,
     worktreeSetup: props.worktreeSetup,
@@ -5592,6 +5621,11 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             skills: props.skills,
             workspaceRoot: props.workspaceRoot,
             workflowOpening,
+            showToast,
+            onAskToSettle:
+              info.item.type === "message" && info.item.message.runId === props.latestRun?.runId
+                ? props.onAskToSettle
+                : undefined,
             onRepairMermaid: props.onRepairMermaid,
           })}
           {props.worktreeSetup && info.index === setupAnchorIndex ? (

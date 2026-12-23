@@ -1,3 +1,7 @@
+import {
+  ASK_TO_SETTLE_PROMPT,
+  canAskToSettleReply,
+} from "@lathe/client-runtime/state/thread-settled";
 import { resolveThreadRequest } from "@lathe/client-runtime/state/thread-status";
 import { hasPendingMergeBack } from "@lathe/client-runtime/state/thread-workflows";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
@@ -11,6 +15,7 @@ import {
   threadHandoffClosesComposer,
 } from "@lathe/client-runtime/state/peerLinks";
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
+import { resolvePendingHandoff } from "@lathe/client-runtime/handoff";
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import { iosThreadMenuTitle } from "@lathe/client-runtime/mobile-thread-title";
 import { resolveProjectDisplayTitle } from "@lathe/client-runtime/state/project-grouping";
@@ -100,7 +105,13 @@ import {
   useEnvironmentScope,
 } from "../../state/server.ts";
 import { shellEnvironment } from "../../state/shell.ts";
-import { resumeThreadRun, stopThread, useThreadRunControls } from "../../state/threadRun.ts";
+import { freshSessionAtom } from "../../state/composerDrafts.ts";
+import {
+  resumeThreadRun,
+  stopThread,
+  useThreadRunControls,
+  useQueuedRunEdit,
+} from "../../state/threadRun.ts";
 import { type PendingThreadMessage, threadPendingMessageAtom } from "../../state/threadOutbox.ts";
 import {
   composerSettingsAtom,
@@ -108,6 +119,7 @@ import {
   environmentThreadDetails,
   environmentThreadShells,
   projectAtomOrNone,
+  sendMessage,
   threadEnvironment,
   threadStateAtom,
   unconfirmedEnvironmentAtom,
@@ -144,6 +156,7 @@ import { settingsTargetsAtom } from "../settings/EnvironmentPicker.tsx";
 import { ThreadTerminalScreen } from "../terminal/ThreadTerminalScreen.tsx";
 import { useThreadTerminalMenu } from "../terminal/useThreadTerminalMenu.ts";
 import { ChildThreadApprovals } from "./ChildThreadApprovals.tsx";
+import { isModelSelectionUnavailable } from "../modelPicker/modelOptions.ts";
 import { Composer, insertComposerCitation, useComposerQuoteLocked } from "./Composer.tsx";
 import { useThreadContentInsets, useTimelineEmbedWidth } from "./embedWidth.ts";
 import { GitOverviewScreen } from "./git/GitOverviewScreen.tsx";
@@ -257,6 +270,7 @@ const sameEntryRow = (
 ) =>
   left.data.entry === right.data.entry &&
   left.data.showAssistantMeta === right.data.showAssistantMeta &&
+  left.data.onAskToSettle === right.data.onAskToSettle &&
   left.data.compactionActive === right.data.compactionActive &&
   left.data.foldLoadFailed === right.data.foldLoadFailed &&
   left.data.worktreeSetupFold?.snapshot === right.data.worktreeSetupFold?.snapshot &&
@@ -1213,10 +1227,72 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
     () => toggleInspectorMode("agents"),
     [toggleInspectorMode],
   );
-  const runHandlersRef = useRef({ stop, resume });
+  const supportsSettlement = useAtomValue(
+    serverEnvironment.configValueAtom(environmentId),
+    (config) =>
+      config?.environment.capabilities.threadSettlement === true &&
+      shell !== null &&
+      !isModelSelectionUnavailable(config, shell.modelSelection, shell.projectId),
+  );
+  const draftModel = useAtomValue(
+    composerSettingsAtom(threadRef),
+    (settings) => settings.modelSelection,
+  );
+  const handoffSelection = draftModel ?? shell?.modelSelection;
+  const selectHasPendingHandoff = useMemo(
+    () => (structure: ThreadStructure | null) =>
+      resolvePendingHandoff(structure, handoffSelection, providers ?? []) !== null,
+    [handoffSelection, providers],
+  );
+  const hasPendingHandoff = useAtomValue(
+    environmentThreadDetails.structureValueAtom(threadRef, selectHasPendingHandoff),
+  );
+  const connected =
+    useAtomValue(environmentPresentations.connectionPhaseAtom(environmentId)) === "connected";
+  const freshSession = useAtomValue(freshSessionAtom(scopedThreadKey(threadRef)));
+  const queuedEdit = useQueuedRunEdit(threadRef);
+  const [askingToSettle, setAskingToSettle] = useState(false);
+  const canAskToSettle =
+    hasComposer &&
+    canOperate &&
+    connected &&
+    supportsSettlement &&
+    !syncingMessages &&
+    !askingToSettle &&
+    !freshSession &&
+    !runControls.busy &&
+    runControls.queuedCount === 0 &&
+    activeWorkStartedAt === null &&
+    queuedEdit === null &&
+    missingWorkspace === null &&
+    approval === null &&
+    userInput === null &&
+    canAskToSettleReply(shell, latestRun) &&
+    !hasPendingHandoff;
+  const askToSettle = async () => {
+    if (!canAskToSettle || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
+      return;
+    setAskingToSettle(true);
+    const result = await sendMessage({
+      ...threadRef,
+      text: ASK_TO_SETTLE_PROMPT,
+      standalone: true,
+      followUp: "queue",
+    });
+    setAskingToSettle(false);
+    if (result?._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+      const error = squashAtomCommandFailure(result);
+      void showAlert(
+        m(msg("Failed to send message.")),
+        errorDisplayMessage(error, m) ?? String(error),
+      );
+    }
+  };
+  const runHandlersRef = useRef({ stop, resume, askToSettle });
   useLayoutEffect(() => {
-    runHandlersRef.current = { stop, resume };
+    runHandlersRef.current = { stop, resume, askToSettle };
   });
+  const stableAskToSettle = useCallback(() => void runHandlersRef.current.askToSettle(), []);
   const stableStop = useCallback(() => runHandlersRef.current.stop(), []);
   const stableResume = useCallback(() => runHandlersRef.current.resume(), []);
   const composerApprovals =
@@ -1389,6 +1465,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
           activeWorkStartedAt={activeWorkStartedAt}
           hasSubagents={hasSubagents}
           cwd={cwd}
+          onAskToSettle={canAskToSettle ? stableAskToSettle : undefined}
           canQuoteBase={hasComposer && canOperate}
           openAgents={openAgents}
           contentSidesLeft={contentSides.left}
@@ -1484,6 +1561,7 @@ interface ThreadTimelinePaneProps {
   readonly activeWorkStartedAt: string | null;
   readonly hasSubagents: boolean;
   readonly cwd: string | null;
+  readonly onAskToSettle: (() => void) | undefined;
   readonly canQuoteBase: boolean;
   readonly openAgents: () => void;
   readonly contentSidesLeft: number;
@@ -1509,6 +1587,7 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
     hasSubagents,
     cwd,
     canQuoteBase,
+    onAskToSettle,
     openAgents,
     contentSidesLeft,
     contentSidesRight,
@@ -1621,6 +1700,8 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
     setHeldEntry(listsMessage ? null : outboxEntry);
   }
   const pendingEntry = listsMessage ? null : (outboxEntry ?? heldEntry);
+  const quoteLocked = useComposerQuoteLocked(threadRef);
+  const settleAction = pendingEntry === null && !quoteLocked ? onAskToSettle : undefined;
   const retryablePreparation = useMemo(
     () =>
       projection !== null &&
@@ -1750,6 +1831,8 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
           entry,
           expandedRowIds: expandedIdsForEntry(entry, expandedRows),
           showAssistantMeta,
+          onAskToSettle:
+            showAssistantMeta && message.runId === latestRun?.runId ? settleAction : undefined,
           compactionActive,
           foldLoadFailed: isRunFoldLoadFailed(entry, failedAnchorsByRun),
           dimmed: syncingMessages,
@@ -1964,6 +2047,7 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
     rows,
     runlessWorkStartedAt,
     setupTurnStarted,
+    settleAction,
     syncingMessages,
     theme,
     threadId,
@@ -1981,7 +2065,6 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
   );
   useEffect(() => subscribeClipboardWriteStart(() => workRowCopyRef.current?.cancel()), []);
 
-  const quoteLocked = useComposerQuoteLocked(threadRef);
   const canQuote = canQuoteBase && !quoteLocked;
 
   const actions = useMemo<TimelineActions>(
