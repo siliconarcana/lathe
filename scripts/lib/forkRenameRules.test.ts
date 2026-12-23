@@ -97,6 +97,18 @@ describe("FORK_RENAME_RULES", () => {
     ["apps/server/src/orchestration-v2/ProjectionStore.ts", "t3.widget.set", "agent-facing"],
     ["apps/server/src/mcp/McpInvocationContext.ts", '"t3-question-cursor"', "identifier"],
     ["apps/server/src/process/windowsProcessEnvironment.ts", "t3-peb-ntdll", "identifier"],
+    [
+      "apps/server/src/process/macProcessEnvironment.ts",
+      "t3-macos-process-environment",
+      "identifier",
+    ],
+    [
+      "apps/server/src/process/macProcessEnvironment.ts",
+      '> | null>("t3/process/macProcessEnvironment/NativeBinding", {',
+      "identifier",
+    ],
+    ["apps/server/src/telemetry/toolNames.ts", "`t3.${tool}`", "identifier"],
+    ["packages/shared/src/managedPolicyFile.ts", '"t3-managed-policy+jwt"', "identifier"],
     ["apps/server/src/project/ProjectSetupScriptRunner.ts", "$global:__t3ok", "identifier"],
     [
       "apps/server/src/resourceTelemetry/HostResources.ts",

@@ -504,6 +504,13 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     path: /^apps\/web\/deps\/README\.md$/,
   },
   {
+    id: "id-managed-policy-token",
+    class: "identifier",
+    reason: "The Lathe CLI signs remote policy files for Lathe clients.",
+    path: /^packages\/shared\/src\/managedPolicyFile\.ts$/,
+    token: /^t3-managed-policy$/,
+  },
+  {
     id: "id-managed-policy-paths",
     class: "identifier",
     reason:
@@ -1785,9 +1792,10 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
       /t3(?:code)?-\$|t3_\$|t3-(?:cli|token|math|bench-gone)-\$|t3-desktop-readiness|^t3-claude$|t3code-startup-warmup|t3-(?:host|mermaid|term|orchestrator-v2|preview|ghostty-input|permission-check|acp-cli|acp-mock|collab-mock|pi-mcp|markdown-inline-prefix|mobile-|draft-hero|snap-shot|agent|black-|iris|checkpoint-index|kde-bus|browser-launch|darwin|advapi32|kernel32|libsystem|pcm-capture|cut-line-note|speech-reply|tool-exposure|service-tier|prompt-\$|create-\$|epub-|handoff-index-\$|submodules-pending|syntax-\$|client-metrics|synthesis-|device-forwards-held|handoff-init|thread-popout:|direct-tools|fullscreen$|mcp-app-document-check|connect-host-requests)|t3u-|t3_process_identities|tmp_objdir-t3(?:code)?-|__t3codeStartupModuleProfiler|t3code-(?:desktop|git-trace2|review-index|ssh-askpass|pierre)|\.t3-(?:capture|icon-export|replaced-|rule-copies\.json|setup-|complete$|refresh-)|\/\.t3\.X{6}|t3_capture_|t3ssh-|\/tmp\/t3-|x-t3code-|t3continue-|t3-xai-prompt-|msg_t3_|refs\/t3code\/|\.cache\/t3code\/|^t3\.export\.|^\[t3-|^t3:jsonrpc|\$t3:|t3code_no_provider|t3_dev_session_|noreply@t3\.codes|t3code@users\.noreply|t3code-test@|-t3\.\d+|dist-exe\/t3|npm-launcher\/t3\.mjs|release\/t3-|\/t3\.tgz|^\/t3\/$|\.\{t3,lathe,t3f\}|\\\.t3\b|t3\/[a-z0-9-]+\/[A-Z]|^\/?t3-connect$|^\[t3-|^["'`]t3\/orchestration-v2\/|t3-page\.localhost|t3-sqlite-state|not-a-t3-server|app-t3code-agents|^t3code\/moved\/|^\/@t3code\/desktop-frontend$|^t3code-frontend-v1$|^\.\.\.t3\.export$/.test(
         o.token,
       ) ||
-      /^(?:t3-(?:(?:keep-awake|peb|process-name|process-table)-kernel32|peb-ntdll|tcp-iphlpapi|question-cursor|prepared-compaction|compaction-point)|t3_physical_footprint|application\/x-t3-project-folder|t3\.client\.surface)$|^t3\/resourceTelemetry\/|^\/tmp_t3code_/.test(
+      /^(?:t3-(?:(?:keep-awake|peb|process-name|process-table)-kernel32|peb-ntdll|macos-process-environment|tcp-iphlpapi|question-cursor|prepared-compaction|compaction-point)|t3_physical_footprint|application\/x-t3-project-folder|t3\.client\.surface)$|^t3\/(?:resourceTelemetry\/|process\/macProcessEnvironment\/NativeBinding$)|^\/tmp_t3code_/.test(
         o.token,
       ) ||
+      (o.path === "apps/server/src/telemetry/toolNames.ts" && o.token === "t3.$") ||
       (/^t3[.:]?$/.test(o.token) &&
         /otelEnvironment|provider-pi\/src\/server\/adapter|build-cli-archive/.test(o.path)) ||
       // systemd scope units the server creates and later finds by prefix.
