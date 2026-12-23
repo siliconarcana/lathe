@@ -195,8 +195,24 @@ export interface AntigravityAuthorizationUrl {
   readonly state: string;
 }
 
-function authSupportError(detail: string) {
-  return new AcpErrors.AcpTransportError({ detail, cause: undefined });
+function authSupportError(detail: string, cause?: unknown) {
+  return new AcpErrors.AcpTransportError({ detail, cause });
+}
+
+const AntigravityHelperResourceCode = Schema.Literals(["EAGAIN", "EMFILE", "ENFILE", "ENOMEM"]);
+const isHelperResourceFailure = Schema.is(Schema.Struct({ code: AntigravityHelperResourceCode }));
+
+export const ANTIGRAVITY_HELPER_RESOURCE_MESSAGE =
+  "Antigravity's helper process could not start because system resources are temporarily unavailable. Try again shortly.";
+
+/** The OS had no process, file or memory capacity to launch the browser helper. */
+export class AntigravityHelperResourceError extends Schema.TaggedError<AntigravityHelperResourceError>()(
+  "AntigravityHelperResourceError",
+  { code: AntigravityHelperResourceCode, cause: Schema.Defect() },
+) {
+  override get message(): string {
+    return ANTIGRAVITY_HELPER_RESOURCE_MESSAGE;
+  }
 }
 
 // The 1.5 CLI answers `authenticate` with this internal error when it has no sign-in and no display.
@@ -696,7 +712,14 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
   };
   const environment = antigravityEnvironment(profile, input.baseEnv ?? process.env, auth);
   yield* preflightBrowserLaunchCommand(browser, environment).pipe(
-    Effect.mapError((error) => authSupportError(error.detail)),
+    Effect.mapError((error) =>
+      isHelperResourceFailure(error.cause)
+        ? authSupportError(
+            ANTIGRAVITY_HELPER_RESOURCE_MESSAGE,
+            new AntigravityHelperResourceError({ code: error.cause.code, cause: error.cause }),
+          )
+        : authSupportError(error.detail),
+    ),
   );
 
   for (const directory of [geminiHome, acpDirectory]) {

@@ -136,3 +136,16 @@ it("advertises null for lathe_queue beforeRunId, which moves a queued message to
     anyOf: [{ type: "string" }, { type: "null" }],
   });
 });
+
+it("advertises null for the nested model selection ids lathe_thread_import accepts as null", () => {
+  expect(
+    advertisedOptions(ProjectToolkit.tools.lathe_thread_import, ["modelSelection"]),
+  ).toMatchObject({
+    properties: {
+      provider: { anyOf: [{ type: "string" }, { type: "null" }] },
+      instanceId: { anyOf: [{ type: "string" }, { type: "null" }] },
+      model: { type: "string" },
+    },
+    required: ["model"],
+  });
+});

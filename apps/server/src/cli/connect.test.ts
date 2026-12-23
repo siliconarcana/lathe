@@ -82,9 +82,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
     const runConnect = (
       recordedPid: number,
       options?: {
-        readonly portFreed?: boolean;
         readonly command?: "unlink" | "status";
-        readonly linkMode?: "managed" | "publish_only";
         /** Linked from desktop, web, or mobile: no CLI-desired link is stored. */
         readonly linkedByApp?: boolean;
       },
@@ -121,11 +119,6 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
         if (address === null || typeof address === "string") {
           return yield* Effect.die(new Error("Expected a TCP address"));
         }
-        if (options?.portFreed) {
-          yield* Effect.callback<void>((resume) => {
-            server.close(() => resume(Effect.void));
-          });
-        }
 
         const fs = yield* FileSystem.FileSystem;
         const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "lathe-connect-unlink-test-" });
@@ -157,7 +150,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
               ])
             : fs.writeFileString(
                 `${baseDir}/userdata/secrets/${CLOUD_CLI_DESIRED_LINK_SECRET}.bin`,
-                options.linkMode ?? "managed",
+                "managed",
               );
         }
 

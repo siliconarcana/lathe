@@ -358,8 +358,10 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
   delete output.T3_BOOT_SERVICE_UNIT;
 
   // Each worktree has its own state, so a dev server would count as a new
-  // install of the developer's real accounts. Set it explicitly to opt in.
-  output.LATHE_TELEMETRY_ENABLED = baseEnv.LATHE_TELEMETRY_ENABLED ?? "false";
+  // install of the developer's real accounts. Set it or LATHE_TELEMETRY_TIER to opt in.
+  if (!baseEnv.LATHE_TELEMETRY_TIER?.trim()) {
+    output.LATHE_TELEMETRY_ENABLED = baseEnv.LATHE_TELEMETRY_ENABLED ?? "false";
+  }
 
   if (!isDesktopMode) {
     output.LATHE_PORT = String(serverPort);

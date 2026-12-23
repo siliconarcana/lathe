@@ -47,8 +47,15 @@ const RUST = /^native\/(resource-monitor|kde-snap-shot|hyprland-snap-shot)\//;
 
 // These tests read other packages without declaring dependencies.
 const TEST_ONLY_DEPS = {
-  // Evals import the server's source to test its real model-facing text.
-  "@lathe/evals": ["lathe"],
+  // Evals import the server's source to test its real model-facing text, and each client's search
+  // order to test where results land.
+  "@lathe/evals": [
+    "lathe",
+    "@lathe/client-runtime",
+    "@lathe/mobile",
+    "@lathe/mobile-nitro",
+    "@lathe/web",
+  ],
   "@lathe/provider-pi": ["@lathe/client-runtime"],
   "@lathe/scripts": [
     "@lathe/desktop",
@@ -81,7 +88,20 @@ const DESKTOP_LAUNCH = [
 
 const OWN_TEST_JOB = new Set(["lathe", "@lathe/web", "@lathe/monorepo"]);
 // Packages whose `test` task lives in vite.config.ts (for Vite+ caching) rather than package.json scripts.
-const VITE_TASK_TEST_PACKAGES = new Set(["@lathe/mobile"]);
+const VITE_TASK_TEST_PACKAGES = new Set([
+  "@lathe/contracts",
+  "@lathe/desktop",
+  "@lathe/evals",
+  "@lathe/mobile",
+  "@lathe/oxlint-plugin-lathe",
+  "@lathe/provider-core",
+  "@lathe/provider-cursor",
+  "@lathe/provider-opencode",
+  "@lathe/shared",
+  "@lathe/source-control-github",
+  "@lathe/source-control-gitlab",
+  "lathe-connect",
+]);
 
 function readWorkspace() {
   const patterns = [];

@@ -14,7 +14,6 @@ import { settlePromise, squashAtomCommandFailure } from "@lathe/client-runtime/s
 import {
   canAddDependency,
   canSnooze,
-  effectiveSnoozed,
   threadWokeAt,
 } from "@lathe/client-runtime/state/thread-settled";
 import { threadRuntimeCanArchive } from "@lathe/client-runtime/state/models";
@@ -1290,9 +1289,12 @@ export function useThreadActions() {
       );
     }
     const input = snoozeInput(target, snoozedUntil, reminder);
-    if (resolved && effectiveSnoozed(resolved.thread, { now: new Date().toISOString() })) {
+    if (resolved?.thread.snoozedUntil === snoozedUntil)
       return snoozeThreadMutation({ environmentId: target.environmentId, input });
-    }
+    // Read before the snooze replaces it: Undo puts an earlier wake time back.
+    const undoPlan = ThreadUndo.planThreadUndo("snooze", resolved?.thread, {
+      reminderChanged: "reminder" in input,
+    });
     const action = ThreadUndo.begin("snooze", scopedThreadKey(target));
     const result = await snoozeThreadMutation({ environmentId: target.environmentId, input });
     if (result._tag !== "Success") {
@@ -1305,16 +1307,19 @@ export function useThreadActions() {
       undo: async () => {
         // Undo is not a wake the user asked for: drop the note first so
         // the reminder does not land in the chat.
-        if ("reminder" in input && input.reminder) {
+        if (undoPlan[0].action === "unsnooze" && "reminder" in input && input.reminder) {
           const cleared = await snoozeThreadMutation({
             environmentId: target.environmentId,
             input: { ...input, reminder: "" },
           });
           if (cleared._tag !== "Success") return cleared;
         }
-        return runUndoPlan(target, ThreadUndo.planThreadUndo("snooze"));
+        return runUndoPlan(target, undoPlan);
       },
-      failureTitle: m(msg("Failed to wake thread")),
+      failureTitle:
+        undoPlan[0].action === "snooze"
+          ? msg("Failed to undo snooze")
+          : msg("Failed to wake thread"),
     });
     return result;
   };
@@ -1343,11 +1348,16 @@ export function useThreadActions() {
             return sendPin(target, step.orderKey === undefined ? {} : { orderKey: step.orderKey });
           case "reorderActive":
             return reorderActiveThread(target, step.orderKey);
-          case "snooze":
-            return snoozeThreadMutation({
-              environmentId: target.environmentId,
-              input: { threadId: target.threadId, snoozedUntil: step.snoozedUntil },
-            });
+          case "snooze": {
+            const result = await ThreadUndo.restoreSnooze(plan, step, () =>
+              snoozeThreadMutation({
+                environmentId: target.environmentId,
+                input: snoozeInput(target, step.snoozedUntil, step.reminder),
+              }),
+            );
+            if (result === "wake") return unsnoozeThread(target);
+            return result === "skip" ? AsyncResult.success(undefined) : result;
+          }
         }
       },
       (result) => result._tag === "Success",

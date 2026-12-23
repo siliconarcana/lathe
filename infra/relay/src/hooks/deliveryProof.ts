@@ -1,6 +1,6 @@
 // A held request is signed again on every delivery attempt, so it never carries a proof from a
 // mint key that environments retired while it waited in the inbox.
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { RelayHookDeliveryProofPayload } from "@lathe/contracts/relay";
 import {
   normalizeRelayIssuer,

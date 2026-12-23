@@ -12,6 +12,7 @@ import { QuestionAnswerHistory } from "./QuestionAnswerHistory";
 import { McpSignInSheet, type McpSignInTarget } from "./McpSignInSheet";
 import {
   StreamedThreadTerminalCard,
+  CommandOutputNotice,
   ThreadCommandOutput,
   useCommandOutputStreaming,
 } from "./thread-command-output";
@@ -1604,16 +1605,21 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
               }
             />
           ) : terminalItem ? (
-            <ThreadTerminalCard
-              command={terminalItem.input}
-              exitCode={terminalItem.exitCode}
-              output={terminalOutput}
-              status={terminalOutput ? null : fetchedOutput}
-              themeAppearance={props.themeAppearance}
-              onCopy={(transcript) =>
-                props.onCopyRow({ row, fetchedItem, isRead, text: transcript })
-              }
-            />
+            <>
+              <ThreadTerminalCard
+                command={terminalItem.input}
+                exitCode={terminalItem.exitCode}
+                output={terminalOutput}
+                status={terminalOutput ? null : fetchedOutput}
+                themeAppearance={props.themeAppearance}
+                onCopy={(transcript) =>
+                  props.onCopyRow({ row, fetchedItem, isRead, text: transcript })
+                }
+              />
+              {terminalItem.savedOutputPath !== undefined ? (
+                <CommandOutputNotice path={terminalItem.savedOutputPath} />
+              ) : null}
+            </>
           ) : (
             <>
               <ScrollView

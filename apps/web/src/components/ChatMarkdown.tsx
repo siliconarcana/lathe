@@ -12,6 +12,7 @@ import {
   encodeMarkdownLinkBoundaryWhitespace,
   extractMarkdownLinkHrefs,
   inlineCodeFilePathCandidate,
+  parseMarkdownFileLink,
   parseMarkdownSandboxFileLink,
   markdownImageSizeKey,
   safeDecodeURIComponent,
@@ -84,6 +85,7 @@ import React, {
   Suspense,
   type ComponentProps,
   type ClipboardEvent as ReactClipboardEvent,
+  type MouseEvent as ReactMouseEvent,
   use,
   memo,
   useEffect,
@@ -114,6 +116,7 @@ import {
 import { ExpandedImageDialog } from "./chat/ExpandedImageDialog";
 import { markdownImageGallery } from "./chat/markdownImageGallery";
 import { type MediaActionSource } from "./media/MediaActions";
+import { useFileCopy } from "./files/useFileCopy";
 import { useFileDownload } from "./files/useFileDownload";
 import { resolveProtocolRelativeMediaUrl } from "./media/mediaContent";
 import {
@@ -161,6 +164,7 @@ import { hostEnvironmentIdAtom, primaryEnvironmentIdAtom } from "../state/primar
 import { cn } from "../lib/utils";
 import { resolveRemoteOpenState, useRemoteOpenResolution } from "../remoteOpen";
 import { rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
+import { FileLinkOpenerContext } from "./files/fileLinkOpener";
 import { useDiffPanelStore } from "../diffPanelStore";
 import { findLatestTurnChangingFile } from "@lathe/client-runtime/state/thread-checkpoints";
 import { useOpenIssueLink } from "../lib/openIssueLink";
@@ -304,9 +308,8 @@ interface ChatMarkdownProps {
   /** Keep one object per configuration (a module constant): it keys the shared parse cache. */
   extensions?: MarkdownExtensions | undefined;
   renderContextReference?: ((reference: ChatMarkdownContextReference) => ReactNode) | undefined;
-  /** Loads media a source control host keeps behind a credential through the server, which holds
-      `cwd`'s; without it a private repository's uploads load unauthenticated and 404. */
-  sourceControlMedia?: boolean | undefined;
+  /** Issue and PR paths belong to the author. Only the forge's media uses the checkout credentials. */
+  sourceControlContent?: boolean | undefined;
   /** The change request's repository, when it can differ from the checkout at `cwd`. */
   sourceControlMediaRepository?: string | undefined;
   headingLevelOffset?: number | undefined;
@@ -782,7 +785,7 @@ function useChatMarkdownState(
     onImageExpand,
     renderContextReference,
     headingLevelOffset = 0,
-    sourceControlMedia = false,
+    sourceControlContent = false,
     asDocument = false,
     documentSection,
     sourceControlMediaRepository,
@@ -840,6 +843,7 @@ function useChatMarkdownState(
   const openPreview = useAtomCommand(previewEnvironment.open, {
     reportFailure: false,
   });
+  const openFileLink = use(FileLinkOpenerContext);
   const pullRequestLinking = usePullRequestLinking(threadRef?.environmentId);
   const environmentId = threadRef?.environmentId ?? explicitEnvironmentId ?? null;
   const canOperateHost = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
@@ -847,6 +851,7 @@ function useChatMarkdownState(
   const isClientHost = useAtomValue(clientHostEnvironmentAtom(environmentId));
   const remoteOpen = useRemoteOpenResolution(environmentId);
   const downloadFile = useFileDownload(environmentId);
+  const copyFile = useFileCopy(environmentId);
   const canUseShellActions =
     canOperateHost &&
     canUseMarkdownFileShellActions(environmentId, remoteOpen.state.mode, remoteOpen.isResolved);
@@ -1031,8 +1036,10 @@ function useChatMarkdownState(
   // Keyed by the file links found, not the text, so streamed text that adds none keeps the
   // renderer context, and every block reading it, unchanged.
   // A template literal marks the key as a string, so the compiler memoizes the maps on its value.
-  // oxlint-disable-next-line typescript/no-unnecessary-template-expression -- the template literal is what lets the React Compiler treat the key as a primitive string, as the comment above says
-  const fileLinksKey = `${fileLinkSourcesKey(text, cwd, imageBaseDir, homeDirectory, resolvedStreamingBlocks)}`;
+  const fileLinksKey = sourceControlContent
+    ? EMPTY_PREFIX_FILE_LINK_SOURCES.key
+    : // oxlint-disable-next-line typescript/no-unnecessary-template-expression -- Keep the key a primitive for React Compiler.
+      `${fileLinkSourcesKey(text, cwd, imageBaseDir, homeDirectory, resolvedStreamingBlocks)}`;
   const { markdownFileLinkMetaByHref, inlineCodeFileLinkMetaByText, fileLinkParentSuffixByPath } =
     resolveFileLinkSources(fileLinksKey, cwd, imageBaseDir, homeDirectory, windowsDrivePaths);
   const resolveThreadPullRequest = (
@@ -1196,12 +1203,20 @@ function useChatMarkdownState(
       caseInsensitiveMatch()
     );
   };
-  const openFileInPanel = (fileLinkMeta: MarkdownFileLinkMeta, panelPath: string) => {
+  const openFileInPanel = (
+    fileLinkMeta: MarkdownFileLinkMeta,
+    panelPath: string,
+    isDirectory: boolean,
+  ) => {
     if (!threadRef) return;
-    const openAt = (path: string) =>
+    if (isDirectory) {
       useRightPanelStore
         .getState()
-        .openFile(threadRef, resolvePanelFilePath(threadRef, path, cwd), fileLinkMeta.line);
+        .openFile(threadRef, resolvePanelFilePath(threadRef, panelPath, cwd));
+      return;
+    }
+    const openAt = (path: string) =>
+      openFileLink(threadRef, resolvePanelFilePath(threadRef, path, cwd), fileLinkMeta.line);
     if (
       fileLinkMeta.workspaceLookupPath === null ||
       !cwd ||
@@ -1281,7 +1296,6 @@ function useChatMarkdownState(
         isAppBundle={isAppBundle}
         workspaceRelativePath={fileLinkMeta.workspaceRelativePath}
         panelPath={isAppBundle ? null : panelPath}
-        line={fileLinkMeta.line}
         label={fileLinkLabel(
           {
             path: fileLinkMeta.filePath,
@@ -1315,7 +1329,7 @@ function useChatMarkdownState(
         resolveCopyPaths={async () =>
           markdownFileCopyPaths(fileLinkMeta, await resolveHostPath(), cwd)
         }
-        onOpenInPanel={(path) => openFileInPanel(fileLinkMeta, path)}
+        onOpenInPanel={(path, isDirectory) => openFileInPanel(fileLinkMeta, path, isDirectory)}
         resolveOpenInDiff={() => resolveOpenInDiff(fileLinkMeta)}
         onOpenMedia={
           threadRef && canPreviewMedia
@@ -1333,6 +1347,15 @@ function useChatMarkdownState(
           downloadFile && cwd && !isAppBundle
             ? () =>
                 downloadFile(
+                  cwd,
+                  resolveHostPath().then(({ absolutePath }) => absolutePath),
+                )
+            : undefined
+        }
+        onCopyFile={
+          copyFile && cwd && !isAppBundle
+            ? () =>
+                copyFile(
                   cwd,
                   resolveHostPath().then(({ absolutePath }) => absolutePath),
                 )
@@ -1361,7 +1384,7 @@ function useChatMarkdownState(
     environmentId,
     expandMedia,
     fileLinkChip,
-    sourceControlMedia,
+    sourceControlContent,
     sourceControlMediaRepository,
     renderContextReference,
     headingLevelOffset,
@@ -1425,6 +1448,12 @@ const CITATION_ENDS_BLOCK = new RegExp(
   String.raw`^[ \t]*(?:$|\n[ \t]*(?:\n|$)|\n[ \t>]*${LIST_MARKER})`,
 );
 
+// Native word selection stops at spaces, dots and hyphens, so a double-click takes the whole snippet.
+function selectInlineCode(event: ReactMouseEvent<HTMLElement>) {
+  const code = (event.target as Element).closest("code[data-inline-code]");
+  if (code) event.currentTarget.ownerDocument.getSelection()?.selectAllChildren(code);
+}
+
 function markdownHeadingRenderer(level: 1 | 2 | 3 | 4 | 5 | 6) {
   const Tag = `h${level}` as const;
   return function MarkdownHeading({
@@ -1464,9 +1493,10 @@ function MarkdownCode({
     imageBaseDir,
     inlineCodeFileLinkMetaByText,
     fileLinkChip,
+    sourceControlContent,
     windowsDrivePaths,
   } = use(ChatMarkdownRendererContext);
-  if (node?.properties?.dataInlineCode != null) {
+  if (!sourceControlContent && node?.properties?.dataInlineCode != null) {
     const codeText = nodeToPlainText(children);
     const inlineLanguage = asDocument ? parseInlineCodeLanguage(codeText) : null;
     if (inlineLanguage) {
@@ -1629,6 +1659,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       homeDirectory,
       imageBaseDir,
       markdownFileLinkMetaByHref,
+      sourceControlContent,
       threadRef,
       openMarkdownMedia,
       openChangeRequestLink,
@@ -1704,10 +1735,16 @@ const CHAT_MARKDOWN_COMPONENTS = {
     // file on another machine, so it stays text instead of a chip that opens nothing.
     if (windowsDrivePaths === false && "data-bare-drive-path" in props) return children;
     const normalizedHref = href ? normalizeMarkdownLinkHrefKey(href) : "";
-    const fileLinkMeta = normalizedHref
-      ? (markdownFileLinkMetaByHref.get(normalizedHref) ??
-        resolveMarkdownFileLinkMeta(normalizedHref, cwd, imageBaseDir ?? cwd, homeDirectory))
-      : null;
+    if (
+      sourceControlContent &&
+      (parseMarkdownFileLink(normalizedHref) || isLocalEditorFileHref(normalizedHref))
+    )
+      return children;
+    const fileLinkMeta =
+      !sourceControlContent && normalizedHref
+        ? (markdownFileLinkMetaByHref.get(normalizedHref) ??
+          resolveMarkdownFileLinkMeta(normalizedHref, cwd, imageBaseDir ?? cwd, homeDirectory))
+        : null;
     if (!fileLinkMeta) {
       const faviconHost = resolveExternalWebLinkHost(href);
       const hasText = hastHasText(node);
@@ -2026,7 +2063,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       expandMedia,
       cwd,
       environmentId,
-      sourceControlMedia,
+      sourceControlContent,
       sourceControlMediaRepository,
       homeDirectory,
       imageBaseDir,
@@ -2059,6 +2096,15 @@ const CHAT_MARKDOWN_COMPONENTS = {
     const authoredSizeStyle = authoredImageSizeStyle(width, height);
     const imageSource = classifyMarkdownImageSource(classifiedSrc, imageBaseDir ?? cwd);
     const mediaKind = mediaKindFromPath(classifiedSrc);
+    if (sourceControlContent && imageSource._tag === "WorkspaceFile") {
+      return (
+        <ChatMarkdownImageFallback
+          alt={altText}
+          copyMarkdown={copyMarkdown}
+          kind={mediaKind ?? "image"}
+        />
+      );
+    }
     if (mediaKind === "audio") {
       const filePath = imageSource._tag === "WorkspaceFile" ? imageSource.path : null;
       const segment = (filePath ?? classifiedSrc.split(/[?#]/, 1)[0] ?? "").split(/[\\/]/).at(-1);
@@ -2112,7 +2158,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
         : (sourceControlClients.mediaUrl(resolveProtocolRelativeMediaUrl(directUri))?.fetchUrl ??
           null);
     if (
-      sourceControlMedia &&
+      sourceControlContent &&
       cwd !== undefined &&
       environmentId !== null &&
       directUri !== null &&
@@ -2400,7 +2446,7 @@ function parseOptions(
 ): MarkdownParseOptions {
   let byFlags = markdownOptions.get(extensions);
   if (!byFlags) markdownOptions.set(extensions, (byFlags = new Map()));
-  const key = `${+flags.math}${+flags.breaks}${+flags.escapeHtml}${+flags.insights}${+flags.speechOffsets}`;
+  const key = `${+flags.math}${+flags.breaks}${+flags.escapeHtml}${+flags.insights}${+flags.questions}${+flags.speechOffsets}${+flags.localFileLinks}`;
   let options = byFlags.get(key);
   if (!options) byFlags.set(key, (options = { ...flags, extensions }));
   return options;
@@ -2460,12 +2506,20 @@ function markdownIslandOptions(state: ChatMarkdownComponentState): MarkdownIslan
     inlineCodeFileLinkMetaByText,
     onTaskListChange,
     skills,
+    sourceControlContent,
   } = state;
   const options: MarkdownIslandOptions = {
     components: CHAT_MARKDOWN_COMPONENTS,
     variant: String(headingLevelOffset),
     // The inline code map only holds spans the resolver below accepts, so it cannot change an island.
-    islandInputs: [skills, cwd, imageBaseDir ?? cwd, homeDirectory, onTaskListChange !== undefined],
+    islandInputs: [
+      skills,
+      sourceControlContent,
+      cwd,
+      imageBaseDir ?? cwd,
+      homeDirectory,
+      onTaskListChange !== undefined,
+    ],
     isIsland: (node) => {
       switch (node.tagName) {
         case "a":
@@ -2481,7 +2535,7 @@ function markdownIslandOptions(state: ChatMarkdownComponentState): MarkdownIslan
         case "input":
           return node.properties.type === "checkbox" && onTaskListChange !== undefined;
         case "code": {
-          if (node.properties.dataInlineCode == null) return false;
+          if (sourceControlContent || node.properties.dataInlineCode == null) return false;
           const codeText = hastPlainTextDeep(node);
           return (
             (asDocument && parseInlineCodeLanguage(codeText) !== null) ||
@@ -3040,9 +3094,11 @@ function ChatMarkdown({
   };
   const markdown = parseOptions(extensions, {
     math: componentState.mathEnabled,
+    localFileLinks: !componentState.sourceControlContent,
     breaks: lineBreaks,
     escapeHtml: !parseRawHtml,
     speechOffsets,
+    questions: renderInsights,
     insights:
       renderInsights &&
       (streamingBlocks !== null
@@ -3086,6 +3142,7 @@ function ChatMarkdown({
         componentState.isStreaming && (!remounted || text !== textAtMount) ? "" : undefined
       }
       onCopy={handleCopy}
+      onDoubleClick={selectInlineCode}
     >
       <ChatMarkdownRendererContext value={componentState}>{sources}</ChatMarkdownRendererContext>
       {localMediaPreview ? (

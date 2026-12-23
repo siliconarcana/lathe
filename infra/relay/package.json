@@ -9,7 +9,6 @@
     "push:android:watch": "node scripts/android-push-watch.ts",
     "tunnels:census": "node scripts/tunnel-census.ts",
     "destroy": "alchemy destroy",
-    "test": "vp test run --config ../../vite.config.ts --dir .",
     "test:live": "vp test run --config ../../vite.config.ts stories/LiveStage.e2e.test.ts"
   },
   "dependencies": {
@@ -23,7 +22,6 @@
     "@distilled.cloud/cloudflare": "catalog:",
     "@effect/sql-pg": "catalog:",
     "@effect/sql-sqlite-do": "catalog:",
-    "@lathe/client-runtime": "workspace:*",
     "@lathe/contracts": "workspace:*",
     "@lathe/shared": "workspace:*",
     "@noble/curves": "catalog:",

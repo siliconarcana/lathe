@@ -7,6 +7,7 @@ import {
   createEnvironmentPresentationAtoms,
   createEnvironmentSummaryAtoms,
 } from "@lathe/client-runtime/state/presentation";
+import { createMcpFailuresAtom } from "@lathe/client-runtime/tools-settings";
 import type { EnvironmentId } from "@lathe/contracts";
 import { Atom } from "effect/reactivity";
 
@@ -19,6 +20,8 @@ export const environmentPresentations = createEnvironmentPresentationAtoms({
   stateAtom: environmentCatalog.stateAtom,
   serverConfigValueAtom: serverEnvironment.configValueAtom,
 });
+
+export const mcpFailuresByEnvironmentAtom = createMcpFailuresAtom(environmentPresentations);
 
 export const { connectedEnvironmentIdsAtom, identitiesAtom: environmentIdentitiesAtom } =
   createEnvironmentSummaryAtoms({

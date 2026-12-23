@@ -14,6 +14,7 @@ import {
   isProviderNativeSubagentThread,
   type OrchestrationV2ThreadShell,
 } from "@lathe/contracts";
+import { requestOutlivesRun } from "@lathe/shared/agentAwareness";
 import * as DateTime from "effect/DateTime";
 import { backgroundWorkNeedsUserAction } from "@lathe/shared/orchestrationV2PendingBackgroundWork";
 import * as Option from "effect/Option";
@@ -204,11 +205,9 @@ export function subagentRequest(thread: OrchestrationV2ThreadShell): PendingSuba
   ) {
     return null;
   }
-  // A link card still asks the user after the run that posted it ends.
   return (
-    (isChildRunLive(thread) || thread.pendingRuntimeRequest?.userOnly === true
-      ? requestOf(thread)
-      : null) ?? (waitsOnUser(thread) ? "user_input" : null)
+    (isChildRunLive(thread) || requestOutlivesRun(thread) ? requestOf(thread) : null) ??
+    (waitsOnUser(thread) ? "user_input" : null)
   );
 }
 

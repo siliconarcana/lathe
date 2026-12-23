@@ -83,6 +83,12 @@ describe("resolveLatheMcpSummaryAction", () => {
       "thread-transfers",
     );
     expect(resolveLatheMcpSummaryAction("lathe_thread_configure", {})).toBe("thread-configuration");
+    expect(
+      resolveLatheMcpSummaryAction("lathe_thread_configure", {
+        toolName: "lathe_thread_configure",
+        args: { modelSelection: { provider: "codex", model: "gpt-5" } },
+      }),
+    ).toBe("thread-configure");
     expect(resolveLatheMcpSummaryAction("schedule_task", { scheduledTaskId: "task-1" })).toBe(
       "schedule-update",
     );

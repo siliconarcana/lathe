@@ -1,6 +1,7 @@
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
 import type { ThreadMoveDestination } from "../threads/threadOrder";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
+import { getThreadListOrderedSection } from "@lathe/client-runtime/state/thread-list";
 import * as ThreadUndo from "@lathe/client-runtime/state/thread-undo";
 import { showThreadUndoNotice } from "./thread-undo-notice";
 import { canAddDependency, canSnooze } from "@lathe/client-runtime/state/thread-settled";
@@ -39,7 +40,6 @@ import {
   createThreadMovePlanner,
   threadDropLifecycle,
 } from "../threads/threadOrder";
-import { getThreadListOrderedSection } from "../threads/threadList";
 import { threadCanArchive } from "./threadArchive";
 import { resolveThreadTitleRename } from "../threads/thread-title-rename";
 import { useStableCallback } from "../../lib/useStableCallback";
@@ -421,9 +421,6 @@ export function useThreadListActions(): {
             return true;
           }
           case "snooze": {
-            if (Date.parse(step.snoozedUntil) <= Date.now()) {
-              return action === "Snoozed" ? unsnoozeThread(thread) : true;
-            }
             const failureTitle =
               action === "Snoozed"
                 ? m(msg("Could not restore snooze"))
@@ -431,15 +428,20 @@ export function useThreadListActions(): {
                   ? m(msg("Could not undo unpin"))
                   : m(msg("Could not undo settle"));
             if (!checkThreadOperationPermission(m, thread, failureTitle, true)) return false;
-            const result = await snoozeMutation({
-              environmentId: thread.environmentId,
-              input: { threadId: thread.id, snoozedUntil: step.snoozedUntil },
-            });
+            const result = await ThreadUndo.restoreSnooze(plan, step, () =>
+              snoozeMutation({
+                environmentId: thread.environmentId,
+                input: {
+                  threadId: thread.id,
+                  snoozedUntil: step.snoozedUntil,
+                  ...(step.reminder !== undefined ? { reminder: step.reminder } : {}),
+                },
+              }),
+            );
+            if (result === "wake") return unsnoozeThread(thread);
+            if (result === "skip") return true;
             if (result._tag === "Failure") {
               const error = Cause.squash(result.cause);
-              if (ThreadUndo.isExpiredSnoozeRestoreFailure(error, step.snoozedUntil)) {
-                return action === "Snoozed" ? unsnoozeThread(thread) : true;
-              }
               Dialog.alert(
                 m(msg("Could not restore snooze")),
                 error instanceof Error
@@ -581,7 +583,9 @@ export function useThreadListActions(): {
 
       selectionHaptic();
       const sequence = ThreadUndo.nextSequence();
-      const plan = ThreadUndo.planThreadUndo("snooze", thread);
+      const plan = ThreadUndo.planThreadUndo("snooze", thread, {
+        reminderChanged: reminder !== undefined,
+      });
       // Pinning clears snooze on the server, so older Unpinned/Settled undos must not re-pin over this snooze.
       ThreadUndo.invalidate("pin", key);
       ThreadUndo.invalidate("settle", key);

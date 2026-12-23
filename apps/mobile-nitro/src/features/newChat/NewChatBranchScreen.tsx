@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { errorDisplayMessage } from "@lathe/client-runtime/errors";
+import { errorDisplayMessage, gitCommandErrorDetail } from "@lathe/client-runtime/errors";
 import { runAtomCommand, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
 import { AuthSourceControlWriteScope, type VcsListRefsResult, type VcsRef } from "@lathe/contracts";
@@ -227,7 +227,8 @@ function BranchPicker(props: { readonly draft: NewChatDraft }) {
     const error = squashAtomCommandFailure(result);
     alert(
       mNow(msg("Could not switch branch")),
-      (error instanceof Error ? errorDisplayMessage(error, mNow) : null) ??
+      gitCommandErrorDetail(error) ??
+        (error instanceof Error ? errorDisplayMessage(error, mNow) : null) ??
         mNow(msg("The branch could not be checked out.")),
     );
   };

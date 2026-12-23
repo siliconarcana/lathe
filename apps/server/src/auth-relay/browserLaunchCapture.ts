@@ -108,9 +108,18 @@ export const preflightBrowserLaunchCommand = Effect.fn("preflightBrowserLaunchCo
   const unverified = (detail: string) => new AuthRelayError({ operation: "browser", detail });
   const args = command.args.map((argument) => (argument === "%s" ? PREFLIGHT_URL : argument));
   yield* Effect.gen(function* () {
-    const child = yield* spawner.spawn(
-      ChildProcess.make(command.executable, args, { env, extendEnv: false, shell: false }),
-    );
+    const child = yield* spawner
+      .spawn(ChildProcess.make(command.executable, args, { env, extendEnv: false, shell: false }))
+      .pipe(
+        Effect.mapError(
+          (error) =>
+            new AuthRelayError({
+              operation: "browser",
+              detail: "The browser launch helper could not be verified.",
+              cause: error.cause,
+            }),
+        ),
+      );
     const [stdout, stderr, exitCode] = yield* Effect.all(
       [
         collectUint8StreamText({ stream: child.stdout, maxBytes: 4_096 }),

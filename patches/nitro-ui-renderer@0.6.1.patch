@@ -5,7 +5,8 @@ index a1e022a6178ed7a443aef77c4b223dcad689a020..3031697beaf5bf47e16472785a7ed09c
 @@ -2,6 +2,116 @@ internal import NitroModules
  internal import UIKit
  internal import NitroLayout
- 
+-
++
 +private struct LabelStyleKey: Hashable {
 +  var fontSize: Double = 17
 +  var fontWeight: CGFloat = UIFont.Weight.regular.rawValue
@@ -118,16 +119,19 @@ index a1e022a6178ed7a443aef77c4b223dcad689a020..3031697beaf5bf47e16472785a7ed09c
 +
  final class HybridLabel: HybridLabelSpec {
    typealias AllowedChildrenType = Never
- 
+-
++
 @@ -9,24 +119,38 @@ final class HybridLabel: HybridLabelSpec {
    let layoutNode: LayoutNode
    var parentReference: (any HybridViewSpec)?
    var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 +  private let measureCache = LabelMeasureCache()
- 
+-
++
    /// How the label measures and draws its text. It is fixed when the label is created.
    let iosRenderer: IOSTextRenderer
- 
+-
++
    init(iosRenderer: IOSTextRenderer?) throws {
 -    self.iosRenderer = iosRenderer ?? .label
 +    let renderer = iosRenderer ?? .label
@@ -135,7 +139,8 @@ index a1e022a6178ed7a443aef77c4b223dcad689a020..3031697beaf5bf47e16472785a7ed09c
      let label = LabelView()
 +    let cache = measureCache
      view = label
- 
+-
++
      layoutNode = LayoutNode(measure: { width, widthMode, height, heightMode in
 -      let availableWidth = widthMode == NLMeasureUndefined
 -        ? CGFloat.greatestFiniteMagnitude
@@ -166,7 +171,8 @@ index a1e022a6178ed7a443aef77c4b223dcad689a020..3031697beaf5bf47e16472785a7ed09c
 +      }
        var measuredWidth = Float(measuredSize.width)
        var measuredHeight = Float(measuredSize.height)
- 
+-
++
 @@ -50,58 +174,105 @@ final class HybridLabel: HybridLabelSpec {
    func setFrame(frame: Frame) throws {
      // setFrame gets called when we are done calculating the layout
@@ -188,7 +194,8 @@ index a1e022a6178ed7a443aef77c4b223dcad689a020..3031697beaf5bf47e16472785a7ed09c
 +      view.center = center
 +    }
    }
- 
+-
++
 +  private var _text: String?
    private var needsTextUpdate = true
 -  private var content: String?
@@ -199,7 +206,8 @@ index a1e022a6178ed7a443aef77c4b223dcad689a020..3031697beaf5bf47e16472785a7ed09c
    private var lineStyle: TextLine.Style?
    /// The size the layout last measured for the line. Layout only needs to run again when it changes.
    private var lineSize: CGSize?
- 
+-
++
    var text: String? {
 -    get { content }
 +    get { _text }
@@ -295,7 +303,8 @@ index a1e022a6178ed7a443aef77c4b223dcad689a020..3031697beaf5bf47e16472785a7ed09c
 -  var ellipsizeMode: EllipsizeMode = .tail { didSet { needsTextUpdate = true } }
 +
    var lineCount: Double { Double(view.countLines()) }
- 
+-
++
 -  func afterUpdate() throws {
 -    guard needsTextUpdate else { return }
 +  private func resolvedStyle() throws -> (font: UIFont, color: UIColor, lines: Int) {
@@ -322,7 +331,8 @@ index a1e022a6178ed7a443aef77c4b223dcad689a020..3031697beaf5bf47e16472785a7ed09c
 -    let textColor = UIColor(rgba: rgba)
 +    return (resolvedFont, UIColor(rgba: rgba), lines)
 +  }
- 
+-
++
 -    switch iosRenderer {
 -    case .label:
 -      let paragraph = NSMutableParagraphStyle()
@@ -418,7 +428,8 @@ index a1e022a6178ed7a443aef77c4b223dcad689a020..3031697beaf5bf47e16472785a7ed09c
 +    layoutNode.markDirty()
      needsTextUpdate = false
    }
- 
+-
++
 -  /// Shows `content` as the `core-text` line and requests layout when the line's size changed.
 +  /// Shows the text as the `core-text` line and requests layout when the line's size changed.
    private func showLine(style: TextLine.Style) {
@@ -447,19 +458,23 @@ index e0ae5c9a6fc45bbb39a8084dda811c5a6ffe2f79..d2171c2df55e66b34cbd9a73492a4f98
 +      }
 +    }
    }
- 
+-
++
    // UIKit reads this getter to draw, so it returns the image as shown.
 @@ -79,6 +88,8 @@ final class CustomImageView: UIImageView, ShadowContentHost {
- 
+-
++
    init() {
      super.init(image: nil)
 +    contentMode = .scaleAspectFill
 +    clipsToBounds = true
    }
- 
+-
++
    required init?(coder: NSCoder) {
 @@ -134,7 +145,7 @@ final class CustomImageView: UIImageView, ShadowContentHost {
- 
+-
++
    override func layoutSubviews() {
      super.layoutSubviews()
 -    guard window != nil, bounds.size != attachedSize else { return }
@@ -485,12 +500,14 @@ index 1ef0a928323ac9c0cad8da51930db72fe44c2108..5dd082c8eae01bf740cd78f050a2fb0d
 +++ b/Sources/NitroUIRenderer/Components/Image/HybridImageLoader.swift
 @@ -6,9 +6,23 @@
  //
- 
+-
++
  import Foundation
 +import QuartzCore
  import UIKit
  internal import NitroModules
- 
+-
++
 +private struct ImageCacheKey: Hashable {
 +  let target: ImageDecodeTarget?
 +  let userInterfaceStyle: Int
@@ -506,7 +523,8 @@ index 1ef0a928323ac9c0cad8da51930db72fe44c2108..5dd082c8eae01bf740cd78f050a2fb0d
 +
  final class HybridImageLoader: HybridImageLoaderSpec {
    typealias LoadFunc = any Callback<(), any Promise<ImageSource>>
- 
+-
++
 @@ -16,12 +30,8 @@ final class HybridImageLoader: HybridImageLoaderSpec {
    private let allowCaching: Bool
    let decodeOnLoad: Bool
@@ -521,7 +539,8 @@ index 1ef0a928323ac9c0cad8da51930db72fe44c2108..5dd082c8eae01bf740cd78f050a2fb0d
 +  private var decodedCache: [ImageCacheKey: UIImage] = [:]
    private var cacheToken = ImageRequestToken()
    private let requests = NSMapTable<UIImageView, ImageRequestToken>.weakToStrongObjects()
- 
+-
++
 @@ -67,7 +77,8 @@ final class HybridImageLoader: HybridImageLoaderSpec {
      cacheToken = ImageRequestToken()
      requests.removeAllObjects()
@@ -530,10 +549,12 @@ index 1ef0a928323ac9c0cad8da51930db72fe44c2108..5dd082c8eae01bf740cd78f050a2fb0d
 +    promiseCache.removeAll()
 +    decodedCache.removeAll()
    }
- 
+-
++
    func loadImage() throws -> any Promise<any HybridImageSpec> {
 @@ -79,28 +90,35 @@ final class HybridImageLoader: HybridImageLoaderSpec {
- 
+-
++
    @MainActor
    private func image(for target: ImageDecodeTarget?, traits: UITraitCollection) -> any Promise<any HybridImageSpec> {
 -    if let cached, cached.target == target, cached.traits == traits { return cached.result }
@@ -577,11 +598,13 @@ index 1ef0a928323ac9c0cad8da51930db72fe44c2108..5dd082c8eae01bf740cd78f050a2fb0d
 +    }
      return result
    }
- 
+-
++
 @@ -159,28 +177,41 @@ final class HybridImageLoader: HybridImageLoaderSpec {
      return try HybridImage(uiImage: prepared)
    }
- 
+-
++
 +  private func decodeTarget(for view: any HybridImageViewSpec) -> (valid: Bool, target: ImageDecodeTarget?) {
 +    if view.decodeSize != .original && view.resizeMode != .center {
 +      let imageView = view.view
@@ -598,7 +621,8 @@ index 1ef0a928323ac9c0cad8da51930db72fe44c2108..5dd082c8eae01bf740cd78f050a2fb0d
    func requestImage(forView view: any HybridImageViewSpec) throws {
      requestImage(forView: view, clearOnMiss: false)
    }
- 
+-
++
    func requestImage(forView view: any HybridImageViewSpec, clearOnMiss: Bool) {
      let imageView = view.view
 -    var target: ImageDecodeTarget?
@@ -651,7 +675,8 @@ index 82c6588e8540209e2217529a5a28801d503b2efd..4fd05b8c051c1928ed4778dcf35b39ce
 @@ -30,14 +30,20 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
      try imageView.setDropShadows(shadows)
    }
- 
+-
++
 +  private var tintRgba: UInt32?
 +
    func setTintColor(color: Double?) throws {
@@ -668,7 +693,8 @@ index 82c6588e8540209e2217529a5a28801d503b2efd..4fd05b8c051c1928ed4778dcf35b39ce
 +    tintRgba = rgba
      imageView.tint = UIColor(rgba: rgba)
    }
- 
+-
++
 @@ -107,12 +113,13 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
        view.image = image.uiImage
      case .second(let loader):
@@ -692,7 +718,8 @@ index ac64704d592b58ccd93892d6ad761c7319eec60f..55d4c5fdfd33196cd4882199507c7b10
 @@ -2,7 +2,7 @@ internal import ImageIO
  internal import NitroModules
  internal import UIKit
- 
+-
++
 -struct ImageDecodeTarget: Equatable {
 +struct ImageDecodeTarget: Hashable {
    let width: CGFloat
@@ -709,12 +736,14 @@ index 7a200d3d72630a7b0c61063fe0391c5630e8ee88..6d091eecbb207aa358b17ccd8c5845a1
 +  private var constrainedWidth: Double?
 +  private var constrainedHeight: Double?
 +  private var hasAppliedConstraints = false
- 
+-
++
    override init(frame: CGRect) {
      let contentHost = NativeListContentView()
 @@ -20,6 +23,12 @@ final class NativeListCell: UICollectionViewCell {
    }
- 
+-
++
    func setLayoutConstraints(width: Double?, height: Double?) {
 +    if hasAppliedConstraints && constrainedWidth == width && constrainedHeight == height {
 +      return
@@ -734,7 +763,8 @@ index 7a200d3d72630a7b0c61063fe0391c5630e8ee88..6d091eecbb207aa358b17ccd8c5845a1
 +      container.view.frame = frame
 +    }
    }
- 
+-
++
    override func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
 @@ -48,6 +59,9 @@ final class NativeListCell: UICollectionViewCell {
        size.height = collectionView.crossAxisSize
@@ -745,7 +775,8 @@ index 7a200d3d72630a7b0c61063fe0391c5630e8ee88..6d091eecbb207aa358b17ccd8c5845a1
 +    }
      return attributes
    }
- 
+-
++
 diff --git a/Sources/NitroUIRenderer/Components/List/NativeListCollectionView.swift b/Sources/NitroUIRenderer/Components/List/NativeListCollectionView.swift
 index 2cff4bcb5a48e0c54830fad217fa65b1406efdaa..d3e0c9b750a10c957cb4843e82b085d56c22dbfa 100644
 --- a/Sources/NitroUIRenderer/Components/List/NativeListCollectionView.swift
@@ -755,7 +786,8 @@ index 2cff4bcb5a48e0c54830fad217fa65b1406efdaa..d3e0c9b750a10c957cb4843e82b085d5
  internal import NitroModules
 +internal import QuartzCore
  internal import UIKit
- 
+-
++
 -final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate {
 -  private let flowLayout: UICollectionViewFlowLayout
 +/// A List that can pin to its end like a chat, set from native modules that wrap it.
@@ -856,7 +888,8 @@ index 2cff4bcb5a48e0c54830fad217fa65b1406efdaa..d3e0c9b750a10c957cb4843e82b085d5
 -  private var hasScheduledLayoutInvalidation = false
    private(set) var crossAxisSize: CGFloat = 0
    var onScroll: (any Callback<ScrollEvent, Void>)?
- 
+-
++
    init() {
 -    let layout = UICollectionViewFlowLayout()
 +    let layout = NativeListFlowLayout()
@@ -877,7 +910,8 @@ index 2cff4bcb5a48e0c54830fad217fa65b1406efdaa..d3e0c9b750a10c957cb4843e82b085d5
        return self?.makeCell(at: indexPath, itemId: itemId)
      }
    }
- 
+-
++
 +  // The list pads its content for side insets (the iPhone Duo's tab rail), but UIKit also pulls
 +  // the scroll indicator in by the safe area; cancel that so it runs along the screen edge.
 +  override func safeAreaInsetsDidChange() {
@@ -935,7 +969,8 @@ index 2cff4bcb5a48e0c54830fad217fa65b1406efdaa..d3e0c9b750a10c957cb4843e82b085d5
      guard difference >= 1 / traitCollection.displayScale else { return }
 @@ -140,6 +237,12 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
    }
- 
+-
++
    func apply(_ update: NativeListUpdate, crossAxisChanged: Bool) {
 +    let applyStart = CACurrentMediaTime()
 +    defer {
@@ -1202,7 +1237,8 @@ index 2cff4bcb5a48e0c54830fad217fa65b1406efdaa..d3e0c9b750a10c957cb4843e82b085d5
 +    visibleAnchorItemIndex = heldRow?.index
      layoutIfNeeded()
    }
- 
+-
++
 +  func recordMeasuredSize(_ size: CGSize, forItemId itemId: String) {
 +    guard crossAxisSize > 0, size.width.isFinite, size.height.isFinite else { return }
 +    measuredSizes[itemId] = size
@@ -1267,7 +1303,8 @@ index 2cff4bcb5a48e0c54830fad217fa65b1406efdaa..d3e0c9b750a10c957cb4843e82b085d5
 +    // height, so the list could not scroll to its end until the cell was dequeued again.
 +    cell.invalidateIntrinsicContentSize()
    }
- 
+-
++
    private func snapshotApplied(generation: Int) {
 @@ -227,9 +601,13 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
        itemsById = snapshot.itemsById
@@ -1357,7 +1394,8 @@ index 2c888df47875060857e816a82afd7b2c9efb8ae3..b60518f0c4ad82bb32889690e1bee2ca
      view.observeChanges { [weak self] in self?.didChange() }
 +    TextInputTheme.track(view)
    }
- 
+-
++
    var text: String {
 diff --git a/Sources/NitroUIRenderer/Components/TextInput/MultilineTextInputView.swift b/Sources/NitroUIRenderer/Components/TextInput/MultilineTextInputView.swift
 index b71f9da1fab742becc9363b053d78a4cc332ef4b..0666947f74dc10c1d57b8d49042d5171137077f9 100644
@@ -1366,7 +1404,8 @@ index b71f9da1fab742becc9363b053d78a4cc332ef4b..0666947f74dc10c1d57b8d49042d5171
 @@ -39,6 +39,12 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
      placeholderLabel.isHidden = hasText
    }
- 
+-
++
 +  func applyColors(_ colors: TextInputColors) {
 +    textColor = colors.text
 +    tintColor = colors.cursor
@@ -1383,11 +1422,13 @@ index 0dc19b43a40da09dffd7dc6904efa67c3af4f75e..279f0704a349760374521dceeb47923c
 @@ -1,4 +1,4 @@
 -internal import UIKit
 +public import UIKit
- 
+-
++
  /// The UIKit surface shared by the single-line and multiline implementations.
  protocol NativeTextInput: UITextInput {
 @@ -10,4 +10,35 @@ protocol NativeTextInput: UITextInput {
- 
+-
++
    func observeChanges(_ listener: @escaping () -> Void)
    func updatePlaceholder()
 +  func applyColors(_ colors: TextInputColors)
@@ -1427,9 +1468,11 @@ index fd36617c9fa4bdc6e3f8da75e3ac8ac0936f8957..37292081b99b5c96a51d90856ec324e1
 --- a/Sources/NitroUIRenderer/Components/TextInput/SingleLineTextInputView.swift
 +++ b/Sources/NitroUIRenderer/Components/TextInput/SingleLineTextInputView.swift
 @@ -19,6 +19,25 @@ final class SingleLineTextInputView: UITextField, NativeTextInput, UITextFieldDe
- 
+-
++
    func updatePlaceholder() {}
- 
+-
++
 +  private var placeholderColor: UIColor?
 +
 +  // UITextField takes a placeholder color only through its attributed placeholder.
@@ -1466,10 +1509,12 @@ index 5ec28f7ce6ce1ab21e2208aa744e2957ee88e4ae..e730602e99fe13628eba0b320cb14465
 +    if let host = view as? CustomImageView { return host.styledContent }
      return view
    }
- 
+-
++
 @@ -272,9 +274,14 @@ public extension View {
    }
- 
+-
++
    func setFrame(frame: Frame) throws {
 -    view.bounds.size = CGSize(width: frame.width, height: frame.height)
 -    view.center = CGPoint(x: frame.x + frame.width / 2,
@@ -1483,7 +1528,8 @@ index 5ec28f7ce6ce1ab21e2208aa744e2957ee88e4ae..e730602e99fe13628eba0b320cb14465
 +      view.center = center
 +    }
    }
- 
+-
++
    func afterUpdate() {}
 @@ -349,9 +356,13 @@ public extension View where Self: HybridViewSpec {
      if AllowedChildrenType.self == Never.self {
@@ -1507,16 +1553,19 @@ index 7db0ff6458308c0c47891152916294ab091bafc5..ad75e8da092b310332622576b77ca012
 --- a/Sources/NitroUIRenderer/LayoutNode.swift
 +++ b/Sources/NitroUIRenderer/LayoutNode.swift
 @@ -14,6 +14,7 @@ public struct LayoutNode: ~Copyable {
- 
+-
++
    public let ref: NLNodeRef
    private let measureContext: MeasureContext?
 +  private let frameOwner = FrameOwner()
- 
+-
++
    /// Creates a node that takes its size from the `layout` prop and its children.
    public init() {
 @@ -65,13 +66,15 @@ public struct LayoutNode: ~Copyable {
    }
- 
+-
++
    func bindFrameOwner(_ owner: any HybridViewSpec) {
 -    // The view owns this node, so its address remains valid for synchronous frame callbacks.
 -    let unmanaged = Unmanaged.passUnretained(owner as AnyObject)
@@ -1538,7 +1587,8 @@ index 7db0ff6458308c0c47891152916294ab091bafc5..ad75e8da092b310332622576b77ca012
 @@ -85,8 +88,12 @@ public struct LayoutNode: ~Copyable {
      }
    }
- 
+-
++
 +  private final class FrameOwner {
 +    unowned(unsafe) var view: (any HybridViewSpec)?
 +  }
@@ -1760,7 +1810,8 @@ index 16395f284b42a83ece56e7ef0fa5cf12cf1f485e..d0bf111eaad55eb9b89b58adb7199044
  import androidx.fragment.app.FragmentActivity
 -import java.util.WeakHashMap
 +import java.lang.ref.WeakReference
- 
+-
++
  interface ActivityAttachment {
    fun onActivityAttached(activity: FragmentActivity)
 @@ -16,7 +16,10 @@ object AndroidHost {
@@ -1774,14 +1825,16 @@ index 16395f284b42a83ece56e7ef0fa5cf12cf1f485e..d0bf111eaad55eb9b89b58adb7199044
 +    private set
    val activity: FragmentActivity
      get() = checkNotNull(currentActivity) { "The NitroUI Activity is detached." }
- 
+-
++
 @@ -37,10 +40,38 @@ object AndroidHost {
    fun clearSession() {
      HybridApplication.clearRoot()
      attachments.clear()
 +    pruneThreshold = 512
    }
- 
+-
++
    fun register(attachment: ActivityAttachment) {
 -    attachments[attachment] = Unit
 +    if (attachments.size >= pruneThreshold) {
@@ -1813,7 +1866,8 @@ index 16395f284b42a83ece56e7ef0fa5cf12cf1f485e..d0bf111eaad55eb9b89b58adb7199044
 +      }
 +    }
    }
- 
+-
++
    fun attach(activity: FragmentActivity, reload: () -> Unit) {
 @@ -62,9 +93,11 @@ object AndroidHost {
      if (wrapper == null) viewContext = MutableContextWrapper(activity)
@@ -1829,7 +1883,8 @@ index 16395f284b42a83ece56e7ef0fa5cf12cf1f485e..d0bf111eaad55eb9b89b58adb7199044
 +    val current = liveAttachments()
      for (attachment in current) attachment.onActivityAttached(activity)
    }
- 
+-
++
 @@ -72,7 +105,7 @@ object AndroidHost {
      if (currentActivity !== activity) return
      keyboardDismissal?.close()
@@ -1961,18 +2016,20 @@ index 0000000000000000000000000000000000000000..feda0db43d6aa673364ade7ca9604b04
 +  }
 +}
 diff --git a/android/src/main/java/com/margelo/nitro/renderer/GestureDispatcher.kt b/android/src/main/java/com/margelo/nitro/renderer/GestureDispatcher.kt
-index b730f04ff673166ad9ac45ff5ffb85522b23788b..40d2d46eab3fa27721c8c7bc1fb98e3aef27042f 100644
+index b730f04ff673166ad9ac45ff5ffb85522b23788b..9a58345e60799f768f58093fe2f7d60a30dacdcb 100644
 --- a/android/src/main/java/com/margelo/nitro/renderer/GestureDispatcher.kt
 +++ b/android/src/main/java/com/margelo/nitro/renderer/GestureDispatcher.kt
-@@ -38,6 +38,7 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
+@@ -38,6 +38,8 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
        require(recognizer is AndroidGesture) { "Unsupported Android gesture recognizer." }
        recognizer
      }
 +  private val ripple: PressRipple?
- 
++  private val takesTaps = handlers.any { it is HybridTapGestureRecognizer }
+-
++
    init {
      if (view is GestureHost) view.observeTouch = { event -> onTouch(view, event) }
-@@ -48,6 +49,17 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
+@@ -48,6 +50,17 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
            it is HybridLongPressGestureRecognizer && it.minimumPressDuration == 0.0
        }
      if (clickable) view.setOnClickListener { for (handler in handlers) handler.onClick(host.owner) }
@@ -1990,27 +2047,51 @@ index b730f04ff673166ad9ac45ff5ffb85522b23788b..40d2d46eab3fa27721c8c7bc1fb98e3a
      val longClickable = handlers.any { it is HybridLongPressGestureRecognizer }
      if (longClickable)
        view.setOnLongClickListener {
-@@ -60,6 +72,7 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
- 
+@@ -60,17 +73,26 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
+-
++
    override fun onTouch(v: View, event: MotionEvent): Boolean {
      if (!v.isEnabled) return false
+-    for (handler in handlers) handler.onTouch(host, event)
 +    ripple?.onTouch(event)
-     for (handler in handlers) handler.onTouch(host, event)
++    if (takesTaps && event.actionMasked == MotionEvent.ACTION_DOWN) tapTarget = this
++    val losesTap = event.actionMasked == MotionEvent.ACTION_UP && tapTarget !== this
++    for (handler in handlers) {
++      if (losesTap && handler is HybridTapGestureRecognizer) handler.cancel(host.owner)
++      else handler.onTouch(host, event)
++    }
      return true
    }
-@@ -67,10 +80,12 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
+-
++
    override fun onViewAttachedToWindow(v: View) {}
- 
+-
++
    override fun onViewDetachedFromWindow(v: View) {
 +    ripple?.cancel()
++    if (tapTarget === this) tapTarget = null
      for (handler in handlers) handler.cancel(host.owner)
    }
- 
+-
++
    fun detach() {
 +    ripple?.detach()
      for (handler in handlers) handler.cancel(host.owner)
      if (view is GestureHost) view.observeTouch = null else view.setOnTouchListener(null)
      view.setOnClickListener(null)
+@@ -79,4 +101,12 @@ class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGe
+     view.isLongClickable = false
+     view.removeOnAttachStateChangeListener(this)
+   }
++
++  private companion object {
++    /**
++     * The innermost tappable view under the finger, the only one a tap reaches, as on iOS. Parents see
++     * each event before their children, so the last view to claim the touch is the innermost.
++     */
++    var tapTarget: GestureDispatcher? = null
++  }
+ }
 diff --git a/android/src/main/java/com/margelo/nitro/renderer/HybridImageLoader.kt b/android/src/main/java/com/margelo/nitro/renderer/HybridImageLoader.kt
 index 67be641dc73cf6a3f6942ca5813f5de2caefb05b..cad71d7fbc2f93d2ec9cfcff679b44f363def769 100644
 --- a/android/src/main/java/com/margelo/nitro/renderer/HybridImageLoader.kt
@@ -2024,12 +2105,14 @@ index 67be641dc73cf6a3f6942ca5813f5de2caefb05b..cad71d7fbc2f93d2ec9cfcff679b44f3
 -  private var loading: Promise<HybridImageSpec>? = null
 +  private val decodedCache = HashMap<ImageDecodeTarget?, HybridImageSpec>()
 +  private val loadingCache = HashMap<ImageDecodeTarget?, Promise<HybridImageSpec>>()
- 
+-
++
    init {
      RuntimeResources.register(this)
 @@ -76,11 +75,9 @@ private constructor(
    override fun loadImage(): Promise<HybridImageSpec> = loadImage(null)
- 
+-
++
    private fun loadImage(target: ImageDecodeTarget?): Promise<HybridImageSpec> {
 -    if (allowCaching && cachedTarget == target) {
 -      val image = cached
@@ -2107,7 +2190,8 @@ index 510d7fce58ac3bd841ef4d2746cc6c5223886d44..172d911dbe5dcb6e3250e325cad320dc
    private var visible = false
    private var needsUpdate = false
    private var clearBeforeLoad = false
- 
+-
++
    init {
      nativeState.bind(this)
 +    nativeState.clipsToBounds = true
@@ -2117,7 +2201,8 @@ index 510d7fce58ac3bd841ef4d2746cc6c5223886d44..172d911dbe5dcb6e3250e325cad320dc
      imageView.onVisibility = { next ->
 @@ -84,6 +87,8 @@ private constructor(private val imageView: VisibleImageView, override val native
    }
- 
+-
++
    override fun setTintColor(color: Double?) {
 +    if (tintColorValue == color) return
 +    tintColorValue = color
@@ -2142,7 +2227,8 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
  import android.widget.TextView
 +import androidx.annotation.Keep
  import kotlin.math.ceil
- 
+-
++
  class HybridLabel
 @@ -19,8 +21,8 @@ private constructor(
    override val nativeState: ViewState,
@@ -2162,9 +2248,11 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 +    measureCache.invalidate()
      nativeState.layoutNode.markDirty()
    }
- 
+-
++
    override fun onActivityDetached() {}
- 
+-
++
 -  override var color: Double = 0x000000ff.toDouble()
 +  private var colorValue: Double = 0x000000ff.toDouble()
 +  override var color: Double
@@ -2176,7 +2264,8 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 +      colorValue = value
        label.setTextColor(nativeColor)
      }
- 
+-
++
 -  override var fontSize: Double = 17.0
 +  private var fontSizeValue: Double = 17.0
 +  override var fontSize: Double
@@ -2190,9 +2279,11 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 +      syncStyleKey()
        nativeState.layoutNode.markDirty()
      }
- 
+-
++
    private var needsFontUpdate = false
- 
+-
++
 -  override var fontWeight: FontWeight = FontWeight.REGULAR
 +  private var fontWeightValue: FontWeight = FontWeight.REGULAR
 +  override var fontWeight: FontWeight
@@ -2203,7 +2294,8 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 +      fontWeightValue = value
        needsFontUpdate = true
      }
- 
+-
++
 -  override var font: String? = null
 +  private var fontValue: String? = null
 +  override var font: String?
@@ -2214,7 +2306,8 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 +      fontValue = value
        needsFontUpdate = true
      }
- 
+-
++
 -  override var lineHeight: Double? = null
 +  private var lineHeightValue: Double? = null
 +  override var lineHeight: Double?
@@ -2228,7 +2321,8 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 +      lineHeightValue = value
        updateLineHeight()
      }
- 
+-
++
    override var textAlign: TextAlignment?
      get() = label.paragraphAlignment
 -    set(value) { label.paragraphAlignment = value }
@@ -2236,7 +2330,8 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 +      if (label.paragraphAlignment == value) return
 +      label.paragraphAlignment = value
 +    }
- 
+-
++
 -  override var numberOfLines: Double = 0.0
 +  private var numberOfLinesValue: Double = 0.0
 +  override var numberOfLines: Double
@@ -2252,7 +2347,8 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 +      syncStyleKey()
        nativeState.layoutNode.markDirty()
      }
- 
+-
++
 -  override var ellipsizeMode: EllipsizeMode = EllipsizeMode.TAIL
 +  private var ellipsizeModeValue: EllipsizeMode = EllipsizeMode.TAIL
 +  override var ellipsizeMode: EllipsizeMode
@@ -2265,7 +2361,8 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 +      syncStyleKey()
        nativeState.layoutNode.markDirty()
      }
- 
+-
++
 @@ -113,10 +143,23 @@ private constructor(
      if (needsFontUpdate) {
        applyFont()
@@ -2274,7 +2371,8 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
        nativeState.layoutNode.markDirty()
      }
    }
- 
+-
++
 +  private fun syncStyleKey() {
 +    measureCache.styleKey = LabelStyleKey(
 +      fontSize = fontSize,
@@ -2307,10 +2405,12 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 -    label.typeface = Typeface.create(Typeface.DEFAULT, weight, false)
 +    label.typeface = cachedWeightTypeface(fontWeight)
    }
- 
+-
++
    private var heightSpan: TextLineHeightSpan? = null
 +  private var rawText: String? = null
- 
+-
++
    private fun updateLineHeight() {
      val height = lineHeight
 @@ -150,7 +188,8 @@ private constructor(
@@ -2322,10 +2422,12 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
 +    syncStyleKey()
      nativeState.layoutNode.markDirty()
    }
- 
+-
++
 @@ -166,23 +205,185 @@ private constructor(
    }
- 
+-
++
    override var text: String?
 -    get() = label.text?.toString()
 +    get() = rawText
@@ -2340,7 +2442,8 @@ index 00e7b1a433b80bb968d4a06f94c48466a3f9d0bc..87274cd5febad2e55415d29ad109416a
        setContent(value)
        nativeState.layoutNode.markDirty()
      }
- 
+-
++
 +  internal fun applyInitial(
 +    flags: Int,
 +    text: String?,
@@ -2519,7 +2622,8 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
 +++ b/android/src/main/java/com/margelo/nitro/renderer/HybridListView.kt
 @@ -1,24 +1,59 @@
  package com.margelo.nitro.renderer
- 
+-
++
  import android.content.Context
 +import android.graphics.Color
  import android.view.View
@@ -2536,7 +2640,8 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
  import com.margelo.nitro.core.callSync
  import com.margelo.nitro.core.createMainHandler
  import kotlin.math.roundToInt
- 
+-
++
 +/** A List that can pin to its end like a chat, set from native modules that wrap it. */
 +interface EndAnchoredList {
 +  var anchorsToEnd: Boolean
@@ -2715,7 +2820,8 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
 +  private fun reportDistanceFromEnd() {
 +    distanceFromEndListener?.invoke(computeDistanceFromEndPx())
 +  }
- 
+-
++
    init {
      nativeState.bind(this)
      RuntimeResources.register(this)
@@ -2739,7 +2845,8 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
          anchorId = null
          anchorPosition = RecyclerView.NO_POSITION
        }
- 
+-
++
 -      override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) {
 +      override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
          updateScrollOffset(dx, dy)
@@ -2754,7 +2861,8 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
      })
      recyclerView.clipToPadding = false
 @@ -173,7 +349,9 @@ class HybridListView private constructor(
- 
+-
++
    override fun setHorizontal(horizontal: Boolean) {
      val orientation = if (horizontal) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL
 -    layoutManager.orientation = orientation
@@ -2762,7 +2870,8 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
 +      layoutManager.orientation = orientation
 +    }
    }
- 
+-
++
    override fun setRefreshControl(onRefresh: Callback<() -> Unit>, refreshing: Boolean, offset: Double, tint: Double?) {
 @@ -200,6 +378,8 @@ class HybridListView private constructor(
      control.addView(recyclerView)
@@ -2781,7 +2890,8 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
 +    appliedContentHeight = -1
      scheduleApply()
    }
- 
+-
++
 @@ -260,6 +442,7 @@ class HybridListView private constructor(
      require(validTop && validRight && validBottom && validLeft) {
        "List contentPadding edges must be finite and non-negative."
@@ -2900,7 +3010,8 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
      } finally {
        isApplying = false
 @@ -369,6 +589,7 @@ class HybridListView private constructor(
- 
+-
++
    private fun clearNativeDataSource() {
      needsClearDataSource = false
 +    ListScrollActivity.setScrolling(recyclerView, false)
@@ -2934,7 +3045,8 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
 @@ -543,9 +771,12 @@ class HybridListView private constructor(
      }
    }
- 
+-
++
 -  private class ListViewShell(context: Context) : NitroViewGroup(context) {
 +  class ListViewShell(context: Context) : NitroViewGroup(context) {
      override var hasPendingLayout = false
@@ -2942,12 +3054,14 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
 +    var endAnchoredList: EndAnchoredList? = null
 +    private var lastWidth = -1
 +    private var lastHeight = -1
- 
+-
++
      override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
        val width = MeasureSpec.getSize(widthMeasureSpec)
 @@ -554,8 +785,16 @@ class HybridListView private constructor(
      }
- 
+-
++
      override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
 -      // Ancestor layout can run during React's commit; only the posted update drives cells.
 -      onLayoutRequested?.invoke()
@@ -2963,14 +3077,16 @@ index 945081000bda76cb86de3c93b04c544d1a8550e6..bbe392425582d68fc22b76098fe7dabd
 +      }
      }
    }
- 
+-
++
 diff --git a/android/src/main/java/com/margelo/nitro/renderer/HybridTextInput.kt b/android/src/main/java/com/margelo/nitro/renderer/HybridTextInput.kt
 index c9b2da4d758a340dc79f65dce072599e1d92e8fa..13a8a86a1eed2721b09ac126086c0be28cc05a8f 100644
 --- a/android/src/main/java/com/margelo/nitro/renderer/HybridTextInput.kt
 +++ b/android/src/main/java/com/margelo/nitro/renderer/HybridTextInput.kt
 @@ -1,6 +1,5 @@
  package com.margelo.nitro.renderer
- 
+-
++
 -import android.graphics.Color
  import android.text.InputType
  import android.view.Gravity
@@ -3012,7 +3128,8 @@ index dddd9caf2c9c9981fb8ea73f9e1edef44eea9aa6..d8c38197b2acc30fcdbbdb1052c40fe9
 +++ b/android/src/main/java/com/margelo/nitro/renderer/NativeTextInputView.kt
 @@ -1,6 +1,8 @@
  package com.margelo.nitro.renderer
- 
+-
++
  import android.content.Context
 +import android.content.res.Configuration
 +import android.os.Build
@@ -3040,7 +3157,8 @@ index dddd9caf2c9c9981fb8ea73f9e1edef44eea9aa6..d8c38197b2acc30fcdbbdb1052c40fe9
 +      for (input in current) input.applyThemeColors()
 +    }
 +}
- 
+-
++
  internal class NativeTextInputView(context: Context) : EditText(context) {
    var decideEdit: ((String, String) -> String)? = null
 @@ -17,6 +36,7 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
@@ -3048,7 +3166,8 @@ index dddd9caf2c9c9981fb8ea73f9e1edef44eea9aa6..d8c38197b2acc30fcdbbdb1052c40fe9
    private var mutationDepth = 0
    private var compositionStart: String? = null
 +  private var appliedColors: Any? = null
- 
+-
++
    init {
      val factory =
 @@ -34,6 +54,54 @@ internal class NativeTextInputView(context: Context) : EditText(context) {
@@ -3104,7 +3223,8 @@ index dddd9caf2c9c9981fb8ea73f9e1edef44eea9aa6..d8c38197b2acc30fcdbbdb1052c40fe9
 +      style.recycle()
 +    }
    }
- 
+-
++
    val markedRange: TextRange?
 diff --git a/android/src/main/java/com/margelo/nitro/renderer/NitroViewGroup.kt b/android/src/main/java/com/margelo/nitro/renderer/NitroViewGroup.kt
 index 1fdd6db1f29c8de284a8b6a234690ba7922e2989..63141b2e9c039e45c2d4406aa65458eb96c9c33d 100644
@@ -3113,7 +3233,8 @@ index 1fdd6db1f29c8de284a8b6a234690ba7922e2989..63141b2e9c039e45c2d4406aa65458eb
 @@ -172,7 +172,13 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
      }
    }
- 
+-
++
 +  internal fun addDetachedChild(child: View) {
 +    addViewInLayout(child, -1, sharedLayoutParams, true)
 +  }
@@ -3123,7 +3244,8 @@ index 1fdd6db1f29c8de284a8b6a234690ba7922e2989..63141b2e9c039e45c2d4406aa65458eb
 +
      /** The view `ViewState.setFrame` is measuring and laying out, on the UI thread. */
      var framedView: View? = null
- 
+-
++
 diff --git a/android/src/main/java/com/margelo/nitro/renderer/PressRipple.kt b/android/src/main/java/com/margelo/nitro/renderer/PressRipple.kt
 new file mode 100644
 index 0000000000000000000000000000000000000000..ad61b5c9cfe21a3d169d6e45f5a5df5cd3631dbf
@@ -3264,11 +3386,13 @@ index 9c19fa457adbb6ff2e27626e3dcfc452bde84bb6..eb36ea5a4e8f1a9e860a1c57d4c539ee
 --- a/android/src/main/java/com/margelo/nitro/renderer/TextMeasurement.kt
 +++ b/android/src/main/java/com/margelo/nitro/renderer/TextMeasurement.kt
 @@ -2,30 +2,194 @@ package com.margelo.nitro.renderer
- 
+-
++
  import android.view.View
  import android.widget.TextView
 +import kotlin.math.ceil
- 
+-
++
 -internal fun textMeasure(label: TextView): LayoutNode.Measure =
 -  LayoutNode.Measure { width, widthMode, height, heightMode ->
 -    val density = label.resources.displayMetrics.density
@@ -3461,7 +3585,8 @@ index 9c19fa457adbb6ff2e27626e3dcfc452bde84bb6..eb36ea5a4e8f1a9e860a1c57d4c539ee
 +      LayoutNode.measuredSize(measuredWidth, measuredHeight)
 +    }
    }
- 
+-
++
  private fun measureSpec(value: Float, mode: Int, density: Float): Int {
    val pixels: Int
    if (mode == LayoutNode.MEASURE_UNDEFINED) pixels = 0
@@ -3483,7 +3608,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 +  var density = AndroidHost.density.let { if (it > 0f) it else view.resources.displayMetrics.density }
      private set
    val layoutNode = LayoutNode(density, measure, this)
- 
+-
++
 @@ -35,8 +35,10 @@ class ViewState(
    internal var borderPixels = 0
      private set
@@ -3495,7 +3621,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 +  private var appliedStrokeColor = 0
    private val textInsets = if (view is TextView) FloatArray(4) else null
    var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
- 
+-
++
 @@ -52,7 +54,14 @@ class ViewState(
      AndroidHost.register(this)
      this.owner = owner
@@ -3510,7 +3637,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 +    if (gradientBackground == null) showBackground(drawable)
 +    return drawable
    }
- 
+-
++
    /**
 @@ -124,11 +133,22 @@ class ViewState(
        val location = IntArray(2)
@@ -3539,7 +3667,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
        shownSafeAreaInsets = EdgeInsets(top / scale, right / scale, bottom / scale, left / scale)
 @@ -140,14 +160,22 @@ class ViewState(
      get() = backgroundColorValue
- 
+-
++
    override fun setBackgroundColor(color: Double?) {
 +    if (backgroundColorValue == color && gradientBackground == null) return
      val argb = color?.let(::colorToArgb)
@@ -3561,7 +3690,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 +      updateSolidColor(argb)
      }
    }
- 
+-
++
 @@ -171,18 +199,24 @@ class ViewState(
    override var opacity: Double
      get() = view.alpha.toDouble()
@@ -3572,13 +3702,15 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 -      view.alpha = value.toFloat()
 +      view.alpha = next
      }
- 
+-
++
    override fun setHidden(hidden: Boolean) {
 -    view.visibility = if (hidden) View.GONE else View.VISIBLE
 +    val next = if (hidden) View.GONE else View.VISIBLE
 +    if (view.visibility != next) view.visibility = next
    }
- 
+-
++
 -  override var borderWidth: Double? = null
 +  private var borderWidthValue: Double? = null
 +  override var borderWidth: Double?
@@ -3590,10 +3722,12 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 +      borderWidthValue = value
        updateBorder()
      }
- 
+-
++
 @@ -191,6 +225,7 @@ class ViewState(
      get() = borderColorValue
- 
+-
++
    override fun setBorderColor(color: Double?) {
 +    if (borderColorValue == color) return
      HybridAnimator.record(this)
@@ -3602,7 +3736,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 @@ -203,41 +238,66 @@ class ViewState(
      applyAnimatedBorder(color, width)
    }
- 
+-
++
 -  override var cornerRadius = 0.0
 +  private var cornerRadiusValue = 0.0
 +  override var cornerRadius: Double
@@ -3616,7 +3751,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
        updateCorners()
 +      if (clipsToBounds && hadRadius != (value > 0.0)) updateClipping()
      }
- 
+-
++
 -  override var maskedCorners = Corner.entries.toTypedArray()
 +  override var maskedCorners = allCorners
      set(value) {
@@ -3626,10 +3762,12 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 -      updateCorners()
 +      if (cornerRadius > 0.0) updateCorners()
      }
- 
+-
++
    // Android exposes circular corners. Continuous is a best-effort shape preference.
    override var cornerCurve = CornerCurve.CIRCULAR
- 
+-
++
    private fun updateCorners(radius: Double = cornerRadius) {
 -    val radii = FloatArray(8)
 -    val corners = arrayOf(Corner.TOPLEFT, Corner.TOPRIGHT, Corner.BOTTOMRIGHT, Corner.BOTTOMLEFT)
@@ -3680,7 +3818,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 -    gradientBackground?.setCorners(radii)
      view.invalidateOutline()
    }
- 
+-
++
 @@ -390,7 +450,11 @@ class ViewState(
      val state = of(child)
      val previous = state.view.parent as? ViewGroup
@@ -3693,11 +3832,13 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 +    }
      state.parentReference = owner
    }
- 
+-
++
 @@ -415,15 +479,19 @@ class ViewState(
      state.parentReference = null
    }
- 
+-
++
 -  override var clipsToBounds = false
 +  private var clipsToBoundsValue = false
 +  override var clipsToBounds: Boolean
@@ -3710,12 +3851,14 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
        updateClipping()
        view.invalidate()
      }
- 
+-
++
 -  override fun afterUpdate() = updateClipping()
 +  override fun afterUpdate() {
 +    updateClipping()
 +  }
- 
+-
++
    internal fun updateClipping() {
      val paintsOutside = when (view) {
 @@ -434,17 +502,79 @@ class ViewState(
@@ -3732,7 +3875,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
        view.clipChildren = clipsToBounds
      }
    }
- 
+-
++
 -  override var isUserInteractionEnabled = true
 +  private var isUserInteractionEnabledValue = true
 +  override var isUserInteractionEnabled: Boolean
@@ -3743,7 +3887,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 +      isUserInteractionEnabledValue = value
        view.isEnabled = value
      }
- 
+-
++
 +  internal fun applyInitial(
 +    flags: Int,
 +    bgArgb: Int,
@@ -3803,14 +3948,16 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
      // A dispatcher consumes every touch, so with no recognizers the touch must reach the parent.
 @@ -465,15 +595,26 @@ class ViewState(
    }
- 
+-
++
    private fun updateSolidColor(color: Int?) {
 -    if (color == null) background.setColor(null)
 -    else background.setColor(color)
 +    if (color == null) backgroundDrawable?.setColor(null)
 +    else ensureBackground().setColor(color)
    }
- 
+-
++
    internal fun applyAnimatedBorder(color: Int, width: Double) {
 -    val pixels = (width * density).roundToInt()
 -    borderPixels = pixels.coerceAtLeast(0)
@@ -3832,10 +3979,12 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 +    appliedStrokeColor = effectiveColor
 +    ensureBackground().setStroke(pixels, effectiveColor)
    }
- 
+-
++
    internal fun applyAnimatedRadius(radius: Double) {
 @@ -482,6 +623,8 @@ class ViewState(
- 
+-
++
    companion object {
      private val squareCorners = FloatArray(8)
 +    private val allCorners = Corner.entries.toTypedArray()
@@ -3846,7 +3995,8 @@ index dc7cb0589e6839b4f343074cdb282bd672c90cf4..0a780e2dc9fb7603a17306b2cd74f599
 @@ -492,6 +635,31 @@ class ViewState(
          else -> error("View does not expose an Android native view.")
        }
- 
+-
++
 +    @Keep
 +    @JvmStatic
 +    fun applyInitialProps(
@@ -3884,7 +4034,8 @@ index 4f2fbccc95e69a4c6bd74996388b1dfc46f5dc87..a56379d2120097e447a7135d3c8d3f14
  import android.widget.ImageView
  import androidx.annotation.RequiresApi
 +import androidx.recyclerview.widget.RecyclerView
- 
+-
++
  internal class VisibleImageView(context: Context) :
    ImageView(context),
 @@ -16,6 +17,8 @@ internal class VisibleImageView(context: Context) :
@@ -3893,11 +4044,13 @@ index 4f2fbccc95e69a4c6bd74996388b1dfc46f5dc87..a56379d2120097e447a7135d3c8d3f14
    private var contentClip: ContentClip? = null
 +  private var insideRecyclerView = false
 +  private var observingTree = false
- 
+-
++
    internal fun setDropShadows(options: Array<DropShadowOptions>) {
      if (options.isEmpty()) {
 @@ -47,16 +50,33 @@ internal class VisibleImageView(context: Context) :
- 
+-
++
    override fun draw(canvas: Canvas) {
      val renderer = shadows
 +    val state = tag as? ViewState
@@ -3937,7 +4090,8 @@ index 4f2fbccc95e69a4c6bd74996388b1dfc46f5dc87..a56379d2120097e447a7135d3c8d3f14
 @@ -67,16 +87,35 @@ internal class VisibleImageView(context: Context) :
    private val visibleRect = Rect()
    private var visible = false
- 
+-
++
 +  private fun hasRecyclerViewAncestor(): Boolean {
 +    var current = parent
 +    while (current is View) {
@@ -3961,7 +4115,8 @@ index 4f2fbccc95e69a4c6bd74996388b1dfc46f5dc87..a56379d2120097e447a7135d3c8d3f14
 +    }
      updateVisibility()
    }
- 
+-
++
    override fun onDetachedFromWindow() {
 -    viewTreeObserver.removeOnScrollChangedListener(this)
 -    viewTreeObserver.removeOnGlobalLayoutListener(this)
@@ -3975,7 +4130,8 @@ index 4f2fbccc95e69a4c6bd74996388b1dfc46f5dc87..a56379d2120097e447a7135d3c8d3f14
      super.onDetachedFromWindow()
    }
 @@ -102,10 +141,14 @@ internal class VisibleImageView(context: Context) :
- 
+-
++
    private fun updateVisibility() {
      val next =
 -      isAttachedToWindow &&
@@ -3992,7 +4148,8 @@ index 4f2fbccc95e69a4c6bd74996388b1dfc46f5dc87..a56379d2120097e447a7135d3c8d3f14
 +      }
      setVisible(next)
    }
- 
+-
++
 diff --git a/src/AndroidFastPath.ts b/src/AndroidFastPath.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..dc1f05d1c6723e520e208e448665e18881793456
@@ -4168,7 +4325,8 @@ index 967d224fb75a7afd9cd3cea3478953b818a43e7e..055457a36347f211d89e256f46997540
 @@ -3,33 +3,33 @@ import type { View } from './specs/View.nitro'
  import type { LayoutLength, LayoutStyleProps } from './types/LayoutStyleProps'
  import { getViewLayoutNode } from './getViewLayoutNode'
- 
+-
++
 -const directions = new Map<LayoutStyleProps['flexDirection'], NLFlexDirection>([
 -  ['row', nitroLayout.NLRow],
 -  ['row-reverse', nitroLayout.NLRowReverse],
@@ -4223,13 +4381,15 @@ index 967d224fb75a7afd9cd3cea3478953b818a43e7e..055457a36347f211d89e256f46997540
 +  'space-around': nitroLayout.NLJustifySpaceAround,
 +  'space-evenly': nitroLayout.NLJustifySpaceEvenly,
 +}
- 
+-
++
  const positions = {
    absolute: nitroLayout.NLAbsolute,
 @@ -157,138 +157,169 @@ function gapLength(axisGap: LayoutLength | undefined, gap: LayoutLength | undefi
    return gap ?? 0
  }
- 
+-
++
 -export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousProps?: LayoutStyleProps): void {
 +export function applyLayoutProps(
 +  view: View,
@@ -4262,7 +4422,8 @@ index 967d224fb75a7afd9cd3cea3478953b818a43e7e..055457a36347f211d89e256f46997540
 +    }
    }
    if (changed === 0) return
- 
+-
++
    const node = getViewLayoutNode(view)
    if (changed & Field.Overflow) {
      const overflow = next.overflow ?? 'visible'
@@ -4401,7 +4562,8 @@ index 967d224fb75a7afd9cd3cea3478953b818a43e7e..055457a36347f211d89e256f46997540
 +    }
    }
  }
- 
+-
++
 -function applyEdges(node: NLNodeRef, next: LayoutStyleProps, changed: number) {
 +function applyEdges(node: NLNodeRef, next: LayoutStyleProps, changed: number, isInitial: boolean) {
    const relativeOffsets = next.position !== 'static'
@@ -4547,11 +4709,13 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
 +    }
 +  }
    const textRendererHint = createTextRendererHint();
- 
+-
++
    const HostConfig: NitroUIReconcilerHostConfig = {
 @@ -63,20 +84,29 @@ export function createNitroRenderer(rootView: View) {
      supportsHydration: false,
- 
+-
++
      // TODO: is there an optimization chance in passing props directly in the view constructor? this could avoid optional prop's boxing
 -    createInstance(type, props, _rootContainer, _hostContext, internalHandle) {
 +    createInstance(type, props, rootContainer, _hostContext, internalHandle) {
@@ -4560,7 +4724,8 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
          throw new Error(`No view registered for type: ${type}`);
        }
        const viewInstance = viewFactory(props);
- 
+-
++
 -      updatePropsOnView(viewInstance, type, props);
 +      if (androidFast !== undefined && type === "View") {
 +        applyInitialAndroidViewProps(viewInstance as ContainerView, props);
@@ -4580,7 +4745,8 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
 +      }
        return viewInstance;
      },
- 
+-
++
 @@ -98,32 +128,46 @@ export function createNitroRenderer(rootView: View) {
        );
      },
@@ -4588,15 +4754,18 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
 +      noteMutation(textInstance);
        textInstance.text = newText;
      },
- 
+-
++
      appendInitialChild: appendChild,
- 
+-
++
 -    appendChild,
 +    appendChild(parentInstance, child) {
 +      noteMutation(parentInstance);
 +      appendChild(parentInstance, child);
 +    },
- 
+-
++
      appendChildToContainer(container, child) {
        appendChild(container.rootView, child);
        mountedViews.set(getViewLayoutNode(child), child);
@@ -4608,13 +4777,15 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
 +        activePortalFlush = null;
        }
      },
- 
+-
++
 -    insertBefore,
 +    insertBefore(parentInstance, child, beforeChild) {
 +      noteMutation(parentInstance);
 +      insertBefore(parentInstance, child, beforeChild);
 +    },
- 
+-
++
      insertInContainerBefore(container, child, beforeChild) {
        insertBefore(container.rootView, child, beforeChild);
        mountedViews.set(getViewLayoutNode(child), child);
@@ -4626,7 +4797,8 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
 +        activePortalFlush = null;
        }
      },
- 
+-
++
      removeChild(parentInstance, child) {
 +      noteMutation(parentInstance);
        parentInstance.removeChild(child);
@@ -4634,7 +4806,8 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
        const childLayoutNode = getViewLayoutNode(child);
 @@ -131,6 +175,9 @@ export function createNitroRenderer(rootView: View) {
      },
- 
+-
++
      removeChildFromContainer(container, child) {
 +      if (activePortalFlush !== null && container !== activePortalFlush) {
 +        activePortalFlush = null;
@@ -4692,7 +4865,8 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
 +      noteMutation(instance);
        setInstanceHidden(instance, false);
      },
- 
+-
++
 @@ -317,25 +381,28 @@ export function createNitroRenderer(rootView: View) {
      queueMicrotask(() => {
        if (isLayoutPending) {
@@ -4705,14 +4879,16 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
        }
      });
    }
- 
+-
++
 -  function performPortalLayout(container: ReactRoot) {
 -    const node = getViewLayoutNode(container.rootView);
 +  function performPortalNodeLayout(node: NLNodeRef) {
      nitroLayout.NLSolve(node, Number.NaN, Number.NaN);
      nitroLayout.NLApplyLayout(node);
    }
- 
+-
++
 +  function performPortalLayout(container: ReactRoot) {
 +    const node = portalRoots.get(container) ?? getViewLayoutNode(container.rootView);
 +    performPortalNodeLayout(node);
@@ -4727,12 +4903,14 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
 +    nitroLayout.NLSolve(layoutRootNode, width, height);
 +    nitroLayout.NLApplyLayout(layoutRootNode);
    }
- 
+-
++
    const reconciler = createReconciler(HostConfig);
 @@ -347,11 +414,22 @@ export function createNitroRenderer(rootView: View) {
      return reconciler.createPortal(children, container, null, key);
    }
- 
+-
++
 -  function flushSync(update: () => void) {
 +  function flushSync(update: () => void, scopedPortal?: ReactRoot) {
      if (reconciler.isAlreadyRendering()) {
@@ -4752,7 +4930,8 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
 +      performPortalLayout(container);
 +    }
    }
- 
+-
++
    return {
 @@ -359,6 +437,7 @@ export function createNitroRenderer(rootView: View) {
      requestLayout: requestLayout,
@@ -4761,11 +4940,13 @@ index 436e9d6818209de2bce9491a0f0261a7ef9e9630..01b06bd2c4995434022216620010f7c1
 +    layoutPortal: layoutPortal,
    };
  }
- 
+-
++
 @@ -384,6 +463,307 @@ function insertBefore(parent: View, child: View, beforeChild: View): void {
    nitroLayout.NLInsertBefore(parentNode, childNode, beforeNode);
  }
- 
+-
++
 +const FONT_WEIGHT_ORD: Record<string, number> = {
 +  regular: 0,
 +  medium: 1,
@@ -5147,7 +5328,8 @@ index 1559456fe3b692b628f844a0e2f2064ff443f685..2ec8fc0f39d3c675cfe0d200ca22e13c
 @@ -19,6 +19,8 @@ export type ViewProps<Background = ColorValue> = ViewPropsExtension & {
    isUserInteractionEnabled?: boolean
  }
- 
+-
++
 +export const viewsWithGestures = new WeakSet<View>();
 +
  export const viewPropsSetters: {
@@ -5186,7 +5368,8 @@ index de99141abd689a65371537dc988909a8810b18a1..004d8a5e7e2a8cd40d684ee265f97719
 @@ -26,7 +28,10 @@ export type ImageStyleProps = SharedStyleProps & ImageFilterStyle & {
  export type ImageProps = Omit<SharedViewProps, "children" | "style"> &
    PropertiesOf<ImageView, NativeView> & { style?: ImageStyleProps };
- 
+-
++
 -export const Image = registerView("Image", () => new ImageView(), {
 +export const Image = registerView(
 +  "Image",
@@ -5208,7 +5391,8 @@ index 3956d4e77d583c65864e99f4451dbbb7b3c1e4cf..9d845d15b559d74d927cf016b3810d9e
 @@ -10,11 +10,33 @@ import type { SharedViewProps } from '../View'
  import type { ListDataSource, ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
  import { ListHost } from './ListHost'
- 
+-
++
 -type CellSlot<Types> = {
 -  id: number
 +type CellBinding<Types> = {
@@ -5240,12 +5424,14 @@ index 3956d4e77d583c65864e99f4451dbbb7b3c1e4cf..9d845d15b559d74d927cf016b3810d9e
 +    for (const listener of this.listeners) listener()
 +  }
  }
- 
+-
++
  /** Renderers for {@linkcode List}. Component state belongs to the recycled cell. */
 @@ -76,14 +98,18 @@ function renderItem<Types, Type extends keyof Types & string>(
    return render({ item: item, index: index })
  }
- 
+-
++
 -function ListCell<Types>({ entry, index, renderers }: {
 -  entry: ListDataSourceEntry<Types>
 -  index: number
@@ -5260,7 +5446,8 @@ index 3956d4e77d583c65864e99f4451dbbb7b3c1e4cf..9d845d15b559d74d927cf016b3810d9e
 +  const content = renderItem(renderers, entry.item, index)
 +  return renderer.createPortal(content, slot.container, slot.id.toString())
  }
- 
+-
++
 +const MemoCellPortal = memo(CellPortal) as typeof CellPortal
 +
  /** A recycling native list driven by stable, typed data-source snapshots. */
@@ -5312,7 +5499,8 @@ index 3956d4e77d583c65864e99f4451dbbb7b3c1e4cf..9d845d15b559d74d927cf016b3810d9e
              removedSlot = true
            }
 @@ -270,10 +295,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
- 
+-
++
    const portals: ReactNode[] = []
    for (const slot of slots.values()) {
 -    const content = <ListCell entry={slot.entry} index={slot.index} renderers={renderers} />
@@ -5321,7 +5509,8 @@ index 3956d4e77d583c65864e99f4451dbbb7b3c1e4cf..9d845d15b559d74d927cf016b3810d9e
 -    portals.push(portal)
 +    portals.push(<MemoCellPortal key={slot.id} slot={slot} renderers={renderers} renderer={renderer} />)
    }
- 
+-
++
    return (
 diff --git a/src/components/Text.tsx b/src/components/Text.tsx
 index eac6310ec57b774519cf38bb7acdbaae6f9bd342..3503613cbd48d10dd5c0cada90c5b248440e089a 100644
@@ -5337,7 +5526,8 @@ index eac6310ec57b774519cf38bb7acdbaae6f9bd342..3503613cbd48d10dd5c0cada90c5b248
 @@ -59,9 +61,87 @@ function updateInteraction(view: Label, change: Partial<TextInteraction>) {
    view.isUserInteractionEnabled = next.explicit ?? next.hasGestures;
  }
- 
+-
++
 +/** The faces a {@linkcode Text} without a `font` uses, by weight. Empty slots use the system font. */
 +export type DefaultTextFonts = {
 +  readonly regular?: FontAsset | undefined;
@@ -5509,7 +5699,8 @@ index 3a1dff45ef8eff8859fcd5bfb534b8e36ba716d5..424a201c8b3c5b00a1bd030318ab943c
  import { viewPropsSetters, type ViewProps as ViewPropsFromViewPropSetters } from "../ViewPropSetters";
  import type { PropsWithChildren } from "react";
 @@ -65,7 +67,7 @@ export type ViewProps<Background = ColorValue | LinearGradientBackground> =
- 
+-
++
  export const View = registerView(
    "View",
 -  () => Application.createView(),
@@ -5529,7 +5720,8 @@ index ca1222c6d99e4ead41ca1990f6e47107249e5244..a356dc4a7480ff2b9a32eeade8f55d71
 +  flushSync(update: () => void, scopedPortal?: ReactRoot): void
 +  layoutPortal?(container: ReactRoot): void
  }
- 
+-
++
  /**
 diff --git a/src/createTextRendererHint.ts b/src/createTextRendererHint.ts
 index 947a9e2851ee8ccd744b029c1c0cbab0fc5965a5..17386eaed18f5e35a5b87c50124ee0c6f5394ef2 100644
@@ -5553,7 +5745,8 @@ index 1202f93186b05b34743ed595975aec61a8b30392..bda6c507c2510139a5446001357f71bb
 @@ -1,6 +1,17 @@
  import type { NLNodeRef } from 'nitro-ui-layout'
  import type { View } from './specs/View.nitro'
- 
+-
++
 +const layoutNodeCache = new WeakMap<View, NLNodeRef>()
 +
  export function getViewLayoutNode(view: View): NLNodeRef {

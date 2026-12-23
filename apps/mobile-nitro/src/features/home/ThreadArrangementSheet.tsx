@@ -239,8 +239,16 @@ export function ThreadArrangementSheet() {
       now,
       pendingOrder,
     };
-    const pinned = getThreadListOrderedSection({ ...shared, section: "pinned" });
-    const active = getThreadListOrderedSection({ ...shared, section: "active" });
+    const pinned = getThreadListOrderedSection({
+      dependencyEnvironmentIds: new Set(),
+      ...shared,
+      section: "pinned",
+    });
+    const active = getThreadListOrderedSection({
+      dependencyEnvironmentIds: new Set(),
+      ...shared,
+      section: "active",
+    });
     const visible = new Set([...pinned, ...active].map(keyOf));
     const parked = threads.filter(
       (thread) => thread.archivedAt === null && !visible.has(keyOf(thread)),

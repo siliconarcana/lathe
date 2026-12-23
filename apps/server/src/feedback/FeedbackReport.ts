@@ -220,6 +220,7 @@ const LATHE_CLI_COMMANDS: ReadonlyArray<string> = [
   "lathe policy check",
   "lathe policy templates",
   "lathe policy settings",
+  "lathe policy sign",
   "lathe triage",
   "lathe connect",
   "lathe connect link",

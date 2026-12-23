@@ -1,3 +1,6 @@
+import * as Cause from "effect/Cause";
+import type { AsyncResult } from "effect/reactivity";
+
 import { effectiveSnoozed, type ThreadSnoozeShell } from "./threadSettled.ts";
 
 // Shared across hook instances so sidebar, header and menu actions invalidate each other.
@@ -50,11 +53,12 @@ export type ThreadUndoStep =
   /** `orderKey: null` restores a pin saved without a manual order; omitted pins at the top. */
   | { readonly action: "pin"; readonly orderKey?: string | null }
   | { readonly action: "reorderActive"; readonly orderKey: string }
-  | { readonly action: "snooze"; readonly snoozedUntil: string };
+  | { readonly action: "snooze"; readonly snoozedUntil: string; readonly reminder?: string };
 
 export type ThreadUndoPlan = readonly [ThreadUndoStep, ...ThreadUndoStep[]];
 
 export type ThreadUndoSource = {
+  readonly snoozeReminder?: string | null | undefined;
   readonly pinnedAt?: string | null;
   readonly pinOrderKey?: string | null;
   readonly activeOrderKey?: string | null;
@@ -64,7 +68,7 @@ export type ThreadUndoSource = {
 export function planThreadUndo(
   action: "settle" | "snooze" | "unpin",
   thread?: ThreadUndoSource | null,
-  options?: { readonly now?: string },
+  options?: { readonly now?: string; readonly reminderChanged?: boolean },
 ): ThreadUndoPlan {
   // oxlint-disable-next-line effecttsgo/global-date -- synchronous planner; callers can inject `now` and the wall clock is only the default
   const now = options?.now ?? new Date().toISOString();
@@ -82,7 +86,13 @@ export function planThreadUndo(
       : null;
   if (action === "snooze") {
     if (snoozedUntil != null) {
-      return [{ action: "snooze", snoozedUntil }];
+      return [
+        {
+          action: "snooze",
+          snoozedUntil,
+          ...(options?.reminderChanged ? { reminder: thread?.snoozeReminder ?? "" } : {}),
+        },
+      ];
     }
     return [{ action: "unsnooze" }];
   }
@@ -140,6 +150,26 @@ export function restoresAfterDeviceCancel(
   return step.action === "snooze" && current?.snoozedUntil !== step.snoozedUntil;
 }
 
+/**
+ * Sends a plan's snooze step. The server refuses a wake time that has passed, and the thread is
+ * then due: `"wake"` when the plan undoes a snooze, which left it asleep until a later time, and
+ * `"skip"` for any other plan, whose action already cleared the snooze.
+ */
+export async function restoreSnooze<Result extends AsyncResult.AsyncResult<unknown, unknown>>(
+  plan: ThreadUndoPlan,
+  step: Extract<ThreadUndoStep, { readonly action: "snooze" }>,
+  send: () => Promise<Result>,
+): Promise<Result | "wake" | "skip"> {
+  const expired = step === plan[0] ? "wake" : "skip";
+  // oxlint-disable-next-line effecttsgo/global-date -- compares a wake time with the wall clock
+  if (Date.parse(step.snoozedUntil) <= Date.now()) return expired;
+  const result = await send();
+  return result._tag === "Failure" &&
+    isExpiredSnoozeRestoreFailure(Cause.squash(result.cause), step.snoozedUntil)
+    ? expired
+    : result;
+}
+
 export async function executeThreadUndo<Result>(
   plan: ThreadUndoPlan,
   execute: (step: ThreadUndoStep) => Promise<Result>,
@@ -148,9 +178,6 @@ export async function executeThreadUndo<Result>(
   let result = await execute(plan[0]);
   for (const step of plan.slice(1)) {
     if (!succeeded(result)) return result;
-    // A snooze can expire before Undo runs, and the server rejects an expired restore.
-    // oxlint-disable-next-line effecttsgo/global-date
-    if (step.action === "snooze" && Date.parse(step.snoozedUntil) <= Date.now()) continue;
     result = await execute(step);
   }
   return result;

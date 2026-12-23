@@ -40,7 +40,7 @@ See [Install Lathe](./install.md#command-line) for installation (`curl -fsSL htt
 | `lathe environment` | Name this environment on every device (`lathe environment name "Big Box"`, `--reset`), or link peer environments (`link <addr> --pairing-code <code> --access <mode>`, `--from <file>`). |
 | `lathe auth`        | Manage pairing codes, sessions, and Lathe Connect device approvals (`pairing create`, `session list/revoke/issue`, `connect-device list/approve/revoke`).                                |
 | `lathe theme`       | Manage server-published themes (`set <id>`, `clear`, `show`). See [Appearance](./appearance.md#environment-themes).                                                                      |
-| `lathe policy`      | Validate, inspect, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`).                                                |
+| `lathe policy`      | Validate, inspect, sign, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`, `sign`).                                  |
 
 ## Diagnostics and maintenance
 

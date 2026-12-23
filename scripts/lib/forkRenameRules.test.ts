@@ -96,6 +96,19 @@ describe("FORK_RENAME_RULES", () => {
     ["apps/server/src/mcp/toolkits/homeWidgets/tools.ts", '"t3_widget_set"', "agent-facing"],
     ["apps/server/src/orchestration-v2/ProjectionStore.ts", "t3.widget.set", "agent-facing"],
     ["apps/server/src/mcp/McpInvocationContext.ts", '"t3-question-cursor"', "identifier"],
+    ["apps/server/src/process/agentScope.test.ts", "toMatch(/^t3code-t-/)", "identifier"],
+    ["packages/shared/src/telemetryScrub.ts", '"/node_modules/t3/dist/"', "identifier"],
+    ["packages/shared/src/telemetryScrub.test.ts", '["t3", "Bob", "x"]', "kept"],
+    [
+      "apps/desktop/src/app/DesktopPreReadyPlatform.test.ts",
+      "Exec=/xdg/com.t3tools.T3Code/t3code %U",
+      "identifier",
+    ],
+    [
+      "apps/desktop/src/app/DesktopLinuxUrlHandler.ts",
+      'desktopEntryName.replace(/x/, ""), "t3code");',
+      "identifier",
+    ],
     ["apps/server/src/process/windowsProcessEnvironment.ts", "t3-peb-ntdll", "identifier"],
     [
       "apps/server/src/process/macProcessEnvironment.ts",

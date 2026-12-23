@@ -82,6 +82,9 @@ export const mergeClaudeProcessEnvironment = Effect.fn("mergeClaudeProcessEnviro
     // an Electron app they start (Lathe itself, VS Code) would run as Node and exit.
     ELECTRON_RUN_AS_NODE: undefined,
     CLAUDE_CODE_ENTRYPOINT: "lathe",
+    // Undocumented. Without it Claude Code does not declare MCP Apps support to MCP servers, and
+    // servers that check for it leave out their app-only tools.
+    CLAUDE_CODE_MCP_APPS_HOST: "1",
   });
   const environment = yield* withVendorCliInstallPath(
     yield* mergeProviderInstanceEnvironment(instanceEnvironment, baseEnvironment),
