@@ -19,7 +19,7 @@ import type { EnvironmentShellState } from "./shell.ts";
 import { v2Now, v2ShellSnapshot, v2ThreadShell } from "./orchestrationV2TestFixtures.ts";
 import { presentThreadShell } from "./models.ts";
 import { applyShellStreamEvent } from "./shellReducer.ts";
-import { canSnooze, effectiveSnoozed } from "./threadSettled.ts";
+import { canSnooze, effectiveSnoozed, canAskToSettleReply } from "./threadSettled.ts";
 import { isThreadWorking } from "./threadInbox.ts";
 import { filterVisibleThreadListThreads } from "./threadList.ts";
 import { resolveThreadListStatus } from "./threadStatus.ts";
@@ -32,6 +32,34 @@ import {
 const environmentId = EnvironmentId.make("environment-v2");
 const remoteEnvironmentId = EnvironmentId.make("remote-environment-v2");
 const otherProjectId = ProjectId.make("other-project");
+
+it("offers settlement only on the latest completed reply while the thread is free", () => {
+  const runId = RunId.make("answered");
+  const shell = presentThreadShell(environmentId, {
+    ...v2ThreadShell,
+    latestRunId: runId,
+    status: "completed",
+  });
+  const run = shell.latestRun!;
+  expect(canAskToSettleReply(shell, run)).toBe(true);
+  expect(
+    canAskToSettleReply(
+      { ...shell, latestUserMessageAt: "2026-12-23T01:00:00.000Z" },
+      {
+        ...run,
+        completedAt: "2026-12-23T00:59:59.000Z",
+      },
+    ),
+  ).toBe(false);
+  expect(canAskToSettleReply(shell, { ...run, runId: RunId.make("older") })).toBe(false);
+  expect(canAskToSettleReply(shell, { ...run, status: "failed" })).toBe(false);
+  expect(canAskToSettleReply({ ...shell, settledOverride: "settled" }, run)).toBe(false);
+  expect(canAskToSettleReply({ ...shell, hasPendingApprovals: true }, run)).toBe(false);
+  expect(canAskToSettleReply({ ...shell, hasPendingUserInput: true }, run)).toBe(false);
+  expect(canAskToSettleReply({ ...shell, latestRun: { ...run, status: "queued" } }, run)).toBe(
+    false,
+  );
+});
 
 function makeHarness(environmentIds: ReadonlyArray<EnvironmentId> = [environmentId]) {
   const connectionPhaseAtom = Atom.family((_environmentId: EnvironmentId) =>

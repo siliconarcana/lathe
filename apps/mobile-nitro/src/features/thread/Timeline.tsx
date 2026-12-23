@@ -101,7 +101,7 @@ import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { Shimmer } from "../../ui/Shimmer.tsx";
 import { type Theme, useTheme } from "../../ui/theme.ts";
-import { alert, prompt } from "../../ui/uikit.ts";
+import { alert, prompt, showToast } from "../../ui/uikit.ts";
 import { AgentRequestCard, isAgentRequestActivityGroup } from "./AgentRequestCards.tsx";
 import { VoiceMessage } from "./AttachmentStrip.tsx";
 import {
@@ -193,6 +193,7 @@ export interface TimelineRow {
   /** Expanded work rows among this entry's activities, joined, so a toggle redraws the cell. */
   readonly expandedRowIds: ReadonlyArray<string>;
   readonly showAssistantMeta: boolean;
+  readonly onAskToSettle?: (() => void) | undefined;
   readonly compactionActive: boolean;
   readonly foldLoadFailed?: boolean;
   readonly worktreeSetupFold?: WorktreeSetupCardProps | null;
@@ -921,6 +922,7 @@ const wordmark = new ImageLoader(
 const AssistantMessage = memo(function AssistantMessage(props: {
   readonly entry: Extract<ThreadFeedEntry, { type: "message" }>;
   readonly showMeta: boolean;
+  readonly onAskToSettle: (() => void) | undefined;
 }) {
   const theme = useTheme();
   const { threadRef, workspaceRoot, canQuote, onQuote } = useActions();
@@ -1006,6 +1008,23 @@ const AssistantMessage = memo(function AssistantMessage(props: {
           ) : null}
           {message.projectedItem ? (
             <ForkButton threadRef={threadRef} projectedItem={message.projectedItem} />
+          ) : null}
+          {props.onAskToSettle ? (
+            <Pressable
+              layout={{ ...COPY_LAYOUT_30, width: 44, height: 44 }}
+              onPress={props.onAskToSettle}
+              onLongPress={() => {
+                const dismiss = showToast({
+                  message: mNow(msg("Settle if ready")),
+                  actionTitle: "",
+                  onAction: () => {},
+                  onDismiss: () => {},
+                });
+                setTimeout(dismiss, 2000);
+              }}
+            >
+              <Icon name="checkmark.circle" size={13} color={theme.iconSubtle} />
+            </Pressable>
           ) : null}
           <Text fontSize={12} fontWeight="medium" color={theme.secondary}>
             {formatMessageTime(message.updatedAt)}
@@ -2095,7 +2114,13 @@ function TimelineEntryContent(props: { readonly row: TimelineRow }) {
   switch (entry.type) {
     case "message":
       if (entry.message.role !== "user") {
-        return <AssistantMessage entry={entry} showMeta={props.row.showAssistantMeta} />;
+        return (
+          <AssistantMessage
+            entry={entry}
+            showMeta={props.row.showAssistantMeta}
+            onAskToSettle={props.row.onAskToSettle}
+          />
+        );
       }
       if (isAutomationMessage(entry.message)) {
         return (

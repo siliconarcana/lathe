@@ -22,6 +22,7 @@ import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/models"
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import {
   type ChatAttachment,
+  DEFAULT_PROVIDER_INTERACTION_MODE,
   type EnvironmentId,
   MessageId,
   type ModelSelection,
@@ -362,6 +363,8 @@ const BUSY_THREAD_STATUSES: ReadonlySet<string> = new Set([
 export function sendMessage(
   input: ThreadRef & {
     readonly text: string;
+    /** A thread command leaves the draft and its pending model and permission picks alone. */
+    readonly standalone?: boolean;
     /** Uploaded attachment references, in composer order. */
     readonly attachments?: ReadonlyArray<ChatAttachment>;
     /** Records the text's context chips name, such as review comments. */
@@ -381,8 +384,8 @@ export function sendMessage(
 ) {
   const thread = appAtomRegistry.get(environmentThreadDetails.threadAtom(input));
   if (thread === null) return Promise.resolve(null);
-  const settings = appAtomRegistry.get(composerSettingsAtom(input));
-  const pick = input.modelSelection ?? settings.modelSelection;
+  const settings = input.standalone ? undefined : appAtomRegistry.get(composerSettingsAtom(input));
+  const pick = input.modelSelection ?? settings?.modelSelection;
   const modelSelection =
     pick && !modelSelectionsEqual(pick, thread.projection.thread.modelSelection) ? pick : undefined;
   const running = thread.projection.runs.some((run) => BUSY_THREAD_STATUSES.has(run.status));
@@ -397,8 +400,10 @@ export function sendMessage(
           activeTurnDefault: readPreferences().followUpBehavior,
           ...(input.canSteer === undefined ? {} : { canSteer: input.canSteer }),
         });
-  const runtimeMode = settings.runtimeMode ?? thread.projection.thread.runtimeMode;
-  const interactionMode = thread.projection.thread.interactionMode;
+  const runtimeMode = settings?.runtimeMode ?? thread.projection.thread.runtimeMode;
+  const interactionMode = input.standalone
+    ? DEFAULT_PROVIDER_INTERACTION_MODE
+    : thread.projection.thread.interactionMode;
   const compaction = input.compactFirst
     ? runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
         environmentId: input.environmentId,
