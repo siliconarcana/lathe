@@ -6,7 +6,7 @@ import { enableCliCompileCache } from "./cliCompileCache.ts";
 /**
  * Routes CLI arguments before the full CLI module graph (seconds of evaluation) loads, for hot
  * paths other processes spawn repeatedly: `acp-mcp-bridge`, `acp-mcp-call`, `--version`,
- * `__ssh-helper` and `readout`. Anything else, including an argument shape a fast path does not recognise,
+ * `__ssh-helper`, `__network-files` and `readout`. Anything else, including an argument shape a fast path does not recognise,
  * defers to ./binCli.ts so the real CLI's output stays the single source of truth.
  */
 export interface CliEntryLoaders {
@@ -26,6 +26,8 @@ export interface CliEntryLoaders {
   readonly readout: () => Promise<{
     readonly runReadoutCli: (args: ReadonlyArray<string>) => Promise<number>;
   }>;
+  // Fork: network drives. The server runs one for each it reads.
+  readonly networkFiles: () => Promise<{ readonly runNetworkFilesWorker: () => void }>;
 }
 
 export const cliEntryLoaders: CliEntryLoaders = {
@@ -45,6 +47,7 @@ export const cliEntryLoaders: CliEntryLoaders = {
   acpMcp: () => import("./mcp/AcpMcpStdioBridge.ts"),
   sshHelper: () => import("./cli/sshHelperFastPath.ts"),
   readout: () => import("./fork/readout/readoutCli.ts"),
+  networkFiles: () => import("./fork/networkFiles/networkFilesWorker.ts"),
 };
 
 export const runCliEntry = async (
@@ -69,6 +72,11 @@ export const runCliEntry = async (
   if (command === "readout") {
     const { runReadoutCli } = await loaders.readout();
     process.exitCode = await runReadoutCli(args.slice(1));
+    return;
+  }
+  if (command === "__network-files") {
+    const { runNetworkFilesWorker } = await loaders.networkFiles();
+    runNetworkFilesWorker();
     return;
   }
   if (command === "__ssh-helper") {

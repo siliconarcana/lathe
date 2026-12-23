@@ -27,6 +27,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 
+import { DriveCheck } from "../fork/networkFiles/driveCheck.ts";
 import { makeIsServerInternalPath } from "../auth/serverInternalPaths.ts";
 import * as KnownWorkspaces from "./KnownWorkspaces.ts";
 import * as WorkspaceEntries from "./WorkspaceEntries.ts";
@@ -203,6 +204,7 @@ async function startsWithUtf8Bom(filePath: string): Promise<boolean> {
 export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const checkDrive = yield* DriveCheck;
   const workspacePaths = yield* WorkspacePaths.WorkspacePaths;
   const knownWorkspaces = yield* KnownWorkspaces.KnownWorkspaces;
   const workspaceEntries = yield* WorkspaceEntries.WorkspaceEntries;
@@ -212,6 +214,24 @@ export const make = Effect.gen(function* () {
   const toHostPath = (requestedPath: string) =>
     toHostDrivePath(requestedPath).pipe(
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+    );
+
+  const checkTargetDrive = (
+    input: { readonly cwd: string; readonly relativePath: string },
+    target: string,
+  ) =>
+    checkDrive(target).pipe(
+      Effect.mapError(
+        (cause) =>
+          new WorkspaceFileSystemOperationError({
+            workspaceRoot: input.cwd,
+            relativePath: input.relativePath,
+            resolvedPath: target,
+            operationPath: target,
+            operation: "open",
+            cause,
+          }),
+      ),
     );
 
   const readLanes = yield* Semaphore.make(FILE_READ_LANES);
@@ -330,6 +350,7 @@ export const make = Effect.gen(function* () {
         relativePath: input.relativePath,
       });
     }
+    yield* checkTargetDrive(input, path.resolve(input.cwd, hostPath));
     if (path.isAbsolute(hostPath)) {
       // Native realpath hands Windows a `\\?\` path as written, `..` included,
       // so a network path must be the resolved one the check above approved.
@@ -599,6 +620,7 @@ export const make = Effect.gen(function* () {
       workspaceRoot: input.cwd,
       relativePath: input.relativePath,
     });
+    yield* checkTargetDrive(input, target.absolutePath);
     const realWorkspaceRoot = yield* Effect.tryPromise({
       // Resolve `..` in cwd the way the relative path was resolved, before following links.
       try: () => NodeFSP.realpath(path.resolve(input.cwd)),

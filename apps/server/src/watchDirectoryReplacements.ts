@@ -7,12 +7,15 @@ import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
+
+import { DriveEntryWatch } from "./fork/networkFiles/driveCheck.ts";
 
 interface DirectoryWatchHandle {
   on(event: "error", listener: (error: unknown) => void): unknown;
@@ -92,7 +95,7 @@ export const watchDirectoryEntry = (path: string, ready: Deferred.Deferred<void>
       cause,
     });
   // Filter in the native callback to avoid queueing and statting unrelated entries.
-  return Stream.callback<void, PlatformError.PlatformError>(
+  const native = Stream.callback<void, PlatformError.PlatformError>(
     (events) =>
       Effect.gen(function* () {
         const backend = yield* DirectoryWatchBackend;
@@ -123,6 +126,11 @@ export const watchDirectoryEntry = (path: string, ready: Deferred.Deferred<void>
         ).pipe(Effect.tap(() => Deferred.succeed(ready, undefined)));
       }),
     { bufferSize: 1, strategy: "sliding" },
+  );
+  return Stream.unwrap(
+    Effect.flatMap(DriveEntryWatch, (watchOnDrive) =>
+      watchOnDrive(path, () => Deferred.doneUnsafe(ready, Exit.void)),
+    ).pipe(Effect.map((onDrive) => onDrive ?? native)),
   );
 };
 

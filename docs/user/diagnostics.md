@@ -23,6 +23,12 @@ Open **Settings → Maintenance → Diagnostics** (select an environment) to ins
 
 On mobile, startup crashes from the last 7 days are recorded under **Settings → Diagnostics** for bug reports.
 
+## A network drive is not responding
+
+On macOS and Linux, if a project is on a network drive (NFS, SMB, sshfs) and the drive stops answering, its threads fail with "The network drive at … is not responding" and its files cannot be opened. The rest of Lathe keeps working. Lathe keeps trying the drive and picks it up again once it answers, so there is no need to restart the server.
+
+To check the drive yourself, list one of its folders in a terminal on that machine. If the command hangs, reconnect or remount the drive. Changes on a network drive can take a few seconds to show in Lathe, or longer in large folders.
+
 ## Inspect local trace files (`lathe trace`)
 
 Summarize latency, rates, interrupts, and failures from the server's rotated trace files directly from the host terminal:

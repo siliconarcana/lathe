@@ -185,6 +185,45 @@ it.layer(NodeServices.layer)("WorkspaceFolders", (it) => {
     }),
   );
 
+  it.effect("keeps the recorded repositories while their network drive is not responding", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* makeTempDir;
+      const nested = path.join(root, "code", "api");
+      yield* fs.makeDirectory(path.join(nested, ".git"), { recursive: true });
+      yield* fs.makeDirectory(path.join(root, "web", ".git"), { recursive: true });
+      const trackedFolders = [
+        { path: nested, name: "api", discovered: true },
+        { path: path.join(root, "web"), name: "web", discovered: true },
+      ];
+      // Only the deeper folder stalls, so the scan could pass for one that found less.
+      const stalled: FileSystem.FileSystem = {
+        ...fs,
+        readDirectoryEntries: (directory) =>
+          directory === path.join(root, "code")
+            ? Effect.fail(
+                PlatformError.systemError({
+                  _tag: "TimedOut",
+                  module: "FileSystem",
+                  method: "readDirectoryEntries",
+                }),
+              )
+            : fs.readDirectoryEntries(directory),
+      };
+      const discovery = yield* WorkspaceFolders.discoverFolders(root).pipe(
+        Effect.provideService(FileSystem.FileSystem, stalled),
+        Effect.flip,
+      );
+      assert.equal(discovery.reason._tag, "TimedOut");
+      const folders = yield* WorkspaceFolders.projectFolders({
+        workspaceRoot: root,
+        trackedFolders,
+      }).pipe(Effect.provideService(FileSystem.FileSystem, stalled));
+      assert.deepEqual(folders, trackedFolders);
+    }),
+  );
+
   it.effect("skips Git probes under regular files at both discovery depths", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

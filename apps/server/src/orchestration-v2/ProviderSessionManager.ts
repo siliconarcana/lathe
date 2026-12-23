@@ -2,6 +2,7 @@ import * as NodeUtil from "node:util";
 import { AgentScope } from "@lathe/shared/AgentScope";
 import * as KeyedLock from "@lathe/shared/KeyedLock";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
+import { DriveCheck } from "../fork/networkFiles/driveCheck.ts";
 import * as ForkAgentAccess from "./fork/ForkAgentAccess.ts";
 import {
   CommandId,
@@ -546,6 +547,7 @@ export const layerWithOptions = (
     Effect.gen(function* () {
       const registry = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
       const fileSystem = yield* FileSystem.FileSystem;
+      const checkDrive = yield* DriveCheck;
       const prepareTextCache = yield* DocumentText.makeAttachmentTextPreparer();
       const mcpSessionRegistry = yield* McpSessionRegistry.McpSessionRegistry;
       const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
@@ -3961,6 +3963,17 @@ export const layerWithOptions = (
             Effect.gen(function* () {
               const cwd = input.runtimePolicy.cwd;
               if (cwd !== null) {
+                yield* checkDrive(cwd).pipe(
+                  Effect.mapError(
+                    (cause) =>
+                      new ProviderSessionOpenError({
+                        instanceId: input.modelSelection.instanceId,
+                        providerSessionId: input.providerSessionId,
+                        // The turn shows a text cause as it is.
+                        cause: cause.reason.description ?? cause,
+                      }),
+                  ),
+                );
                 const workspaceIsDirectory = yield* fileSystem.stat(cwd).pipe(
                   Effect.map((stat) => stat.type === "Directory"),
                   Effect.catch((error) => Effect.succeed(error.reason._tag !== "NotFound")),

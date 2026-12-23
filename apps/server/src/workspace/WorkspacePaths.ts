@@ -9,6 +9,8 @@ import { expandHomePath } from "@lathe/provider-core/server/pathExpansion";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { routineSpan } from "@lathe/shared/observability";
 
+import { DriveCheck } from "../fork/networkFiles/driveCheck.ts";
+
 export class WorkspaceRootNotExistsError extends Schema.TaggedError<WorkspaceRootNotExistsError>()(
   "WorkspaceRootNotExistsError",
   {
@@ -107,13 +109,15 @@ export class WorkspacePaths extends Context.Service<
 const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const checkDrive = yield* DriveCheck;
 
   const statWorkspaceRoot = Effect.fn("WorkspacePaths.statWorkspaceRoot")(function* (
     workspaceRoot: string,
     normalizedWorkspaceRoot: string,
     phase: WorkspaceRootStatFailedError["phase"],
   ) {
-    return yield* fileSystem.stat(normalizedWorkspaceRoot).pipe(
+    return yield* checkDrive(normalizedWorkspaceRoot).pipe(
+      Effect.andThen(fileSystem.stat(normalizedWorkspaceRoot)),
       Effect.matchEffect({
         onFailure: (cause) =>
           cause.reason._tag === "NotFound"

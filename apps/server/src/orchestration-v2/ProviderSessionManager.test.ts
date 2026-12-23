@@ -1,3 +1,4 @@
+import { DriveCheck } from "../fork/networkFiles/driveCheck.ts";
 import * as PayloadSigner from "../auth/PayloadSigner.ts";
 import * as NetAddress from "effect/net/NetAddress";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -32,6 +33,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
+import * as PlatformError from "effect/PlatformError";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
 import { TestClock } from "effect/testing";
@@ -2999,6 +3001,45 @@ it.effect.each(["missing", "file"] as const)(
         );
       }).pipe(Effect.provide(layerTest({ state, idleTimeoutMs: 60_000 })));
     }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+);
+
+it.effect("opens no provider session in a folder on a network drive that is not responding", () =>
+  Effect.gen(function* () {
+    const state = yield* Ref.make(emptyState);
+    const description = "The network drive at /drive is not responding";
+    yield* Effect.gen(function* () {
+      const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
+      const idAllocator = yield* IdAllocator.IdAllocatorV2;
+      const threadId = ThreadId.make("thread-stalled-drive");
+      const error = yield* manager
+        .open({
+          threadId,
+          providerSessionId: yield* idAllocator.allocate.providerSession({
+            providerInstanceId: modelSelection.instanceId,
+            threadId,
+          }),
+          modelSelection,
+          runtimePolicy: { ...runtimePolicy, cwd: "/drive/project" },
+        })
+        .pipe(Effect.flip);
+      assert.equal(error._tag, "ProviderSessionOpenError");
+      assert.equal(error.cause, description);
+      assert.equal((yield* Ref.get(state)).openCount, 0);
+    }).pipe(
+      Effect.provide(layerTest({ state, idleTimeoutMs: 60_000 })),
+      Effect.provideService(DriveCheck, (path) =>
+        Effect.fail(
+          PlatformError.systemError({
+            _tag: "TimedOut",
+            module: "FileSystem",
+            method: "open",
+            pathOrDescriptor: path,
+            description,
+          }),
+        ),
+      ),
+    );
+  }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 
 it.effect("ProviderSessionManagerV2 withholds device tools while device support is off", () =>

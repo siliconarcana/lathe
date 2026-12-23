@@ -7,6 +7,7 @@ import * as Layer from "effect/Layer";
 import packageJson from "../package.json" with { type: "json" };
 import { pointServicePathAtRuntime, resolveLauncherPath } from "./cloud/pinnedRuntime.ts";
 import * as ServerConfig from "./config.ts";
+import * as NetworkFiles from "./fork/networkFiles/NetworkFiles.ts";
 import { fixPath } from "./os-jank.ts";
 import * as ProcessLauncher from "./process/ProcessLauncher.ts";
 import * as SpawnWorker from "./process/SpawnWorker.ts";
@@ -45,9 +46,15 @@ const layerServer = Layer.unwrap(
   }),
 ).pipe(Layer.provide(ProcessRunner.layer));
 
+/** Built before the application, which then shares it: what it lacks here, the server never gets. */
+export const layerProcessLauncher = ProcessLauncher.layerServer.pipe(
+  Layer.provide(SpawnWorker.layerServer),
+  Layer.provide(NetworkFiles.layerServer),
+);
+
 export const runServer = Layer.launch(
   layerServer.pipe(
     // For the application's layers whose spawner requirement is not met by one of them.
-    Layer.provide(ProcessLauncher.layerServer.pipe(Layer.provide(SpawnWorker.layerServer))),
+    Layer.provide(layerProcessLauncher),
   ),
 );

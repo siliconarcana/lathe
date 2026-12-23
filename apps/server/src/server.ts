@@ -53,7 +53,6 @@ import { claimLoopback, needsLoopbackClaim } from "./loopbackClaim.ts";
 import * as Ws from "./ws.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
-import * as AsarSafeFileSystem from "./AsarSafeFileSystem.ts";
 import * as ProcessLauncher from "./process/ProcessLauncher.ts";
 import * as SpawnWorker from "./process/SpawnWorker.ts";
 import * as NodePtyAdapter from "./terminal/NodePtyAdapter.ts";
@@ -103,6 +102,7 @@ import * as ThreadCommandExecutor from "./orchestration-v2/ThreadCommandExecutor
 import * as CheckpointStore from "./checkpointing/CheckpointStore.ts";
 import * as SourceControlBuiltInDrivers from "./sourceControl/builtInDrivers.ts";
 import * as DocumentComments from "./fork/DocumentComments.ts";
+import * as NetworkFiles from "./fork/networkFiles/NetworkFiles.ts";
 // Fork: readouts.
 import * as ReadoutFeed from "./fork/readout/ReadoutFeed.ts";
 import * as ReadoutFeedRoute from "./fork/readout/ReadoutFeedRoute.ts";
@@ -431,7 +431,7 @@ const layerRelayClient = Layer.unwrap(
 
 // NodeServices and NodeHttpServer each output Node's own spawner and file system, so each is
 // followed by these.
-const layerFileSystem = AsarSafeFileSystem.layer.pipe(Layer.provide(NodeServices.layer));
+const layerFileSystem = NetworkFiles.layerServer;
 
 const layerHttpServer = Layer.unwrap(
   Effect.gen(function* () {

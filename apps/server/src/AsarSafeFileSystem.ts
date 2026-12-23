@@ -5,7 +5,7 @@ import * as PlatformError from "effect/PlatformError";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- types the unpatched `original-fs` module.
 import type * as NodeFS from "node:fs";
 
-const errorTag = (code: unknown): PlatformError.SystemErrorTag => {
+export const errorTag = (code: unknown): PlatformError.SystemErrorTag => {
   switch (code) {
     case "ENOENT":
       return "NotFound";

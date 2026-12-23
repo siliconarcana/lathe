@@ -29,6 +29,7 @@ import { isExplicitRelativePath, isNetworkPath, isWindowsAbsolutePath } from "@l
 import { PATH_QUERY_PREFIX_PATTERN } from "@lathe/shared/searchRanking";
 
 import { expandHomePath } from "@lathe/provider-core/server/pathExpansion";
+import { DriveCheck } from "../fork/networkFiles/driveCheck.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as WorkspacePaths from "./WorkspacePaths.ts";
 import * as WorkspaceSearchIndex from "./WorkspaceSearchIndex.ts";
@@ -173,6 +174,7 @@ const PASSIVE_REFRESH_ACTIVE_WINDOW = Duration.minutes(2);
 /** @public */
 export const make = Effect.gen(function* () {
   const path = yield* Path.Path;
+  const checkDrive = yield* DriveCheck;
   const workspacePaths = yield* WorkspacePaths.WorkspacePaths;
   const workspaceSearchIndexes = yield* WorkspaceSearchIndex.WorkspaceSearchIndexMap;
   let pendingSymlinkTargetStats = 0;
@@ -314,15 +316,17 @@ export const make = Effect.gen(function* () {
       const parentPath = endsWithSeparator ? resolvedInputPath : path.dirname(resolvedInputPath);
       const prefix = endsWithSeparator ? "" : path.basename(resolvedInputPath);
 
+      const unreadable = (cause: unknown) =>
+        new WorkspaceEntriesReadDirectoryError({
+          cwd: input.cwd,
+          partialPath: input.partialPath,
+          parentPath,
+          cause,
+        });
+      yield* checkDrive(parentPath).pipe(Effect.mapError(unreadable));
       const dirents = yield* Effect.tryPromise({
         try: () => NodeFSP.readdir(parentPath, { withFileTypes: true }),
-        catch: (cause) =>
-          new WorkspaceEntriesReadDirectoryError({
-            cwd: input.cwd,
-            partialPath: input.partialPath,
-            parentPath,
-            cause,
-          }),
+        catch: unreadable,
       }).pipe(
         Effect.catchIf(
           (error) => {

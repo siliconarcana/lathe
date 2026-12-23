@@ -345,8 +345,11 @@ export const make = Effect.gen(function* () {
     });
   });
   // A folder may be missing from disk: it shows as missing until it is restored or removed.
-  const withDiscovered = (workspaceRoot: string, added: ReadonlyArray<ProjectTrackedFolder>) =>
-    projectFolders({ workspaceRoot, trackedFolders: added }).pipe(
+  const withDiscovered = (
+    workspaceRoot: string,
+    trackedFolders: ReadonlyArray<ProjectTrackedFolder>,
+  ) =>
+    projectFolders({ workspaceRoot, trackedFolders }).pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),
       Effect.provideService(Path.Path, path),
     );
@@ -401,7 +404,16 @@ export const make = Effect.gen(function* () {
           ),
         ),
       { discard: true },
-    ).pipe(Effect.andThen(withDiscovered(workspaceRoot, normalized)));
+    ).pipe(
+      Effect.andThen(
+        withDiscovered(workspaceRoot, [
+          ...known.filter(
+            (folder) => folder.discovered && isWithinRoot(path, folder.path, workspaceRoot),
+          ),
+          ...normalized,
+        ]),
+      ),
+    );
   });
 
   // Git for Windows can't trust an index written inside the distro and rereads every file across the
