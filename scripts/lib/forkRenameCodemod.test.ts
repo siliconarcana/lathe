@@ -12,6 +12,11 @@ const rename = (path: string, text: string) => renameForkText(path, text).text;
 describe("renameForkText", () => {
   it.each<readonly [string, string, string]>([
     [
+      "packages/provider-cursor/src/server/adapter.ts",
+      "See https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-grok.md, then restart.",
+      "See https://github.com/siliconarcana/lathe/blob/main/docs/user/providers-grok.md, then restart.",
+    ],
+    [
       "packages/ssh/src/tunnel.ts",
       't3_acquire_lock "$T3_LOCK" 30 "t3 $T3_ARCHIVE_VERSION" installation',
       'lathe_acquire_lock "$LATHE_LOCK" 30 "lathe $LATHE_ARCHIVE_VERSION" installation',

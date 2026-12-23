@@ -1255,6 +1255,18 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
 
   // upstream references: credit, links, and upstream's own published names
   {
+    id: "display-grok-sandbox-guide",
+    class: "display",
+    reason: "The sandbox error must link to the guide with Lathe's AppArmor profile name.",
+    path: /^packages\/provider-cursor\/src\/server\/adapter\.ts$/,
+    token: /^https:\/\/github\.com\/pingdotgg\/t3code\/blob\/main\/docs\/user\/providers-grok\.md$/,
+    rewrite: () => ({
+      before: "pingdotgg/".length,
+      length: "t3code".length,
+      text: "siliconarcana/lathe",
+    }),
+  },
+  {
     id: "upstream-repo",
     class: "upstream-reference",
     reason: "Links to upstream's repository, issues and pull requests.",

@@ -500,6 +500,7 @@ const LATHE_CONNECT_TROUBLESHOOTING_SECTIONS = [
   "the-hosts-tunnel-is-offline",
   "port-7844-is-blocked-on-the-host",
   "the-tunnel-works-but-lathe-does-not-answer",
+  "lathe-on-the-host-returned-an-error",
   "the-lathe-connect-address-does-not-resolve-or-answer",
   "this-device-cant-reach-lathe-connect",
   "sign-in-account-or-link-problems",

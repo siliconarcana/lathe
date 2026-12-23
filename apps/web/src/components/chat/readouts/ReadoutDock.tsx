@@ -1,5 +1,6 @@
 import type { Readout, ScopedThreadRef } from "@lathe/contracts";
 import {
+  readoutCommandActivity,
   type ReadoutCommandActivity,
   shownReadoutActivity,
 } from "@lathe/client-runtime/readout/activity";
@@ -15,6 +16,8 @@ import { ChevronDownIcon } from "lucide-react";
 import { memo } from "react";
 
 import { useLocalStorage } from "~/hooks/useLocalStorage";
+import type { ThreadStructure } from "@lathe/client-runtime/state/shell";
+import { useThreadStructureValue } from "~/state/entities";
 import { useThreadReadouts } from "~/state/readouts";
 
 import { ReadoutCard } from "./ReadoutCard";
@@ -79,6 +82,20 @@ const ReadoutPill = memo(function ReadoutPill({ readout }: { readout: Readout })
     </span>
   );
 });
+
+const selectCommandActivity = (structure: ThreadStructure | null) =>
+  structure === null ? null : readoutCommandActivity(structure.turnItems);
+
+export function ThreadReadoutDock({
+  threadRef,
+  detailRef,
+}: {
+  threadRef: ScopedThreadRef | null;
+  detailRef: ScopedThreadRef | null;
+}) {
+  const activity = useThreadStructureValue(detailRef, selectCommandActivity);
+  return <ReadoutDock threadRef={threadRef} activity={activity} />;
+}
 
 /**
  * The thread's running readouts, pinned above the composer while any run. Its height changes only
