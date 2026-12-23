@@ -1061,6 +1061,8 @@ describe("FORK_RENAME_RULES", () => {
       'const CONTAIN_SCROLL_FRAGMENT_KEY = "t3-contain-scroll";',
       "kept",
     ],
+    ["packages/shared/src/htmlRender/protocol.ts", 'const key = "t3-inert-links";', "identifier"],
+    ["packages/shared/src/htmlRender/assets.generated.ts", 'var k="t3-inert-links"', "identifier"],
     ["scripts/install.ps1", "  -match '^[^\\\\/]+\\\\t3\\.exe$'", "kept"],
     [
       "apps/server/src/mcp/toolkits/theme/tools.ts",
