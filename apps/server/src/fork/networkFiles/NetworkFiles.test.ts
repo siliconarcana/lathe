@@ -396,10 +396,10 @@ describe("NetworkFiles", () => {
       });
 
       const wayIn = path.join(root, "way-in");
-      const answers = (from: FileSystem.FileSystem) =>
+      const details = (from: FileSystem.FileSystem) =>
+        Effect.all([from.stat(path.join(wayIn, "large")), from.lstat(path.join(wayIn, "link"))]);
+      const contents = (from: FileSystem.FileSystem) =>
         Effect.all([
-          from.stat(path.join(wayIn, "large")),
-          from.lstat(path.join(wayIn, "link")),
           from.realPath(path.join(wayIn, "link/file")),
           from.readLink(path.join(wayIn, "link")),
           from.readDirectoryEntries(wayIn),
@@ -413,7 +413,9 @@ describe("NetworkFiles", () => {
             Effect.map((error) => error.reason._tag),
           ),
         ]);
-      assert.deepEqual(yield* answers(files), yield* answers(fs));
+      // Before the contents: reading them moves the access times on Linux.
+      assert.deepEqual(yield* details(files), yield* details(fs));
+      assert.deepEqual(yield* contents(files), yield* contents(fs));
       assert.equal(asked.length, 11);
     }).pipe(Effect.provide(NodeServices.layer)),
   );
