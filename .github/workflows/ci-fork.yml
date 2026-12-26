@@ -10,12 +10,19 @@ on:
   push:
     branches:
       - main
+      - "daily-lathe-sync-*"
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-fork-${{ github.event.pull_request.number || github.sha }}
+  # A sync PR can supersede its branch build. External PRs keep their own group.
+  group: >-
+    ci-fork-${{
+      github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'daily-lathe-sync-') && github.head_ref ||
+      github.event.pull_request.number ||
+      startsWith(github.ref_name, 'daily-lathe-sync-') && github.ref_name ||
+      github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
