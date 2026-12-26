@@ -91,6 +91,24 @@ describe("composerSubmissionIntentForKey", () => {
     expect(composerSubmissionIntentForKey(own)).toBe("next");
     expect(sendAndNextChordMeanings(own)).toEqual({ sendsQueuedMessage: false, followsUp: false });
     expect(sendAndNextChordMeanings({ ...input, event: { ...enter, ctrlKey: true } })).toEqual({
+      sendsQueuedMessage: false,
+      followsUp: true,
+    });
+    expect(
+      sendAndNextChordMeanings({ ...input, event: { ...enter, ctrlKey: true, shiftKey: true } }),
+    ).toEqual({ sendsQueuedMessage: true, followsUp: true });
+    const remapped = mergeWithDefaultKeybindings(
+      compileResolvedKeybindingsConfig([
+        { key: "ctrl+enter", command: "thread.steerQueuedMessage", when: "!terminalFocus" },
+      ]),
+    );
+    expect(
+      sendAndNextChordMeanings({
+        ...input,
+        keybindings: remapped,
+        event: { ...enter, ctrlKey: true },
+      }),
+    ).toEqual({
       sendsQueuedMessage: true,
       followsUp: true,
     });

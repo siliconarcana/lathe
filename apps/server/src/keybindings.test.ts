@@ -316,25 +316,31 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
         );
         return yield* tabRulesAfterSync;
       });
+      const roadmap = { key: "ctrl+tab", command: "roadmap.toggle" } as const;
       assert.deepEqual(yield* tabRulesAfterUpgrade(saved), [
+        roadmap,
         { key: "ctrl+tab", command: "thread.next", when: "isDesktop" },
         { key: "ctrl+shift+tab", command: "thread.previous", when: "isDesktop" },
       ]);
 
       // Deleting them afterwards sticks.
       yield* writeKeybindingsConfig(keybindingsConfigPath, saved);
-      assert.deepEqual(yield* tabRulesAfterSync, []);
+      assert.deepEqual(yield* tabRulesAfterSync, [roadmap]);
 
       // A condition the user narrowed is not widened by a second rule.
       const narrowed: readonly KeybindingRule[] = [
         { key: "ctrl+tab", command: "thread.next", when: "isDesktop && !terminalFocus" },
         { key: "ctrl+shift+tab", command: "thread.previous", when: "isDesktop && !terminalFocus" },
       ];
-      assert.deepEqual(yield* tabRulesAfterUpgrade([...saved, ...narrowed]), narrowed);
+      assert.deepEqual(yield* tabRulesAfterUpgrade([...saved, ...narrowed]), [
+        roadmap,
+        ...narrowed,
+      ]);
 
       // A direction the user moved to another key keeps only that key.
       const remapped: KeybindingRule = { key: "ctrl+alt+y", command: "thread.next" };
       assert.deepEqual(yield* tabRulesAfterUpgrade([...saved, remapped]), [
+        roadmap,
         { key: "ctrl+shift+tab", command: "thread.previous", when: "isDesktop" },
       ]);
     }).pipe(Effect.provide(layerKeybindings())),

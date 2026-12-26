@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => {
     isElectron: true,
     update: null as DesktopUpdateState | null,
     hasUpdates: false,
+    roadmap: false,
     rows: [] as ReadonlyArray<UpdateEverythingRow>,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
@@ -48,6 +49,10 @@ vi.mock("../../state/environments", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../state/environments")>()),
   usePullRequestsSupported: () => true,
   useIssuesSupported: () => true,
+}));
+vi.mock("../../state/roadmap", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/roadmap")>()),
+  useRoadmapSupported: () => mocks.roadmap,
 }));
 vi.mock("./useUpdateEverything", async () => {
   const { useSyncExternalStore } = await import("react");
@@ -217,10 +222,12 @@ describe("SidebarUpdatePill install", () => {
 
 describe("SidebarChromeFooter at the narrowest sidebar", () => {
   it.each([
-    ["one update button", "up-to-date", 5],
-    ["the manual update notice and Update everything", "manual", 6],
-  ] as const)("keeps every button inside with %s", async (_, status, count) => {
+    ["one update button", "up-to-date", false, 5],
+    ["the manual update notice and Update everything", "manual", false, 6],
+    ["Roadmap and both update buttons", "manual", true, 7],
+  ] as const)("keeps every button inside with %s", async (_, status, roadmap, count) => {
     await page.viewport(1280, 800);
+    mocks.roadmap = roadmap;
     setup({ ...nightlyUpdate([]), status }, { hasUpdates: true });
     await using screen = await render(
       <SidebarProvider style={{ "--sidebar-width": "13rem" } as CSSProperties}>
@@ -233,8 +240,17 @@ describe("SidebarChromeFooter at the narrowest sidebar", () => {
     await expect.element(last).toBeVisible();
     const footer = last.element().closest('[data-sidebar="footer"]')!;
     expect(footer.querySelectorAll("button")).toHaveLength(count);
-    expect(last.element().getBoundingClientRect().right).toBeLessThanOrEqual(
-      footer.getBoundingClientRect().right,
-    );
+    const update = last.element().getBoundingClientRect();
+    let previousRight = footer.getBoundingClientRect().left;
+    for (const button of footer.querySelectorAll("button")) {
+      const bounds = button.getBoundingClientRect();
+      expect(Math.round(bounds.top + bounds.height / 2)).toBe(
+        Math.round(update.top + update.height / 2),
+      );
+      expect(bounds.left).toBeGreaterThanOrEqual(previousRight);
+      expect(bounds.right).toBeLessThanOrEqual(footer.getBoundingClientRect().right);
+      expect(bounds.width).toBeGreaterThanOrEqual(24);
+      previousRight = bounds.right;
+    }
   });
 });
