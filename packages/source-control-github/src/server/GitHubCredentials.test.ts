@@ -5,15 +5,12 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import * as TestClock from "effect/testing/TestClock";
-import { HttpClient } from "effect/http";
-import { ChildProcessSpawner } from "effect/process";
+import * as HttpClient from "effect/http/HttpClient";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import {
-  DEFAULT_SERVER_SETTINGS,
-  SecretProviderId,
-  SecretProviderKind,
-  VcsProcessTimeoutError,
-} from "@lathe/contracts";
+import { SecretProviderId } from "@lathe/contracts/secretReference";
+import { DEFAULT_SERVER_SETTINGS, SecretProviderKind } from "@lathe/contracts/settings";
+import { VcsProcessTimeoutError } from "@lathe/contracts/vcs";
 import type * as SourceControlHost from "@lathe/source-control-core/server/SourceControlHost";
 import { applyServerSettingsPatch } from "@lathe/shared/serverSettings";
 import * as TestSourceControlHost from "@lathe/source-control-testing/TestSourceControlHost";

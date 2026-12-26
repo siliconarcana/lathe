@@ -1,12 +1,12 @@
 import type {
-  OrchestrationV2DomainEvent,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2DomainEvent } from "@lathe/contracts/orchestrationV2";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";

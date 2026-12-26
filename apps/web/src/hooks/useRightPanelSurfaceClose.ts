@@ -2,8 +2,8 @@ import {
   AuthOrchestrationOperateScope,
   AuthPreviewOperateScope,
   AuthTerminalOperateScope,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import { getTerminalLabel } from "@lathe/shared/terminalLabelsCopy";
 import { agentControlledBrowserCloseConfirmation } from "../components/ChatView.logic";

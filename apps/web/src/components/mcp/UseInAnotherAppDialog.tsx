@@ -10,11 +10,11 @@ import {
   AuthAccessWriteScope,
   AuthMcpClientAccess,
   AuthRelayReadScope,
-  type EnvironmentConnectReachability,
-  type EnvironmentId,
   mcpClientScopes,
   sessionGrantsScope,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentConnectReachability } from "@lathe/contracts/environmentHttp";
 import { useNavigate } from "@tanstack/react-router";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import * as Option from "effect/Option";
@@ -23,7 +23,7 @@ import { type M, msg, T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 
 import { checkReachability, readLinkState } from "~/cloud/linkEnvironmentAtoms";
-import { isManagedTunnelActive } from "~/cloud/latheConnectState";
+import { isManagedTunnelActive } from "@lathe/client-runtime/lathe-connect-state";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { readCachedCloudLinkState } from "~/cloud/cloudLinkState";
 import { useCloudLinkController } from "~/cloud/useCloudLinkController";

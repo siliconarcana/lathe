@@ -1,6 +1,6 @@
 import type { DeviceHubAccess } from "@lathe/client-runtime/device/hub-access";
 import { isMarked } from "@lathe/client-runtime/errors";
-import type { DevicePlatform } from "@lathe/contracts";
+import type { DevicePlatform } from "@lathe/contracts/device";
 
 export interface DeviceStreamConfiguration {
   readonly access: DeviceHubAccess;

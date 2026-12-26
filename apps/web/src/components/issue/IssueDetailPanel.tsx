@@ -15,8 +15,9 @@ import {
 } from "@lathe/client-runtime/issue-selection";
 import { isSelected, toggleSelection } from "@lathe/client-runtime/pull-request-selection";
 import { executeAtomQuery, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import type {
-  EnvironmentId,
   IssueAssigneeCandidate,
   IssueComment,
   IssueDetail,
@@ -27,9 +28,8 @@ import type {
   IssueListEntry,
   IssueReaction,
   IssueRef,
-  PullRequestRef,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
+import type { PullRequestRef } from "@lathe/contracts/pullRequest";
 import { formatCount } from "@lathe/shared/usageFormat";
 import {
   CheckIcon,

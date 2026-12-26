@@ -9,7 +9,8 @@ import { preloadPullRequestDetailPanel } from "./rightPanelSurfacePreload";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { selectEnvironmentQueryData } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import type { EnvironmentId, ProjectId, PullRequestRef } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestRef } from "@lathe/contracts/pullRequest";
 import {
   ArrowUpRightIcon,
   EyeIcon,
@@ -18,7 +19,7 @@ import {
   GitBranchIcon,
   TriangleAlertIcon,
 } from "lucide-react";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState, type MouseEvent as ReactMouseEvent } from "react";
 
 import type { ComposerThreadTarget } from "~/composerDraftStore";

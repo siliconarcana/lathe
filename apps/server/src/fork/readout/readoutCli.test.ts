@@ -1,7 +1,7 @@
 // oxlint-disable effecttsgo/node-builtin-import -- exercises the CLI fast path, which is plain Node.
 import * as NodeStream from "node:stream";
 
-import type { ReadoutUpdate } from "@lathe/contracts";
+import type { ReadoutUpdate } from "@lathe/contracts/readout";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {

@@ -1,11 +1,9 @@
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  MessageId,
   OrchestrationMessageContext,
-  ThreadId,
   type PreviewAnnotationContextRecord,
-  type PreviewAnnotationPayload,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
 

@@ -5,10 +5,10 @@
  * does.
  */
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import type { RoadmapSprint } from "@lathe/contracts";
+import type { RoadmapSprint } from "@lathe/contracts/roadmap";
 import { scopedThreadKey, scopeThreadRef } from "@lathe/client-runtime/environment";
 import { MapIcon } from "lucide-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import * as Schema from "effect/Schema";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";

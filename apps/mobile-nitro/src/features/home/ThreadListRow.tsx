@@ -51,11 +51,9 @@ import {
   MOBILE_DEFAULT_STORED_LAYOUT,
   type SidebarRowLayout,
 } from "@lathe/client-runtime/thread-row-layout";
-import {
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type ThreadGroup,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@lathe/contracts/environment";
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
 import type { SnoozePresetSetting } from "@lathe/contracts/settings";
 import { findSearchTokenRanges, splitSearchText } from "@lathe/shared/paletteSearch";
 import { msg, type Msg } from "gt-i18n";
@@ -374,6 +372,7 @@ export function themeRowStyles(theme: Theme) {
 /** What a row reads beyond its list item; rows re-render when any of it changes. */
 export interface ThreadRowContext {
   readonly project: EnvironmentProject | null;
+  readonly projectDisplayName: string | null;
   /** Projects whose icons the row tries, in order, when its own checkout has none. */
   readonly projectIconFallbacks: ReadonlyArray<EnvironmentProject> | undefined;
   readonly canOperate: boolean;
@@ -721,6 +720,7 @@ function filterMenu(entries: ReadonlyArray<MenuEntry>, keep: (id: string) => boo
 type CardContext = Pick<
   ThreadRowContext,
   | "project"
+  | "projectDisplayName"
   | "projectIconFallbacks"
   | "environmentLabel"
   | "machine"
@@ -795,6 +795,7 @@ function slimIssuesContent(
     environmentId: thread.environmentId,
     title: thread.title,
     project: null,
+    projectDisplayName: null,
     branch: null,
     issues: thread.issues,
     issueAction,
@@ -870,6 +871,7 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
                 faviconPath: project.faviconPath,
                 projectIcon: project.projectIcon,
               },
+        projectDisplayName: context.projectDisplayName,
         projectIconFallbacks: context.projectIconFallbacks,
         branch: thread.branch,
         isWorktree: Boolean(thread.worktreePath?.trim()),

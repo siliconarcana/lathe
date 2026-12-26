@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { type PullRequestReviewGuideStop } from "@lathe/contracts";
+import type { PullRequestReviewGuideStop } from "@lathe/contracts/pullRequestReviewGuide";
 import type { ReviewGuideGenerationResult } from "@lathe/provider-core/server/textGeneration";
 
 import { normalizeReviewGuide, parseReviewGuideChange } from "./pullRequestReviewGuideNormalize.ts";

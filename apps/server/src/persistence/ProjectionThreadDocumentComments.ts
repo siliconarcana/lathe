@@ -1,9 +1,9 @@
+import { ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   ThreadDocumentComment,
   ThreadDocumentCommentAnchor,
   ThreadDocumentCommentId,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/forkOrchestration";
 import * as Schema from "effect/Schema";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

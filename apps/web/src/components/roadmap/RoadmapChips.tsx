@@ -4,7 +4,7 @@ import type {
   RoadmapItemState,
   RoadmapItemType,
   RoadmapPriority,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import type { CSSProperties } from "react";
 
 import { cn } from "~/lib/utils";

@@ -1,9 +1,6 @@
-import type {
-  AgentThreadHistoryAccess,
-  OrchestrationMessageContext,
-  ProjectId,
-  ThreadId,
-} from "@lathe/contracts";
+import type { ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
+import type { AgentThreadHistoryAccess } from "@lathe/contracts/settings";
 
 export interface ThreadScopeInput {
   readonly callerThreadId: ThreadId;

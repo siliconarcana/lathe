@@ -10,7 +10,7 @@ import {
   RoadmapItemType,
   type RoadmapPriority,
   type RoadmapUnit,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { workingDaysBetween } from "@lathe/shared/roadmapCalc";
 
 /** Hierarchy order, which is also the order the create menus list them in. */

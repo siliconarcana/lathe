@@ -1,5 +1,9 @@
-import { DEFAULT_SERVER_SETTINGS, ProviderInstanceId } from "@lathe/contracts";
-import { DEFAULT_CLIENT_SETTINGS, type ClientSettings } from "@lathe/contracts/settings";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import {
+  DEFAULT_SERVER_SETTINGS,
+  DEFAULT_CLIENT_SETTINGS,
+  type ClientSettings,
+} from "@lathe/contracts/settings";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const persistenceMocks = vi.hoisted(() => ({

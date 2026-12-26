@@ -1,14 +1,13 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
+import type { AuthEnvironmentScope } from "@lathe/contracts/auth";
+import { AuthSessionId, ProjectId } from "@lathe/contracts/baseSchemas";
 import {
-  AuthSessionId,
-  type AuthEnvironmentScope,
   EnvironmentAuthenticatedAuth,
   EnvironmentAuthenticatedPrincipal,
   EnvironmentHttpApi,
-  ProjectId,
-  PullRequestDiffResult,
-  SourceControlProviderKind,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environmentHttp";
+import { PullRequestDiffResult } from "@lathe/contracts/pullRequest";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { fakePullRequestProvider } from "@lathe/source-control-testing/fakeSourceControlDriver";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

@@ -1,14 +1,15 @@
 import { assert, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeURL from "node:url";
-import { ChatAttachmentId, ChatImageAttachment, ProviderInstanceId } from "@lathe/contracts";
+import { ChatAttachmentId, ChatImageAttachment } from "@lathe/contracts/chatAttachment";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
-import { TestClock } from "effect/testing";
+import * as TestClock from "effect/testing/TestClock";
 
 import * as ProviderHost from "@lathe/provider-core/server/ProviderHost";
 import {

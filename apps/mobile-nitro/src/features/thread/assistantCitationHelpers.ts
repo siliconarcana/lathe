@@ -1,7 +1,5 @@
-import {
-  ASSISTANT_CITATION_MAX_TEXT_LENGTH,
-  PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
-} from "@lathe/contracts";
+import { ASSISTANT_CITATION_MAX_TEXT_LENGTH } from "@lathe/contracts/assistantCitations";
+import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@lathe/contracts/chatAttachment";
 import { expandCitationsForProvider, splitsSurrogatePair } from "@lathe/shared/assistantCitations";
 
 export function assistantCitationDraftWithinLimit(text: string): boolean {

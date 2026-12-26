@@ -7,7 +7,7 @@ import {
   resolveSnoozePresets,
   type SnoozePreset,
 } from "@lathe/client-runtime/state/thread-settled";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { SnoozePresetSetting } from "@lathe/contracts/settings";
 import { mSource, msg, part as gtPart, plural } from "gt-react-native";
 

@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { type ReactNode, useState } from "react";
 
 import { useFaviconForThreadUrl } from "~/browserFaviconStore";

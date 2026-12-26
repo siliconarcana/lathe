@@ -1,4 +1,5 @@
-import type { EnvironmentId, PullRequestAction } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestAction } from "@lathe/contracts/pullRequest";
 import { type EnvironmentPullRequestEntry } from "@lathe/client-runtime/pull-request-list-merge";
 import { EyeIcon, LayersIcon, PenLineIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { useMessages } from "gt-react";

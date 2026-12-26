@@ -3,21 +3,23 @@ import { managedRuntimeModeDenial } from "@lathe/client-runtime/contract-labels"
 import { deriveThreadTitleSeed } from "@lathe/client-runtime/operations";
 import {
   CommandId,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
-  DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   MessageId,
-  type ModelSelection,
-  type OrchestrationMessageContext,
   ProjectId,
-  type RuntimeMode,
-  type ScopedThreadRef,
-  type ServerConfig,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import {
+  DEFAULT_PROVIDER_INTERACTION_MODE,
+  type RuntimeMode,
+} from "@lathe/contracts/providerPolicy";
+import type { ServerConfig } from "@lathe/contracts/server";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import { resolveNewThreadModelSelection } from "@lathe/shared/usageLimits";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 
 import { buildModelOptions, findModelOption } from "../features/modelPicker/modelOptions.ts";

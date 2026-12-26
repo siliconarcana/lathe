@@ -1,5 +1,6 @@
 import { orderPinnedEnvironmentsFirst } from "@lathe/client-runtime/state/presentation";
-import type { EnvironmentId, EnvironmentMachineKind } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@lathe/contracts/environment";
 import * as Arr from "effect/Array";
 import * as Order from "effect/Order";
 

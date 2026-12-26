@@ -1,4 +1,5 @@
-import { ProviderInstanceId, ThreadId } from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { describe, expect, it } from "vite-plus/test";
 import {
   buildThreadFindInput,

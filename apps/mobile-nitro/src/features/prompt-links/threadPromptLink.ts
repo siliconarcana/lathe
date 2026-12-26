@@ -1,8 +1,8 @@
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import type { LinkedPrompt } from "@lathe/shared/promptLinks";
 import { parseThreadLinkPrompt } from "@lathe/shared/promptLinksCopy";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-i18n";
 
 import { m } from "../../i18n/messages.ts";

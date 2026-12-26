@@ -11,7 +11,7 @@ import {
 import { runAtomCommand, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
 import { turnItemDetailRevision } from "@lathe/client-runtime/work-log/item-detail";
-import { type EnvironmentId, ThreadId, type TurnItemId } from "@lathe/contracts";
+import { type EnvironmentId, type TurnItemId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   clampMcpAppHeight,
   mcpAppAllowAttribute,
@@ -23,7 +23,7 @@ import { parseThreadLinkHref } from "@lathe/shared/threadLinks";
 import { mcpAppFromToolItem } from "@lathe/shared/toolOutput";
 import * as Predicate from "effect/Predicate";
 import { msg } from "gt-i18n";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { type StackNavigationProp, useNavigation, useRoute } from "nitro-ui-navigation";
 import { type EdgeInsets, Text, View } from "nitro-ui-renderer";

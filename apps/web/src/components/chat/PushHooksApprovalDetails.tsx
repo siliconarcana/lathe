@@ -1,5 +1,5 @@
 import { pushHooksApprovalRows } from "@lathe/client-runtime/state/thread-requests";
-import type { ProviderApprovalPushHooks } from "@lathe/contracts";
+import type { ProviderApprovalPushHooks } from "@lathe/contracts/providerPolicy";
 import { useMessages } from "gt-react";
 
 /** The branch and hooks a push hooks approval names, under its question. */

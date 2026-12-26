@@ -1,4 +1,8 @@
-import type { PullRequestCheck, PullRequestChecks, PullRequestDetail } from "@lathe/contracts";
+import type {
+  PullRequestCheck,
+  PullRequestChecks,
+  PullRequestDetail,
+} from "@lathe/contracts/pullRequest";
 
 export function resolvePullRequestDetailChecks(
   detail: PullRequestDetail | null,

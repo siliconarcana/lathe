@@ -1,6 +1,7 @@
-import type { RoadmapLinkStatus } from "@lathe/contracts";
+import type { RoadmapLinkStatus } from "@lathe/contracts/roadmap";
 
-import { formatElapsedDurationLabel } from "~/timestampFormat";
+import { formatCompactRelativeTime } from "@lathe/client-runtime/relative-time";
+import { mSource } from "gt-react";
 
 /** The host people recognise, not the whole URL; anything unparseable as is. */
 export function roadmapLinkHost(url: string): string {
@@ -25,10 +26,10 @@ export function describeRoadmapLink(
   const elapsed =
     status.unreachableSince === null
       ? ""
-      : formatElapsedDurationLabel(status.unreachableSince, nowMs);
+      : formatCompactRelativeTime(status.unreachableSince, mSource, nowMs);
   const lead =
     status.state === "unreachable"
-      ? elapsed === "" || elapsed === "just now"
+      ? elapsed === "" || elapsed === "now"
         ? `Cannot reach ${host}.`
         : `Cannot reach ${host} for ${elapsed}.`
       : `Linked to ${host}.`;

@@ -1,9 +1,9 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PullRequestDetailView,
   PullRequestRef,
   PullRequestConversationThread,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { canResolvePullRequestThread } from "@lathe/client-runtime/pull-request-editing";
 import { useMessages, msg, useGT } from "gt-react";
 import { useState } from "react";

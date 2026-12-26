@@ -1,4 +1,5 @@
-import { EnvironmentThemeFile, ServerSettingsError } from "@lathe/contracts";
+import { EnvironmentThemeFile } from "@lathe/contracts/server";
+import { ServerSettingsError } from "@lathe/contracts/settings";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

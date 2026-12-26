@@ -1,16 +1,17 @@
 import {
   type MessageId,
   type NodeId,
-  type OrchestrationV2ProviderCapabilities,
-  type OrchestrationV2ProviderThread,
-  ProviderDriverKind,
-  ProviderInstanceId,
   type ProviderSessionId,
-  ProviderThreadId,
-  ProviderTurnId,
   type RunId,
   type ThreadId,
-} from "@lathe/contracts";
+  ProviderThreadId,
+  ProviderTurnId,
+} from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2ProviderCapabilities,
+  OrchestrationV2ProviderThread,
+} from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import type * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
@@ -252,6 +253,7 @@ export const make = (input: {
             providerThreadId: turn.providerThread.id,
             raw: turn,
           });
+          yield* turn.onPromptOffer ?? Effect.void;
           rememberTurn(turn, startedAt);
         }),
         compactThread: Effect.fn("Story.StubAdapter.compactThread")(function* (turn) {
@@ -275,6 +277,7 @@ export const make = (input: {
               messageId: steer.message.messageId,
               text: steer.message.text,
               requeuedIfUnread: steer.requeuedIfUnread === true,
+              delegatedCompletion: steer.message.delegatedCompletion !== undefined,
               raw: steer,
             })
             .pipe(Effect.asVoid),

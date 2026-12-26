@@ -1,10 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import {
-  ClaudeSettings,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-} from "@lathe/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { ClaudeSettings } from "@lathe/contracts/settings";
 import { assert, it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

@@ -3,7 +3,8 @@ import {
   resolveViewedImageAsset,
   type ViewedImage as ViewedImageEntry,
 } from "@lathe/client-runtime/work-log/presentation";
-import type { EnvironmentId, ScopedThreadRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { fileBasename } from "@lathe/shared/path";
 import { msg } from "gt-i18n";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";

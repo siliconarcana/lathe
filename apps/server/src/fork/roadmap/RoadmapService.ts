@@ -22,7 +22,7 @@ import {
   type RoadmapThreadContext,
   type RoadmapThreadRef,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

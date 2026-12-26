@@ -1,18 +1,19 @@
+import type { GuestMessageId } from "@lathe/contracts/baseSchemas";
 import {
   GUEST_ATTACHMENT_ROUTE,
   GUEST_MEDIA_ROUTE,
   GUEST_MESSAGE_MAX_ATTACHMENT_BYTES,
   GUEST_MESSAGE_MAX_ATTACHMENTS,
   GUEST_SHARE_PARAM,
-  GuestStreamEvent,
-  type GuestMessageId,
-  type GuestShareView,
-  type OrchestrationV2ProjectedTurnItem,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2ThreadHistoryPage,
-  type OrchestrationV2TurnItem,
   type ThreadGuestMessage,
-} from "@lathe/contracts";
+} from "@lathe/contracts/guestShare";
+import { GuestStreamEvent, type GuestShareView } from "@lathe/contracts/guestStream";
+import type {
+  OrchestrationV2ProjectedTurnItem,
+  OrchestrationV2ThreadProjection,
+  OrchestrationV2ThreadHistoryPage,
+  OrchestrationV2TurnItem,
+} from "@lathe/contracts/orchestrationV2";
 import { imageMimeType } from "@lathe/shared/image";
 import { mSource, msg } from "gt-react";
 

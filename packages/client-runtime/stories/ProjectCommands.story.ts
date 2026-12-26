@@ -1,4 +1,5 @@
-import { AuthFilesystemWriteScope, EnvironmentId, ProjectId } from "@lathe/contracts";
+import { AuthFilesystemWriteScope } from "@lathe/contracts/auth";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import { describe, it } from "@effect/vitest";
 
 import type { EnvironmentProject } from "../src/state/models.ts";

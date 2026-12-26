@@ -1,7 +1,7 @@
 import { markdownFlowLineLookup } from "@lathe/shared/markdownChunks";
 import { markdownLinkDestinationScanner } from "@lathe/shared/markdownLinks";
 import * as Effect from "effect/Effect";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import githubShortcodes from "emojibase-data/en/shortcodes/github.json" with { type: "json" };
 import { sourceControlClients } from "./sourceControlClients.ts";
 

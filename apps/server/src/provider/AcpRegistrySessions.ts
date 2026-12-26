@@ -1,18 +1,15 @@
 import {
   AcpRegistryOperationError,
-  CommandId,
-  ThreadId,
   type AcpRegistryDeleteSessionInput,
   type AcpRegistryDeleteSessionResult,
   type AcpRegistryImportSessionInput,
   type AcpRegistryImportSessionResult,
   type AcpRegistryListSessionsInput,
   type AcpRegistryListSessionsResult,
-  type Project,
-  type ProjectId,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/acpRegistry";
+import { CommandId, ThreadId, type ProjectId } from "@lathe/contracts/baseSchemas";
+import type { Project } from "@lathe/contracts/project";
+import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as AcpRegistryRuntimeCoordinator from "@lathe/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";

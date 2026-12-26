@@ -1,5 +1,5 @@
 import { issueEventSentence } from "@lathe/client-runtime/issue-presentation";
-import type { IssueComment, IssueDetail, IssueEvent, IssueState } from "@lathe/contracts";
+import type { IssueComment, IssueDetail, IssueEvent, IssueState } from "@lathe/contracts/issue";
 
 import type { MessageResolver } from "../../i18n/messages.ts";
 

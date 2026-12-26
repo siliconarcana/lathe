@@ -1,5 +1,5 @@
 import type { DeviceHubAccess } from "@lathe/client-runtime/state/deviceHubAccess";
-import type { DevicePermission, DeviceSummary, DeviceTextSize } from "@lathe/contracts";
+import type { DevicePermission, DeviceSummary, DeviceTextSize } from "@lathe/contracts/device";
 import { ChevronDown, X } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { msg, T, useGT, useMessages } from "gt-react";

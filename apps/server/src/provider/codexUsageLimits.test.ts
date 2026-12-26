@@ -1,5 +1,5 @@
 import * as DateTime from "effect/DateTime";
-import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { exhaustedUsageWindow } from "@lathe/shared/usageLimits";
 import { describe, expect, it } from "vite-plus/test";
 

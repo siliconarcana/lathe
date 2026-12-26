@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { serializeAssistantCitation } from "@lathe/shared/assistantCitations";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";

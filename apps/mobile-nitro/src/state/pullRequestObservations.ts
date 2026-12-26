@@ -6,8 +6,11 @@ import {
   reconcileThreadPullRequestSnapshots,
 } from "@lathe/client-runtime/state/pull-requests";
 import { threadPullRequestKeyOf } from "@lathe/client-runtime/thread-pull-requests";
-import type { EnvironmentId, PullRequestSummary, ThreadPullRequestLink } from "@lathe/contracts";
-import { Atom, type AtomRegistry } from "effect/reactivity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestSummary } from "@lathe/contracts/pullRequest";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { useCallback } from "react";
 
 import { appAtomRegistry } from "./registry.ts";

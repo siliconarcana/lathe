@@ -1,4 +1,4 @@
-import type { DesktopSshOutputBatch, DesktopSshOutputEntry } from "@lathe/contracts";
+import type { DesktopSshOutputBatch, DesktopSshOutputEntry } from "@lathe/contracts/ipc";
 
 /**
  * Follows one target's SSH output in the renderer: the snapshot from subscribing, then each

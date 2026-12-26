@@ -1,4 +1,4 @@
-import type { ProviderDriverKind } from "@lathe/contracts";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";

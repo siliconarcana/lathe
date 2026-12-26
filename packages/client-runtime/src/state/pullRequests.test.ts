@@ -1,4 +1,4 @@
-import { ProjectId } from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
 import { expect, it } from "@effect/vitest";
 
 import {

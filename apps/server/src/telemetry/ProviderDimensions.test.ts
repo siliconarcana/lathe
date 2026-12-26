@@ -1,9 +1,6 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ThreadId,
-  type ServerProvider,
-} from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { expect, it } from "@effect/vitest";
 
 import { projectEvent } from "./eventProjection.ts";

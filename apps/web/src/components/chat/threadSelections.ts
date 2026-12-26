@@ -1,4 +1,4 @@
-import type { OrchestrationV2ProjectedTurnItem } from "@lathe/contracts";
+import type { OrchestrationV2ProjectedTurnItem } from "@lathe/contracts/orchestrationV2";
 import type {
   ThreadStructure,
   ThreadStructureVisibleTurnItem,

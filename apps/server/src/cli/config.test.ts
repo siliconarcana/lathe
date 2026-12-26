@@ -18,7 +18,7 @@ import * as Schema from "effect/Schema";
 import {
   DesktopBackendBootstrap,
   type DesktopBackendBootstrap as DesktopBackendBootstrapValue,
-} from "@lathe/contracts";
+} from "@lathe/contracts/desktopBootstrap";
 import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
 import * as NetService from "@lathe/shared/Net";
 import { DEFAULT_SIGNAL_EXPORT } from "@lathe/shared/observability";

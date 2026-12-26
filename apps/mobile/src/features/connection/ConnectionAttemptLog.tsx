@@ -4,7 +4,7 @@ import {
   describeAttemptLogEntry,
   type AttemptLogTone,
 } from "@lathe/client-runtime/connection";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Pressable, ScrollView, View } from "react-native";

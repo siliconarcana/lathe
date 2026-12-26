@@ -8,7 +8,11 @@ import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { ReadOnlySourcePreview } from "../files/AttachmentFilePreview";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { readThreadShell } from "~/state/entities";
-import { COMPOSER_CONTEXT_KINDS } from "@lathe/contracts";
+import {
+  COMPOSER_CONTEXT_KINDS,
+  type ComposerContextId,
+  type KnownComposerContextRecord,
+} from "@lathe/contracts/composerContext";
 import { formatAttachmentSize } from "@lathe/client-runtime/state/attachments";
 import { fileQuotePreview } from "@lathe/client-runtime/user-message";
 import { useRenderedAppearance } from "~/hooks/useTheme";
@@ -35,7 +39,6 @@ import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { isFileQuoteReviewComment } from "@lathe/shared/reviewCommentFormat";
 import { MessageCircleIcon, MousePointerClickIcon, PaintbrushIcon } from "lucide-react";
-import type { ComposerContextId, KnownComposerContextRecord } from "@lathe/contracts";
 import { buildExpandedImagePreview } from "./ExpandedImagePreview";
 import { WorkspaceEntryIcon, WorkspaceEntryTooltip } from "./WorkspaceEntryIcon";
 import { TerminalContextInlineChip } from "./TerminalContextInlineChip";

@@ -1,5 +1,6 @@
 import { startSpeechSynthesis } from "@lathe/client-runtime/voice-input";
-import { DEFAULT_READ_ALOUD_SETTINGS, EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { DEFAULT_READ_ALOUD_SETTINGS } from "@lathe/contracts/readAloud";
 import { expect, it, vi } from "vite-plus/test";
 import * as Speech from "expo-speech";
 import { AppState, Platform } from "react-native";
@@ -62,7 +63,7 @@ vi.mock("@lathe/client-runtime/voice-input", () => ({
   })),
 }));
 vi.mock("../voice-input/voiceDestination", async () => {
-  const { EMPTY_SPEECH_SYNTHESIS_CATALOG } = await import("@lathe/contracts");
+  const { EMPTY_SPEECH_SYNTHESIS_CATALOG } = await import("@lathe/contracts/readAloud");
   return {
     runSpeech: async (operation: { kind: string; provider?: string }) =>
       operation.kind === "catalog"

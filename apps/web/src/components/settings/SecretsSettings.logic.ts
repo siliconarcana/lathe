@@ -1,22 +1,25 @@
+import { EasDeviceHostConfig, SimlockDeviceHostConfig } from "@lathe/contracts/device";
 import {
-  CLOUD_SPEECH_LABELS,
-  CloudSpeechProvider,
-  EasDeviceHostConfig,
-  isSecretReference,
-  secretReferencesInSettings,
   type ServerSettings,
-  SimlockDeviceHostConfig,
   TextGeneratorConfig,
   CliproxyUsageLimitSourceConfig,
   IrisUsageLimitSourceConfig,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
+import {
+  isSecretReference,
+  secretReferencesInSettings,
+} from "@lathe/contracts/settingsSecretValue";
+import { CLOUD_SPEECH_LABELS, CloudSpeechProvider } from "@lathe/contracts/speech";
 import { getProviderClient } from "@lathe/client-runtime/provider-clients";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 
-import { deriveProviderSettingsFields, type SettingsFormDefinition } from "./ProviderSettingsForm";
+import {
+  deriveProviderSettingsFields,
+  type SettingsFormDefinition,
+} from "@lathe/client-runtime/provider-settings-form";
 
 type SecretUseSettings = Pick<
   ServerSettings,

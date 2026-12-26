@@ -15,13 +15,13 @@ import { issueKeyIncludesScope } from "@lathe/client-runtime/issue-presentation"
 import type { MergedIssueList } from "@lathe/client-runtime/state/issues";
 import { issueTrackerDetailText } from "@lathe/client-runtime/state/issue-trackers";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   IssueInvolvement,
   IssueListInput,
   IssueListSort,
   IssueListState,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
 import { msg, type Msg } from "gt-i18n";
 import {
   createContext,

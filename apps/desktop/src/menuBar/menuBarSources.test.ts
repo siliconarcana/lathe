@@ -10,7 +10,7 @@ import {
   EMPTY_CONNECTION_CATALOG_DOCUMENT,
   type ConnectionCatalogDocument,
 } from "@lathe/client-runtime/platform";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { menuBarRemoteSources } from "./menuBarSources.ts";

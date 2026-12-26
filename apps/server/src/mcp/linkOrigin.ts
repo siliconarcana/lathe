@@ -1,9 +1,9 @@
 import {
   linkOriginIsFenced,
-  OrchestratorMcpFailure,
   type OrchestrationV2LinkOrigin,
   type OrchestrationV2ThreadShell,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@lathe/contracts/orchestratorMcp";
 import * as Effect from "effect/Effect";
 
 import { assertFullAccess, type Caller } from "./threadAccess.ts";

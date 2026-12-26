@@ -1,4 +1,4 @@
-import { ServerProviderModel } from "@lathe/contracts";
+import { ServerProviderModel } from "@lathe/contracts/server";
 import { MuseSettings } from "../settings.ts";
 import { resolveSpawnCommand } from "@lathe/shared/shell";
 import * as HostProcess from "@lathe/shared/HostProcess";

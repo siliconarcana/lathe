@@ -4,12 +4,9 @@ import {
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type ModelSelection,
-  type ThreadId,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 
 import { scopedThreadKey } from "../lib/scopedEntities";
 import * as Dialog from "../components/ui/Dialog";

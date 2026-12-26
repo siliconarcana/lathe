@@ -22,8 +22,10 @@ import type {
   SelectedLineRange,
 } from "@pierre/diffs";
 import type { CodeViewAnnotationArgs, CodeViewDiffItem, CodeViewHandle } from "@pierre/diffs/react";
+import { SOURCE_CONTROL_MEDIA_ASSET } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import type {
-  EnvironmentId,
   PullRequestDetailView,
   PullRequestDiffSide,
   PullRequestDiffResult,
@@ -32,9 +34,7 @@ import type {
   PullRequestReviewPosition,
   PullRequestReviewThread,
   PullRequestThreadCommentsResult,
-  ScopedThreadRef,
-} from "@lathe/contracts";
-import { SOURCE_CONTROL_MEDIA_ASSET } from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import {
   ChevronDownIcon,
   ChevronRightIcon,
@@ -52,7 +52,8 @@ import {
   ChevronsUpDownIcon,
 } from "lucide-react";
 import { RegistryContext, useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import * as Schema from "effect/Schema";
 import {
   memo,

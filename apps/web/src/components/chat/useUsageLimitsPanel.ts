@@ -1,13 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, useMessages } from "gt-react";
 
-import type {
-  EnvironmentId,
-  ProviderInstanceId,
-  ServerProvider,
-  UsageLimitSourceSnapshots,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { UsageLimitSourceSnapshots } from "@lathe/contracts/providerUsageLimits";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { collectProviderUsageLimits, hasProviderUsageLimits } from "@lathe/shared/usageLimits";
 import { useState } from "react";
 import { useStableCallback } from "../../hooks/useStableCallback";

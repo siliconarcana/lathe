@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { RoadmapItemId, RoadmapSprint, RoadmapWorkItem } from "@lathe/contracts";
+import type { RoadmapItemId, RoadmapSprint, RoadmapWorkItem } from "@lathe/contracts/roadmap";
 import { roadmapItemsById } from "@lathe/client-runtime/roadmap/tree";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { CircleAlertIcon, CircleDotIcon, MapIcon, PlusIcon, RefreshCwIcon } from "lucide-react";

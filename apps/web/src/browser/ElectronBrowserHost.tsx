@@ -1,11 +1,8 @@
 import { parseScopedThreadKey } from "@lathe/client-runtime/environment";
-import {
-  AuthPreviewOperateScope,
-  type DesktopPreviewBridge,
-  type DesktopPreviewOpenLinkEvent,
-  type EnvironmentId,
-  FILL_PREVIEW_VIEWPORT,
-} from "@lathe/contracts";
+import { AuthPreviewOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { DesktopPreviewBridge, DesktopPreviewOpenLinkEvent } from "@lathe/contracts/ipc";
+import { FILL_PREVIEW_VIEWPORT } from "@lathe/contracts/preview";
 import { useAtomValue } from "@effect/atom-react";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import { type ComponentProps, useState } from "react";

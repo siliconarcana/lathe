@@ -3,14 +3,16 @@ import {
   CheckpointRef,
   CheckpointScopeId,
   NodeId,
-  OrchestrationV2Checkpoint,
-  OrchestrationV2CheckpointScope,
-  type OrchestrationV2AppThread,
-  type ProjectId,
   ProviderThreadId,
   RunId,
   ThreadId,
-} from "@lathe/contracts";
+  type ProjectId,
+} from "@lathe/contracts/baseSchemas";
+import {
+  OrchestrationV2Checkpoint,
+  OrchestrationV2CheckpointScope,
+  type OrchestrationV2AppThread,
+} from "@lathe/contracts/orchestrationV2";
 import * as Cache from "effect/Cache";
 import type * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";

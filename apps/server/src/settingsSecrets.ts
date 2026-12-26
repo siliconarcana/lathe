@@ -1,21 +1,18 @@
+import { EasDeviceHostConfig, SimlockDeviceHostConfig } from "@lathe/contracts/device";
+import type { ProviderInstanceConfig, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
   AntigravitySettings,
   ClaudeSettings,
   CloudSpeechCredentials,
   CodexSettings,
+  TextGeneratorConfig,
+  secretSettingsFields,
+  type ServerSettings,
   CliproxyUsageLimitSourceConfig,
   IrisUsageLimitSourceConfig,
-  EasDeviceHostConfig,
-  type ProviderInstanceConfig,
-  type ProviderInstanceId,
-  type ServerSettings,
-  type SettingsSecretValue,
-  SimlockDeviceHostConfig,
-  TextGeneratorConfig,
-  type UsageLimitSourceId,
-  isSecretReference,
-  secretSettingsFields,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
+import { type SettingsSecretValue, isSecretReference } from "@lathe/contracts/settingsSecretValue";
+import type { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import * as Predicate from "effect/Predicate";
 import { acpRegistryClient } from "@lathe/provider-acp-registry/client";
 import { cursorClient } from "@lathe/provider-cursor/client";

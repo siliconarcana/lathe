@@ -8,14 +8,14 @@ import {
   combinePullRequestFilters,
   parsePullRequestQuery,
 } from "@lathe/client-runtime/pull-request-query";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PullRequestDiffStat,
   PullRequestListEntry,
   PullRequestListInput,
   PullRequestListResult,
   PullRequestListStatsInput,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { mSource, msg, plural, part } from "gt-react-native";
 import type { MessageResolver } from "../../i18n/messages";
 

@@ -10,15 +10,15 @@ import {
   type RoadmapTimelineRange,
   type RoadmapTimelineRow,
 } from "@lathe/client-runtime/roadmap/timeline";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   IsoDate,
   RoadmapArea,
   RoadmapItemId,
   RoadmapPriority,
   RoadmapSprint,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { effectivePriority } from "@lathe/shared/roadmap";
 import { localDateOf, type RoadmapForecastStatus } from "@lathe/shared/roadmapCalc";
 import { ChartGanttIcon } from "lucide-react";

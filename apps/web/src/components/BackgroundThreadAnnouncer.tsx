@@ -1,8 +1,8 @@
 import { scopeThreadRef, scopedThreadKey } from "@lathe/client-runtime/environment";
 import { effectiveSnoozed } from "@lathe/client-runtime/state/thread-settled";
-import { isListedThreadLineage } from "@lathe/contracts";
+import { isListedThreadLineage } from "@lathe/contracts/orchestrationV2";
 import type { AnyRouter } from "@tanstack/react-router";
-import type { AtomRegistry } from "effect/reactivity";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import type { MessageResolver } from "../i18n/messages";
 import { useComposerDraftStore } from "../composerDraftStore";

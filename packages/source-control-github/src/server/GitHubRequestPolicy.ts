@@ -1,5 +1,5 @@
 import { normalizeHost } from "@lathe/source-control-core/server/pullRequestUtils";
-import { SourceControlProviderKind } from "@lathe/contracts";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

@@ -1,11 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  EnvironmentId,
-  NodeId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ScheduledTaskId,
-} from "@lathe/contracts";
+import { EnvironmentId, NodeId, ScheduledTaskId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { projectThreadAwarenessV2 } from "@lathe/shared/agentAwareness";
 import * as DateTime from "effect/DateTime";
 

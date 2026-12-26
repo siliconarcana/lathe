@@ -1,4 +1,5 @@
-import type { EnvironmentId, ScopedThreadRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { msg } from "gt-i18n";
 
 import { m } from "../../i18n/messages.ts";

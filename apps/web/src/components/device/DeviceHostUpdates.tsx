@@ -1,4 +1,5 @@
-import type { DeviceServiceState, EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { DeviceServiceState } from "@lathe/contracts/device";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 import { Button } from "~/components/ui/button";

@@ -1,4 +1,4 @@
-import type { ProjectCloneStage } from "@lathe/contracts";
+import type { ProjectCloneStage } from "@lathe/contracts/projectClone";
 
 export interface GitCloneProgressLine {
   readonly stage: ProjectCloneStage;

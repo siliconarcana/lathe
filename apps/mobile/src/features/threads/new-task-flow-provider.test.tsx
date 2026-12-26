@@ -2,18 +2,17 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
 import { EnvironmentRegistry } from "@lathe/client-runtime/connection";
 import { createEnvironmentSubscriptionAtomFamily } from "@lathe/client-runtime/state/runtime";
-import {
-  AuthFilesystemReadScope,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  ProjectId,
-  type VcsListRefsResult,
-} from "@lathe/contracts";
+import { AuthFilesystemReadScope } from "@lathe/contracts/auth";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { VcsListRefsResult } from "@lathe/contracts/git";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, useEffect, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";

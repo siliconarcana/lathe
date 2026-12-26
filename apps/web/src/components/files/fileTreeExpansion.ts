@@ -1,4 +1,4 @@
-import type { ProjectEntry } from "@lathe/contracts";
+import type { ProjectEntry } from "@lathe/contracts/project";
 import * as Schema from "effect/Schema";
 
 import { getLocalStorageItem, setLocalStorageItem } from "~/hooks/useLocalStorage";

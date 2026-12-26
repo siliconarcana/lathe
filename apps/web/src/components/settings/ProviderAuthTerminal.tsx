@@ -1,4 +1,4 @@
-import type { ProviderAuthResponse } from "@lathe/contracts";
+import type { ProviderAuthResponse } from "@lathe/contracts/providerSetup";
 import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import { GhosttyTerminalSurface } from "@lathe/terminal-ghostty/surface";

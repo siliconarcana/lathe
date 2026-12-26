@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  EnvironmentId,
-  MessageId,
-  ThreadId,
-  type AssistantCitation,
-  type DocumentCitation,
-} from "@lathe/contracts";
+import type { AssistantCitation, DocumentCitation } from "@lathe/contracts/assistantCitations";
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   assistantCitationsToPlainText,
   collectCitations,

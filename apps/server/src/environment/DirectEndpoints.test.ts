@@ -2,7 +2,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as NodeFileSystem from "@effect/platform-node/NodeFileSystem";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { it as effectIt } from "@effect/vitest";
 import * as NodeNet from "node:net";
 import type * as NodeOS from "node:os";

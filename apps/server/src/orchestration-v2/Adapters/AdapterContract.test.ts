@@ -1,9 +1,5 @@
-import {
-  ClaudeSettings,
-  CodexSettings,
-  ProviderDriverKind,
-  ProviderInstanceId,
-} from "@lathe/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { ClaudeSettings, CodexSettings } from "@lathe/contracts/settings";
 import {
   AcpProviderCapabilities,
   makeAcpAdapter,

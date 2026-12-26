@@ -6,7 +6,7 @@
  */
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type { ProviderReplayEntry } from "@lathe/contracts";
+import type { ProviderReplayEntry } from "@lathe/contracts/orchestrationV2";
 import { KiroSettings } from "@lathe/provider-kiro/settings";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { resolveSelfInvocation } from "@lathe/shared/nodeRuntime";

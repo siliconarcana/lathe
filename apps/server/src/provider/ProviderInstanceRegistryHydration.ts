@@ -2,12 +2,14 @@ import {
   defaultInstanceIdForDriver,
   ProviderDriverKind,
   ProviderInstanceId,
-  providerInstanceConfigEnabledFlag,
-  resolveProviderInstanceEnabled,
   type ProviderInstanceConfig,
   type ProviderInstanceConfigMap,
+} from "@lathe/contracts/providerInstance";
+import {
+  providerInstanceConfigEnabledFlag,
+  resolveProviderInstanceEnabled,
   ServerSettings,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import * as NodeUtil from "node:util";
 
 import * as HostProcess from "@lathe/shared/HostProcess";

@@ -1,4 +1,5 @@
-import { ProviderSetupError, type ProviderInstanceId } from "@lathe/contracts";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { ProviderSetupError } from "@lathe/contracts/providerSetup";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

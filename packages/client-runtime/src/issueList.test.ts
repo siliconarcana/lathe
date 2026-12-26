@@ -1,11 +1,10 @@
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   IssueListEntry,
   IssueListResult,
   IssueTrackerKind,
   IssueTrackerSummary,
-  ProjectId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

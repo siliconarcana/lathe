@@ -66,7 +66,7 @@ import {
   type PullRequestArtifactPage,
   type PullRequestArtifactSelection,
 } from "@lathe/client-runtime/state/pull-requests";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import {
   pullRequestReviewKey,
@@ -75,14 +75,13 @@ import {
 import { pullRequestReferenceHostTarget } from "@lathe/client-runtime/change-request-links";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import { workflowRunsAboutPullRequest } from "@lathe/client-runtime/workflows";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  ProjectId,
   pullRequestConversationThreads,
   type PullRequestDetail,
   type PullRequestListEntry,
   type PullRequestSummary,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { PullRequestOverviewLoading } from "./PullRequestOverviewLoading";
 import { copyPullRequestLink, sharePullRequestLink } from "./pullRequestLink";
 import { pullRequestStatus } from "./pullRequestStatus";

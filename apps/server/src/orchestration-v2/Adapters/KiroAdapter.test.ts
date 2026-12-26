@@ -1,18 +1,17 @@
 import { assert, describe, it } from "@effect/vitest";
 import {
   MessageId,
-  type ModelSelection,
   NodeId,
-  type ProviderApprovalDecision,
-  ProviderInstanceId,
   ProviderSessionId,
-  type ProviderTurnId,
   RunAttemptId,
   RunId,
-  type RuntimeMode,
-  type RuntimeRequestId,
   ThreadId,
-} from "@lathe/contracts";
+  type ProviderTurnId,
+  type RuntimeRequestId,
+} from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ProviderApprovalDecision, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { AcpScript, makeAcpContractDriver } from "@lathe/provider-acp/testing";
 import * as AdapterContract from "@lathe/provider-testing/adapterContract";
 import * as AdapterHarness from "@lathe/provider-testing/adapterHarness";

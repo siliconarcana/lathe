@@ -1,11 +1,10 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-  type ServerProviderUsageLimits,
-  type UsageLimitSourceSnapshot,
-  UsageLimitSourceId,
-} from "@lathe/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type {
+  ServerProviderUsageLimits,
+  UsageLimitSourceSnapshot,
+} from "@lathe/contracts/providerUsageLimits";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import { describe, expect, it } from "vite-plus/test";
 
 import { poolSources, resolveThreadDetailsLimits } from "./ThreadDetailsUsage.logic";

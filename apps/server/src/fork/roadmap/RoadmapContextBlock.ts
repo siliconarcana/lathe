@@ -9,7 +9,7 @@ import type {
   RoadmapItemType,
   RoadmapUnit,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import type { RoadmapForecastStatus } from "@lathe/shared/roadmapCalc";
 import { effectivePriority } from "@lathe/shared/roadmap";
 

@@ -1,10 +1,7 @@
 import { elevenLabsIcon, openRouterIcon, xaiIcon } from "@lathe/client-runtime/provider-clients";
-import {
-  CLOUD_SPEECH_LABELS,
-  ProviderDriverKind,
-  type CloudSpeechProvider,
-  type ReadAloudSettings,
-} from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ReadAloudSettings } from "@lathe/contracts/readAloud";
+import { CLOUD_SPEECH_LABELS, type CloudSpeechProvider } from "@lathe/contracts/speech";
 import { CpuIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { ProviderPackageIcon } from "../chat/ProviderPackageIcon";

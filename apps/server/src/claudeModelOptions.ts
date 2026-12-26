@@ -1,4 +1,4 @@
-import type { ModelSelection } from "@lathe/contracts";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import {
   getModelSelectionBooleanOptionValue,
   getModelSelectionStringOptionValue,

@@ -1,11 +1,9 @@
-import type {
-  CommandId,
-  OrchestrationV2ShellSnapshot,
-  ThreadId,
-  ThreadTitleRegenerationOutcome,
-} from "@lathe/contracts";
+import type { CommandId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ShellSnapshot } from "@lathe/contracts/orchestrationV2";
+import type { ThreadTitleRegenerationOutcome } from "@lathe/contracts/threadTitle";
 import * as Effect from "effect/Effect";
-import type { Atom, AtomRegistry } from "effect/reactivity";
+import type * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 export interface TitleRegenerationRequest {
   readonly threadId: ThreadId;

@@ -1,4 +1,5 @@
-import type { ComposerContextRecord, EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ComposerContextRecord } from "@lathe/contracts/composerContext";
 import { imageMimeType } from "@lathe/shared/image";
 import type { FilePreviewItem } from "../components/ui/FilePreviewModal.types";
 import { composerImageGallery } from "./composerImageGallery";

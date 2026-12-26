@@ -2,15 +2,15 @@ import { projectComposerContextForProvider } from "@lathe/shared/composerContext
 import { Quiescence } from "@lathe/shared/Quiescence";
 import {
   MessageId,
-  type ModelSelection,
-  type NodeId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
   RunAttemptId,
   ThreadId,
-  withMessageSenderNote,
-} from "@lathe/contracts";
+  type NodeId,
+} from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import { withMessageSenderNote } from "@lathe/contracts/orchestrationV2";
 import type * as DateTime from "effect/DateTime";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -459,6 +459,9 @@ export const layer: Layer.Layer<
                 attachments: message.attachments,
                 createdBy: message.createdBy,
                 creationSource: message.creationSource,
+                ...(message.delegatedCompletion === undefined
+                  ? {}
+                  : { delegatedCompletion: message.delegatedCompletion }),
                 ...(message.scheduledTaskId === undefined
                   ? {}
                   : { scheduledTaskId: message.scheduledTaskId }),

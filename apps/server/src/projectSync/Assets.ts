@@ -2,7 +2,8 @@
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
-import type { ChatAttachment, ProjectSyncMapping } from "@lathe/contracts";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import type { ProjectSyncMapping } from "@lathe/contracts/forkOrchestration";
 import { attachmentRelativePath } from "../attachmentStore.ts";
 import { contentHash, type SyncSource } from "./Source.ts";
 

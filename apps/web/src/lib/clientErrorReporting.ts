@@ -1,5 +1,5 @@
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
-import { type ClientErrorSource, sendingTelemetryTier } from "@lathe/contracts";
+import { type ClientErrorSource, sendingTelemetryTier } from "@lathe/contracts/server";
 import { extractAppStackFrames, scrubErrorTag } from "@lathe/shared/telemetryScrub";
 
 import { getClientTelemetryTier } from "~/cloud/publicConfig";

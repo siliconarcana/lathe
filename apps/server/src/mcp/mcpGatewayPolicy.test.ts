@@ -1,11 +1,11 @@
 import { assert, it } from "@effect/vitest";
-import { DEFAULT_SERVER_SETTINGS, McpServerName } from "@lathe/contracts";
+import { McpServerName } from "@lathe/contracts/agentTools";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 
 import { gatewayStillAllows } from "./mcpGatewayPolicy.ts";
 
 const settingsWith = (url: string, authorization: string) => ({
   ...DEFAULT_SERVER_SETTINGS,
-  mcpGatewayEnabled: true,
   mcpServers: {
     [McpServerName.make("notes")]: {
       enabled: true,

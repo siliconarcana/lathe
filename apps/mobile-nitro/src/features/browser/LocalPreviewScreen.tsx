@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { normalizePreviewUrl } from "@lathe/shared/preview";
 import { msg } from "gt-i18n";
 import { useRef, useState } from "react";

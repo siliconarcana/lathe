@@ -7,7 +7,7 @@ import {
   scheduledTaskBaseBranches,
   scheduledTaskWorktreeBaseRef,
 } from "@lathe/client-runtime/scheduled-task-worktree";
-import { trimAsciiWhitespace } from "@lathe/contracts";
+import { trimAsciiWhitespace } from "@lathe/contracts/baseSchemas";
 import { sanitizeNewRefName } from "@lathe/shared/git";
 import * as Haptics from "expo-haptics";
 import { useMemo, useState } from "react";

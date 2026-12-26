@@ -1,4 +1,4 @@
-import { DEFAULT_UNIFIED_SETTINGS } from "@lathe/contracts";
+import { DEFAULT_UNIFIED_SETTINGS } from "@lathe/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 import {
   autoSettleDaysField,

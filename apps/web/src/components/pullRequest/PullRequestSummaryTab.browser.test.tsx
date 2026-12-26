@@ -1,9 +1,7 @@
-import {
-  DEFAULT_CLIENT_SETTINGS,
-  SourceControlProviderKind,
-  type ClientSettings,
-} from "@lathe/contracts";
-import { EnvironmentId, ProjectId, type PullRequestDetailView } from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestDetailView } from "@lathe/contracts/pullRequest";
+import { DEFAULT_CLIENT_SETTINGS, type ClientSettings } from "@lathe/contracts/settings";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 

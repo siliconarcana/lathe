@@ -1,4 +1,5 @@
-import type { ProviderDriverKind, ProviderReplayTranscript } from "@lathe/contracts";
+import type { ProviderReplayTranscript } from "@lathe/contracts/orchestrationV2";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 
 import { buildRuntimeInstructions } from "@lathe/provider-core/server/runtimeInstructions";
 

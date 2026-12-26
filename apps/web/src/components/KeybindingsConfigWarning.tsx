@@ -1,5 +1,7 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
-import { AuthOrchestrationOperateScope, type EditorId, type EnvironmentId } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EditorId } from "@lathe/contracts/editor";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import { useMessages, T, useGT, Var } from "gt-react";
 

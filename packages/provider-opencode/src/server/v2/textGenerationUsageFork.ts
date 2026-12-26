@@ -3,7 +3,7 @@
  * to its `session_message` rows, so the usage scan never sees the call. The
  * steps' token counts on the event stream become its only record.
  */
-import type { UsageTokenTotals } from "@lathe/contracts";
+import type { UsageTokenTotals } from "@lathe/contracts/usage";
 import { reportTextGenerationUsage } from "@lathe/provider-core/server/textGenerationUsageFork";
 import { tokenCount, totalTokens } from "@lathe/provider-core/server/usage";
 import * as Effect from "effect/Effect";

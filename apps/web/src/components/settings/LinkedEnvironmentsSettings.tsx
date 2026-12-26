@@ -11,12 +11,9 @@ import {
   staleLinkChoices,
   linkRequestFailureMessage,
 } from "@lathe/client-runtime/link-request";
-import {
-  AuthAccessWriteScope,
-  type AuthMcpClientAccess,
-  type EnvironmentId,
-  type PeerLinkSummary,
-} from "@lathe/contracts";
+import { AuthAccessWriteScope, type AuthMcpClientAccess } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PeerLinkSummary } from "@lathe/contracts/peerLink";
 import {
   isAtomCommandInterrupted,
   atomCommandFailureMessage,

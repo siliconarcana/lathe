@@ -1,6 +1,6 @@
 import { msg } from "gt-i18n";
 import { useAtomValue } from "@effect/atom-react";
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 
 import { useMessages } from "../../i18n/messages.ts";
 

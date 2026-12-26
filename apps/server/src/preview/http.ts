@@ -1,4 +1,5 @@
-import { AuthPreviewOperateScope, EnvironmentHttpApi } from "@lathe/contracts";
+import { AuthPreviewOperateScope } from "@lathe/contracts/auth";
+import { EnvironmentHttpApi } from "@lathe/contracts/environmentHttp";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 

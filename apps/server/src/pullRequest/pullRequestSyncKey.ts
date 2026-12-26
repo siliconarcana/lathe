@@ -1,9 +1,7 @@
-import {
-  ProjectId,
-  type PullRequestRef,
-  type RepositoryIdentity,
-  type ThreadPullRequestKey,
-} from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
+import type { PullRequestRef } from "@lathe/contracts/pullRequest";
+import type { ThreadPullRequestKey } from "@lathe/contracts/threadPullRequest";
 import { sourceControlDefinitions } from "../sourceControl/sourceControlDefinitions.ts";
 import { normalizeThreadPullRequestKey } from "../sourceControl/threadPullRequests.ts";
 

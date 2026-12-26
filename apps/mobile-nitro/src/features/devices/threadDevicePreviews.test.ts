@@ -1,4 +1,5 @@
-import { ThreadId, type DeviceServiceState } from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { DeviceServiceState } from "@lathe/contracts/device";
 import { describe, expect, it } from "vite-plus/test";
 import { selectedThreadDevicePreview, threadDevicePreviews } from "./threadDevicePreviews.ts";
 

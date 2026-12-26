@@ -1,7 +1,7 @@
 import {
   DesktopAppleSpeechResultSchema,
   DesktopAppleSpeechTranscribeInputSchema,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

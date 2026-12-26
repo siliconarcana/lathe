@@ -1,4 +1,5 @@
-import type { OrchestrationV2CheckpointFileSummary, ThreadId } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2CheckpointFileSummary } from "@lathe/contracts/orchestrationV2";
 
 import {
   DIGEST_LIMITS,

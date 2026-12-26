@@ -3,26 +3,30 @@
  * published over `subscribeServerConfig`; a watched Iris gateway follows its status socket instead.
  * Nothing is persisted except an Iris sign-in session, which survives a restart.
  */
+import type {
+  UsageLimitSourceAccountLoginInput,
+  UsageLimitSourceAccountLoginResult,
+} from "@lathe/contracts/forkUsageAccountLogin";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import {
-  DEFAULT_PROVIDER_HEALTH_REFRESH_INTERVAL,
   HttpQuotaResponse,
   UsageLimitSourceError,
-  type UsageLimitSourceAccountLoginInput,
-  type UsageLimitSourceAccountLoginResult,
+  type UsageLimitSourceConsumeResetCreditInput,
+  type ProviderConsumeResetCreditResult,
+  type UsageLimitSourceSnapshot,
   type UsageLimitSourceAuthInput,
   type UsageLimitSourceAuthState,
-  type UsageLimitSourceConsumeResetCreditInput,
+  type ProviderConsumeResetCreditOutcome,
+} from "@lathe/contracts/providerUsageLimits";
+import {
+  DEFAULT_PROVIDER_HEALTH_REFRESH_INTERVAL,
+  type UsageLimitSourceConfig,
+  type ServerSettings,
   CliproxyUsageLimitSourceConfig,
   type IrisUsageLimitSourceConfig,
-  type ProviderConsumeResetCreditOutcome,
-  type ProviderConsumeResetCreditResult,
-  type ProviderDriverKind,
-  type ServerSettings,
-  type UsageLimitSourceConfig,
-  settingsSecretLiteral,
-  type UsageLimitSourceId,
-  type UsageLimitSourceSnapshot,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
+import { settingsSecretLiteral } from "@lathe/contracts/settingsSecretValue";
+import type { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import { resolveServerBackgroundActivitySettings } from "@lathe/shared/backgroundActivitySettings";
 import { hubRoutes, windowLimitsModel } from "@lathe/shared/usageLimits";
 import * as Context from "effect/Context";
@@ -40,7 +44,10 @@ import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as HttpClientError from "effect/http/HttpClientError";
-import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as SecretResolver from "@lathe/secret-provider-core/server/SecretResolver";

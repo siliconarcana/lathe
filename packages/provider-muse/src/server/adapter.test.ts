@@ -3,17 +3,17 @@ import { MspError } from "@muse-code/sdk";
 import {
   EnvironmentId,
   MessageId,
-  MUSE_DEFAULT_MODEL,
   NodeId,
-  type OrchestrationV2ProviderThread,
-  ProviderInstanceId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { MUSE_DEFAULT_MODEL } from "@lathe/contracts/model";
+import type { OrchestrationV2ProviderThread } from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import type * as ProviderContinuationRequests from "@lathe/provider-core/server/ProviderContinuationRequests";

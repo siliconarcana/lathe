@@ -1,6 +1,34 @@
-import { SNOOZE_REMINDER_NOTICE_TITLE } from "@lathe/contracts";
+import type { ApplicationStoredEvent } from "@lathe/contracts/applicationEvent";
+import {
+  CheckpointId,
+  CheckpointRef,
+  CommandId,
+  EnvironmentId,
+  EventId,
+  MessageId,
+  NodeId,
+  RuntimeRequestId,
+  TurnItemId,
+  ProjectId,
+  ProviderSessionId,
+  ProviderThreadId,
+  ProviderTurnId,
+  RunAttemptId,
+  RunId,
+  ScheduledTaskId,
+  ThreadId,
+} from "@lathe/contracts/baseSchemas";
+import { ComposerContextId } from "@lathe/contracts/composerContext";
+import { SNOOZE_REMINDER_NOTICE_TITLE } from "@lathe/contracts/forkOrchestration";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type {
+  OrchestrationV2Run,
+  OrchestrationV2ShellSnapshot,
+  OrchestrationV2RuntimeRequest,
+} from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as GitHubAccountSelector from "../sourceControl/GitHubAccountSelector.ts";
-import { FetchHttpClient } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as FeatureFlags from "@lathe/shared/FeatureFlags";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
@@ -29,33 +57,6 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import { vi } from "vite-plus/test";
-import {
-  type ApplicationStoredEvent,
-  CheckpointId,
-  CheckpointRef,
-  CommandId,
-  ComposerContextId,
-  EnvironmentId,
-  EventId,
-  MessageId,
-  NodeId,
-  RuntimeRequestId,
-  TurnItemId,
-  type ModelSelection,
-  type OrchestrationV2Run,
-  type OrchestrationV2ShellSnapshot,
-  type OrchestrationV2RuntimeRequest,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ProviderSessionId,
-  ProviderThreadId,
-  ProviderTurnId,
-  RunAttemptId,
-  RunId,
-  ScheduledTaskId,
-  ThreadId,
-} from "@lathe/contracts";
 import * as Effect from "effect/Effect";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

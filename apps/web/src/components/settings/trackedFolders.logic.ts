@@ -1,4 +1,4 @@
-import type { ProjectTrackedFolder } from "@lathe/contracts";
+import type { ProjectTrackedFolder } from "@lathe/contracts/project";
 import {
   hasTrailingPathSeparator,
   resolveProjectPathForDispatch,

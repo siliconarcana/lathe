@@ -3,7 +3,7 @@
  * readouts to its thread over HTTP. A token names one thread and grants nothing else, so it can
  * sit in every agent process's environment where the thread's MCP credential cannot.
  */
-import { ThreadId } from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Base64Url from "effect/encoding/Base64Url";

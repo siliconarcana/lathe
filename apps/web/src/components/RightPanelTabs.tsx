@@ -12,19 +12,15 @@ import {
   threadRuntimeIsActive,
   type EnvironmentThreadShell,
 } from "@lathe/client-runtime/state/shell";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useProjects, useServerConfigs } from "~/state/entities";
 import { environmentThreadShells } from "~/state/threads";
-import type {
-  ContextMenuItem,
-  EnvironmentId,
-  IssueTrackerKind,
-  PreviewSessionSnapshot,
-  ProjectId,
-  PullRequestState,
-  ResolvedKeybindingsConfig,
-  ThreadId,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ContextMenuItem } from "@lathe/contracts/ipc";
+import type { IssueTrackerKind } from "@lathe/contracts/issue";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
+import type { PreviewSessionSnapshot } from "@lathe/contracts/preview";
+import type { PullRequestState } from "@lathe/contracts/pullRequest";
 import { getTerminalLabel } from "@lathe/shared/terminalLabelsCopy";
 import { formatSubagentDisplayTitle } from "@lathe/client-runtime/state/subagent-display";
 import {

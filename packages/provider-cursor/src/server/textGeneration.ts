@@ -4,11 +4,9 @@ import type { AgentOptions, RunResult, SDKModel } from "@cursor/sdk";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import {
-  type ProviderSetupError,
-  type ServerProviderModel,
-  TextGenerationError,
-} from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
+import type { ProviderSetupError } from "@lathe/contracts/providerSetup";
+import type { ServerProviderModel } from "@lathe/contracts/server";
 import type { CursorSettings } from "../settings.ts";
 
 import * as TextGenerationOperations from "@lathe/provider-core/server/textGenerationOperations";

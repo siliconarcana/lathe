@@ -1,4 +1,4 @@
-import type { DesktopBridge, DesktopUpdateState } from "@lathe/contracts";
+import type { DesktopBridge, DesktopUpdateState } from "@lathe/contracts/ipc";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 

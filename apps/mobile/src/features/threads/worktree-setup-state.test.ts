@@ -1,4 +1,5 @@
-import { MessageId, ThreadId, type WorktreeSetupSnapshot } from "@lathe/contracts";
+import { MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { WorktreeSetupSnapshot } from "@lathe/contracts/worktreeSetup";
 import { resolveVisibleWorktreeSetup } from "@lathe/client-runtime/worktree-setup";
 import { describe, expect, it } from "vite-plus/test";
 import * as DateTime from "effect/DateTime";

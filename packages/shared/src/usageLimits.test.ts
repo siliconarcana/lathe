@@ -1,11 +1,8 @@
-import {
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-  UsageLimitSourceId,
-} from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
+import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

@@ -1,4 +1,4 @@
-import type { ProjectIconColor, ProjectIconOverride } from "@lathe/contracts";
+import type { ProjectIconColor, ProjectIconOverride } from "@lathe/contracts/project";
 import { msg, type Msg } from "gt-react";
 
 export const PROJECT_ICON_COLORS: ReadonlyArray<{

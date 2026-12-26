@@ -2,15 +2,13 @@ import { useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 
 import type { ThreadStructure } from "@lathe/client-runtime/state/shell";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type ProviderApprovalDecision,
-  type RuntimeRequestId,
-  type ScopedThreadRef,
-  type ThreadId,
-  type UserInputAttachments,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, RuntimeRequestId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type {
+  ProviderApprovalDecision,
+  UserInputAttachments,
+} from "@lathe/contracts/providerPolicy";
 import {
   questionAnswerModel,
   seedUserInputDraftAnswers,
@@ -19,7 +17,7 @@ import {
 } from "@lathe/client-runtime/state/thread-requests";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

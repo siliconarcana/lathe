@@ -7,7 +7,7 @@ import type {
   RoadmapItemType,
   RoadmapPriority,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 
 export type RoadmapTreeNodeFields = Pick<
   RoadmapWorkItem,

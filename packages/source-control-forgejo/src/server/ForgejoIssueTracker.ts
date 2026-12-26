@@ -15,7 +15,7 @@ import {
   type IssueInvolvement,
   type IssueLinkedPullRequest,
   type IssueViewerPermissions,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
 import { decodeJsonResult } from "@lathe/shared/schemaJson";
 import {
   IssueTrackerError,

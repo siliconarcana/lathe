@@ -3,15 +3,14 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
+import { ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ProjectSyncProjectSnapshot } from "@lathe/contracts/forkOrchestration";
 import {
-  ProjectId,
-  ThreadId,
   ProjectSyncConfiguration,
   ProjectSyncError,
-  type ProjectSyncProjectSnapshot,
   type ProjectSyncRequest,
   type ProjectSyncResponse,
-} from "@lathe/contracts";
+} from "@lathe/contracts/projectSync";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

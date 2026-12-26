@@ -3,14 +3,14 @@
  * selected work item's details for review and inline edits. It docks beside
  * the view, so picking another item in the view switches what it shows.
  */
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   RoadmapCommand,
   RoadmapItemId,
   RoadmapItemPatch,
   RoadmapSprint,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { PencilIcon, XIcon } from "lucide-react";
 import { useEffect } from "react";
 

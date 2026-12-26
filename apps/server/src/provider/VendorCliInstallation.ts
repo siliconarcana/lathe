@@ -1,4 +1,5 @@
-import { ProviderDriverKind, type ProviderInstallState } from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ProviderInstallState } from "@lathe/contracts/providerSetup";
 import { collectUint8StreamText } from "@lathe/provider-core/server/collectStreamText";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import {

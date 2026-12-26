@@ -1,17 +1,13 @@
+import { EnvironmentId, EventId, MessageId, RunId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  EventId,
-  MessageId,
   ORCHESTRATION_V2_WS_METHODS,
-  RunId,
-  TurnItemId,
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2SubscribeThreadInput,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2ThreadStreamItem,
   type OrchestrationV2TurnItem,
-  type ServerConfig,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

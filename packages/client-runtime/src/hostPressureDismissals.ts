@@ -1,9 +1,9 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   type HostPressure,
   HostPressureKind,
   hostPressureWarningKinds,
-} from "@lathe/contracts";
+} from "@lathe/contracts/resourceTelemetry";
 import * as Schema from "effect/Schema";
 import { msg } from "gt-i18n";
 

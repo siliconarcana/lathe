@@ -1,5 +1,5 @@
 import { deriveProjectGroupLabel } from "@lathe/client-runtime/state/project-grouping";
-import type { ProjectIconOverride } from "@lathe/contracts";
+import type { ProjectIconOverride } from "@lathe/contracts/project";
 
 import type {
   SidebarProjectGroupMember,

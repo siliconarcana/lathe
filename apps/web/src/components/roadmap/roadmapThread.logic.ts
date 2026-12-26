@@ -2,7 +2,7 @@
  * Fork: roadmap. Pure helpers for the thread-side entry points: the thread
  * menu, the attach picker and the Roadmap card.
  */
-import type { RoadmapItemId, RoadmapThreadRef, RoadmapWorkItem } from "@lathe/contracts";
+import type { RoadmapItemId, RoadmapThreadRef, RoadmapWorkItem } from "@lathe/contracts/roadmap";
 import { buildTree, type RoadmapTreeNode } from "@lathe/client-runtime/roadmap/tree";
 
 import { DEFAULT_ROADMAP_VIEW, type RoadmapView } from "./roadmapPage.logic";

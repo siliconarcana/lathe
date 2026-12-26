@@ -1,5 +1,5 @@
 import { BearerConnectionTarget, SshConnectionTarget } from "@lathe/client-runtime/connection";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { canFallbackLocalFileToPath, folderDropTarget } from "./folderDrop";

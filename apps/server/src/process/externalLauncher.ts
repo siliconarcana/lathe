@@ -15,7 +15,7 @@ import {
   type EditorId,
   type FileManagerRevealKind,
   type LaunchEditorInput,
-} from "@lathe/contracts";
+} from "@lathe/contracts/editor";
 import { stripAppImageRuntimeEnv } from "@lathe/shared/appImageRuntimeEnv";
 import { resolveEditorCommand } from "@lathe/shared/editor";
 import * as HostProcess from "@lathe/shared/HostProcess";
@@ -49,7 +49,7 @@ export {
   ExternalLauncherUnknownEditorError,
   ExternalLauncherUnsupportedEditorError,
   ExternalLauncherUnsupportedTargetError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/editor";
 export type { LaunchEditorInput };
 interface EditorLaunch {
   readonly editor: EditorId;

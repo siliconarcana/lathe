@@ -1,4 +1,7 @@
-import { applyThreadDependenciesRemoved, applyThreadDependencyAdded } from "@lathe/contracts";
+import {
+  applyThreadDependenciesRemoved,
+  applyThreadDependencyAdded,
+} from "@lathe/contracts/threadDependencies";
 import * as DateTime from "effect/DateTime";
 
 import type {

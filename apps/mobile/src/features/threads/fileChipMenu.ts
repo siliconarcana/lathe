@@ -1,6 +1,6 @@
 import { formatFilePathForClipboard } from "@lathe/client-runtime/media-actions";
 import { fileBasename } from "@lathe/shared/path";
-import type { ThreadId } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 import { resolveMarkdownLinkPresentation } from "../../lib/markdownLinks";
 import type { MarkdownFileContextMenu } from "../../native/SelectableMarkdownText.types";
 import { hostPreviewMimeTypeFromExtension } from "@lathe/shared/filePreview";

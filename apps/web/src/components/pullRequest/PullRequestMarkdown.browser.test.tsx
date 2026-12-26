@@ -1,5 +1,6 @@
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
-import { type AssetResource, EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { expect, it, vi } from "vite-plus/test";
 
 import { render } from "../../../test/render";

@@ -4,21 +4,19 @@ import * as NodeOS from "node:os";
 
 import { expect, it } from "@effect/vitest";
 import {
-  type AgentFeedbackMode,
   CommandId,
   EventId,
   MessageId,
   NodeId,
-  type OrchestrationV2Run,
-  type OrchestrationV2TurnItem,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   RunId,
-  type ServerProvider,
   ThreadId,
   TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2Run, OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
+import type { AgentFeedbackMode } from "@lathe/contracts/settings";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

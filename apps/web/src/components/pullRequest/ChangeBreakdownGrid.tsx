@@ -1,5 +1,5 @@
 import { formatDiffCount } from "@lathe/client-runtime/diff-count";
-import type { PullRequestChangeBreakdown } from "@lathe/contracts";
+import type { PullRequestChangeBreakdown } from "@lathe/contracts/pullRequest";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
 
 const KIND_LABELS = {

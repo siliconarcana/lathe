@@ -1,12 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { isProviderCheckoutInvestigationCapable } from "@lathe/contracts/server";
 import {
-  isProviderCheckoutInvestigationCapable,
-  type ProviderInstanceId,
   type ServerSettings,
   type SourceControlWritingStyleMode,
-} from "@lathe/contracts";
-import { DEFAULT_UNIFIED_SETTINGS } from "@lathe/contracts/settings";
+  DEFAULT_UNIFIED_SETTINGS,
+} from "@lathe/contracts/settings";
 import { createModelSelection, pickModelSelection } from "@lathe/shared/model";
 import {
   resolveReviewGuideModelSelection,
@@ -168,7 +168,11 @@ export function SourceControlWritingSettingsSection() {
     activeSelection.instanceId,
     activeSelection.model,
   );
-  const writerModelDisabledReason = useScopedModelDisabledReason(settings, writerEntries, true);
+  const writerModelDisabledReason = useScopedModelDisabledReason(
+    "sourceControlWriterModelSelection",
+    settings,
+    writerEntries,
+  );
   const writerInstanceEntry = writerEntries.find(
     (entry) => entry.instanceId === activeSelection.instanceId,
   );
@@ -197,10 +201,9 @@ export function SourceControlWritingSettingsSection() {
     reviewGuideSelection.model,
   );
   const reviewGuideModelDisabledReason = useScopedModelDisabledReason(
+    "reviewGuideModelSelection",
     settings,
     instanceEntries,
-    true,
-    true,
   );
   const canEnableReviewGuideModel = instanceEntries.some(
     (entry) =>

@@ -7,8 +7,8 @@ import {
   AuthAccessTokenType,
   AuthEnvironmentBootstrapTokenType,
   AuthTokenExchangeGrantType,
-  EnvironmentHttpApi,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import { EnvironmentHttpApi } from "@lathe/contracts/environmentHttp";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";

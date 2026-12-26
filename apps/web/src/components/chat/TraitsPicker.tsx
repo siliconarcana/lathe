@@ -6,15 +6,11 @@ import {
   selectableProviderOptionChoices,
   isReasoningSelect,
 } from "@lathe/client-runtime/model-traits";
-import {
-  type ModelSelection,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-  type ProviderOptionDescriptor,
-  type ProviderOptionSelection,
-  type ScopedThreadRef,
-  type ServerProviderModel,
-} from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ProviderOptionDescriptor, ProviderOptionSelection } from "@lathe/contracts/model";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProviderModel } from "@lathe/contracts/server";
 import {
   buildProviderOptionSelectionsFromDescriptors,
   getProviderOptionCurrentLabel,

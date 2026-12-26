@@ -20,13 +20,9 @@ import {
   unsentCustomAnswers,
   userInputDraftKey,
 } from "@lathe/client-runtime/state/thread-requests";
-import type {
-  EnvironmentId,
-  ProviderApprovalDecision,
-  RuntimeRequestId,
-  ThreadId,
-} from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId, RuntimeRequestId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ProviderApprovalDecision } from "@lathe/contracts/providerPolicy";
+import * as Atom from "effect/reactivity/Atom";
 
 import { queueComposerDraft } from "../features/thread/Composer.tsx";
 import { readComposerDraft, waitForComposerDraftsLoaded } from "./composerDrafts.ts";

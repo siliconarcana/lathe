@@ -6,14 +6,14 @@ import {
 } from "@lathe/client-runtime/pull-request-editing";
 import type { ChangeRequestTerminology } from "@lathe/client-runtime/source-control-clients";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import type {
-  EnvironmentId,
   PullRequestAction,
   PullRequestDetail,
   PullRequestMergeMethod,
   PullRequestRef,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import {
   ArrowUpRightIcon,
   BookOpenIcon,

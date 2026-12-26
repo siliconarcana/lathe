@@ -1,4 +1,4 @@
-import { GitCommandError } from "@lathe/contracts";
+import { GitCommandError } from "@lathe/contracts/git";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

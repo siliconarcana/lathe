@@ -1,9 +1,6 @@
-import {
-  ModelSelection,
-  OrchestrationV2ThreadProjection,
-  ProviderSessionId,
-  ThreadId,
-} from "@lathe/contracts";
+import { ProviderSessionId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ModelSelection } from "@lathe/contracts/modelSelection";
+import { OrchestrationV2ThreadProjection } from "@lathe/contracts/orchestrationV2";
 import { modelSelectionsEqual } from "@lathe/shared/model";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

@@ -1,17 +1,18 @@
+import { AuthStandardClientScopes, type AuthEnvironmentScope } from "@lathe/contracts/auth";
+import { ClientActivityReportInput } from "@lathe/contracts/background";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  AuthStandardClientScopes,
-  ClientActivityReportInput,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
   ORCHESTRATION_PROTOCOL_VERSION,
+  type ExecutionEnvironmentDescriptor,
+} from "@lathe/contracts/environment";
+import { WS_METHODS } from "@lathe/contracts/rpc";
+import {
   ServerConfig,
   ServerConfigStreamEvent,
-  WS_METHODS,
-  type AuthEnvironmentScope,
-  type ExecutionEnvironmentDescriptor,
   type ServerConfig as ServerConfigType,
   type ServerConfigStreamEvent as ServerConfigStreamEventType,
-} from "@lathe/contracts";
+} from "@lathe/contracts/server";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

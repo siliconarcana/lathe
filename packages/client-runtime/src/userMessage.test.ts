@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { ComposerContextId, GuestMessageId } from "@lathe/contracts";
+import { GuestMessageId } from "@lathe/contracts/baseSchemas";
+import { ComposerContextId } from "@lathe/contracts/composerContext";
 
 import { resolveUserMessageFileCards, resolveUserMessagePresentation } from "./userMessage.ts";
 

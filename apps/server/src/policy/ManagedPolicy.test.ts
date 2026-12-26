@@ -9,15 +9,13 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
 import {
-  DEFAULT_SERVER_SETTINGS,
   ManagedPolicyLimits,
   ManagedProviderInstance,
   ManagedProviderLimits,
   ManagedUpdatesPolicy,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ServerSettings,
-} from "@lathe/contracts";
+} from "@lathe/contracts/managedPolicy";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { DEFAULT_SERVER_SETTINGS, ServerSettings } from "@lathe/contracts/settings";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { ManagedPolicyFileError } from "@lathe/shared/managedPolicyFile";
 
@@ -56,16 +54,19 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
           settings: {
             "storageCleanup.logsAfterDays": { value: 30, locked: true },
             defaultRuntimeMode: { value: "approval-required", locked: false },
-            // Removed since; locked off, it carries over as the limit.
+            // Removed since; locked off, they carry over as limits.
             linkedEnvironmentsEnabled: { value: false, locked: true },
+            mcpGatewayEnabled: { value: false, locked: true },
+            // Removed since; locked off, it carries over as a locked empty list.
+            simlockDeviceHostsEnabled: { value: false, locked: true },
           },
         }),
       );
       assert.deepEqual(policy.summary, {
         organization: "Example Corp",
         supportUrl: "https://it.example/lathe",
-        lockedSettings: ["storageCleanup.logsAfterDays"],
-        limits: { linkedEnvironments: false },
+        lockedSettings: ["storageCleanup.logsAfterDays", "simlockDeviceHosts"],
+        limits: { linkedEnvironments: false, mcpGateway: false },
       });
     }),
   );

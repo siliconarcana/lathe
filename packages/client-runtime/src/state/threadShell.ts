@@ -1,24 +1,20 @@
 import { mSource, msg, select, part } from "gt-i18n";
 import type { M } from "gt-i18n";
-import type {
-  EnvironmentId,
-  OrchestrationV2ShellSnapshot,
-  OrchestrationV2ThreadFamily,
-  ProjectId,
-  ScopedProjectRef,
-  ScopedThreadRef,
-  ThreadId,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@lathe/contracts/environment";
 import {
+  type OrchestrationV2ShellSnapshot,
+  type OrchestrationV2ThreadFamily,
+  type OrchestrationV2ThreadShell,
   isListedThreadLineage,
   isProviderNativeSubagentThread,
-  type OrchestrationV2ThreadShell,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { requestOutlivesRun } from "@lathe/shared/agentAwareness";
 import * as DateTime from "effect/DateTime";
 import { backgroundWorkNeedsUserAction } from "@lathe/shared/orchestrationV2PendingBackgroundWork";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { sameData, sameDataIgnoring } from "./sameData.ts";
 import { getShellArrayReplacementIndex } from "./shellReducer.ts";
 

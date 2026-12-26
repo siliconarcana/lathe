@@ -7,7 +7,8 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as HostProcess from "@lathe/shared/HostProcess";
 
 import { buildSshChildEnvironment, isSshAuthFailure } from "./auth.ts";
@@ -79,6 +80,10 @@ describe("ssh auth", () => {
         if (secretFile === undefined || env.SSH_ASKPASS === undefined) return;
         assert.equal((yield* fs.stat(secretFile)).mode & 0o777, 0o600);
 
+        const helperEnv = {
+          PATH: (yield* HostProcess.Environment).PATH,
+          LATHE_SSH_AUTH_SECRET_FILE: secretFile,
+        };
         const askpass = (childEnv: Record<string, string | undefined>) =>
           Effect.gen(function* () {
             const child = yield* spawner.spawn(
@@ -91,16 +96,9 @@ describe("ssh auth", () => {
             return { stdout, exitCode: Number(exitCode) };
           }).pipe(Effect.scoped);
 
-        assert.deepEqual(
-          yield* askpass({ PATH: "/usr/bin:/bin", LATHE_SSH_AUTH_SECRET_FILE: secretFile }),
-          { stdout: "super-secret\n", exitCode: 0 },
-        );
+        assert.deepEqual(yield* askpass(helperEnv), { stdout: "super-secret\n", exitCode: 0 });
         yield* fs.remove(secretFile);
-        assert.notEqual(
-          (yield* askpass({ PATH: "/usr/bin:/bin", LATHE_SSH_AUTH_SECRET_FILE: secretFile }))
-            .exitCode,
-          0,
-        );
+        assert.notEqual((yield* askpass(helperEnv)).exitCode, 0);
       }).pipe(
         Effect.provide(
           Layer.merge(NodeServices.layer, Layer.succeed(HostProcess.Platform, "linux")),

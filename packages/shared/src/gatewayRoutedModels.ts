@@ -5,13 +5,12 @@
  *
  * @module gatewayRoutedModels
  */
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import type {
-  ProviderInstanceId,
-  ServerProvider,
-  ServerProviderModel,
   UsageLimitSourceProxyRoute,
   UsageLimitSourceSnapshots,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerUsageLimits";
+import type { ServerProvider, ServerProviderModel } from "@lathe/contracts/server";
 
 const CLAUDE_DRIVER = "claudeAgent";
 

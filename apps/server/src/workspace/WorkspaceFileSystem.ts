@@ -6,11 +6,13 @@ import type {
   FilesystemEntryMetadata,
   FilesystemGetMetadataInput,
   FilesystemGetMetadataResult,
+} from "@lathe/contracts/filesystem";
+import type {
   ProjectReadFileInput,
   ProjectReadFileResult,
   ProjectWriteFileInput,
   ProjectWriteFileResult,
-} from "@lathe/contracts";
+} from "@lathe/contracts/project";
 import { expandHomePath } from "@lathe/provider-core/server/pathExpansion";
 import { fileContentRevision } from "@lathe/shared/fileContentRevision";
 import * as HostProcess from "@lathe/shared/HostProcess";

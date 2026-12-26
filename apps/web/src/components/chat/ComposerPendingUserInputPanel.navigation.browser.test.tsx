@@ -1,12 +1,12 @@
 import {
   EnvironmentId,
   NodeId,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2ThreadProjection,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts/chatAttachment";
+import type { OrchestrationV2ThreadProjection } from "@lathe/contracts/orchestrationV2";
 import {
   derivePendingThreadRequests,
   makeThreadRequestsResolvedAnnouncer,
@@ -41,7 +41,8 @@ vi.mock(import("../../state/threads"), async (importOriginal) => {
 });
 
 import { RegistryContext } from "@effect/atom-react";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, fakeTimers, render } from "../../../test/render";
 import { threadContextRecord } from "@lathe/shared/composerContextReferences";
 import { DraftId, useComposerDraftStore } from "../../composerDraftStore";

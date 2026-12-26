@@ -1,10 +1,8 @@
-import {
-  type ManagedPolicyDocument,
-  type OrchestrationV2ThreadShell,
-  ProjectId,
-  type ProjectTrackedFolder,
-  type TaskFolderError,
-} from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ManagedPolicyDocument } from "@lathe/contracts/managedPolicy";
+import type { OrchestrationV2ThreadShell } from "@lathe/contracts/orchestrationV2";
+import type { ProjectTrackedFolder } from "@lathe/contracts/project";
+import type { TaskFolderError } from "@lathe/contracts/workspaceFolders";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";

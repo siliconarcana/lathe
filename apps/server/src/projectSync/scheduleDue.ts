@@ -1,4 +1,4 @@
-import type { ProjectSyncConfiguration } from "@lathe/contracts";
+import type { ProjectSyncConfiguration } from "@lathe/contracts/projectSync";
 
 /** Calendar buckets avoid double runs on clock changes and allow a missed night to catch up. */
 export function isSyncDue(

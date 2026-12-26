@@ -1,4 +1,5 @@
-import { OrchestratorMcpFailure, type HomeWidgetError } from "@lathe/contracts";
+import type { HomeWidgetError } from "@lathe/contracts/homeWidget";
+import { OrchestratorMcpFailure } from "@lathe/contracts/orchestratorMcp";
 import * as Effect from "effect/Effect";
 import * as HomeWidgets from "../../../homeWidgets.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";

@@ -1,10 +1,10 @@
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
 import type {
-  ChatAttachment,
   ComposerContextId,
   EnvironmentContextRecord,
-  PreviewAnnotationPayload,
   ThreadContextRecord,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
 import { useEffect, useState } from "react";
 
 import type { ComposerFileAttachment, ComposerImageAttachment } from "../../composerDraftStore";

@@ -2,7 +2,7 @@ import type {
   OrchestrationV2ConversationMessage,
   OrchestrationV2Run,
   OrchestrationV2ThreadProjection,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { modelSelectionsEqual } from "@lathe/shared/model";
 import { isActiveRun, providerTurnCapabilities } from "../../orchestration-v2/CommandPolicy.ts";
 import { queuedRunsInDeliveryOrder } from "../../orchestration-v2/QueuedRunOrder.ts";

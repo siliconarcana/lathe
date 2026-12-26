@@ -1,4 +1,4 @@
-import { CommandId, EnvironmentId, ThreadId } from "@lathe/contracts";
+import { CommandId, EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { expect, it } from "vite-plus/test";
 
 import { makeUnconfirmedSideChatForks } from "./unconfirmedSideChatFork.ts";

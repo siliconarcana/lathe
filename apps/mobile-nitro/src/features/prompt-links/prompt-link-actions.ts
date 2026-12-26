@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { buildNewThreadLink, type LinkedPrompt } from "@lathe/shared/promptLinks";
 import { msg } from "gt-i18n";
 

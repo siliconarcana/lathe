@@ -1,4 +1,4 @@
-import type { ProviderInstanceId } from "@lathe/contracts";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as ProviderHost from "@lathe/provider-core/server/ProviderHost";
 import type { ProviderUsageScan } from "@lathe/provider-core/server/usage";
 import { writeFileStringAtomically } from "@lathe/shared/atomicWrite";

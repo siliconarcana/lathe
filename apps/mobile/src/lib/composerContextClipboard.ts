@@ -1,15 +1,17 @@
 import { requireNativeModule } from "expo";
 import { getMessages, msg } from "gt-react-native";
 import { translatableError } from "@lathe/client-runtime/errors";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  type ComposerContextClipboardFragment,
-  type ComposerContextRecord,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
+} from "@lathe/contracts/chatAttachment";
+import {
+  type ComposerContextRecord,
   COMPOSER_CONTEXT_MAX_RECORDS,
-  type EnvironmentId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
+import type { ComposerContextClipboardFragment } from "@lathe/contracts/composerContextClipboard";
 import {
   decodeComposerContextClipboardHtml,
   decodeComposerContextFragment,

@@ -1,9 +1,6 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ProviderOptionSelection,
-  type ServerProviderModel,
-} from "@lathe/contracts";
+import type { ProviderOptionSelection } from "@lathe/contracts/model";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProviderModel } from "@lathe/contracts/server";
 import { createModelCapabilities } from "@lathe/shared/model";
 import { useState } from "react";
 import { createPortal } from "react-dom";

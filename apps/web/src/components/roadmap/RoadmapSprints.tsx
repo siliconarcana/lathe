@@ -2,14 +2,14 @@
  * Fork: roadmap. The page header's Sprints button and the dialog that
  * creates, edits and deletes sprints.
  */
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   type IsoDate,
   type RoadmapArea,
   type RoadmapSprint,
   RoadmapSprintId,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { PencilIcon, TimerIcon, Trash2Icon } from "lucide-react";
 import { useId, useState } from "react";
 

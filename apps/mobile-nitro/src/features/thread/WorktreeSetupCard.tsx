@@ -4,16 +4,16 @@ import {
   resolveVisibleWorktreeSetup,
   worktreeSetupAgentStarted,
 } from "@lathe/client-runtime/worktree-setup";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  type EnvironmentId,
-  type ThreadId,
   WORKTREE_SETUP_STAGE_ORDER,
   type WorktreeSetupSnapshot,
   type WorktreeSetupStage,
-} from "@lathe/contracts";
+} from "@lathe/contracts/worktreeSetup";
 import { formatDuration, formatLiveDuration } from "@lathe/shared/orchestrationTimingCopy";
 import { LatheUIKit } from "app-latheuikit";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, type Msg } from "gt-i18n";
 import { useState } from "react";
 import { renderRoot, Text, View, ViewController } from "nitro-ui-renderer";

@@ -1,4 +1,6 @@
-import type { ModelSelection, ProviderInstanceId, RuntimeMode } from "@lathe/contracts";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { createModelSelection } from "@lathe/shared/model";
 import { T, useGT, useMessages } from "gt-react";
 import { type ComponentProps, memo, use, useId, useRef, useState } from "react";

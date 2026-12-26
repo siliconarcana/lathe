@@ -1,12 +1,13 @@
 import * as Context from "effect/Context";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import type { ModelSelection, ProjectId, ProviderInstanceId } from "@lathe/contracts";
-import {
-  isProviderAvailable,
-  isProviderTextGenerationCapable,
-  resolveProjectProviderInstanceEnabled,
-} from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
+import { TextGenerationError } from "@lathe/contracts/git";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { isProviderAvailable, isProviderTextGenerationCapable } from "@lathe/contracts/server";
+import { resolveProjectProviderInstanceEnabled } from "@lathe/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import { exhaustedUsageWindow } from "@lathe/shared/usageLimits";
 import { fallbackTextGenerationModelSelection } from "@lathe/shared/serverSettings";
@@ -16,7 +17,6 @@ import type {
   StructuredGenerationInput,
   StructuredOutputSchema,
 } from "@lathe/provider-core/server/textGeneration";
-import { TextGenerationError } from "@lathe/contracts";
 
 import {
   attributeUsage,
@@ -202,13 +202,26 @@ export const make = Effect.gen(function* () {
         (service, modelSelection) => service.generatePrContent({ ...input, modelSelection }),
       ).pipe(attributeUsage(usage, "prContent"));
     }),
-    generateBranchName: Effect.fn("TextGeneration.generateBranchName")(function (input) {
-      return generate(
+    generateBranchName: Effect.fn("TextGeneration.generateBranchName")(function* (input) {
+      // The provider starts its own limit only once the installation gate lets the call in, so the
+      // wait for a provider update needs one too.
+      const admitted = yield* Deferred.make<void>();
+      const admissionTimeout = Deferred.await(admitted).pipe(
+        TextGenerationOperations.timeoutResponse({
+          operation: "generateBranchName",
+          responseTimeout: input.responseTimeout,
+        }),
+        Effect.andThen(Effect.never),
+      );
+      return yield* generate(
         "generateBranchName",
         input.modelSelection,
         input.projectId,
-        (service, modelSelection) => service.generateBranchName({ ...input, modelSelection }),
-      ).pipe(attributeUsage(usage, "branchName"));
+        (service, modelSelection) =>
+          Deferred.succeed(admitted, undefined).pipe(
+            Effect.andThen(service.generateBranchName({ ...input, modelSelection })),
+          ),
+      ).pipe(Effect.raceFirst(admissionTimeout), attributeUsage(usage, "branchName"));
     }),
     generateReviewGuide: Effect.fn("TextGeneration.generateReviewGuide")(function (input) {
       return generate(

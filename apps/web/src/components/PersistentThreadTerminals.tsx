@@ -1,10 +1,7 @@
-import {
-  AuthTerminalOperateScope,
-  type EnvironmentId,
-  type ResolvedKeybindingsConfig,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@lathe/contracts";
+import { AuthTerminalOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import { projectScriptCwd, projectScriptRuntimeEnv } from "@lathe/shared/projectScripts";
 import { resolveTerminalSessionLabel } from "@lathe/shared/terminalLabelsCopy";

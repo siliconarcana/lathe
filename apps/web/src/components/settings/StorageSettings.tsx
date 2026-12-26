@@ -2,7 +2,7 @@ import type {
   StorageCleanupReport,
   StorageCleanupSettings,
   WorktreeCleanupRules,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import { resolvePastedPath } from "@lathe/shared/path";
 import { resolveWorktreeCleanup } from "@lathe/shared/projectSettings";
 import { useRef, useState } from "react";

@@ -4,14 +4,13 @@ import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
 import {
-  type DefaultAppearancePreference,
   EnvironmentTheme,
-  type ServerSettingsError,
   EnvironmentThemeFile,
   EnvironmentThemeId,
   environmentThemeFileHasColors,
   THEME_CSS_MAX_LENGTH,
-} from "@lathe/contracts";
+} from "@lathe/contracts/server";
+import type { DefaultAppearancePreference, ServerSettingsError } from "@lathe/contracts/settings";
 import { fromJsonStringPretty } from "@lathe/shared/schemaJson";
 import type { StoredSidebarRowLayout } from "@lathe/shared/sidebarRowLayout";
 import { themeCssLoadsRemoteFiles } from "@lathe/shared/themeCss";

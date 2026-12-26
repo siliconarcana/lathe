@@ -1,5 +1,6 @@
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
-import type { DesktopCopyFileInput, EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { DesktopCopyFileInput } from "@lathe/contracts/ipc";
 import { fileBasename, resolveWorkspaceFilePath } from "@lathe/shared/path";
 import { type M, msg, useMessages } from "gt-react";
 

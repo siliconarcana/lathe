@@ -2,21 +2,22 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import {
-  ChatAttachmentId,
   CommandId,
   EventId,
-  GUEST_SHARE_TTL_MS,
-  type GuestStreamEvent,
   MessageId,
-  type OrchestrationV2ThreadHistoryPage,
-  type OrchestrationV2TurnItem,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   RunId,
   ThreadId,
   TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { ChatAttachmentId } from "@lathe/contracts/chatAttachment";
+import { GUEST_SHARE_TTL_MS } from "@lathe/contracts/guestShare";
+import type { GuestStreamEvent } from "@lathe/contracts/guestStream";
+import type {
+  OrchestrationV2ThreadHistoryPage,
+  OrchestrationV2TurnItem,
+} from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
@@ -89,6 +90,7 @@ const layerConnect = (getHostname: Effect.Effect<string | null>) =>
         hostname: value,
         origin: null,
         protocol: "http2",
+        connectedOrConfiguredAt: Effect.succeed(0),
       })),
       readinessChanged: Stream.empty,
       recoveryRequests: Stream.empty,

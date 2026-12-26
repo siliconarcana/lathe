@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ProviderSessionId } from "@lathe/contracts";
+import { ProviderSessionId } from "@lathe/contracts/baseSchemas";
 import * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";

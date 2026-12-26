@@ -12,12 +12,9 @@ import {
 import { answeredAgo, answeredByAgo, answeredByYouAgo } from "@lathe/client-runtime/relative-time";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import { resolveLinkedThreadOpen } from "@lathe/client-runtime/linked-thread";
-import {
-  EnvironmentId,
-  ThreadId,
-  type ScopedThreadRef,
-  type WorkflowRunDetail,
-} from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { WorkflowRunDetail } from "@lathe/contracts/workflow";
 import {
   isAtomCommandInterrupted,
   atomCommandFailureMessage,

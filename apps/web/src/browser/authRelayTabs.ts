@@ -1,4 +1,5 @@
-import type { DesktopPreviewAuthRelay, EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { DesktopPreviewAuthRelay } from "@lathe/contracts/ipc";
 
 import { previewBridge } from "~/components/preview/previewBridge";
 

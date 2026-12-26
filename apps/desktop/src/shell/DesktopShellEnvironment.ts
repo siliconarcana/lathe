@@ -1,4 +1,7 @@
-import { DesktopShellEnvironmentSnapshot, ShellEnvironmentPatch } from "@lathe/contracts";
+import {
+  DesktopShellEnvironmentSnapshot,
+  ShellEnvironmentPatch,
+} from "@lathe/contracts/resourceTelemetry";
 import {
   applyShellEnvironment,
   buildEnvironmentCaptureCommand,

@@ -1,15 +1,17 @@
 import { resolveQueuedEditExit } from "@lathe/client-runtime/queued-run-edit";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
   ChatAttachment,
   ChatFileAttachment,
   ChatImageAttachment,
+} from "@lathe/contracts/chatAttachment";
+import type {
   ComposerContextId,
   ComposerContextRecord,
-  EnvironmentId,
-  ModelSelection,
   OrchestrationMessageContext,
   ResponseContextRecord,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import * as Equal from "effect/Equal";
 import {
   composerDraftHasUserContent,

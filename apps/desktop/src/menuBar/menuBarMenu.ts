@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 
 import type { MenuBarSummary, MenuBarThreadItem, MenuBarThreadKind } from "./menuBarSummary.ts";
 

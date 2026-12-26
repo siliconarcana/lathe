@@ -12,14 +12,14 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   IsoDate,
   RoadmapItemState,
   RoadmapThreadRef,
   RoadmapWorkItem,
-} from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+} from "@lathe/contracts/roadmap";
+import * as Atom from "effect/reactivity/Atom";
 
 import { openCommandPalette } from "../../commandPaletteBus";
 import { useStableCallback } from "../../hooks/useStableCallback";

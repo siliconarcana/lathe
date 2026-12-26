@@ -1,4 +1,4 @@
-import type { ServerSelfUpdateOutcome } from "@lathe/contracts";
+import type { ServerSelfUpdateOutcome } from "@lathe/contracts/server";
 import { HOME_ENV_NAME_PATTERN } from "@lathe/shared/forkLegacyEnv";
 
 // Protocol 4 launchers coordinate selection writes and reconcile the unit. A remote update

@@ -1,6 +1,6 @@
 import { RegistryProvider } from "@effect/atom-react";
 import { formatComposerModelMention } from "@lathe/client-runtime/composer-model-mentions";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { useRef, useState } from "react";
 import { expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";

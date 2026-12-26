@@ -3,13 +3,8 @@
  * answer. Pure, so the rules that keep the steward honest (cite a new turn,
  * say "unsure" rather than guess) are tested without a model.
  */
-import {
-  CommandId,
-  type RoadmapCommand,
-  type RoadmapStoredEvent,
-  type RoadmapWorkItem,
-  type ThreadId,
-} from "@lathe/contracts";
+import { CommandId, type ThreadId } from "@lathe/contracts/baseSchemas";
+import type { RoadmapCommand, RoadmapStoredEvent, RoadmapWorkItem } from "@lathe/contracts/roadmap";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 

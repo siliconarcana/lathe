@@ -14,7 +14,8 @@ import {
   threadPullRequestKeyOf,
   truncateEnd,
 } from "@lathe/client-runtime/thread-pull-requests";
-import type { ScopedThreadRef, VcsStatusResult } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { VcsStatusResult } from "@lathe/contracts/git";
 import { msg, plural, part, select } from "gt-i18n";
 import { useRef } from "react";
 import type { StackNavigationProp } from "nitro-ui-navigation";

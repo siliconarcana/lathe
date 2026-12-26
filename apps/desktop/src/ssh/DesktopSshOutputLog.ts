@@ -2,7 +2,7 @@ import type {
   DesktopSshEnvironmentTarget,
   DesktopSshOutputBatch,
   DesktopSshOutputEntry,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
 import { targetConnectionKey } from "@lathe/ssh/command";
 import type { SshOutputObserverFn } from "@lathe/ssh/output";
 import * as Context from "effect/Context";

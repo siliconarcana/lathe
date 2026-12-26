@@ -364,6 +364,35 @@ const connectHostChannel = (o: RenameOccurrence): RenameRewrite | undefined => {
 
 export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
   {
+    id: "id-installed-service-instructions",
+    class: "identifier",
+    reason:
+      "Recovery instructions must name the units Lathe installs, including on hosts that predate the rename.",
+    path: /^docs\/user\/(?:updating|background-service)\.md$/,
+    test: (o) =>
+      /^(?:t3code\.service|t3tools\.t3code\.service)\b/.test(o.token.slice(o.offset)) &&
+      !o.token.includes("us.ainslies."),
+    rewrite: (o) =>
+      o.token.startsWith("t3tools.", o.offset)
+        ? { before: 4, length: "t3tools.t3code".length, text: "us.ainslies.t3code" }
+        : { length: "t3code".length, text: "t3code-fork" },
+  },
+  {
+    id: "id-windows-backup-directory",
+    class: "identifier",
+    reason: "The Windows recovery commands use the same backup folder name as the other platforms.",
+    path: /^docs\/user\/updating\.md$/,
+    token: /\\t3-backup/,
+  },
+  {
+    id: "id-wsl-runtime-input",
+    class: "identifier",
+    reason:
+      "The desktop workflow passes the Lathe archive to the WSL bundler before compatibility aliases are published.",
+    path: /^scripts\/build-desktop-artifact\.ts$/,
+    line: /const expectedName = .t3-\$\{appVersion\}-linux-/,
+  },
+  {
     id: "kept-rename-rules",
     class: "kept",
     reason:
@@ -603,6 +632,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
       "The mobile app's bundle ids, app groups, Android package and the reverse-DNS names derived from them: com.t3tools.t3code becomes us.ainslies.lathe (the id App Store Connect and Expo ship) and com.t3tools.<name> us.ainslies.<name>, in the app, the scripts and scenarios that drive it, Lathe Connect's push fixtures, and docs that name its packages. The desktop keeps FORK_IDENTITY.appId.",
     test: (o) =>
       (MOBILE_APP_PATH.test(o.path) ||
+        o.path === "packages/client-runtime/src/appStore.ts" ||
         /^infra\/relay\//.test(o.path) ||
         (/^(?:README\.md$|docs\/)/.test(o.path) &&
           /play\.google\.com|Android package/.test(o.line))) &&
@@ -835,12 +865,37 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     token: /^["'`]?t3-color-scheme["'`]?/,
   },
   {
+    id: "id-service-launcher-probe",
+    class: "identifier",
+    reason: "The service preflight checks the installed CLI path and its version output.",
+    path: /^apps\/server\/src\/cloud\/servicePreflight\.ts$/,
+    test: (o) =>
+      ["\\/t3$/.test", "/runtime/launcher/t3", "/launcher\\/t3$/"].includes(o.token) ||
+      (o.token === "t3" && (o.line.includes("]t3(?:\\.exe)") || o.line.includes("/^t3 v/"))),
+  },
+  {
+    id: "id-worktree-forget-reason",
+    class: "identifier",
+    reason: "The lock reason used when forgetting a workspace.",
+    path: /^apps\/server\/src\/vcs\/GitVcsDriverCore\.ts$/,
+    token: /^t3-forget$/,
+  },
+  {
+    id: "id-connect-state-export",
+    class: "identifier",
+    reason: "The client runtime export must match the renamed Connect state imports.",
+    path: /^packages\/client-runtime\/package\.json$/,
+    token: /^\.\/t3-connect-state$/,
+  },
+  {
     id: "wire-audio-cpp-releases",
     class: "wire-peer",
     reason:
       "Release tags of upstream's pingdotgg/audio.cpp, which the server downloads speech libraries and voice clips from.",
-    token: /^t3-\d{4}\.\d{2}\.\d{2}$/,
-    line: /\b(?:VOICE_CLIP_RELEASE|AUDIO_CPP_VERSION)\b/,
+    token: /^t3-\d{4}\.\d{2}\.\d{2}(?:-signed)?$/,
+    test: (o) =>
+      /\b(?:VOICE_CLIP_RELEASE|AUDIO_CPP_VERSION)\b/.test(o.line) ||
+      (o.path === ".github/workflows/sign-audio-cpp.yml" && /^\s*VERSION: /.test(o.line)),
   },
   {
     id: "wire-mcp-app-document-channel",
@@ -1255,11 +1310,12 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
 
   // upstream references: credit, links, and upstream's own published names
   {
-    id: "display-grok-sandbox-guide",
+    id: "display-fork-guides",
     class: "display",
-    reason: "The sandbox error must link to the guide with Lathe's AppArmor profile name.",
-    path: /^packages\/provider-cursor\/src\/server\/adapter\.ts$/,
-    token: /^https:\/\/github\.com\/pingdotgg\/t3code\/blob\/main\/docs\/user\/providers-grok\.md$/,
+    reason:
+      "Provider help and update errors link to the fork's guides. Validate the same path when extracting a link from a server error.",
+    path: /^packages\/(?:provider-cursor\/src\/server\/adapter|client-runtime\/src\/(?:newProvider|state\/server(?:\.test)?)|contracts\/src\/server)\.ts$/,
+    token: /^(?:https:\/\/github\.com)?\/pingdotgg\/t3code\/blob\/main\/docs\//,
     rewrite: () => ({
       before: "pingdotgg/".length,
       length: "t3code".length,
@@ -1972,7 +2028,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     reason:
       "Bundled helper binaries, shell functions, DOM data attributes, generated id prefixes, and the MCP client names the CLI sends to its own server.",
     token:
-      /t3-resource-monitor|t3-browser-secret|t3-browser$|t3-apple-speech|t3_fetch|\$__t3c|__t3(?:_command|ok|[acefs])(?![A-Za-z0-9_])|data-t3code-|data-t3-context|data-t3-raw-br-|t3_\$\{|run-t3|t3-runtime|\.notarize-t3|t3-cli-archive|t3-screens|^t3-[a-z]+-cli$/,
+      /t3-resource-monitor|t3-browser-secret|t3-browser$|t3-apple-speech|t3_fetch|\$__t3c|__t3(?:_command|ok|[acefqs])(?![A-Za-z0-9_])|data-t3code-|data-t3-context|data-t3-raw-br-|t3_\$\{|run-t3|t3-runtime|\.notarize-t3|t3-cli-archive|t3-screens|^t3-[a-z]+-cli$/,
   },
   {
     id: "kept-vcs-config-file",

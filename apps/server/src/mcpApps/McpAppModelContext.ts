@@ -1,4 +1,4 @@
-import type { ThreadId, TurnItemId } from "@lathe/contracts";
+import type { ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import * as Context from "effect/Context";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as DateTime from "effect/DateTime";

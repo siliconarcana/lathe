@@ -1,9 +1,6 @@
-import {
-  EnvironmentId,
-  WS_METHODS,
-  type ServerConfig,
-  type ServerConfigStreamEvent,
-} from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { WS_METHODS } from "@lathe/contracts/rpc";
+import type { ServerConfig, ServerConfigStreamEvent } from "@lathe/contracts/server";
 import { describe, expect, it } from "@effect/vitest";
 
 import * as Deferred from "effect/Deferred";

@@ -1,18 +1,20 @@
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
   isListedThreadLineage,
-  OrchestrationSearchThreadsInput,
-  ProjectId,
-  type OrchestrationThreadSearchMatch,
   type OrchestrationV2SearchThreadsInput,
   type OrchestrationV2SearchThreadsResult,
   type OrchestrationV2ThreadFamily,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import {
+  OrchestrationSearchThreadsInput,
+  type OrchestrationThreadSearchMatch,
+} from "@lathe/contracts/threadSearch";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import {
   foldSearchQuery,
   foldWords,

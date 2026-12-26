@@ -1,8 +1,6 @@
-import {
-  makeProviderSettingsSchema,
-  SettingsSecretValue,
-  SourceControlProviderKind,
-} from "@lathe/contracts";
+import { makeProviderSettingsSchema } from "@lathe/contracts/settings";
+import { SettingsSecretValue } from "@lathe/contracts/settingsSecretValue";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import {

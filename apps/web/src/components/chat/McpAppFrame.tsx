@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import {
   makeMcpAppHost,
   McpAppHostRefusal,

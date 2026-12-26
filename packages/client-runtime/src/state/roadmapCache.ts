@@ -2,7 +2,8 @@
  * Fork: roadmap. The last roadmap each client saw, so the page can show it
  * while the home is still connecting instead of waiting on the network.
  */
-import { EnvironmentId, RoadmapSprint, RoadmapWorkItem } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { RoadmapSprint, RoadmapWorkItem } from "@lathe/contracts/roadmap";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

@@ -1,10 +1,8 @@
-import {
-  EnvironmentId,
-  type ServerSetTelemetryTierInput,
-  type ServerTelemetryStatus,
-  type TelemetryTier,
-} from "@lathe/contracts";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ServerSetTelemetryTierInput, ServerTelemetryStatus } from "@lathe/contracts/server";
+import type { TelemetryTier } from "@lathe/contracts/settings";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

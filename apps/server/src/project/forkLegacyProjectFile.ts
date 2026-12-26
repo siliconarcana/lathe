@@ -4,7 +4,7 @@
  * take lathe.json first and fall back to t3.json, warning so the file can be
  * renamed. Nothing writes t3.json.
  */
-import { LATHE_PROJECT_FILE_NAME } from "@lathe/contracts";
+import { LATHE_PROJECT_FILE_NAME } from "@lathe/contracts/latheProjectFile";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

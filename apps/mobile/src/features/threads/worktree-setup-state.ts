@@ -1,4 +1,5 @@
-import type { ThreadId, WorktreeSetupSnapshot } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { WorktreeSetupSnapshot } from "@lathe/contracts/worktreeSetup";
 import {
   holdWorktreeSetupSnapshot,
   worktreeSetupSettledTurn,

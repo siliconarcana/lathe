@@ -1,4 +1,4 @@
-import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@lathe/contracts";
+import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@lathe/contracts/chatAttachment";
 import {
   downscalableImageMimeType,
   fitImageAttachmentSize,

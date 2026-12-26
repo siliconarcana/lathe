@@ -1,6 +1,6 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import { isAtomCommandInterrupted } from "@lathe/client-runtime/state/runtime";
-import { type EnvironmentId, type RunId, ThreadId } from "@lathe/contracts";
+import { type EnvironmentId, type RunId, ThreadId } from "@lathe/contracts/baseSchemas";
 import * as Haptics from "expo-haptics";
 import { useGT } from "gt-react-native";
 import { useState } from "react";

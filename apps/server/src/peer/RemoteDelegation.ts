@@ -1,10 +1,19 @@
 import {
-  canonicalJsonDigest,
   CommandId,
-  type EnvironmentId,
   MessageId,
   NodeId,
   RuntimeRequestId,
+  type EnvironmentId,
+  type ProjectId,
+  type RunId,
+  type ThreadId,
+} from "@lathe/contracts/baseSchemas";
+import { canonicalJsonDigest } from "@lathe/contracts/canonicalDigest";
+import type {
+  OrchestrationV2RemoteTaskChild,
+  OrchestrationV2Subagent,
+} from "@lathe/contracts/orchestrationV2";
+import {
   OrchestratorMcpCapabilitiesInput,
   OrchestratorMcpCapabilitiesResult,
   OrchestratorMcpFailure,
@@ -14,14 +23,8 @@ import {
   type OrchestratorMcpThreadSendInput,
   type OrchestratorMcpThreadSendResult,
   type OrchestratorMcpThreadTimelineItem,
-  type OrchestrationV2RemoteTaskChild,
-  type OrchestrationV2Subagent,
-  type ProjectId,
-  type ProviderInstanceId,
-  ProviderDriverKind,
-  type RunId,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestratorMcp";
+import { type ProviderInstanceId, ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";

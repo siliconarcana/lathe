@@ -3,7 +3,8 @@ import {
   providerSkillHasFile,
   type ProviderMentionSkill,
 } from "@lathe/client-runtime/providerSkills";
-import type { EnvironmentId, ScopedThreadRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { formatProviderSkillDisplayName } from "@lathe/shared/inlineSkills";
 import { T, useGT } from "gt-react";
 import { Children, cloneElement, isValidElement, type ReactNode } from "react";

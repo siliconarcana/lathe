@@ -1,8 +1,5 @@
-import {
-  AuthTerminalOperateScope,
-  AuthTerminalReadScope,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import { AuthTerminalOperateScope, AuthTerminalReadScope } from "@lathe/contracts/auth";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import { isAtomCommandInterrupted } from "@lathe/client-runtime/state/runtime";
 import { projectScriptCwd, projectScriptRuntimeEnv } from "@lathe/shared/projectScripts";

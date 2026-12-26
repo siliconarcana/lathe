@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { EnvironmentId, ProjectSyncRequest, ProjectSyncResponse } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProjectSyncRequest, ProjectSyncResponse } from "@lathe/contracts/projectSync";
 import { executeProjectSync } from "@lathe/client-runtime/state/project-sync";
 import * as Option from "effect/Option";
 import { runtime } from "../lib/runtime";

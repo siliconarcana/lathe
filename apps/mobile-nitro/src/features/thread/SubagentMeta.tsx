@@ -9,18 +9,17 @@ import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
 import { resolveSubagentMetadata } from "@lathe/client-runtime/state/subagent-display";
 import { isActiveSubagentStatus } from "@lathe/client-runtime/state/subagentRuntime";
 import { formatSubagentEffort } from "@lathe/client-runtime/state/thread-execution";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
 import type {
-  EnvironmentId,
-  OrchestrationProjectShell,
   OrchestrationV2Subagent,
   OrchestrationV2ThreadShell,
-  ProjectId,
-  ProviderInstanceId,
-  ServerConfig,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { deriveSubagentElapsedMs } from "@lathe/shared/orchestrationTiming";
 import { formatDuration, formatLiveDuration } from "@lathe/shared/orchestrationTimingCopy";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { type ComponentProps, useMemo } from "react";
 import { Text, View } from "nitro-ui-renderer";

@@ -2,7 +2,7 @@ import { speechLanguageLabel } from "@lathe/client-runtime/speech-model-search";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { plural, part, T, useGT, useLocale, Var } from "gt-react";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   cancelSpeechSynthesisModelDownload,
   downloadSpeechSynthesisModel,
@@ -14,21 +14,20 @@ import {
   speechModelDownloadErrorDetail,
 } from "@lathe/client-runtime/voice-input";
 import type { PreparedConnection } from "@lathe/client-runtime/connection";
+import { AuthFilesystemReadScope, AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
   CloudSpeechSynthesisProvider,
-  AuthFilesystemReadScope,
-  AuthSettingsWriteScope,
-  CLOUD_SPEECH_PROVIDER_NAMES,
   READ_ALOUD_LABELS,
   READ_ALOUD_SPEEDS,
-  type EnvironmentId,
   EMPTY_SPEECH_SYNTHESIS_CATALOG,
+  WORD_TIMING_MODEL_ID,
   type ReadAloudSettings,
   type SpeechSynthesisCatalog,
   type SpeechSynthesisModelInstall,
   type SpeechSynthesisProvider,
-  WORD_TIMING_MODEL_ID,
-} from "@lathe/contracts";
+} from "@lathe/contracts/readAloud";
+import { CLOUD_SPEECH_PROVIDER_NAMES } from "@lathe/contracts/speech";
 import { foldSearchText } from "@lathe/shared/path";
 import {
   getClientSettings,

@@ -6,13 +6,12 @@ import {
   atomCommandFailureMessage,
   type AtomCommandResult,
 } from "@lathe/client-runtime/state/runtime";
-import {
-  EnvironmentId,
-  ThreadId,
-  type WorkflowQuestion,
-  type WorkflowRun,
-  type WorkflowRunReference,
-} from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type {
+  WorkflowQuestion,
+  WorkflowRun,
+  WorkflowRunReference,
+} from "@lathe/contracts/workflow";
 import { formatModelSlugName } from "@lathe/shared/model";
 import { formatDuration } from "@lathe/shared/orchestrationTimingCopy";
 import {

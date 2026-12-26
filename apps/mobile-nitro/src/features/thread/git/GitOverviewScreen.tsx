@@ -1,5 +1,5 @@
 import { resolveCheckoutBranch } from "@lathe/client-runtime/checkout-branch";
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   buildMenuItems,
   type GitActionMenuItem,

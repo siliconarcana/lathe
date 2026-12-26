@@ -1,5 +1,5 @@
-import type { ProjectReadFileResult } from "@lathe/contracts";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProjectReadFileResult } from "@lathe/contracts/project";
 import { fileContentRevision } from "@lathe/shared/fileContentRevision";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 

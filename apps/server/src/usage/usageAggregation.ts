@@ -7,7 +7,7 @@ import type {
   UsageModelSelector,
   UsageResolution,
   UsageTokenTotals,
-} from "@lathe/contracts";
+} from "@lathe/contracts/usage";
 
 import { EMPTY_TOTALS, type UsageRecord } from "@lathe/provider-core/server/usage";
 import { formatUsageDay } from "@lathe/shared/usageFormat";

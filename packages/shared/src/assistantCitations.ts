@@ -7,7 +7,7 @@ import {
   type Citation,
   DOCUMENT_CITATION_MAX_PATH_LENGTH,
   DocumentCitation,
-} from "@lathe/contracts";
+} from "@lathe/contracts/assistantCitations";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

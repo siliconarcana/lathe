@@ -1,5 +1,6 @@
 import type { ThreadFeedEntry } from "@lathe/client-runtime/work-log/thread-feed";
-import { ThreadId, type WorktreeSetupSnapshot } from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { WorktreeSetupSnapshot } from "@lathe/contracts/worktreeSetup";
 import { describe, expect, it } from "@effect/vitest";
 
 import {

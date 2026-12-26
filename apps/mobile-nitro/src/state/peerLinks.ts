@@ -14,8 +14,10 @@ import {
 } from "@lathe/client-runtime/state/peerLinks";
 import { createPeerPairingCodeCommand } from "@lathe/client-runtime/state/peerPairingCode";
 import { runAtomCommand, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { AuthMcpClientAccess, EnvironmentId } from "@lathe/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import type { AuthMcpClientAccess } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import * as Result from "effect/Result";
 import { useState } from "react";
 

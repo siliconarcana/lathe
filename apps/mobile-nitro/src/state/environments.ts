@@ -6,7 +6,7 @@ import {
   createEnvironmentSnapshotAtom,
 } from "@lathe/client-runtime/state/shell";
 import { createMcpFailuresAtom } from "@lathe/client-runtime/tools-settings";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 
 import { connectionAtomRuntime } from "../connection/runtime.ts";

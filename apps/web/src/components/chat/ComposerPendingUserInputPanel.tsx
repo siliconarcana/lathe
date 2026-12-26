@@ -1,4 +1,5 @@
-import { type RuntimeRequestId, type ScopedThreadRef } from "@lathe/contracts";
+import type { RuntimeRequestId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import {
   hasDistantOptions,
   isAtQuestionOptions,

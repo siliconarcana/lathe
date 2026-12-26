@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, Readout, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { Readout } from "@lathe/contracts/readout";
 import { createReadoutEnvironmentAtoms } from "@lathe/client-runtime/state/readouts";
 
 import { connectionAtomRuntime } from "../connection/runtime";

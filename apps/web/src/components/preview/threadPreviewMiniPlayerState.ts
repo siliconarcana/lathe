@@ -2,8 +2,9 @@ import { useAtomValue } from "@effect/atom-react";
 import type { DeviceScreenSize } from "@lathe/client-runtime/device/stream";
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import type { PreviewStreamViewport } from "@lathe/client-runtime/preview/server-browser-stream";
-import { FILL_PREVIEW_VIEWPORT, type ScopedThreadRef } from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import { FILL_PREVIEW_VIEWPORT } from "@lathe/contracts/preview";
+import * as Atom from "effect/reactivity/Atom";
 import { create } from "zustand";
 
 import { useBrowserSurfaceStore } from "~/browser/browserSurfaceStore";

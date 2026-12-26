@@ -698,6 +698,12 @@ export function resolveLatheMcpToolDefinition(
   ) {
     return LATHE_MCP_TOOLS.lathe_thread_configuration!;
   }
+  if (
+    name === "schedule_task" &&
+    (fields?.scheduledTaskId ?? asSummaryInput(fields?.args)?.scheduledTaskId) != null
+  ) {
+    return LATHE_MCP_TOOLS.update_scheduled_task!;
+  }
   const action = fields?.action;
   const actionTool = typeof action === "string" ? ACTION_TOOLS[name]?.(action) : undefined;
   return actionTool !== undefined && Object.hasOwn(LATHE_MCP_TOOLS, actionTool)
@@ -705,23 +711,11 @@ export function resolveLatheMcpToolDefinition(
     : LATHE_MCP_TOOLS[name]!;
 }
 
-/** Tools whose summary depends on which fields a call sets. */
-const ACTION_SUMMARIES: Readonly<
-  Record<string, (input: SummaryInput) => LatheMcpToolSummaryAction | undefined>
-> = {
-  schedule_task: ({ scheduledTaskId }) =>
-    scheduledTaskId === undefined ? "schedule-create" : "schedule-update",
-};
-
 export function resolveLatheMcpSummaryAction(
   toolName: string | null | undefined,
   input: unknown,
 ): LatheMcpToolSummaryAction | null {
-  const definition = resolveLatheMcpToolDefinition(toolName, input);
-  if (definition === null) return null;
-  const summarize = ACTION_SUMMARIES[resolveLatheMcpToolName(toolName!) ?? ""];
-  const fields = asSummaryInput(input);
-  return (fields && summarize?.(fields)) ?? definition.summaryAction;
+  return resolveLatheMcpToolDefinition(toolName, input)?.summaryAction ?? null;
 }
 
 export function resolveLatheMcpToolPresentation(

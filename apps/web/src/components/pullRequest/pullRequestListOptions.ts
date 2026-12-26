@@ -1,4 +1,4 @@
-import type { PullRequestInvolvement, PullRequestListState } from "@lathe/contracts";
+import type { PullRequestInvolvement, PullRequestListState } from "@lathe/contracts/pullRequest";
 import {
   CalendarArrowDownIcon,
   CalendarArrowUpIcon,

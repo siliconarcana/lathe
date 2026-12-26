@@ -1,4 +1,5 @@
-import type { EnvironmentId, Readout, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { Readout } from "@lathe/contracts/readout";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import "~/index.css";

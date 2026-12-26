@@ -10,8 +10,8 @@ import {
   createThreadFamilyAtoms,
 } from "@lathe/client-runtime/state/threads";
 import { createSteadyShellAtoms } from "@lathe/client-runtime/state/shell";
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import * as Atom from "effect/reactivity/Atom";
 
 import { environmentCatalog } from "../connection/catalog";
 import { connectionAtomRuntime } from "../connection/runtime";

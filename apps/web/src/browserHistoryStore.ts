@@ -3,13 +3,10 @@ import {
   scopedThreadKey,
   scopeProjectRef,
 } from "@lathe/client-runtime/environment";
-import {
-  type EnvironmentId,
-  INCOGNITO_BROWSER_PROFILE_ID,
-  type PreviewSessionSnapshot,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { INCOGNITO_BROWSER_PROFILE_ID } from "@lathe/contracts/browserProfile";
+import type { ScopedProjectRef, ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PreviewSessionSnapshot } from "@lathe/contracts/preview";
 import { create } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 

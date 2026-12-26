@@ -5,10 +5,10 @@ import {
   ThemeSync,
   type LocalThemes,
 } from "@lathe/client-runtime/state/theme-sync";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { environmentCatalog } from "../connection/catalog";
 import { refreshTheme } from "../hooks/useTheme";
 import { appAtomRegistry } from "../rpc/atomRegistry";

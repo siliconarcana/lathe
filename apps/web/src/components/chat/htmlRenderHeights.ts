@@ -1,5 +1,5 @@
 import { Debouncer } from "@tanstack/react-pacer";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { clampHtmlRenderFitHeight } from "@lathe/shared/htmlRender";
 import * as Schema from "effect/Schema";
 

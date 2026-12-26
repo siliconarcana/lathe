@@ -3,7 +3,7 @@ import {
   type NewProjectPublishTarget,
 } from "@lathe/client-runtime/operations/projects";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
-import type { SourceControlProviderKind } from "@lathe/contracts";
+import type { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { FolderGit2Icon, LinkIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { T, useGT } from "gt-react";

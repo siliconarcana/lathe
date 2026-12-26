@@ -1,8 +1,6 @@
-import {
-  resolveOfficialAcpRegistryIconUrl,
-  type EnvironmentId,
-  type ProviderDriverKind,
-} from "@lathe/contracts";
+import { resolveOfficialAcpRegistryIconUrl } from "@lathe/contracts/acpRegistry";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 
 import type { EnvironmentThreadShell } from "./models.ts";
 import {

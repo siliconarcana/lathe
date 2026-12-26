@@ -1,7 +1,8 @@
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { canPerformPullRequestAction } from "@lathe/client-runtime/pull-request-actions";
 import { useAtomCommand } from "~/state/use-atom-command";
-import type { EnvironmentId, PullRequestDetailView, PullRequestRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestDetailView, PullRequestRef } from "@lathe/contracts/pullRequest";
 import { SendIcon } from "lucide-react";
 import { getMessages, msg, T, useGT, select } from "gt-react";
 import { useEffect, useState, type RefObject } from "react";

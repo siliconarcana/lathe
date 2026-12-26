@@ -1,4 +1,4 @@
-import { type ProjectMutation } from "@lathe/contracts";
+import type { ProjectMutation } from "@lathe/contracts/project";
 import * as Effect from "effect/Effect";
 
 import type { ProjectCloneTracker } from "./ProjectCloneTracker.ts";

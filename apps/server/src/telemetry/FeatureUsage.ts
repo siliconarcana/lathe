@@ -1,4 +1,5 @@
-import { type OrchestrationV2Command, WS_METHODS } from "@lathe/contracts";
+import type { OrchestrationV2Command } from "@lathe/contracts/orchestrationV2";
+import { WS_METHODS } from "@lathe/contracts/rpc";
 
 export interface FeatureUsage {
   readonly feature: string;

@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { toKindScopedComposerContextId } from "@lathe/shared/composerContextReferences";
 import { expect, it, vi } from "vite-plus/test";
 

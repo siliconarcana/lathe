@@ -6,13 +6,9 @@ import {
   type KnownTerminalSession,
   type TerminalSessionState,
 } from "@lathe/client-runtime/state/terminal";
-import {
-  AuthTerminalReadScope,
-  AuthTerminalOperateScope,
-  ThreadId,
-  type EnvironmentId,
-  type TerminalAttachInput,
-} from "@lathe/contracts";
+import { AuthTerminalReadScope, AuthTerminalOperateScope } from "@lathe/contracts/auth";
+import { ThreadId, type EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { TerminalAttachInput } from "@lathe/contracts/terminal";
 import { useMemo } from "react";
 
 import { useEnvironmentQuery } from "./query";

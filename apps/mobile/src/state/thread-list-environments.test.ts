@@ -1,13 +1,9 @@
-import {
-  EnvironmentId,
-  ProjectId,
-  ProviderInstanceId,
-  ProviderDriverKind,
-  type ServerConfig,
-  type ServerProvider,
-} from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId, ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerConfig, ServerProvider } from "@lathe/contracts/server";
 import { describe, expect, it } from "@effect/vitest";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { createThreadListEnvironmentsAtom } from "./thread-list-environments";
 
 const ID = EnvironmentId.make("one");

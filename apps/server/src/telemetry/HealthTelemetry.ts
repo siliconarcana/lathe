@@ -1,7 +1,7 @@
 // Full-only health events: a server update's result, a server or desktop window that died, and a
 // summary of slow operations. None is sent per request: each one is a single event or a count.
 
-import { sendingTelemetryTier, type ServerSelfUpdateOutcome } from "@lathe/contracts";
+import { sendingTelemetryTier, type ServerSelfUpdateOutcome } from "@lathe/contracts/server";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

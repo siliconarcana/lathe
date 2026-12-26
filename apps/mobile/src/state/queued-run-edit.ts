@@ -1,12 +1,8 @@
 import { withoutVoiceReferences } from "@lathe/client-runtime/user-message";
-import type {
-  ChatAttachment,
-  MessageId,
-  ModelSelection,
-  OrchestrationMessageContext,
-  RunId,
-  UploadChatAttachment,
-} from "@lathe/contracts";
+import type { MessageId, RunId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment, UploadChatAttachment } from "@lathe/contracts/chatAttachment";
+import type { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import * as Equal from "effect/Equal";
 import { useAtomValue } from "@effect/atom-react";
 import { msg } from "gt-react-native";

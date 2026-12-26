@@ -5,7 +5,7 @@ import {
   groupIconNames,
   groupIconSvg,
 } from "@lathe/client-runtime/thread-group-editor";
-import { ProjectIconColor, type ProjectIconOverride } from "@lathe/contracts";
+import { ProjectIconColor, type ProjectIconOverride } from "@lathe/contracts/project";
 import { PROJECT_ICON_COLORS } from "@lathe/shared/mobileTheme";
 import { msg } from "gt-i18n";
 import { useNavigation, useRoute } from "nitro-ui-navigation";

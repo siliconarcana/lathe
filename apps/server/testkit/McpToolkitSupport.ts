@@ -1,15 +1,10 @@
 import * as GitHubAccountSelector from "../src/sourceControl/GitHubAccountSelector.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import {
-  EnvironmentId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ProviderThreadId,
-  ProviderTurnId,
-  type ExecutionEnvironmentDescriptor,
-  type OrchestrationV2ProviderCapabilities,
-} from "@lathe/contracts";
+import { EnvironmentId, ProviderThreadId, ProviderTurnId } from "@lathe/contracts/baseSchemas";
+import type { ExecutionEnvironmentDescriptor } from "@lathe/contracts/environment";
+import type { OrchestrationV2ProviderCapabilities } from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import * as ProviderContinuationRequests from "@lathe/provider-core/server/ProviderContinuationRequests";

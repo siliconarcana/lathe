@@ -250,7 +250,7 @@ const config: ExpoConfig = {
   slug: "lathe",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
-  version: repoEnv.LATHE_MOBILE_VERSION ?? "2.6.2",
+  version: repoEnv.LATHE_MOBILE_VERSION ?? "2.6.3",
   runtimeVersion: {
     // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
     policy: runtimeVersionPolicy,

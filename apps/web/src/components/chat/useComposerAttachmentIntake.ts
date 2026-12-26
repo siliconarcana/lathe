@@ -8,7 +8,7 @@ import {
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
-} from "@lathe/contracts";
+} from "@lathe/contracts/chatAttachment";
 import {
   type ComposerContextReference,
   collectInlineContextIds,

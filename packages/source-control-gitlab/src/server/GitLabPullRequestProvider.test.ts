@@ -1,4 +1,4 @@
-import { VcsProcessExitError } from "@lathe/contracts";
+import { VcsProcessExitError } from "@lathe/contracts/vcs";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

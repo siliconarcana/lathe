@@ -1,4 +1,4 @@
-import type { TurnTokenUsage } from "@lathe/contracts";
+import type { TurnTokenUsage } from "@lathe/contracts/providerRuntime";
 import type * as EffectCodexSchema from "effect-codex-app-server/schema";
 
 type CodexCumulativeTokenUsage = {

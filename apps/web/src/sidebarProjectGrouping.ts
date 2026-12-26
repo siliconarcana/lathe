@@ -1,4 +1,6 @@
-import type { EnvironmentId, ScopedProjectRef, SidebarProjectGroupingMode } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
+import type { SidebarProjectGroupingMode } from "@lathe/contracts/settings";
 import {
   buildProjectGroups,
   derivePhysicalProjectKey,

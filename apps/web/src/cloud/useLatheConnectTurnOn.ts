@@ -1,15 +1,12 @@
-import {
-  AuthRelayReadScope,
-  AuthRelayWriteScope,
-  type EnvironmentId,
-  managedCapabilityDenial,
-} from "@lathe/contracts";
+import { AuthRelayReadScope, AuthRelayWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { managedCapabilityDenial } from "@lathe/contracts/managedPolicy";
 
 import { useManagedPolicy } from "../state/managedPolicy";
 import { useEnvironmentCanConfigureRelay, useEnvironmentScope } from "../state/session";
 import { useCloudLinkState } from "./cloudLinkState";
 import { hasCloudPublicConfig } from "./publicConfig";
-import { resolveLatheConnectTurnOn } from "./latheConnectState";
+import { resolveLatheConnectTurnOn } from "@lathe/client-runtime/lathe-connect-state";
 
 /** Whether this client can turn on Lathe Connect for `environmentId`, and if not, why. */
 export function useLatheConnectTurnOn(environmentId: EnvironmentId | null) {

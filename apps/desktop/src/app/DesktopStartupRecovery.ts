@@ -1,4 +1,4 @@
-import type { DesktopUpdateState } from "@lathe/contracts";
+import type { DesktopUpdateState } from "@lathe/contracts/ipc";
 import { compareSemverVersions } from "@lathe/shared/semver";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

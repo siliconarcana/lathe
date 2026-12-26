@@ -1,4 +1,4 @@
-import type { UsageProviderKind } from "@lathe/contracts";
+import type { UsageProviderKind } from "@lathe/contracts/usage";
 import type { TranscriptUsageFormat } from "@lathe/provider-core/server/usage";
 import { piUsageFormat } from "@lathe/provider-pi/server/usage";
 import { grokUsageFormat } from "./grokTranscriptUsage.ts";

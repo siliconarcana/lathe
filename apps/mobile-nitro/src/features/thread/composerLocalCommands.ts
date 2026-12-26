@@ -23,21 +23,17 @@ import {
   sideChatHasStarted,
   sideChatTurnKey,
 } from "@lathe/client-runtime/unconfirmed-side-chat-fork";
-import {
-  AuthOrchestrationOperateScope,
-  type ChatAttachment,
-  CommandId,
-  MessageId,
-  type ModelSelection,
-  type OrchestrationMessageContext,
-  type RuntimeMode,
-  type ScopedThreadRef,
-  ThreadId,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import { CommandId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import type { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { stripAttachmentOnlyBootstrapPrompt } from "@lathe/shared/composerContextReferences";
 import { orchestrationV2WorktreePending } from "@lathe/shared/orchestrationV2ThreadError";
 import { hasProviderUsageLimits } from "@lathe/shared/usageLimits";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useNavigation } from "nitro-ui-navigation";
 import { msg } from "gt-i18n";
 

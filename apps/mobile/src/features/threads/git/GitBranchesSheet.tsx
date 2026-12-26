@@ -1,4 +1,4 @@
-import { trimAsciiWhitespace } from "@lathe/contracts";
+import { trimAsciiWhitespace } from "@lathe/contracts/baseSchemas";
 import { resolveCheckoutBranch } from "@lathe/client-runtime/checkout-branch";
 import { sanitizeFeatureBranchName } from "@lathe/shared/git";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";

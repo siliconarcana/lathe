@@ -1,4 +1,5 @@
-import type { EnvironmentId, ThreadContextRecord } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ThreadContextRecord } from "@lathe/contracts/composerContext";
 import { mSource, msg } from "gt-react";
 import type { MessageResolver } from "../../i18n/messages";
 import { collectInlineContextIds } from "@lathe/client-runtime/composer-editor/inline-context-references";

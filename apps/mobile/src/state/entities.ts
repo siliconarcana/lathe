@@ -7,14 +7,10 @@ import type {
   EnvironmentThread,
   EnvironmentThreadShell,
 } from "@lathe/client-runtime/state/shell";
-import {
-  allowsPreviewTunnel,
-  EnvironmentId,
-  ThreadId,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-  type ServerConfig,
-} from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@lathe/contracts/environment";
+import { allowsPreviewTunnel } from "@lathe/contracts/managedPolicy";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import { quietThreadShellList } from "@lathe/client-runtime/state/threads";
 import {
@@ -26,7 +22,8 @@ import {
 } from "@lathe/shared/threadLinks";
 import { relabelThreadLinks } from "@lathe/shared/threadLinksCopy";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, useGT, useMessages } from "gt-react-native";
 
 import { orchestrationEnvironment } from "./orchestration";

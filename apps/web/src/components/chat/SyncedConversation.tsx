@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { useNavigate } from "@tanstack/react-router";
 import { useProjectSync } from "../../hooks/useProjectSync";
 import { buildThreadRouteParams } from "../../threadRoutes";

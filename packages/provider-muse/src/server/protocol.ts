@@ -1,4 +1,4 @@
-import type { ProviderApprovalDecision } from "@lathe/contracts";
+import type { ProviderApprovalDecision } from "@lathe/contracts/providerPolicy";
 import * as Schema from "effect/Schema";
 
 const NonEmptyString = Schema.String.check(Schema.isMinLength(1));
