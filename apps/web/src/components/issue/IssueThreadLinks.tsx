@@ -1,14 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import { visibleLinkedThreads } from "@lathe/client-runtime/state/threads";
-import { AuthOrchestrationOperateScope, threadIssueKeysEqual } from "@lathe/contracts";
-import type {
-  EnvironmentId,
-  IssueDetail,
-  IssueRef,
-  ScopedThreadRef,
-  ThreadId,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import { threadIssueKeysEqual, type IssueDetail, type IssueRef } from "@lathe/contracts/issue";
 import { Link2Icon, Link2OffIcon, MessageSquareIcon } from "lucide-react";
 import { useMessages, msg, T, useGT, plural, part } from "gt-react";
 import { useRef, useState } from "react";

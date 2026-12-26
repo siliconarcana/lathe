@@ -1,7 +1,5 @@
-import type {
-  OrchestrationV2UserInputQuestion,
-  UserInputAttachmentAnswerPayload,
-} from "@lathe/contracts";
+import type { OrchestrationV2UserInputQuestion } from "@lathe/contracts/orchestrationV2";
+import type { UserInputAttachmentAnswerPayload } from "@lathe/contracts/providerPolicy";
 import { composerContextProviderTextForDisplay } from "./composerContextReferences.ts";
 
 function record(value: unknown): Record<string, unknown> | undefined {

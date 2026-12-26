@@ -3,13 +3,11 @@ import {
   scopeProjectRef,
   scopeThreadRef,
 } from "@lathe/client-runtime/environment";
-import {
-  DEFAULT_SERVER_SETTINGS,
-  type ScopedProjectRef,
-  type LatheProjectFile,
-  type ThreadGroup,
-  type ThreadId,
-} from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
+import type { LatheProjectFile } from "@lathe/contracts/latheProjectFile";
 import { type AnyRouter, useRouter } from "@tanstack/react-router";
 import {
   composerDraftHasUserContent,

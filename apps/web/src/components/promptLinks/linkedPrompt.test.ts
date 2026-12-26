@@ -1,4 +1,4 @@
-import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { scopeProjectRef, scopeThreadRef } from "@lathe/client-runtime/environment";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

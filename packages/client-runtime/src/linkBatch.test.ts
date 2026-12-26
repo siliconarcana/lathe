@@ -1,4 +1,5 @@
-import { EnvironmentId, PeerLinkError } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { PeerLinkError } from "@lathe/contracts/peerLink";
 import * as Result from "effect/Result";
 import { describe, expect, it } from "vite-plus/test";
 

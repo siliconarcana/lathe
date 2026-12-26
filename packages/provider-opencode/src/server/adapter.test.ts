@@ -8,17 +8,19 @@ import {
   EnvironmentId,
   MessageId,
   NodeId,
-  ProviderInstanceId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
   RunAttemptId,
   RunId,
   ThreadId,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type ProviderOptionSelection,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { ProviderOptionSelection } from "@lathe/contracts/model";
+import type {
+  OrchestrationV2ProviderThread,
+  OrchestrationV2ProviderTurn,
+} from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
 import {

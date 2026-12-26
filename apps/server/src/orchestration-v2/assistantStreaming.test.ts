@@ -1,4 +1,5 @@
-import { MessageId, ProviderDriverKind, ThreadId, TurnItemId } from "@lathe/contracts";
+import { MessageId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
 import { assert, it } from "vite-plus/test";

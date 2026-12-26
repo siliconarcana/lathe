@@ -1,8 +1,5 @@
-import {
-  type ProviderAuthMethod,
-  type ProviderInstanceId,
-  ProviderSetupError,
-} from "@lathe/contracts";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { type ProviderAuthMethod, ProviderSetupError } from "@lathe/contracts/providerSetup";
 import type { ProviderAuthController } from "@lathe/provider-core/server/auth";
 import { collectUint8StreamText } from "@lathe/provider-core/server/collectStreamText";
 import * as ProviderAuthFlow from "@lathe/provider-core/server/providerAuthFlow";

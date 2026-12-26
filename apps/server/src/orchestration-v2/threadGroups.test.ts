@@ -1,4 +1,4 @@
-import { ThreadId } from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
 import { assert, it } from "vite-plus/test";
 import { newGroupFor } from "./threadGroups.ts";
 

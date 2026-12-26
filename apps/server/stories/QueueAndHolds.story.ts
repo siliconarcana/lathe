@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ProviderInstanceId, ScheduledTaskId } from "@lathe/contracts";
+import { ScheduledTaskId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";
 

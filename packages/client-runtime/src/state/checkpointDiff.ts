@@ -1,9 +1,8 @@
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   OrchestrationGetFullThreadDiffResult,
   OrchestrationGetTurnDiffResult,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/checkpointDiff";
 
 export type CheckpointDiffResult =
   | OrchestrationGetTurnDiffResult

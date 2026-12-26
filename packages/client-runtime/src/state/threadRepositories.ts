@@ -1,21 +1,20 @@
 import { mSource, msg, plural, part } from "gt-i18n";
 import type { M } from "gt-i18n";
+import type { CheckpointScopeId, RunId } from "@lathe/contracts/baseSchemas";
+import type { ThreadTurnRepositoryDiff } from "@lathe/contracts/checkpointDiff";
+import type { VcsStatusResult } from "@lathe/contracts/git";
 import {
   repositoryRewindCheckpoint,
+  type OrchestrationV2Checkpoint,
+  type OrchestrationV2CheckpointFileTotals,
+  type OrchestrationV2CheckpointScope,
+  type OrchestrationV2ThreadProjection,
+} from "@lathe/contracts/orchestrationV2";
+import {
   TASK_FOLDER_DEFAULT_REPOSITORIES_MAX,
   type TaskFolder,
-} from "@lathe/contracts";
-import type {
-  CheckpointScopeId,
-  OrchestrationV2Checkpoint,
-  OrchestrationV2CheckpointFileTotals,
-  OrchestrationV2CheckpointScope,
-  OrchestrationV2ThreadProjection,
-  RunId,
-  ThreadTurnRepositoryDiff,
-  VcsStatusResult,
-  WorkspaceFolder,
-} from "@lathe/contracts";
+  type WorkspaceFolder,
+} from "@lathe/contracts/workspaceFolders";
 import { quoteGitPatchPath, unquoteGitPatchPath } from "@lathe/shared/gitPatchPath";
 import { fileBasename, isAbsolutePath } from "@lathe/shared/path";
 

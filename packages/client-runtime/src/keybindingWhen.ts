@@ -1,4 +1,4 @@
-import type { KeybindingWhenNode } from "@lathe/contracts";
+import type { KeybindingWhenNode } from "@lathe/contracts/keybindings";
 
 type KnownWhenContext = Readonly<Record<string, boolean>>;
 

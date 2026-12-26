@@ -2,13 +2,9 @@ import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@lathe/shared/keybindings";
 import { DEFAULT_CLIENT_SETTINGS } from "@lathe/contracts/settings";
-import {
-  EnvironmentId,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-} from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
 import { act, render, stubGlobal } from "../../test/render";

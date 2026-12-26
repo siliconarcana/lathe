@@ -1,9 +1,6 @@
-import {
-  SOURCE_CONTROL_MEDIA_ASSET,
-  type AssetResource,
-  type ChatFileAttachment,
-  type EnvironmentId,
-} from "@lathe/contracts";
+import { SOURCE_CONTROL_MEDIA_ASSET, type AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ChatFileAttachment } from "@lathe/contracts/chatAttachment";
 import { videoMimeType } from "@lathe/shared/video";
 
 import type { DraftComposerFileAttachment } from "./composerImages";

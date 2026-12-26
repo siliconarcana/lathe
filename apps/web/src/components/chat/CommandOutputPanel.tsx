@@ -1,8 +1,8 @@
 import type { CommandOutputView } from "@lathe/client-runtime/state/command-output";
-import type { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import { TERMINAL_PALETTES, terminalOutputSpans } from "@lathe/shared/terminalOutput";
 import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { T, Var, useGT, useMessages } from "gt-react";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 

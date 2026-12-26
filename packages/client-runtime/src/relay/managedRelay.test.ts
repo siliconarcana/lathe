@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { RelayEnvironmentConnectScope, RelayEnvironmentStatusScope } from "@lathe/contracts/relay";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

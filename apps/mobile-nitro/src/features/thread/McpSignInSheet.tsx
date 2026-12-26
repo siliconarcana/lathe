@@ -7,20 +7,20 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import {
-  AuthSettingsWriteScope,
-  type EnvironmentId,
-  type OrchestrationV2TurnItem,
-  type ProjectId,
-  type ProviderThreadId,
-  type ServerSettings,
-  type ThreadId,
-} from "@lathe/contracts";
+import { AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import type {
+  EnvironmentId,
+  ProjectId,
+  ProviderThreadId,
+  ThreadId,
+} from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import { isAgentMcpServerOff, isLatheMcpServer } from "@lathe/shared/agentTools";
 import { LatheUIKit } from "app-latheuikit";
 import * as DateTime from "effect/DateTime";
 import { msg } from "gt-i18n";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useRef, useState } from "react";
 import { renderRoot, Text, ViewController } from "nitro-ui-renderer";
 
@@ -115,6 +115,8 @@ export function openMcpSignInSheet(target: SheetTarget) {
     },
   );
 }
+
+export const isMcpSignInSheetOpen = () => appAtomRegistry.get(sheetTargetAtom) !== null;
 
 const isOpen = (session: number) => appAtomRegistry.get(sheetTargetAtom)?.session === session;
 

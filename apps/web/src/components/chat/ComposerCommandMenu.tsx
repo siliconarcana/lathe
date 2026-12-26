@@ -4,17 +4,12 @@ import {
   resolveProviderSkillSourceKind,
   type ProviderSkillSourceKind,
 } from "@lathe/client-runtime/providerSkills";
-import {
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type ProjectEntry,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-  type PullRequestContextMetadata,
-  type ScopedThreadRef,
-  type ServerProviderSkill,
-  type ServerProviderSlashCommand,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestContextMetadata } from "@lathe/contracts/composerContext";
+import type { EnvironmentMachineKind, ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ProjectEntry } from "@lathe/contracts/project";
+import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProviderSkill, ServerProviderSlashCommand } from "@lathe/contracts/server";
 import {
   BlocksIcon,
   FolderIcon,

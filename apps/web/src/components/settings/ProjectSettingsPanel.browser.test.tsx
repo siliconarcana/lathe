@@ -3,14 +3,12 @@ import type { DeleteProjectInput, UpdateProjectInput } from "@lathe/client-runti
 import {
   AuthOrchestrationOperateScope,
   AuthSettingsWriteScope,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  ProjectId,
-  ProviderInstanceId,
   type AuthEnvironmentScope,
   type AuthSessionState,
-} from "@lathe/contracts";
-import { DEFAULT_CLIENT_SETTINGS } from "@lathe/contracts/settings";
+} from "@lathe/contracts/auth";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { DEFAULT_SERVER_SETTINGS, DEFAULT_CLIENT_SETTINGS } from "@lathe/contracts/settings";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@lathe/shared/keybindings";
 import {
   createMemoryHistory,
@@ -20,7 +18,8 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import * as Cause from "effect/Cause";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 

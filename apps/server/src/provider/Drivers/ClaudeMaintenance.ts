@@ -1,4 +1,4 @@
-import { ProviderDriverKind } from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import {
   makeCachedProviderMaintenanceResolution,
   makePackageManagedProviderMaintenanceResolver,

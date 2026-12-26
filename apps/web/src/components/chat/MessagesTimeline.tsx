@@ -26,17 +26,17 @@ import { MarkdownFindContext } from "./markdownFindContext";
 import { ChatCanvasTimelineContext } from "./ChatCanvasContext";
 import { WorkLogBlock, WorkLogRow } from "./WorkLog";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
-import type { WorktreeSetupSnapshot } from "@lathe/contracts";
-import { deriveTimelineMinimapItems } from "./timelineMinimapItems";
+import type { AssistantCitation } from "@lathe/contracts/assistantCitations";
 import {
-  type AssistantCitation,
   type EnvironmentId,
   type MessageId,
-  type OrchestrationV2TurnItem,
   type RunAttemptId,
   type RunId,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
+import type { WorktreeSetupSnapshot } from "@lathe/contracts/worktreeSetup";
+import { deriveTimelineMinimapItems } from "./timelineMinimapItems";
 import { parseScopedThreadKey } from "@lathe/client-runtime/environment";
 import {
   expandRunFold,

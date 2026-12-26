@@ -1,4 +1,5 @@
-import { ProviderSetupError, TextGenerationError } from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
+import { ProviderSetupError } from "@lathe/contracts/providerSetup";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -39,7 +40,6 @@ type AntigravityTextRuntime = Pick<
   | "setMode"
   | "getConfigOptions"
   | "getEvents"
-  | "setModel"
   | "setConfigOption"
   | "prompt"
   | "cancel"

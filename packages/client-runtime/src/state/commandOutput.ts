@@ -1,4 +1,4 @@
-import type { OrchestrationV2CommandOutputFrame } from "@lathe/contracts";
+import type { OrchestrationV2CommandOutputFrame } from "@lathe/contracts/orchestrationV2";
 import {
   appendTerminalOutput,
   EMPTY_TERMINAL_OUTPUT,

@@ -1,4 +1,4 @@
-import { AuthOrchestrationOperateScope } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { canMaintainEnvironment, findEnvironmentUpdate } from "./environment-maintenance";

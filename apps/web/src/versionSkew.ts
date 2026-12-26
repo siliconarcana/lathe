@@ -1,9 +1,6 @@
-import type {
-  EnvironmentId,
-  ServerConfig,
-  ServerInstallation,
-  ServerSelfUpdateCapability,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ServerInstallation, ServerSelfUpdateCapability } from "@lathe/contracts/environment";
+import type { ServerConfig } from "@lathe/contracts/server";
 import type { ServerUpdateState } from "@lathe/client-runtime/state/server";
 import { compareSemverVersions, parseSemver } from "@lathe/shared/semver";
 import * as Schema from "effect/Schema";

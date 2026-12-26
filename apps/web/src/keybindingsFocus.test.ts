@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import type { KeybindingCommand } from "@lathe/contracts";
+import type { KeybindingCommand } from "@lathe/contracts/keybindings";
 import { compileResolvedKeybindingsConfig } from "@lathe/shared/keybindings";
 import { resolveShortcutCommand } from "./keybindings";
 import * as editableFocus from "./lib/editableFocus";

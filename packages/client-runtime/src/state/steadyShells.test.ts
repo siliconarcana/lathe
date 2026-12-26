@@ -1,12 +1,10 @@
-import {
-  EnvironmentId,
-  type OrchestrationV2ShellSnapshot,
-  RuntimeRequestId,
-  type ServerConfig,
-  ThreadId,
-} from "@lathe/contracts";
+import { EnvironmentId, RuntimeRequestId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ShellSnapshot } from "@lathe/contracts/orchestrationV2";
+import type { ServerConfig } from "@lathe/contracts/server";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {

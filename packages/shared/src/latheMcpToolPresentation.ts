@@ -274,10 +274,7 @@ const LATHE_MCP_TOOL_DEFINITIONS = {
     ["Hand off", "Handing off", "Handed off", "thread to a git worktree"],
     "worktree-handoff",
   ),
-  lathe_worktree_status: tool(
-    ["Get", "Getting", "Got", "thread worktree status"],
-    "worktree-status",
-  ),
+  lathe_worktree_status: tool(["Get", "Getting", "Got", "thread worktree status"], "worktree-status"),
   preview_status: tool(["Get", "Getting", "Got", "preview browser status"], "browser", "browser"),
   preview_open: tool(
     ["Open", "Opening", "Opened", "a page in the preview browser"],
@@ -397,10 +394,7 @@ const LATHE_MCP_TOOL_DEFINITIONS = {
     ["Cancel", "Canceling", "Requested cancellation of", "a queued run"],
     "queue-cancel",
   ),
-  lathe_queue_reorder: tool(
-    ["Reorder", "Reordering", "Reordered", "a queued run"],
-    "queue-reorder",
-  ),
+  lathe_queue_reorder: tool(["Reorder", "Reordering", "Reordered", "a queued run"], "queue-reorder"),
   lathe_queue_promote_to_steer: tool(
     ["Steer with", "Steering with", "Requested steering with", "a queued message"],
     "queue-steer",
@@ -409,10 +403,7 @@ const LATHE_MCP_TOOL_DEFINITIONS = {
     ["List", "Listing", "Listed", "pending questions"],
     "question-list",
   ),
-  lathe_pending_request_read: tool(
-    ["Read", "Reading", "Read", "pending questions"],
-    "question-read",
-  ),
+  lathe_pending_request_read: tool(["Read", "Reading", "Read", "pending questions"], "question-read"),
   lathe_pending_request_respond: tool(
     ["Answer", "Answering", "Answered", "pending questions"],
     "question-respond",
@@ -421,10 +412,7 @@ const LATHE_MCP_TOOL_DEFINITIONS = {
     ["Read", "Reading", "Read", "thread configuration"],
     "thread-configuration",
   ),
-  lathe_thread_configure: tool(
-    ["Use", "Using", "Used", "thread model settings"],
-    "thread-configure",
-  ),
+  lathe_thread_configure: tool(["Use", "Using", "Used", "thread model settings"], "thread-configure"),
   lathe_thread_transfer: tool(["Use", "Using", "Used", "thread transfers"], "thread-fork"),
   lathe_thread_fork: tool(["Fork", "Forking", "Requested a fork of", "this thread"], "thread-fork"),
   lathe_thread_merge_back: tool(
@@ -433,15 +421,9 @@ const LATHE_MCP_TOOL_DEFINITIONS = {
   ),
   lathe_thread_search: tool(["Search", "Searching", "Searched", "thread content"], "thread-search"),
   lathe_thread_transfers: tool(["Read", "Reading", "Read", "thread transfers"], "thread-transfers"),
-  lathe_thread_organize: tool(
-    ["Organize", "Organizing", "Organized", "a thread"],
-    "thread-organize",
-  ),
+  lathe_thread_organize: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
   lathe_thread_group: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
-  lathe_thread_update: tool(
-    ["Update", "Updating", "Updated", "Lathe thread metadata"],
-    "thread-update",
-  ),
+  lathe_thread_update: tool(["Update", "Updating", "Updated", "Lathe thread metadata"], "thread-update"),
   lathe_worktree_list: tool(["List", "Listing", "Listed", "workspace branches"], "worktree-list"),
   lathe_preview_list: tool(["List", "Listing", "Listed", "preview tabs"], "browser", "browser"),
   lathe_preview_close: tool(["Close", "Closing", "Closed", "a preview tab"], "browser", "browser"),
@@ -482,20 +464,14 @@ const LATHE_MCP_TOOL_DEFINITIONS = {
     ["Set up", "Setting up", "Set up", "an MCP server"],
     "mcp-server-update",
   ),
-  lathe_thread_launch: tool(
-    ["Launch", "Launching", "Launched", "a project thread"],
-    "thread-create",
-  ),
+  lathe_thread_launch: tool(["Launch", "Launching", "Launched", "a project thread"], "thread-create"),
   lathe_thread_import: tool(
     ["Import", "Importing", "Imported", "a thread from another environment"],
     "thread-create",
   ),
   lathe_project_list: tool(["List", "Listing", "Listed", "projects"], "project-list"),
   lathe_project_read: tool(["Read", "Reading", "Read", "a project"], "project-read"),
-  lathe_project_create: tool(
-    ["Register", "Registering", "Registered", "a project"],
-    "project-create",
-  ),
+  lathe_project_create: tool(["Register", "Registering", "Registered", "a project"], "project-create"),
   lathe_project_update: tool(["Update", "Updating", "Updated", "a project"], "project-update"),
   lathe_project_delete: tool(["Delete", "Deleting", "Deleted", "a project"], "project-delete"),
   lathe_project_clone: tool(["Clone", "Cloning", "Cloned", "a repository"], "project-clone"),
@@ -507,10 +483,7 @@ const LATHE_MCP_TOOL_DEFINITIONS = {
     ["Discard", "Discarding", "Discarded", "a pending attachment"],
     "attachment-discard",
   ),
-  lathe_thread_send_attachments: tool(
-    ["Send", "Sending", "Sent", "attachments"],
-    "attachment-send",
-  ),
+  lathe_thread_send_attachments: tool(["Send", "Sending", "Sent", "attachments"], "attachment-send"),
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
@@ -521,8 +494,7 @@ const LATHE_MCP_TOOL_DEFINITIONS = {
 /** Every Lathe MCP tool with row and summary copy; the server type-checks its toolkits against it. */
 export type LatheMcpToolId = keyof typeof LATHE_MCP_TOOL_DEFINITIONS;
 
-const LATHE_MCP_TOOLS: Readonly<Record<string, LatheMcpToolDefinition>> =
-  LATHE_MCP_TOOL_DEFINITIONS;
+const LATHE_MCP_TOOLS: Readonly<Record<string, LatheMcpToolDefinition>> = LATHE_MCP_TOOL_DEFINITIONS;
 
 export const LATHE_MCP_TOOL_NAMES: ReadonlySet<string> = new Set(Object.keys(LATHE_MCP_TOOLS));
 
@@ -567,9 +539,7 @@ function parseLatheMcpToolName(value: string): string | null {
     return namespaceMatch.groups.tool ?? null;
   }
 
-  const prefixed = /^(?:mcp[-_]{1,2})?(?:lathe|t3[-_ ]?code)(?:__|[-_.:/ ])(?<tool>.+)$/i.exec(
-    label,
-  );
+  const prefixed = /^(?:mcp[-_]{1,2})?(?:lathe|t3[-_ ]?code)(?:__|[-_.:/ ])(?<tool>.+)$/i.exec(label);
   const candidate = prefixed?.groups?.tool ?? label;
   if (Object.hasOwn(LATHE_MCP_TOOLS, candidate)) return candidate;
   // OpenCode 2 thread prefixes can contain underscores; choose the longest known tool-name suffix.
@@ -601,11 +571,9 @@ const ACTION_TOOLS: Readonly<Record<string, (action: string) => string | undefin
   lathe_queue: (action) => `lathe_queue_${action}`,
   lathe_pending_request: (action) => `lathe_pending_request_${action}`,
   lathe_thread_transfer: (action) =>
-    ({
-      fork: "lathe_thread_fork",
-      merge_back: "lathe_thread_merge_back",
-      status: "lathe_thread_transfers",
-    })[action],
+    ({ fork: "lathe_thread_fork", merge_back: "lathe_thread_merge_back", status: "lathe_thread_transfers" })[
+      action
+    ],
 };
 
 /** Pass the call's input so an action tool resolves to the labels and summary of its action. */
@@ -628,6 +596,12 @@ export function resolveLatheMcpToolDefinition(
   ) {
     return LATHE_MCP_TOOLS.lathe_thread_configuration!;
   }
+  if (
+    name === "schedule_task" &&
+    (fields?.scheduledTaskId ?? asSummaryInput(fields?.args)?.scheduledTaskId) != null
+  ) {
+    return LATHE_MCP_TOOLS.update_scheduled_task!;
+  }
   const action = fields?.action;
   const actionTool = typeof action === "string" ? ACTION_TOOLS[name]?.(action) : undefined;
   return actionTool !== undefined && Object.hasOwn(LATHE_MCP_TOOLS, actionTool)
@@ -635,23 +609,11 @@ export function resolveLatheMcpToolDefinition(
     : LATHE_MCP_TOOLS[name]!;
 }
 
-/** Tools whose summary depends on which fields a call sets. */
-const ACTION_SUMMARIES: Readonly<
-  Record<string, (input: SummaryInput) => LatheMcpToolSummaryAction | undefined>
-> = {
-  schedule_task: ({ scheduledTaskId }) =>
-    scheduledTaskId === undefined ? "schedule-create" : "schedule-update",
-};
-
 export function resolveLatheMcpSummaryAction(
   toolName: string | null | undefined,
   input: unknown,
 ): LatheMcpToolSummaryAction | null {
-  const definition = resolveLatheMcpToolDefinition(toolName, input);
-  if (definition === null) return null;
-  const summarize = ACTION_SUMMARIES[resolveLatheMcpToolName(toolName!) ?? ""];
-  const fields = asSummaryInput(input);
-  return (fields && summarize?.(fields)) ?? definition.summaryAction;
+  return resolveLatheMcpToolDefinition(toolName, input)?.summaryAction ?? null;
 }
 
 export function resolveLatheMcpToolPresentation(

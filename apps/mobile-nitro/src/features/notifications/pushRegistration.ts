@@ -1,14 +1,14 @@
 import { ManagedRelay } from "@lathe/client-runtime/relay";
 import { createRuntimeCommand, runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import { resolveThreadAlertKinds } from "@lathe/client-runtime/state/thread-alert-kinds";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
   RelayAgentActivitySnapshotResponse,
   RelayDeviceRegistrationRequest,
   RelayLiveActivityRegistrationRequest,
 } from "@lathe/contracts/relay";
 import * as Effect from "effect/Effect";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { Platform } from "nitro-ui-core";
 

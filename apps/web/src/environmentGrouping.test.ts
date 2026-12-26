@@ -1,4 +1,5 @@
-import { EnvironmentId, ProjectId, ProviderInstanceId } from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { describe, expect, it } from "vite-plus/test";
 import {
   buildPhysicalToLogicalProjectKeyMap,

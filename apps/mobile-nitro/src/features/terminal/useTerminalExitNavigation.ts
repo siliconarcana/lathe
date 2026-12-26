@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 

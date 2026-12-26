@@ -8,9 +8,11 @@ import {
   createEnvironmentSummaryAtoms,
 } from "@lathe/client-runtime/state/presentation";
 import { createMcpFailuresAtom } from "@lathe/client-runtime/tools-settings";
-import type { EnvironmentId, HostPressure, ServerConfig } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { HostPressure } from "@lathe/contracts/resourceTelemetry";
+import type { ServerConfig } from "@lathe/contracts/server";
 import * as Option from "effect/Option";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { shallow } from "zustand/shallow";
 
 import { environmentCatalog } from "../connection/catalog";

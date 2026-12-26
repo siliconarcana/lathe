@@ -1,4 +1,7 @@
-import { ASSISTANT_CITATION_MAX_COMMENT_LENGTH, type AssistantCitation } from "@lathe/contracts";
+import {
+  ASSISTANT_CITATION_MAX_COMMENT_LENGTH,
+  type AssistantCitation,
+} from "@lathe/contracts/assistantCitations";
 import { T, useGT, Var } from "gt-react";
 import {
   use,

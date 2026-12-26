@@ -1,12 +1,8 @@
 import { msg } from "gt-i18n";
 import { translatableDetail } from "../errors/translatable.ts";
-import {
-  AuthAccessTokenType,
-  connectDeviceVerificationCode,
-  type ClientConnectionMethod,
-  EnvironmentId,
-  type ExecutionEnvironmentDescriptor,
-} from "@lathe/contracts";
+import { AuthAccessTokenType, connectDeviceVerificationCode } from "@lathe/contracts/auth";
+import { type ClientConnectionMethod, EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ExecutionEnvironmentDescriptor } from "@lathe/contracts/environment";
 import { RelayEnvironmentConnectScope } from "@lathe/contracts/relay";
 import * as KeyedLock from "@lathe/shared/KeyedLock";
 import { withRelayClientTracing } from "@lathe/shared/relayTracing";

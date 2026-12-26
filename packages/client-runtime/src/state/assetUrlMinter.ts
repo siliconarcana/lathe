@@ -1,4 +1,6 @@
-import { type AssetCreateUrlInput, type EnvironmentId, WS_METHODS } from "@lathe/contracts";
+import type { AssetCreateUrlInput } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { WS_METHODS } from "@lathe/contracts/rpc";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

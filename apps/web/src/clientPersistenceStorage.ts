@@ -1,4 +1,4 @@
-import { ClientSettingsSchema, type ClientSettings } from "@lathe/contracts";
+import { ClientSettingsSchema, type ClientSettings } from "@lathe/contracts/settings";
 
 import { getLocalStorageItem, setLocalStorageItem } from "./hooks/useLocalStorage";
 

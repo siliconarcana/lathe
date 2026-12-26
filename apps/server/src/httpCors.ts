@@ -1,4 +1,4 @@
-import { ORCHESTRATION_PROTOCOL_HEADER } from "@lathe/contracts";
+import { ORCHESTRATION_PROTOCOL_HEADER } from "@lathe/contracts/environment";
 
 export const browserApiCorsAllowedMethods = ["GET", "POST", "OPTIONS"] as const;
 export const browserApiCorsAllowedHeaders = [

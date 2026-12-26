@@ -1,9 +1,6 @@
-import {
-  buildRemoteOpenUrl,
-  type EditorId,
-  type EnvironmentId,
-  type ResolvedKeybindingsConfig,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { buildRemoteOpenUrl, type EditorId } from "@lathe/contracts/editor";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
 import { useMessages, msg } from "gt-react";
 import { useEffect } from "react";
 

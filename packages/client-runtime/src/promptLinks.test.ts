@@ -1,9 +1,6 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type RepositoryIdentity,
-  type ThreadPullRequestLink,
-} from "@lathe/contracts";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

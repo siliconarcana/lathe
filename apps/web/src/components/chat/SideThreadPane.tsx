@@ -13,11 +13,9 @@ import {
   settlePromise,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  isOrchestrationV2WorkActive,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import { isOrchestrationV2WorkActive } from "@lathe/contracts/orchestrationV2";
 import { threadContextRecord } from "@lathe/shared/composerContextReferences";
 import { deriveSubagentElapsedMs } from "@lathe/shared/orchestrationTiming";
 import { T, useGT, useMessages } from "gt-react";

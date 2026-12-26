@@ -1,15 +1,11 @@
 import { useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 
-import type {
-  KeybindingCommand,
-  ProjectId,
-  ProjectScript,
-  EnvironmentId,
-  ServerSettings,
-} from "@lathe/contracts";
-import { AuthSettingsWriteScope, EnvironmentAuthorizationError } from "@lathe/contracts";
-import type { UnifiedSettings } from "@lathe/contracts/settings";
+import { AuthSettingsWriteScope, EnvironmentAuthorizationError } from "@lathe/contracts/auth";
+import type { ProjectId, EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { KeybindingCommand } from "@lathe/contracts/keybindings";
+import type { ProjectScript } from "@lathe/contracts/project";
+import type { ServerSettings, UnifiedSettings } from "@lathe/contracts/settings";
 import {
   isAtomCommandInterrupted,
   mapAtomCommandResult,
@@ -19,7 +15,7 @@ import {
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
 import { resolveProjectScripts } from "@lathe/shared/projectScripts";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useRef } from "react";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import {

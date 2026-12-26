@@ -1,4 +1,4 @@
-import { type AssistantCitation } from "@lathe/contracts";
+import type { AssistantCitation } from "@lathe/contracts/assistantCitations";
 
 import { MARKDOWN_CHROME_SELECTOR, mathWrapperOf } from "@lathe/shared/markdownClipboard";
 

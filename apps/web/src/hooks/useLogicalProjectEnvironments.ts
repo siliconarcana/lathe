@@ -1,11 +1,8 @@
 import { availableScratchWorkspaceRoot } from "@lathe/client-runtime/operations/projects";
 import { isScratchProject } from "@lathe/client-runtime/state/projects";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import {
-  type EnvironmentId,
-  type ProjectId,
-  resolveEnvironmentMachineKind,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind } from "@lathe/contracts/server";
 
 import type { EnvironmentOption } from "../components/BranchToolbar.logic";
 import {

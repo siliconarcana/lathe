@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import type { EnvironmentId, ProjectId, RuntimeMode } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
 
 const testState = vi.hoisted(() => {
   type ProjectFile = { readonly defaultThreadEnvMode?: "local" | "worktree" } | null;

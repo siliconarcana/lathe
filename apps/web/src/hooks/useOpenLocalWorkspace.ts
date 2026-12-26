@@ -1,7 +1,7 @@
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import { findProjectByPath, inferProjectTitleFromPath } from "@lathe/client-runtime/state/projects";
 import { useAtomValue } from "@effect/atom-react";
-import type { DesktopAppActivationRequest } from "@lathe/contracts";
+import type { DesktopAppActivationRequest } from "@lathe/contracts/desktopAppActivation";
 import { useMessages, msg } from "gt-react";
 
 import { handleDesktopAppActivationRequest } from "../desktopAppActivation";

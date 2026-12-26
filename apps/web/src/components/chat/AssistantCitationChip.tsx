@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import type { AssistantCitation, ResponseContextRecord } from "@lathe/contracts";
+import type { AssistantCitation } from "@lathe/contracts/assistantCitations";
+import type { ResponseContextRecord } from "@lathe/contracts/composerContext";
 import {
   assistantCitationLabel,
   serializeAssistantCitation,

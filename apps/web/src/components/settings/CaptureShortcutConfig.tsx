@@ -1,9 +1,9 @@
-import {
-  isModifierPairShortcut,
-  type DesktopCaptureConfigApplied,
-  type DesktopCaptureConfigPreview,
-  type DesktopSnapShotState,
-} from "@lathe/contracts";
+import type {
+  DesktopCaptureConfigApplied,
+  DesktopCaptureConfigPreview,
+  DesktopSnapShotState,
+} from "@lathe/contracts/ipc";
+import { isModifierPairShortcut } from "@lathe/contracts/settings";
 import { parseKeybindingShortcut } from "@lathe/shared/keybindings";
 import { FileDiff } from "@pierre/diffs/react";
 import { T, useGT, Var } from "gt-react";

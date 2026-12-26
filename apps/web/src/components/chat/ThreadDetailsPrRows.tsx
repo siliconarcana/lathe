@@ -1,11 +1,8 @@
 import { ThreadDetailsMoreButton } from "./ThreadDetailsControl";
-import type {
-  EnvironmentId,
-  ProjectId,
-  ScopedThreadRef,
-  ThreadPullRequestLink,
-  VcsStatusResult,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { VcsStatusResult } from "@lathe/contracts/git";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
 import {
   pullRequestListLines,

@@ -1,4 +1,4 @@
-import type { DesktopSshPasswordPromptRequest } from "@lathe/contracts";
+import type { DesktopSshPasswordPromptRequest } from "@lathe/contracts/ipc";
 import { expect, it } from "vite-plus/test";
 
 import { render, stubGlobal } from "../../../test/render";

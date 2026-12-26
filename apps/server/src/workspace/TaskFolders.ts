@@ -1,26 +1,32 @@
+import { type ProjectId, type ThreadId, trimAsciiWhitespace } from "@lathe/contracts/baseSchemas";
 import {
   GitCommandError,
-  isRuntimeModeAbove,
-  linkOriginIsFenced,
-  managedPolicyDeniedMessage,
-  managedRuntimeModeDenial,
-  type OrchestrationV2LinkOrigin,
-  type ProjectId,
-  type ProjectTrackedFolder,
-  type ProviderInteractionMode,
-  type RuntimeMode,
-  TASK_FOLDER_DEFAULT_REPOSITORIES_MAX,
-  type TaskFolder,
-  TaskFolderError,
-  type TaskFolderRepository,
-  type ThreadId,
   type VcsCreateWorktreeInput,
   type VcsCreateWorktreeResult,
+} from "@lathe/contracts/git";
+import {
+  managedPolicyDeniedMessage,
+  managedRuntimeModeDenial,
+} from "@lathe/contracts/managedPolicy";
+import {
+  linkOriginIsFenced,
+  type OrchestrationV2LinkOrigin,
+} from "@lathe/contracts/orchestrationV2";
+import type { ProjectTrackedFolder } from "@lathe/contracts/project";
+import {
+  isRuntimeModeAbove,
+  type ProviderInteractionMode,
+  type RuntimeMode,
+} from "@lathe/contracts/providerPolicy";
+import { LATHE_PROJECT_FILE_NAME } from "@lathe/contracts/latheProjectFile";
+import {
+  TASK_FOLDER_DEFAULT_REPOSITORIES_MAX,
+  TaskFolderError,
+  type TaskFolder,
+  type TaskFolderRepository,
   type WorkspaceLayoutCommandsResult,
   type WorktreeLayoutCommandKind,
-  LATHE_PROJECT_FILE_NAME,
-  trimAsciiWhitespace,
-} from "@lathe/contracts";
+} from "@lathe/contracts/workspaceFolders";
 import { isNetworkPath, isSameOrInsideProjectPath, isWslSharePath } from "@lathe/shared/path";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import {
@@ -1124,7 +1130,7 @@ const make = Effect.gen(function* () {
         // concurrent `git worktree add`'s folder before Git locks it.
         if (laidOut) {
           yield* git
-            .pruneWorktrees({ cwd: checkout.repositoryPath })
+            .pruneWorktrees({ cwd: checkout.repositoryPath, path: checkout.worktreePath })
             .pipe(Effect.ignoreCause({ log: true }));
         }
         return true;
@@ -1634,7 +1640,10 @@ const make = Effect.gen(function* () {
               layoutStarted
                 ? Effect.forEach(
                     checkedOutFrom,
-                    (cwd) => git.pruneWorktrees({ cwd }).pipe(Effect.ignoreCause({ log: true })),
+                    (cwd) =>
+                      git
+                        .pruneWorktrees({ cwd, path: mapped(empty, cwd) })
+                        .pipe(Effect.ignoreCause({ log: true })),
                     { concurrency: REPOSITORY_CONCURRENCY, discard: true },
                   )
                 : Effect.void,

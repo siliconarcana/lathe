@@ -3,15 +3,10 @@ import {
   getCloneDirectoryName,
   projectSubdirectory,
 } from "@lathe/client-runtime/operations/projects";
-import {
-  AuthOrchestrationOperateScope,
-  AuthSourceControlWriteScope,
-  type EnvironmentId,
-  type ProjectId,
-  type ScopedThreadRef,
-  type ThreadHandoffProjectChoice,
-  type TurnItemId,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope, AuthSourceControlWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, ProjectId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ThreadHandoffProjectChoice } from "@lathe/contracts/rpc";
 import { withoutRemoteUrlCredentials } from "@lathe/shared/cloneUrl";
 import { msg } from "gt-i18n";
 import { useState } from "react";

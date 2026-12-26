@@ -1,4 +1,4 @@
-import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   serializeAssistantCitation,
   withAssistantCitationComment,

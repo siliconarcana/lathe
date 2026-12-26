@@ -1,5 +1,5 @@
 import * as Dialog from "../../components/ui/Dialog";
-import type { ServerProvider } from "@lathe/contracts";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { CHATGPT_USAGE_URL, usesChatGptSharing } from "@lathe/shared/usageLimits";
 import { T, useGT } from "gt-react-native";
 import { Pressable, View } from "react-native";

@@ -1,14 +1,11 @@
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
-import {
-  ANTIGRAVITY_DEFAULT_MODEL,
-  AntigravitySettings,
-  ProviderDriverKind,
-  type ProviderInstallState,
-  ProviderSetupError,
-  RuntimeMode,
-  type ServerProvider,
-  settingsSecretLiteral,
-} from "@lathe/contracts";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@lathe/contracts/model";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import { RuntimeMode } from "@lathe/contracts/providerPolicy";
+import { type ProviderInstallState, ProviderSetupError } from "@lathe/contracts/providerSetup";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { AntigravitySettings } from "@lathe/contracts/settings";
+import { settingsSecretLiteral } from "@lathe/contracts/settingsSecretValue";
 import {
   createProviderVersionAdvisory,
   homebrewOwnershipFromCommandPath,
@@ -1235,6 +1232,7 @@ export const AntigravityDriver: ProviderDriver<
         return yield* makeAntigravityAdapter({
           instanceId,
           selfInvocation,
+          environment: processEnvironment,
           makeRuntime,
           withProcess: authFlow.withProcess,
           defaultModel,

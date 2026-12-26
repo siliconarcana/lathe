@@ -1,5 +1,6 @@
 import { assetImageCacheKey } from "@lathe/client-runtime/state/asset-image-cache-key";
-import type { AssetResource, EnvironmentId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { ImageSource } from "expo-image";
 
 export function assetImageSource(

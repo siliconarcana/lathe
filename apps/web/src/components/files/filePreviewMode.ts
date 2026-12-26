@@ -1,4 +1,6 @@
-import type { AssetResource, ProjectReadFileError, ScopedThreadRef } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ProjectReadFileError } from "@lathe/contracts/project";
 import { mediaFileReference } from "@lathe/client-runtime/media-reference";
 import { isHostPath, workspaceRelativeFilePath } from "@lathe/shared/path";
 import { mSource, msg } from "gt-react";

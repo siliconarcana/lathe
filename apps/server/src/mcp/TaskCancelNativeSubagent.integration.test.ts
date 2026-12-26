@@ -6,14 +6,13 @@ import {
   MessageId,
   NodeId,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2DomainEvent,
-  type ServerProvider,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2DomainEvent } from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import { checkpointWorkspace } from "@lathe/provider-testing/replayWorkspace";
 import * as DateTime from "effect/DateTime";

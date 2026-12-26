@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { ThreadPullRequestKey, ThreadPullRequestLink } from "@lathe/contracts";
+import type {
+  ThreadPullRequestKey,
+  ThreadPullRequestLink,
+} from "@lathe/contracts/threadPullRequest";
 
 import {
   composerPullRequestsFromLinks,

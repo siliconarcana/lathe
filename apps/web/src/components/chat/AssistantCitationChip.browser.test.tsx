@@ -1,4 +1,5 @@
-import { type AssistantCitation, EnvironmentId, MessageId, ThreadId } from "@lathe/contracts";
+import type { AssistantCitation } from "@lathe/contracts/assistantCitations";
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   serializeAssistantCitation,
   withAssistantCitationComment,

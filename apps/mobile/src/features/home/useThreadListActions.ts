@@ -5,7 +5,7 @@ import { getThreadListOrderedSection } from "@lathe/client-runtime/state/thread-
 import * as ThreadUndo from "@lathe/client-runtime/state/thread-undo";
 import { showThreadUndoNotice } from "./thread-undo-notice";
 import { canSnooze } from "@lathe/client-runtime/state/thread-settled";
-import { AuthOrchestrationOperateScope } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
 import * as Cause from "effect/Cause";
 import * as Haptics from "expo-haptics";
 import { type M, useMessages, msg, part, plural } from "gt-react-native";

@@ -1,11 +1,12 @@
 import { SettingsGroup } from "./SettingsGroup";
 import { textDirection } from "../../textDirection";
-import { AuthSettingsWriteScope } from "@lathe/contracts";
+import { AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import { isManagedSettingPath } from "@lathe/contracts/managedPolicy";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import { usePrimaryEnvironmentId, usePrimaryEnvironment } from "../../state/environments";
 import { useEnvironmentScope, useEnvironmentsWithScope } from "../../state/session";
 import { useServerConfigs } from "../../state/entities";
 import { InfoIcon, Undo2Icon } from "lucide-react";
-import { isManagedSettingPath, type ServerSettings } from "@lathe/contracts";
 import { T, useGT } from "gt-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
@@ -490,6 +491,8 @@ export function SettingsRow({
         environments={context.connectedEnvironments}
         keys={settingKeys}
         field={settingField}
+        // Actions save together with their shortcuts, on their own page.
+        canApplyToAll={writable && !settingKeys.includes("defaultProjectScripts")}
         overridingProjects={overridingProjects}
         {...(canWriteSettings
           ? {

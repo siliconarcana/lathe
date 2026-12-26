@@ -1,6 +1,6 @@
 import type { WorkEntryIconName } from "@lathe/client-runtime/work-log/entry-icon";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
-import { type ToolActivityIcon } from "@lathe/contracts";
+import type { ToolActivityIcon } from "@lathe/contracts/providerRuntime";
 import { toolActivityFaviconUrl } from "@lathe/shared/favicon";
 import { getProjectFaviconCacheKey } from "@lathe/shared/projectFavicon";
 import { use, useState } from "react";

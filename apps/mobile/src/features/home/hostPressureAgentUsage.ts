@@ -1,4 +1,4 @@
-import type { HostPressureAgent } from "@lathe/contracts";
+import type { HostPressureAgent } from "@lathe/contracts/resourceTelemetry";
 import { formatBytes } from "@lathe/shared/formatBytes";
 import { part, plural, type useGT } from "gt-react-native";
 

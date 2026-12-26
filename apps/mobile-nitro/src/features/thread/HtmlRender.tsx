@@ -1,4 +1,5 @@
-import type { AssetResource, EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   htmlRenderFileName,
   htmlRenderFrameHeight,
@@ -236,6 +237,7 @@ export function TimelineHtmlRender(props: {
   readonly render: HtmlRenderReference;
 }) {
   const theme = useTheme();
+  const m = useMessages();
   const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
   const width = useTimelineEmbedWidth();
   const { attachmentId, title } = props.render;
@@ -262,6 +264,7 @@ export function TimelineHtmlRender(props: {
                 title,
               })
             }
+            accessibilityTitle={m(msg`Open ${{ title }}`)}
             layout={{
               width: 28,
               height: 28,

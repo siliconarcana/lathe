@@ -1,6 +1,6 @@
 import { collectComposerModelMentions } from "@lathe/client-runtime/composer-model-mentions";
 import { pastedSecretReferenceFiles } from "@lathe/client-runtime/secret-request";
-import type { AssistantCitation } from "@lathe/contracts";
+import type { AssistantCitation } from "@lathe/contracts/assistantCitations";
 import { collectAssistantCitations } from "@lathe/shared/assistantCitations";
 import {
   collectComposerContextReferences,

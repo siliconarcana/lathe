@@ -13,7 +13,7 @@ import {
   ConnectionCatalogDocument as RuntimeConnectionCatalogDocument,
   type ConnectionCatalogDocument as RuntimeConnectionCatalogDocumentType,
 } from "@lathe/client-runtime/platform";
-import type { PersistedSavedEnvironmentRecord } from "@lathe/contracts";
+import type { PersistedSavedEnvironmentRecord } from "@lathe/contracts/ipc";
 import { fromLenientJson } from "@lathe/shared/schemaJson";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

@@ -1,14 +1,14 @@
+import { worstHostPressureLevel } from "@lathe/contracts/resourceTelemetry";
 import {
   applyServerProviderCheckStamps,
   applyServerProviderDeltas,
-  applyServerSettingsWirePatch,
   applyUsageLimitSourceCheckStamps,
   expandCompactServerConfig,
   expandProviderModelCapabilities,
-  worstHostPressureLevel,
   type ServerConfig,
   type ServerConfigStreamEvent,
-} from "@lathe/contracts";
+} from "@lathe/contracts/server";
+import { applyServerSettingsWirePatch } from "@lathe/contracts/settings";
 import { mergeWithDefaultKeybindings } from "@lathe/shared/keybindings";
 import * as Equal from "effect/Equal";
 import * as Option from "effect/Option";

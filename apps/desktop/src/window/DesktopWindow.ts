@@ -13,11 +13,9 @@ import * as Semaphore from "effect/Semaphore";
 import * as Electron from "electron";
 import { msg } from "gt-i18n";
 
-import {
-  type DatabaseMigrationProgress,
-  type DesktopSnapShotEvent,
-  DEFAULT_CLIENT_SETTINGS,
-} from "@lathe/contracts";
+import type { DesktopSnapShotEvent } from "@lathe/contracts/ipc";
+import type { DatabaseMigrationProgress } from "@lathe/contracts/server";
+import { DEFAULT_CLIENT_SETTINGS } from "@lathe/contracts/settings";
 
 import * as DesktopAssets from "../app/DesktopAssets.ts";
 import * as DesktopClerk from "../app/DesktopClerk.ts";

@@ -11,12 +11,14 @@ import {
   pinnedThreadsByGroup,
   threadGroupPinTargets,
 } from "./threadGroups.ts";
-import type { EnvironmentId, ProjectId, ScopedProjectRef, ThreadGroup } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
 import {
+  type ThreadGroup,
   sameThreadGroup,
   isListedThreadLineage,
   isProviderNativeSubagentThread,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import type { SnoozePresetSetting } from "@lathe/contracts/settings";
 import { foldSearchQuery } from "@lathe/shared/paletteSearch";
 import * as Schema from "effect/Schema";

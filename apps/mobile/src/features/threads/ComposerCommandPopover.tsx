@@ -2,14 +2,10 @@ import {
   resolveProviderSkillSourceKind,
   type ProviderSkillSourceKind,
 } from "@lathe/client-runtime/providerSkills";
-import type {
-  EnvironmentId,
-  EnvironmentMachineKind,
-  PullRequestContextMetadata,
-  ScopedThreadRef,
-  ServerProviderSkill,
-  ServerProviderSlashCommand,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestContextMetadata } from "@lathe/contracts/composerContext";
+import type { EnvironmentMachineKind, ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ServerProviderSkill, ServerProviderSlashCommand } from "@lathe/contracts/server";
 import type { ComposerTriggerKind } from "@lathe/shared/composerTrigger";
 import { formatProviderSkillDisplayName } from "@lathe/shared/inlineSkills";
 import { type M, msg, useMessages } from "gt-react-native";

@@ -1,6 +1,6 @@
 import { safeErrorLogAttributes } from "@lathe/client-runtime/errors";
 import { Persistence } from "@lathe/client-runtime/platform";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";

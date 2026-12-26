@@ -1,4 +1,4 @@
-import type { SnapShotSound } from "@lathe/contracts";
+import type { SnapShotSound } from "@lathe/contracts/settings";
 
 import snapShotClickUrl from "../assets/snap-shot-click.mp3?url";
 import snapShotWhooshUrl from "../assets/snap-shot-whoosh.mp3?url";

@@ -1,7 +1,8 @@
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import { refreshUsageLimits } from "@lathe/client-runtime/state/usage";
-import { Atom, type AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { serverEnvironment } from "../../state/server.ts";
 

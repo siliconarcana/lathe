@@ -1,12 +1,11 @@
+import { TrimmedNonEmptyString } from "@lathe/contracts/baseSchemas";
+import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { ProviderSetupError } from "@lathe/contracts/providerSetup";
 import {
-  ProviderSetupError,
-  TrimmedNonEmptyString,
   ServerProviderCompatibilityStatus,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
   type ServerProvider,
   type ServerProviderCompatibilityAdvisory,
-} from "@lathe/contracts";
+} from "@lathe/contracts/server";
 import { brokenVersionDetail } from "@lathe/provider-core/server/compatibility";
 import { satisfiesSemverRange } from "@lathe/shared/semver";
 import * as Schema from "effect/Schema";

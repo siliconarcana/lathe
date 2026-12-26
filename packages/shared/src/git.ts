@@ -1,12 +1,12 @@
-import {
-  trimAsciiWhitespace,
-  type BranchNamingOptions,
-  type VcsRef,
-  type VcsStatusLocalResult,
-  type VcsStatusRemoteResult,
-  type VcsStatusResult,
-  type VcsStatusStreamEvent,
-} from "@lathe/contracts";
+import { trimAsciiWhitespace } from "@lathe/contracts/baseSchemas";
+import type {
+  VcsRef,
+  VcsStatusLocalResult,
+  VcsStatusRemoteResult,
+  VcsStatusResult,
+  VcsStatusStreamEvent,
+} from "@lathe/contracts/git";
+import type { BranchNamingOptions } from "@lathe/contracts/settings";
 import * as Arr from "effect/Array";
 import * as Result from "effect/Result";
 
@@ -42,7 +42,7 @@ export function formatGeneratedBranchName(raw: string, naming?: BranchNamingOpti
   const prefix = naming.prefix
     .split("/")
     .map((part) =>
-      part
+      foldLatinDiacritics(part)
         .replace(/[^a-zA-Z0-9_-]+/g, "-")
         .replace(/-+/g, "-")
         .replace(/^-+|-+$/g, ""),

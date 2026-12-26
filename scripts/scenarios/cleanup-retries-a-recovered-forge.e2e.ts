@@ -1,4 +1,5 @@
-import { CommandId, ProviderInstanceId, ThreadId } from "@lathe/contracts";
+import { CommandId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { writeFakeCli } from "@lathe/provider-testing/fakeCli";
 import { expect } from "e2e";
 import * as Effect from "effect/Effect";

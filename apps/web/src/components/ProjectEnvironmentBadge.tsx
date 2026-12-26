@@ -1,4 +1,5 @@
-import type { EnvironmentId, EnvironmentMachineKind } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@lathe/contracts/environment";
 import { useGT } from "gt-react";
 
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";

@@ -1,7 +1,8 @@
 import { classifyMarkdownImageSource } from "@lathe/client-runtime/markdown-images";
 import { mediaReferenceFileName, mediaUrlReference } from "@lathe/client-runtime/media-reference";
 import { resolveMediaSource } from "@lathe/client-runtime/media-source";
-import type { AssetResource, EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   normalizeMarkdownLinkDestination,
   parseMarkdownFileLink,

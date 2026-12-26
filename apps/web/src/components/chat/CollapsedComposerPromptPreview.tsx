@@ -1,6 +1,6 @@
 import "../../composer-markdown-math";
 import { isProviderSkillUserInvocable } from "@lathe/client-runtime/providerSkills";
-import type { ServerProviderSkill } from "@lathe/contracts";
+import type { ServerProviderSkill } from "@lathe/contracts/server";
 import { assistantCitationLabel } from "@lathe/shared/assistantCitations";
 import { formatProviderSkillDisplayName } from "@lathe/shared/inlineSkills";
 import { voiceMessageDuration } from "@lathe/shared/speech";

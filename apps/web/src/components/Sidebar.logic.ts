@@ -21,16 +21,12 @@ import {
   type AtomCommandResult,
 } from "@lathe/client-runtime/state/runtime";
 import { defaultAnimateLayoutChanges, type AnimateLayoutChanges } from "@dnd-kit/sortable";
-import {
-  type ContextMenuItem,
-  type EnvironmentId,
-  type ProjectId,
-  type ResolvedKeybindingsConfig,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ContextMenuItem } from "@lathe/contracts/ipc";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
 import type { SidebarProjectSortOrder, SidebarThreadSortOrder } from "@lathe/contracts/settings";
-import type { AsyncResult } from "effect/reactivity";
+import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   effectiveSnoozed,
   hasUnseenRunFailure,

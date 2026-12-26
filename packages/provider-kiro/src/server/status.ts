@@ -1,12 +1,8 @@
 import { loadProviderModule } from "@lathe/provider-core/server/lazyAdapter";
 import { resolveProviderProbeTimeoutMs } from "@lathe/provider-core/server/snapshotProbe";
-import {
-  type ModelCapabilities,
-  ProviderDriverKind,
-  type ProviderOptionDescriptor,
-  type ServerProviderAuth,
-  type ServerProviderModel,
-} from "@lathe/contracts";
+import type { ModelCapabilities, ProviderOptionDescriptor } from "@lathe/contracts/model";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProviderAuth, ServerProviderModel } from "@lathe/contracts/server";
 import type { KiroSettings } from "../settings.ts";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { createModelCapabilities } from "@lathe/shared/model";
@@ -16,7 +12,8 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { ChildProcess, type ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { KIRO_AGENT_CONFIG_ID, KIRO_SUPPORTED_RUNTIME_MODES } from "./constants.ts";
 import {

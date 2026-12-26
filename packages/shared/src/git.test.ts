@@ -1,5 +1,5 @@
-import { SourceControlProviderKind } from "@lathe/contracts";
-import type { VcsStatusRemoteResult, VcsStatusResult } from "@lathe/contracts";
+import type { VcsStatusRemoteResult, VcsStatusResult } from "@lathe/contracts/git";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -359,14 +359,14 @@ describe("branchNameFromTitle", () => {
 });
 
 describe("formatGeneratedBranchName", () => {
-  it.each([[" Team / Jules.lock/", "Team/Jules-lock/add-search"]])(
-    "normalizes invalid static prefix %s",
-    (prefix, expected) => {
-      expect(
-        formatGeneratedBranchName("Add Search", { mode: "static", prefix, instructions: "" }),
-      ).toBe(expected);
-    },
-  );
+  it.each([
+    [" Team / Jules.lock/", "Team/Jules-lock/add-search"],
+    ["Équipe/ışık", "Equipe/isik/add-search"],
+  ])("normalizes invalid static prefix %s", (prefix, expected) => {
+    expect(
+      formatGeneratedBranchName("Add Search", { mode: "static", prefix, instructions: "" }),
+    ).toBe(expected);
+  });
   it("uses the model's semantic prefix without the stored static prefix", () => {
     expect(
       formatGeneratedBranchName("feat/Add Search", {

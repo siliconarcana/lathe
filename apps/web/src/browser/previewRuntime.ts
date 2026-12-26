@@ -1,11 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  allowsPreviewTunnel,
-  type EnvironmentId,
-  type PreviewRuntime,
-  type PreviewSessionSnapshot,
-} from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { allowsPreviewTunnel } from "@lathe/contracts/managedPolicy";
+import type { PreviewRuntime, PreviewSessionSnapshot } from "@lathe/contracts/preview";
+import * as Atom from "effect/reactivity/Atom";
 
 import { environmentCatalog } from "~/connection/catalog";
 import { isElectron } from "~/env";

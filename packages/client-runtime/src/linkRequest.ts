@@ -1,15 +1,14 @@
 import { errorDisplayMessage } from "./errors/translatable.ts";
-import {
-  type AuthMcpClientAccess,
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type OrchestrationV2TurnItem,
-  type PeerLinkRequestAnswerInput,
-  type PeerLinkName,
-  type PeerLinkSummary,
-  resolveEnvironmentMachineKind,
-  type ServerConfig,
-} from "@lathe/contracts";
+import type { AuthMcpClientAccess } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@lathe/contracts/environment";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
+import type {
+  PeerLinkRequestAnswerInput,
+  PeerLinkName,
+  PeerLinkSummary,
+} from "@lathe/contracts/peerLink";
+import { resolveEnvironmentMachineKind, type ServerConfig } from "@lathe/contracts/server";
 import { isLocalLoopbackHost } from "@lathe/shared/hostClassification";
 import * as Option from "effect/Option";
 

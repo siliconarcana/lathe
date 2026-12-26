@@ -1,4 +1,4 @@
-import { EDITORS, type EditorId } from "@lathe/contracts";
+import { EDITORS, type EditorId } from "@lathe/contracts/editor";
 
 import { getLocalFileManagerName } from "~/lib/utils";
 import { mSource, msg } from "gt-react";

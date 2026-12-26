@@ -1,4 +1,4 @@
-import type { ManagedPolicySummary } from "@lathe/contracts";
+import type { ManagedPolicySummary } from "@lathe/contracts/managedPolicy";
 import { T, Var } from "gt-react";
 import { BuildingIcon } from "lucide-react";
 import type { ReactNode } from "react";

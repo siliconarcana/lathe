@@ -1,4 +1,4 @@
-import type { DesktopPreviewRecordingInput } from "@lathe/contracts";
+import type { DesktopPreviewRecordingInput } from "@lathe/contracts/ipc";
 
 import { readPreviewAnnotationTheme } from "./annotationTheme";
 

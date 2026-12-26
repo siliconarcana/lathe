@@ -1,6 +1,6 @@
 import { resolveAssetUrl } from "@lathe/client-runtime/state/assets";
 import { executeAtomQuery } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 
 import { appAtomRegistry, subscribeAtomChanges } from "./rpc/atomRegistry";
 import { assetEnvironment } from "./state/assets";

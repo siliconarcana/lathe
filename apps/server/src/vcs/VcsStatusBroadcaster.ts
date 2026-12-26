@@ -29,8 +29,8 @@ import type {
   VcsStatusResult,
   VcsStatusStreamEvent,
   VcsStatusSubscriptionInput,
-} from "@lathe/contracts";
-import { DEFAULT_AUTOMATIC_GIT_FETCH_INTERVAL } from "@lathe/contracts";
+} from "@lathe/contracts/git";
+import { DEFAULT_AUTOMATIC_GIT_FETCH_INTERVAL } from "@lathe/contracts/settings";
 import { mergeGitStatusParts } from "@lathe/shared/git";
 import * as KeyedLock from "@lathe/shared/KeyedLock";
 import { routineSpan, withoutRoutineSpans } from "@lathe/shared/observability";

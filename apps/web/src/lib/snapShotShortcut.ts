@@ -1,13 +1,12 @@
 import { canWhenClauseMatch } from "@lathe/client-runtime/keybinding-when";
+import type { KeybindingShortcut, KeybindingWhenNode } from "@lathe/contracts/keybindings";
 import {
   isModifierPairShortcut,
   snapShotModifierPairLabel,
   snapShotShortcutModifierPair,
-  type KeybindingShortcut,
-  type KeybindingWhenNode,
   type SnapShotModifier,
   type SnapShotShortcut,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import { parseKeybindingShortcut } from "@lathe/shared/keybindings";
 
 import { formatShortcutKeyLabel, formatShortcutLabel, shortcutConflictKey } from "../keybindings";

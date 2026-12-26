@@ -1,4 +1,5 @@
-import { ServerSettings, SourceControlProviderKind } from "@lathe/contracts";
+import { ServerSettings } from "@lathe/contracts/settings";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

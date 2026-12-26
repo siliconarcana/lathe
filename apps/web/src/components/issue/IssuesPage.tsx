@@ -13,8 +13,8 @@ import {
 import { issueTrackerDetailText } from "@lathe/client-runtime/state/issue-trackers";
 import { issueEntryKey } from "@lathe/client-runtime/state/issues";
 import { leftOutEnvironmentIds } from "@lathe/client-runtime/state/workspace";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   IssueInvolvement,
   IssueListCursors,
   IssueListInput,
@@ -22,8 +22,7 @@ import type {
   IssueListState,
   IssueTrackerKind,
   IssueTrackerSummary,
-  ProjectId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   ArrowDownUpIcon,
@@ -37,7 +36,7 @@ import {
   UserCheckIcon,
   UsersIcon,
 } from "lucide-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
 import {
   Fragment,

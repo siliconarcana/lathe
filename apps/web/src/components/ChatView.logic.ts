@@ -4,11 +4,43 @@ import { deriveThreadTitleSeed } from "@lathe/client-runtime/operations";
 import { replaceComposerContextReferences } from "@lathe/shared/composerContextReferences";
 import { mSource, getMessages, msg, plural, part } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
+import type { AssetCreateUrlInput, AssetCreateUrlResult } from "@lathe/contracts/assets";
+import {
+  type RunAttemptId,
+  type CommandId,
+  type EnvironmentId,
+  type MessageId,
+  type ProviderThreadId,
+  type ThreadId,
+  type RunId,
+  ProjectId,
+} from "@lathe/contracts/baseSchemas";
+import {
+  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
+  type ChatFileAttachment,
+} from "@lathe/contracts/chatAttachment";
+import type {
+  OrchestrationMessageContext,
+  ThreadContextRecord,
+  EnvironmentContextRecord,
+  ResponseContextRecord,
+} from "@lathe/contracts/composerContext";
+import type { ScopedProjectRef, ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@lathe/contracts/model";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import {
   findProviderHandoffAtRewindBoundary,
   type OrchestrationV2ProviderTurn,
-  type RunAttemptId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import {
+  isProviderDriverKind,
+  ProviderDriverKind,
+  type ProviderInstanceId,
+} from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
+import type { ThreadLinkedPullRequest } from "@lathe/contracts/threadPullRequest";
+import type { WorktreeSetupSnapshot } from "@lathe/contracts/worktreeSetup";
 import { findRevertCheckpoint } from "@lathe/client-runtime/state/thread-checkpoints";
 import { turnChanges } from "@lathe/client-runtime/state/thread-repositories";
 import { COMPACT_COMMAND_PATTERN } from "@lathe/client-runtime/state/context-window";
@@ -32,34 +64,6 @@ import type {
   ThreadStructure,
   ThreadStructureRuntime,
 } from "@lathe/client-runtime/state/shell";
-import {
-  ANTIGRAVITY_DEFAULT_MODEL,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-  type AssetCreateUrlInput,
-  type AssetCreateUrlResult,
-  type ChatFileAttachment,
-  type CommandId,
-  type EnvironmentId,
-  isProviderDriverKind,
-  ProjectId,
-  type MessageId,
-  type ModelSelection,
-  type OrchestrationMessageContext,
-  type PreviewAnnotationPayload,
-  ProviderDriverKind,
-  type ProviderInstanceId,
-  type ProviderThreadId,
-  type ServerProvider,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-  type ThreadContextRecord,
-  type EnvironmentContextRecord,
-  type ResponseContextRecord,
-  type ThreadId,
-  type ThreadLinkedPullRequest,
-  type RunId,
-  type WorktreeSetupSnapshot,
-} from "@lathe/contracts";
 import { worktreeSetupAgentStarted } from "@lathe/client-runtime/worktree-setup";
 import * as DateTime from "effect/DateTime";
 import { resolveAssetUrl } from "@lathe/client-runtime/state/assets";

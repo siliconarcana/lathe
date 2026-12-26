@@ -1,5 +1,6 @@
 import { type KnownTerminalSession } from "@lathe/client-runtime/state/terminal";
-import { DEFAULT_TERMINAL_ID, type ProjectScript } from "@lathe/contracts";
+import type { ProjectScript } from "@lathe/contracts/project";
+import { DEFAULT_TERMINAL_ID } from "@lathe/contracts/terminal";
 import { fileBasename, isWindowsAbsolutePath } from "@lathe/shared/path";
 import { nextTerminalId } from "@lathe/shared/terminalLabels";
 import { resolveTerminalSessionLabel } from "@lathe/shared/terminalLabelsCopy";

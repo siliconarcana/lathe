@@ -1,4 +1,6 @@
-import { SourceControlProviderKind } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestAction, PullRequestListEntry } from "@lathe/contracts/pullRequest";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import {
   comparePullRequestsByRecency,
   mergePullRequestLists,
@@ -6,12 +8,7 @@ import {
 } from "@lathe/client-runtime/pull-request-list-merge";
 import { toSortableTimestamp } from "@lathe/client-runtime/state/thread-sort";
 import { pullRequestMergeReadinessTier } from "@lathe/client-runtime/thread-pull-requests";
-import type {
-  EnvironmentId,
-  ProjectId,
-  PullRequestAction,
-  PullRequestListEntry,
-} from "@lathe/contracts";
+import { matchesPullRequestQuery } from "@lathe/shared/pullRequestComposerTrigger";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -20,7 +17,6 @@ import {
   filterPullRequestsByInvolvement,
   findProjectForRepository,
   matchesPullRequestFilters,
-  matchesPullRequestQuery,
   samePullRequestListCursors,
   pullRequestEntryKey,
   groupPullRequestsByInvolvement,

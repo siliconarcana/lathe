@@ -1,5 +1,5 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PullRequestActor,
   PullRequestDiffSide,
   PullRequestRef,
@@ -7,7 +7,7 @@ import type {
   PullRequestReviewThread,
   PullRequestThreadCommentsResult,
   PullRequestThreadComment,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import {
   HammerIcon,
   MessageSquareIcon,

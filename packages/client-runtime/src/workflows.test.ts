@@ -1,11 +1,11 @@
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import { IssueTrackerKind } from "@lathe/contracts/issue";
 import {
   applyWorkflowRunsUpdate,
-  IssueTrackerKind,
-  ProjectId,
   type WorkflowQuestion,
   type WorkflowRun,
   type WorkflowStep,
-} from "@lathe/contracts";
+} from "@lathe/contracts/workflow";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

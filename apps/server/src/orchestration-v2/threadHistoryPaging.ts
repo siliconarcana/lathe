@@ -1,12 +1,10 @@
+import { NonNegativeInt, type ThreadId, type TurnItemId } from "@lathe/contracts/baseSchemas";
 import {
   isProviderNativeSubagentThread,
-  NonNegativeInt,
   type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
-  type ThreadId,
-  type TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import {
   findTerminalTurnFoldAssistantIndex,
   selectRetainedTurnFoldAssistantIds,

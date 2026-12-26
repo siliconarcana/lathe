@@ -1,8 +1,8 @@
+import type { CustomModelSetting, ModelCapabilities } from "@lathe/contracts/model";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
+import type { ServerProviderUsageLimits } from "@lathe/contracts/providerUsageLimits";
 import type {
-  CustomModelSetting,
-  ProviderDriverKind,
-  ModelCapabilities,
-  RuntimeMode,
   ServerProvider,
   ServerProviderAuth,
   ServerProviderSkill,
@@ -10,8 +10,7 @@ import type {
   ServerProviderModel,
   ServerProviderUpdateRequiredModel,
   ServerProviderState,
-  ServerProviderUsageLimits,
-} from "@lathe/contracts";
+} from "@lathe/contracts/server";
 import * as Effect from "effect/Effect";
 import * as PlatformError from "effect/PlatformError";
 import * as Schema from "effect/Schema";

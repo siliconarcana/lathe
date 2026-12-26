@@ -1,8 +1,5 @@
-import {
-  SOURCE_CONTROL_MEDIA_ASSET,
-  type AssetResource,
-  type EnvironmentId,
-} from "@lathe/contracts";
+import { SOURCE_CONTROL_MEDIA_ASSET, type AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 
 import { sourceControlClients } from "../sourceControlClients.ts";
 

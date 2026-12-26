@@ -1,4 +1,5 @@
-import type { ClaudeSettings, ProviderInstanceEnvironment } from "@lathe/contracts";
+import type { ProviderInstanceEnvironment } from "@lathe/contracts/providerInstance";
+import type { ClaudeSettings } from "@lathe/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

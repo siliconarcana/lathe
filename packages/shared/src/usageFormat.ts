@@ -4,7 +4,7 @@ import {
   type UsageResolution,
   type UsageSource,
   type UsageSummaryInput,
-} from "@lathe/contracts";
+} from "@lathe/contracts/usage";
 
 import { sourceIdentity } from "./usageMerge.ts";
 

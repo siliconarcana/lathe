@@ -1,11 +1,11 @@
 import {
   type ComposerContextId,
-  ComposerContextRecord,
   type ElementContextRecord,
   type PreviewAnnotationContextRecord,
-  ReviewCommentContextRecord,
   type TerminalContextRecord,
-} from "@lathe/contracts";
+  ComposerContextRecord,
+  ReviewCommentContextRecord,
+} from "@lathe/contracts/composerContext";
 import * as Schema from "effect/Schema";
 
 import {

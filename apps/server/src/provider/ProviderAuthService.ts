@@ -1,3 +1,5 @@
+import type { ProviderSessionId } from "@lathe/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
   ProviderSetupError,
   type ChatGptReconnectProfile,
@@ -5,9 +7,7 @@ import {
   type ProviderAuthRespondInput,
   type ProviderAuthStartInput,
   type ProviderAuthState,
-  type ProviderInstanceId,
-  type ProviderSessionId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerSetup";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Function from "effect/Function";

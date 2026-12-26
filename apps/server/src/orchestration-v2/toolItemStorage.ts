@@ -1,4 +1,4 @@
-import type { OrchestrationV2TurnItem } from "@lathe/contracts";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
 import { limitCommandOutput } from "@lathe/provider-core/server/handoffBudget";
 import { MCP_APP_OUTPUT_KEY } from "@lathe/shared/mcpApp";
 import {

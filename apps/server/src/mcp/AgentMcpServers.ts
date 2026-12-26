@@ -3,16 +3,20 @@
  * to add them to Lathe's list. Read-only: Lathe never writes a provider's config.
  */
 import {
-  ClaudeSettings,
-  CodexSettings,
-  ProviderDriverKind,
-  type ProviderInstanceConfig,
-  type ProviderInstanceConfigMap,
-  resolveProviderInstanceEnabled,
   type AgentMcpServer,
   type AgentMcpServerSource,
   McpServerTransport,
-} from "@lathe/contracts";
+} from "@lathe/contracts/agentTools";
+import {
+  ProviderDriverKind,
+  type ProviderInstanceConfig,
+  type ProviderInstanceConfigMap,
+} from "@lathe/contracts/providerInstance";
+import {
+  ClaudeSettings,
+  CodexSettings,
+  resolveProviderInstanceEnabled,
+} from "@lathe/contracts/settings";
 import { expandHomeVariable } from "@lathe/provider-core/server/pathExpansion";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Context from "effect/Context";

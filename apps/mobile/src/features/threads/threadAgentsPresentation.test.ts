@@ -3,7 +3,7 @@ import {
   deriveWorkflowGroups,
   projectedSubagentsToRuntime,
 } from "@lathe/client-runtime/state/subagentRuntime";
-import { type OrchestrationV2SubagentWorkflow } from "@lathe/contracts";
+import type { OrchestrationV2SubagentWorkflow } from "@lathe/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 
 import { resolveSubagentRowPresentation, workflowRail } from "./threadAgentsPresentation";

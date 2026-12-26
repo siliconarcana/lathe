@@ -1,4 +1,4 @@
-import type { HostResourcesSnapshot } from "@lathe/contracts";
+import type { HostResourcesSnapshot } from "@lathe/contracts/resourceTelemetry";
 
 /** Callers supply only connected machines hosting the project and selected provider. */
 export function chooseLoadBalancedEnvironment(

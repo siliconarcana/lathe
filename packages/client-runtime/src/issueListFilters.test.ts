@@ -1,6 +1,7 @@
 import { expect, it } from "vite-plus/test";
 
-import { EnvironmentId, IssueListInput, ProjectId } from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { IssueListInput } from "@lathe/contracts/issue";
 import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";
 

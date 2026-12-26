@@ -1,4 +1,4 @@
-import type { EnvironmentId, RunId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { msg } from "gt-react-native";
 import { assistantCitationsToPlainText } from "@lathe/shared/assistantCitations";
 import {

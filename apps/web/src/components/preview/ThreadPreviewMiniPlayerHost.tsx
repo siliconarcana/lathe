@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { lazy, Suspense } from "react";
 
 import { preloadChunk, trackRequiredChunkLoad } from "~/lib/chunkReloadGuard";

@@ -1,4 +1,5 @@
-import { type EnvironmentId, isListedThreadLineage } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { isListedThreadLineage } from "@lathe/contracts/orchestrationV2";
 
 import type { EnvironmentProject, EnvironmentThreadShell } from "./models.ts";
 import { mSource, msg, plural, part } from "gt-i18n";

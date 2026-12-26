@@ -8,7 +8,8 @@ import {
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import type { EnvironmentId, ScopedProjectRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
 import { type M, msg, useMessages } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";

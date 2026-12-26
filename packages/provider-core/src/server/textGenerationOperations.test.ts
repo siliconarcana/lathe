@@ -1,4 +1,4 @@
-import { ProviderInstanceId } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
 

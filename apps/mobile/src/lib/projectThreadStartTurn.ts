@@ -1,14 +1,8 @@
-import {
-  CommandId,
-  MessageId,
-  ThreadId,
-  type ChatAttachment,
-  type ModelSelection,
-  type OrchestrationMessageContext,
-  type ProjectId,
-  type ProviderInteractionMode,
-  type RuntimeMode,
-} from "@lathe/contracts";
+import { CommandId, MessageId, ThreadId, type ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import type { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ProviderInteractionMode, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { deriveThreadTitleSeed, threadTitleTextFromPrompt } from "@lathe/client-runtime/operations";
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
 import { graphemeCutIndex, trimCutPrefix } from "@lathe/shared/String";

@@ -1,12 +1,12 @@
 import { resolveProviderProbeTimeoutMs } from "@lathe/provider-core/server/snapshotProbe";
-import {
-  type ClaudeSettings,
-  type ModelCapabilities,
-  type ServerProvider,
-  type ServerProviderModel,
-  type ServerProviderSlashCommand,
-  type ServerProviderResetCredits,
-} from "@lathe/contracts";
+import type { ModelCapabilities } from "@lathe/contracts/model";
+import type { ServerProviderResetCredits } from "@lathe/contracts/providerUsageLimits";
+import type {
+  ServerProvider,
+  ServerProviderModel,
+  ServerProviderSlashCommand,
+} from "@lathe/contracts/server";
+import type { ClaudeSettings } from "@lathe/contracts/settings";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -18,7 +18,8 @@ import * as Ref from "effect/Ref";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { createModelCapabilities } from "@lathe/shared/model";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { parseCliArgs } from "@lathe/shared/cliArgs";

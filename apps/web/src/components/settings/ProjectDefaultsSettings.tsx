@@ -1,9 +1,7 @@
 import { managedRuntimeModeDenial } from "@lathe/client-runtime/contract-labels";
-import {
-  DEFAULT_SERVER_SETTINGS,
-  type ModelSelection,
-  type WorktreeSubmodules,
-} from "@lathe/contracts";
+import type { WorktreeSubmodules } from "@lathe/contracts/environment";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import { createModelSelection, pickModelSelection } from "@lathe/shared/model";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import { useNavigate } from "@tanstack/react-router";
@@ -129,7 +127,11 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
     ? resolveProjectSettings(target.settings, null, null, null).settings
     : null;
 
-  const modelDisabledReason = useScopedModelDisabledReason(settings, entries);
+  const modelDisabledReason = useScopedModelDisabledReason(
+    "defaultModelSelection",
+    settings,
+    entries,
+  );
   const effortDisabledReason = selection
     ? modelDisabledReason(selection.instanceId, selection.model)
     : null;

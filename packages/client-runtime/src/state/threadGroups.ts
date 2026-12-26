@@ -1,5 +1,6 @@
 import { resolveSidebarRowLayout, type SidebarRowLayout } from "../threadRowLayout.ts";
-import type { ProjectIconColor, ThreadGroup } from "@lathe/contracts";
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
+import type { ProjectIconColor } from "@lathe/contracts/project";
 import { foldSearchText } from "@lathe/shared/path";
 import {
   legacyThreadPullRequestKey,

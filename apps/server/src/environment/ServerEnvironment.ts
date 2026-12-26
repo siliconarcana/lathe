@@ -1,9 +1,9 @@
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_FILE_BYTES } from "@lathe/contracts/chatAttachment";
 import {
-  EnvironmentId,
   ORCHESTRATION_PROTOCOL_VERSION,
-  PROVIDER_SEND_TURN_MAX_FILE_BYTES,
   type ExecutionEnvironmentDescriptor,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environment";
 import { findVoiceDecoder } from "@lathe/shared/m4a";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { MAX_SOCKET_ACK_WINDOW } from "@lathe/shared/socketFrameParts";
@@ -255,6 +255,7 @@ export const make = Effect.gen(function* () {
       otlpEndpointCheck: true,
       textGeneratorUpdates: true,
       agentMcpServerUpdates: true,
+      projectMcpServerEdits: true,
       secretSourceCheck: true,
       projectWorktreeCleanup: true,
       settledWorktreeCleanup: true,

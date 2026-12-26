@@ -1,4 +1,4 @@
-import type { ScopedProjectRef, ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedProjectRef, ScopedThreadRef } from "@lathe/contracts/environment";
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 
 import { type DraftId, useComposerDraftStore } from "../composerDraftStore";

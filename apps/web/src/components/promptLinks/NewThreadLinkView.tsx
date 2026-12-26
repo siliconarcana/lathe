@@ -19,7 +19,7 @@ import {
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentProject, EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import type { EnvironmentId, ProjectId } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import {
   type NewThreadLink,
   type PromptLinkRepository,
@@ -27,7 +27,7 @@ import {
 } from "@lathe/shared/promptLinks";
 import { useAtomValue } from "@effect/atom-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useMessages, T, useGT } from "gt-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 

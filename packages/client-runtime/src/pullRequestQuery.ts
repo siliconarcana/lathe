@@ -1,4 +1,4 @@
-import type { PullRequestListFilters } from "@lathe/contracts";
+import type { PullRequestListFilters } from "@lathe/contracts/pullRequest";
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
 
 const REVIEW_VALUES: Record<string, PullRequestListFilters["review"]> = {

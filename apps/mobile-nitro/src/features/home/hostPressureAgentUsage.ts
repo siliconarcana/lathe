@@ -1,4 +1,4 @@
-import type { HostPressureAgent } from "@lathe/contracts";
+import type { HostPressureAgent } from "@lathe/contracts/resourceTelemetry";
 import { formatBytes } from "@lathe/shared/formatBytes";
 import { msg, part, plural } from "gt-i18n";
 

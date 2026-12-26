@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import { AuthTerminalOperateScope, type EnvironmentId } from "@lathe/contracts";
+import { AuthTerminalOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { isWildcardHost } from "@lathe/shared/hostClassification";
 import { isLoopbackHost } from "@lathe/shared/preview";
 import { msg, useMessages } from "gt-react";

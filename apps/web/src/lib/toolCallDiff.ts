@@ -1,4 +1,4 @@
-import type { OrchestrationV2TurnItem } from "@lathe/contracts";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
 import { type M, mSource, msg } from "gt-react";
 

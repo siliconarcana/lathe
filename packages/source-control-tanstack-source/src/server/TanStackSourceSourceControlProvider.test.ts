@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { GitCommandError } from "@lathe/contracts";
+import { GitCommandError } from "@lathe/contracts/git";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { SpawnExecutableResolution } from "@lathe/shared/shell";
 import * as TestSourceControlHost from "@lathe/source-control-testing/TestSourceControlHost";

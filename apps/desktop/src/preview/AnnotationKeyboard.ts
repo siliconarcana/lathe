@@ -1,4 +1,4 @@
-import type { PreviewAnnotationSubmission } from "@lathe/contracts";
+import type { PreviewAnnotationSubmission } from "@lathe/contracts/ipc";
 
 interface AnnotationKeyboardEvent {
   readonly isTrusted: boolean;

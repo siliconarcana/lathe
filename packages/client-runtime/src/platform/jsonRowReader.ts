@@ -3,10 +3,9 @@ import {
   NonBlankString,
   NonNegativeInt,
   PositiveInt,
-  ProviderDriverKind,
   TrimmedNonEmptyString,
-  isProviderDriverKind,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, isProviderDriverKind } from "@lathe/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 import type * as SchemaAST from "effect/SchemaAST";

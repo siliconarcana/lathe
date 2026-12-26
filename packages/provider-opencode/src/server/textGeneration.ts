@@ -2,12 +2,10 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
 
-import {
-  NonNegativeInt,
-  ProviderDriverKind,
-  settingsSecretLiteral,
-  TextGenerationError,
-} from "@lathe/contracts";
+import { NonNegativeInt } from "@lathe/contracts/baseSchemas";
+import { TextGenerationError } from "@lathe/contracts/git";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import { settingsSecretLiteral } from "@lathe/contracts/settingsSecretValue";
 import { brokenVersionDetail } from "@lathe/provider-core/server/compatibility";
 import type { OpenCodeSettings } from "../settings.ts";
 import { getModelSelectionStringOptionValue } from "@lathe/shared/model";

@@ -1,4 +1,5 @@
-import { NodeId, ThreadId, TurnItemId, type OrchestrationV2TurnItem } from "@lathe/contracts";
+import { NodeId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
 import { toolOutputImages } from "@lathe/shared/toolOutput";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";

@@ -62,20 +62,22 @@ import {
 } from "../../session-logic";
 import { type ChatMessage, type ProposedPlan, type TurnDiffSummary } from "../../types";
 import {
+  type MessageId,
+  type RunAttemptId,
+  type RuntimeRequestId,
+  type ThreadId,
+  type TurnItemId,
+  RunId,
+} from "@lathe/contracts/baseSchemas";
+import {
   idleCompactionOf,
   isCompactionCommandMessage,
   isOrchestrationV2WorkActive,
-  type MessageId,
   type OrchestrationV2IdleCompaction,
   type OrchestrationV2ThreadReference,
-  type WorktreeSetupSnapshot,
   type OrchestrationV2ProjectedTurnItem,
-  type RunAttemptId,
-  type RuntimeRequestId,
-  RunId,
-  type ThreadId,
-  type TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { WorktreeSetupSnapshot } from "@lathe/contracts/worktreeSetup";
 import type { ThreadRunSummary } from "@lathe/client-runtime/state/shell";
 import type { ThreadHistoryGapSeam } from "@lathe/client-runtime/state/threads";
 import type { ToolCallVisibility } from "@lathe/contracts/settings";

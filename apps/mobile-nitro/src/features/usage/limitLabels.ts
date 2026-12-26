@@ -1,4 +1,4 @@
-import type { ServerProviderUsageWindow } from "@lathe/contracts";
+import type { ServerProviderUsageWindow } from "@lathe/contracts/providerUsageLimits";
 import { resetCountdown } from "@lathe/shared/usageLimits";
 import { formatDuration } from "@lathe/shared/usageLimitsCopy";
 import { msg } from "gt-i18n";

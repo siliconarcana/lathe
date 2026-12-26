@@ -1,5 +1,5 @@
 import { isScratchProject } from "@lathe/client-runtime/state/projects";
-import { ProjectIconColor, type ProjectIconOverride } from "@lathe/contracts";
+import { ProjectIconColor, type ProjectIconOverride } from "@lathe/contracts/project";
 import { isProjectFaviconFallbackUrl } from "@lathe/shared/projectFavicon";
 import { projectMonogram } from "@lathe/shared/projectMonogram";
 import type { AppSymbolName } from "../components/ui/AppSymbol";

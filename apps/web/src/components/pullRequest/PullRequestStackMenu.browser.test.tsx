@@ -1,12 +1,12 @@
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
-import { EnvironmentId, ProjectId } from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 const state = vi.hoisted(() => ({ detail: "", sent: [] as unknown[] }));
 
 vi.mock(import("~/state/use-atom-command"), async () => {
-  const { PullRequestOperationError } = await import("@lathe/contracts");
+  const { PullRequestOperationError } = await import("@lathe/contracts/pullRequest");
   const { Cause } = await import("effect");
   const { AsyncResult } = await import("effect/reactivity");
   return {

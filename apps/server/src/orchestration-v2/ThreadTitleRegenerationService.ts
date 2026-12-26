@@ -1,17 +1,14 @@
 import { graphemePrefix } from "@lathe/shared/graphemes";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import { isAttachmentOnlyBootstrapPrompt } from "@lathe/shared/composerContextReferences";
-import {
-  CommandId,
-  type ChatAttachment,
-  type MessageId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2ConversationMessage,
-  type RunId,
-  type ServerSettingsError,
-  TextGenerationError,
-  type ThreadId,
-} from "@lathe/contracts";
+import { CommandId, type MessageId, type RunId, type ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import { TextGenerationError } from "@lathe/contracts/git";
+import type {
+  OrchestrationV2AppThread,
+  OrchestrationV2ConversationMessage,
+} from "@lathe/contracts/orchestrationV2";
+import type { ServerSettingsError } from "@lathe/contracts/settings";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

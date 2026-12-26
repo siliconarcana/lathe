@@ -32,20 +32,17 @@ import {
 import { msg, useGT, useMessages } from "gt-react-native";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useAtomValue } from "@effect/atom-react";
 import {
   AuthOrchestrationOperateScope,
   AuthTerminalOperateScope,
   AuthTerminalReadScope,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  isProviderNativeSubagentThread,
-  MessageId,
-  type RunId,
-  ThreadId,
-  type ProjectScript,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import { EnvironmentId, MessageId, ThreadId, type RunId } from "@lathe/contracts/baseSchemas";
+import { isProviderNativeSubagentThread } from "@lathe/contracts/orchestrationV2";
+import type { ProjectScript } from "@lathe/contracts/project";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import {
   projectScriptCwd,
   projectScriptRuntimeEnv,

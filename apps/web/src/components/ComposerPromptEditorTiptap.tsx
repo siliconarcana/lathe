@@ -44,9 +44,9 @@ import {
 import {
   ASSISTANT_CITATION_MAX_COMMENT_LENGTH,
   type AssistantCitation,
-  type ComposerContextClipboardFragment,
-  type ServerProviderSkill,
-} from "@lathe/contracts";
+} from "@lathe/contracts/assistantCitations";
+import type { ComposerContextClipboardFragment } from "@lathe/contracts/composerContextClipboard";
+import type { ServerProviderSkill } from "@lathe/contracts/server";
 import {
   serializeAssistantCitation,
   withAssistantCitationComment,

@@ -1,5 +1,6 @@
 import { expect, it } from "vite-plus/test";
-import { AuthMcpClientAccess, RuntimeMode } from "@lathe/contracts";
+import { AuthMcpClientAccess } from "@lathe/contracts/auth";
+import { RuntimeMode } from "@lathe/contracts/providerPolicy";
 
 import {
   agentRedirectUrl,

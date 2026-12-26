@@ -1,5 +1,5 @@
 import { isLinkedThreadWorking, linkedThreadFailure } from "@lathe/client-runtime/linked-thread";
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { EyeIcon, PlugIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useState, type ReactNode } from "react";

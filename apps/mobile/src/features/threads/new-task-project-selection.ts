@@ -5,7 +5,9 @@ import {
   isRepositoryRootProject,
 } from "@lathe/client-runtime/state/project-grouping";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import { repositoryGroupingKeyOf, type EnvironmentId, type ServerConfig } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { repositoryGroupingKeyOf } from "@lathe/contracts/environment";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { fileBasename, foldLatinDiacritics } from "@lathe/shared/path";
 
 import { scopedProjectKey } from "../../lib/scopedEntities";

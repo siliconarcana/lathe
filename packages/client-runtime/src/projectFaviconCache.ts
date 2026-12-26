@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { mediaMimeType } from "@lathe/shared/mediaPreview";
 import {
   getProjectFaviconCacheKey,

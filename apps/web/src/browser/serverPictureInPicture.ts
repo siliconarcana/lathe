@@ -3,7 +3,7 @@ import {
   createPreviewStreamClient,
   type PreviewStreamClient,
 } from "@lathe/client-runtime/preview/server-browser-stream";
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import { previewPdfAssetUrl } from "@lathe/shared/preview";
 import { useSyncExternalStore } from "react";

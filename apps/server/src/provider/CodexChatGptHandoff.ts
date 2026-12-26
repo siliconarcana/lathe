@@ -1,5 +1,8 @@
-import type { ChatGptHandoffInput, ChatGptHandoffState } from "@lathe/contracts";
-import { ProviderSetupError } from "@lathe/contracts";
+import {
+  type ChatGptHandoffInput,
+  type ChatGptHandoffState,
+  ProviderSetupError,
+} from "@lathe/contracts/providerSetup";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";

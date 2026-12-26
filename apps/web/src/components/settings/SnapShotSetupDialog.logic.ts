@@ -1,4 +1,4 @@
-import type { DesktopSnapShotState } from "@lathe/contracts";
+import type { DesktopSnapShotState } from "@lathe/contracts/ipc";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";

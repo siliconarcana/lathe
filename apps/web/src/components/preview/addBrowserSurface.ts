@@ -1,8 +1,9 @@
 import { mapAtomCommandResult, type AtomCommandResult } from "@lathe/client-runtime/state/runtime";
-import type { PreviewSessionSnapshot, ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PreviewSessionSnapshot } from "@lathe/contracts/preview";
 
 import type { BrowserSettingsReadError, OpenPreviewMutation } from "~/browser/openFileInPreview";
-import { selectThreadRightPanelState, useRightPanelStore } from "~/rightPanelStore";
+import { selectThreadRightPanelState, startPanelOpen, useRightPanelStore } from "~/rightPanelStore";
 
 import { openPreviewSession } from "./openPreviewSession";
 
@@ -13,6 +14,7 @@ export async function addBrowserSurface<E>(input: {
   readonly duplicateFrom?: PreviewSessionSnapshot;
 }): Promise<AtomCommandResult<void, E | BrowserSettingsReadError>> {
   const source = input.duplicateFrom;
+  const openPanel = startPanelOpen();
   const result = await openPreviewSession({
     openPreview: input.openPreview,
     threadRef: input.threadRef,
@@ -29,7 +31,7 @@ export async function addBrowserSurface<E>(input: {
         }),
   });
   return mapAtomCommandResult(result, (snapshot) => {
-    useRightPanelStore.getState().openBrowser(input.threadRef, snapshot.tabId);
+    openPanel(() => useRightPanelStore.getState().openBrowser(input.threadRef, snapshot.tabId));
     if (source) {
       const panels = useRightPanelStore.getState();
       const { surfaces } = selectThreadRightPanelState(panels.byThreadKey, input.threadRef);

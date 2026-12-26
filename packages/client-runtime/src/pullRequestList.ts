@@ -1,12 +1,12 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
   PullRequestInvolvement,
   PullRequestListFilters,
   PullRequestListState,
   resolvePullRequestAuthorFilter,
-  type EnvironmentId,
   type PullRequestListEntry,
   type PullRequestListResult,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { foldPullRequestCompletionSearch } from "@lathe/shared/pullRequestComposerTrigger";
 import * as Schema from "effect/Schema";
 

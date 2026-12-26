@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { readWorkflowQuestion } from "@lathe/client-runtime/workflows";
-import type { WorkflowRunsAboutInput } from "@lathe/contracts";
+import type { WorkflowRunsAboutInput } from "@lathe/contracts/workflow";
 import { Link } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 

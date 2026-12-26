@@ -1,10 +1,9 @@
+import { sameThreadGroup, type ThreadGroup } from "@lathe/contracts/orchestrationV2";
 import {
   ProjectMonogramText,
-  sameThreadGroup,
   type ProjectIconColor,
   type ProjectIconOverride,
-  type ThreadGroup,
-} from "@lathe/contracts";
+} from "@lathe/contracts/project";
 import { PROJECT_ICON_COLORS } from "@lathe/shared/mobileTheme";
 import { countProjectMonogramGraphemes, projectMonogram } from "@lathe/shared/projectMonogram";
 import * as Schema from "effect/Schema";

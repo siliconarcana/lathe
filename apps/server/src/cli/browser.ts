@@ -1,9 +1,7 @@
-import {
-  AuthPreviewOperateScope,
-  type BrowserLinkTarget,
-  EnvironmentPreviewOpenUrl,
-  ThreadId,
-} from "@lathe/contracts";
+import { AuthPreviewOperateScope } from "@lathe/contracts/auth";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import { EnvironmentPreviewOpenUrl } from "@lathe/contracts/environmentHttp";
+import type { BrowserLinkTarget } from "@lathe/contracts/settings";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Console from "effect/Console";
 import { directoryCandidateNames } from "@lathe/shared/directoryEntries";
@@ -15,7 +13,9 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as References from "effect/References";
 import * as Schema from "effect/Schema";
-import { Argument, Command, GlobalFlag } from "effect/cli";
+import * as Argument from "effect/cli/Argument";
+import * as Command from "effect/cli/Command";
+import * as GlobalFlag from "effect/cli/GlobalFlag";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 

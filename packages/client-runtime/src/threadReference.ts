@@ -1,8 +1,6 @@
-import type {
-  ComposerContextClipboardFragment,
-  ScopedThreadRef,
-  ThreadPullRequestLink,
-} from "@lathe/contracts";
+import type { ComposerContextClipboardFragment } from "@lathe/contracts/composerContextClipboard";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import { threadContextRecord } from "@lathe/shared/composerContextReferences";
 import { hostedThreadLink } from "@lathe/shared/threadLinks";
 

@@ -1,5 +1,6 @@
 import { pastedSecretReference } from "@lathe/client-runtime/secret-request";
-import { EnvironmentId, MessageId, ThreadId, type AssistantCitation } from "@lathe/contracts";
+import type { AssistantCitation } from "@lathe/contracts/assistantCitations";
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { serializeAssistantCitation } from "@lathe/shared/assistantCitations";
 import { composerMathRanges } from "@lathe/shared/composerInlineTokens";
 import { describe, expect, it } from "vite-plus/test";

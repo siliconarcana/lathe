@@ -1,4 +1,4 @@
-import type { EnvironmentSpeechModel, EnvironmentSpeechStatus } from "@lathe/contracts";
+import type { EnvironmentSpeechModel, EnvironmentSpeechStatus } from "@lathe/contracts/speech";
 import { expect } from "e2e";
 
 import { test, WEB } from "./lathe.ts";

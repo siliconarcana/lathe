@@ -6,9 +6,11 @@ import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { type ClaudeSettings, TextGenerationError } from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
+import type { ClaudeSettings } from "@lathe/contracts/settings";
 import { imageMimeTypeFromBytes } from "@lathe/shared/image";
 import { resolveSpawnCommand } from "@lathe/shared/shell";
 import { deepMerge } from "@lathe/shared/Struct";

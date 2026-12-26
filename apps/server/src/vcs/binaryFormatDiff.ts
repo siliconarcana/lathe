@@ -1,4 +1,4 @@
-import { CHECKPOINT_DIFF_TRUNCATED_MARKER } from "@lathe/contracts";
+import { CHECKPOINT_DIFF_TRUNCATED_MARKER } from "@lathe/contracts/checkpointDiff";
 import { filePreviewKind, type FilePreviewKind } from "@lathe/shared/filePreview";
 
 const BINARY_FILE_KINDS: ReadonlySet<FilePreviewKind> = new Set([

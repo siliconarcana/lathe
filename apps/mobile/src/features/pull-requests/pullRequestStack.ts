@@ -3,7 +3,7 @@ import {
   pullRequestStackMergeScope,
 } from "@lathe/client-runtime/pull-request-stack";
 import type { ChangeRequestTerminology } from "@lathe/client-runtime/source-control-clients";
-import type { PullRequestStack } from "@lathe/contracts";
+import type { PullRequestStack } from "@lathe/contracts/pullRequest";
 import { mSource, msg, select } from "gt-react-native";
 
 import type { MessageResolver } from "../../i18n/messages";

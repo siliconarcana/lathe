@@ -1,4 +1,4 @@
-import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@lathe/contracts";
+import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@lathe/contracts/chatAttachment";
 import { expandAssistantCitationsForProvider } from "@lathe/shared/assistantCitations";
 import { mSource, getLocale, msg, plural, part } from "gt-react";
 

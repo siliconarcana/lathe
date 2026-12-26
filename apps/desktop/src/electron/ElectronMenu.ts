@@ -1,4 +1,4 @@
-import type { ContextMenuItem, ContextMenuSource } from "@lathe/contracts";
+import type { ContextMenuItem, ContextMenuSource } from "@lathe/contracts/ipc";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

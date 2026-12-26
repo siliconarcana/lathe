@@ -1,11 +1,9 @@
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   ComposerContextId,
-  EnvironmentId,
-  MessageId,
-  ThreadId,
   type OrchestrationMessageContext,
-  type ServerProviderSkill,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
+import type { ServerProviderSkill } from "@lathe/contracts/server";
 import { collectComposerInlineTokens } from "@lathe/shared/composerInlineTokens";
 import { markdownMathRanges } from "@lathe/shared/markdownMath";
 import { serializeAssistantCitation } from "@lathe/shared/assistantCitations";

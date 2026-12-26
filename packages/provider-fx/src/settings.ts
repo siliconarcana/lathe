@@ -4,11 +4,8 @@
  *
  * @module provider-fx/settings
  */
-import {
-  CustomModelSetting,
-  makeBinaryPathSetting,
-  makeProviderSettingsSchema,
-} from "@lathe/contracts";
+import { CustomModelSetting } from "@lathe/contracts/model";
+import { makeBinaryPathSetting, makeProviderSettingsSchema } from "@lathe/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

@@ -1,5 +1,6 @@
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
-import type { ScopedThreadRef, SnapShotSource } from "@lathe/contracts";
+import type { SnapShotSource } from "@lathe/contracts/chatAttachment";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 
 import type { DraftId } from "../composerDraftStore";
 import { getDesktopSnapShotBridge } from "./desktopSnapShot";

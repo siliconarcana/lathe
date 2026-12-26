@@ -2,12 +2,12 @@ import {
   EventId,
   MessageId,
   NodeId,
-  ProviderInstanceId,
   RunAttemptId,
   RunId,
   ThreadId,
   TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";

@@ -1,8 +1,9 @@
 import { resolveFilesystemReadAccess } from "@lathe/client-runtime/state/filesystem";
 import { isScratchProject } from "@lathe/client-runtime/state/projects";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import type { ProjectReadFileResult } from "@lathe/contracts";
-import { DEFAULT_SERVER_SETTINGS, LATHE_PROJECT_FILE_NAME } from "@lathe/contracts";
+import type { ProjectReadFileResult } from "@lathe/contracts/project";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
+import { LATHE_PROJECT_FILE_NAME } from "@lathe/contracts/latheProjectFile";
 import { resolveNewThreadEnvMode, resolveProjectSettings } from "@lathe/shared/projectSettings";
 import { parseLatheProjectFile } from "@lathe/shared/latheProjectFile";
 

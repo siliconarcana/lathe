@@ -3,7 +3,7 @@
  *
  * @module DelegatedTaskAnalytics
  */
-import type { OrchestrationV2DomainEvent } from "@lathe/contracts";
+import type { OrchestrationV2DomainEvent } from "@lathe/contracts/orchestrationV2";
 import { scrubModelId } from "@lathe/shared/telemetryScrub";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

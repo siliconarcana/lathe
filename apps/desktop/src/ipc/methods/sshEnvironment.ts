@@ -5,8 +5,16 @@ import {
   type RemoteEnvironmentAuthError,
 } from "@lathe/client-runtime/authorization";
 import { fetchRemoteEnvironmentDescriptor } from "@lathe/client-runtime/environment";
+import { AuthAccessTokenResult, AuthSessionState } from "@lathe/contracts/auth";
+import { ExecutionEnvironmentDescriptor } from "@lathe/contracts/environment";
+import { EnvironmentScopeRequiredError } from "@lathe/contracts/environmentConnectHttp";
 import {
   EnvironmentAuthInvalidError,
+  EnvironmentInternalError,
+  EnvironmentOperationForbiddenError,
+  EnvironmentRequestInvalidError,
+} from "@lathe/contracts/environmentHttp";
+import {
   DesktopDiscoveredSshHostSchema,
   DesktopSshBearerBootstrapInputSchema,
   DesktopSshBearerRequestInputSchema,
@@ -16,14 +24,7 @@ import {
   DesktopSshHttpBaseUrlInputSchema,
   DesktopSshPasswordPromptCancelledType,
   DesktopSshPasswordPromptResolutionInputSchema,
-  ExecutionEnvironmentDescriptor,
-  EnvironmentInternalError,
-  EnvironmentOperationForbiddenError,
-  EnvironmentRequestInvalidError,
-  EnvironmentScopeRequiredError,
-  AuthAccessTokenResult,
-  AuthSessionState,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
 import { SshHttpBridgeError } from "@lathe/ssh/errors";
 import { resolveLoopbackSshHttpBaseUrl } from "@lathe/ssh/tunnel";
 import * as Effect from "effect/Effect";

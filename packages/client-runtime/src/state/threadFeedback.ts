@@ -1,5 +1,6 @@
 import { thrownErrorMessage } from "../errors/translatable.ts";
-import { MessageId, type ProviderUploadFeedbackResult } from "@lathe/contracts";
+import { MessageId } from "@lathe/contracts/baseSchemas";
+import type { ProviderUploadFeedbackResult } from "@lathe/contracts/provider";
 
 import {
   isAtomCommandInterrupted,

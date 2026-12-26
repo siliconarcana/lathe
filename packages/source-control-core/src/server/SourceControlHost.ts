@@ -1,14 +1,14 @@
+import type { GitCommandError, VcsSwitchRefInput, VcsSwitchRefResult } from "@lathe/contracts/git";
 import type {
-  GitCommandError,
   ServerSettings,
   ServerSettingsError,
   ServerSettingsPatch,
+} from "@lathe/contracts/settings";
+import type {
   VcsError,
   VcsListRemotesResult,
   VcsProcessExitFailureKind,
-  VcsSwitchRefInput,
-  VcsSwitchRefResult,
-} from "@lathe/contracts";
+} from "@lathe/contracts/vcs";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";

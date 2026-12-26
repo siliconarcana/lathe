@@ -1,4 +1,6 @@
-import type { ProjectId, ProjectScript, ServerSettings } from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ProjectScript } from "@lathe/contracts/project";
+import type { ServerSettings } from "@lathe/contracts/settings";
 
 type ProjectScriptSettings = Pick<
   ServerSettings,

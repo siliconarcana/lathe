@@ -1,4 +1,4 @@
-import type { DesktopBridge, DesktopUpdateState } from "@lathe/contracts";
+import type { DesktopBridge, DesktopUpdateState } from "@lathe/contracts/ipc";
 
 const FALLBACK_TRIAGE_COMMAND = "npx @jamesainslie/lathe triage";
 const DOWNLOAD_URL = "https://t3.codes/download";

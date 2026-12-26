@@ -1,13 +1,7 @@
 import { assert, it } from "@effect/vitest";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
-import {
-  CommandId,
-  MessageId,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ThreadId,
-} from "@lathe/contracts";
+import { CommandId, MessageId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

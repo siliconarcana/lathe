@@ -1,14 +1,11 @@
+import { ProviderDriverKind, type ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
-  AntigravitySettings,
-  ClaudeSettings,
-  CodexSettings,
-  ProviderDriverKind,
   type ProviderInstallCancelInput,
   type ProviderInstallState,
-  type ProviderInstanceId,
-  ProviderSetupError,
   type ProviderSetupInput,
-} from "@lathe/contracts";
+  ProviderSetupError,
+} from "@lathe/contracts/providerSetup";
+import { AntigravitySettings, ClaudeSettings, CodexSettings } from "@lathe/contracts/settings";
 import { resolveCommandPath } from "@lathe/shared/shell";
 import type { VendorCliInstallDriver } from "@lathe/shared/vendorCliInstall";
 import * as Context from "effect/Context";

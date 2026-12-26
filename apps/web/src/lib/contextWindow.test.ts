@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ThreadStructureTurnItem } from "@lathe/client-runtime/state/shell";
-import { OrchestrationV2ProviderTurnTokenUsage } from "@lathe/contracts";
+import { ContextTransferId, ProviderThreadId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { OrchestrationV2ProviderTurnTokenUsage } from "@lathe/contracts/orchestrationV2";
 import * as Schema from "effect/Schema";
 import { formatContextWindowCompactionMessage } from "../components/chat/compaction.logic";
 import * as DateTime from "effect/DateTime";
-import { ContextTransferId, ProviderThreadId, RunId, ThreadId } from "@lathe/contracts";
 import { makeThreadProjectionFixture } from "../test-fixtures";
 import { formatContextWindowTokens } from "./contextWindow";
 import {

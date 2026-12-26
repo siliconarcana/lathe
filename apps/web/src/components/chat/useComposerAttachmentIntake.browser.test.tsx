@@ -1,11 +1,9 @@
 import { useEffect } from "react";
+import { EnvironmentId, RuntimeRequestId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
-  RuntimeRequestId,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/chatAttachment";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import { makeThreadRequestsResolvedAnnouncer } from "@lathe/client-runtime/state/thread-requests";
 import { PASTED_TEXT_ATTACHMENT_THRESHOLD_BYTES } from "@lathe/client-runtime/text-paste";

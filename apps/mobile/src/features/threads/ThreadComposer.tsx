@@ -4,7 +4,7 @@ import type { ComposerTextPaste } from "../../native/LatheComposerEditor.types";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
 import { settlePromise, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { isSkillReloadCommand } from "@lathe/client-runtime/providerSkills";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -12,16 +12,15 @@ import { saveMobilePreferences } from "../../state/preferences";
 import { useAtomValue } from "@effect/atom-react";
 import { clampFileAttachmentUploadBytes } from "@lathe/client-runtime/state/attachments";
 import { pastedTextDisposition, replaceTextSelection } from "@lathe/client-runtime/text-paste";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, MessageId } from "@lathe/contracts/baseSchemas";
 import {
-  AuthOrchestrationOperateScope,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
-  type EnvironmentId,
-  type MessageId,
-  type ModelSelection,
-  type ServerConfig as LatheServerConfig,
-  type UsageLimitsReport,
-} from "@lathe/contracts";
+} from "@lathe/contracts/chatAttachment";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { UsageLimitsReport } from "@lathe/contracts/providerUsageLimits";
+import type { ServerConfig as LatheServerConfig } from "@lathe/contracts/server";
 import {
   collectProviderUsageLimits,
   hasProviderUsageLimits,

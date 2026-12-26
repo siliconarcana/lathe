@@ -3,7 +3,7 @@ import type {
   DesktopBridge,
   DesktopUpdateActionResult,
   DesktopUpdateState,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
 import { desktopUpdateChannelOf } from "@lathe/shared/cliRelease";
 import { mSource, msg } from "gt-react";
 

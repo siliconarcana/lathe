@@ -21,19 +21,20 @@ import {
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/models";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import {
-  type ChatAttachment,
   type EnvironmentId,
-  MessageId,
-  type ModelSelection,
-  type OrchestrationMessageContext,
   type ProjectId,
-  type RuntimeMode,
   type ThreadId,
-} from "@lathe/contracts";
+  MessageId,
+} from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import type { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { restoreAttachmentOnlyBootstrapPrompt } from "@lathe/shared/composerContextReferences";
 import { draftModelPickMatchesThread, modelSelectionsEqual } from "@lathe/shared/model";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
 import { createForegroundReturnTracker } from "../connection/appStateWakeups.ts";
 import { connectionAtomRuntime } from "../connection/runtime.ts";
@@ -240,6 +241,7 @@ export const steadyNavigationThreadShellsAtom = createEnvironmentThreadShellAtom
 }).navigationThreadShellsAtom;
 
 export const environmentProjects = createEnvironmentProjectAtoms({
+  serverConfigValueAtom: serverEnvironment.configValueAtom,
   catalogValueAtom: environmentCatalog.catalogValueAtom,
   snapshotAtom: threadEnvironment.snapshotAtom,
 });

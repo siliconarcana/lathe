@@ -1,5 +1,5 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { messageMatcher } from "@lathe/shared/paletteSearch";
 import { countThreadSearchOccurrences } from "@lathe/shared/threadSearch";
 import { describe, expect, it, vi } from "vite-plus/test";

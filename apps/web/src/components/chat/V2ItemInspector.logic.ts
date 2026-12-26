@@ -1,4 +1,7 @@
-import type { OrchestrationV2FileChangeDetail, OrchestrationV2TurnItem } from "@lathe/contracts";
+import type {
+  OrchestrationV2FileChangeDetail,
+  OrchestrationV2TurnItem,
+} from "@lathe/contracts/orchestrationV2";
 import { turnItemHasDetail } from "@lathe/client-runtime/work-log/item-detail";
 import { isHostPath, resolveWorkspaceFilePath } from "@lathe/shared/path";
 import { collectToolFilePaths } from "@lathe/shared/toolActivity";

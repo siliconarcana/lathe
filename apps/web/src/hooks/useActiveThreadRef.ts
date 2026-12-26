@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import type { EnvironmentId, ScopedThreadRef, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { useState } from "react";
 
 function toThreadRef(

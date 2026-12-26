@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { TimestampFormat } from "@lathe/contracts/settings";
 import { mSource, msg } from "gt-react";
 import {

@@ -1,6 +1,6 @@
 import { msg } from "gt-i18n";
 import { translatableDetail } from "../errors/translatable.ts";
-import type { ExecutionEnvironmentDescriptor } from "@lathe/contracts";
+import type { ExecutionEnvironmentDescriptor } from "@lathe/contracts/environment";
 import { withRelayClientTracing } from "@lathe/shared/relayTracing";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

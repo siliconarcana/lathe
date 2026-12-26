@@ -7,14 +7,14 @@ import {
   resolveReviewCommentSectionTitle,
 } from "@lathe/shared/reviewCommentFormat";
 import { ReadOnlySourcePreview } from "./files/AttachmentFilePreview";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
 import type {
-  ChatAttachment,
   ComposerContextId,
   EnvironmentContextRecord,
-  EnvironmentId,
-  PreviewAnnotationPayload,
   ThreadContextRecord,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
 import { formatAttachmentSize } from "@lathe/client-runtime/state/attachments";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { videoMimeType } from "@lathe/shared/video";

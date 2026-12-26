@@ -1,4 +1,4 @@
-import type { ToolActivityIcon, ToolActivitySource } from "@lathe/contracts";
+import type { ToolActivityIcon, ToolActivitySource } from "@lathe/contracts/providerRuntime";
 import {
   isLatheMcpServerName,
   resolveLatheMcpToolDefinition,

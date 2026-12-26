@@ -5,7 +5,7 @@ import {
 } from "@lathe/client-runtime/state/runtime";
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import { AuthOrchestrationOperateScope } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
 import * as Haptics from "expo-haptics";
 import { getMessages, msg } from "gt-react-native";
 

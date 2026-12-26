@@ -1,6 +1,6 @@
 import { useBroadcastMode } from "~/hooks/useBroadcastMode";
 import { reportClientError } from "~/lib/clientErrorReporting";
-import { type ServerLifecycleWelcomePayload } from "@lathe/contracts";
+import type { ServerLifecycleWelcomePayload } from "@lathe/contracts/server";
 import { scopedProjectKey, scopeProjectRef } from "@lathe/client-runtime/environment";
 import {
   Outlet,

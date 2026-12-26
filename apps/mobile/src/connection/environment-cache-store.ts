@@ -11,12 +11,9 @@ import {
   yieldToHostTimer,
 } from "@lathe/client-runtime/platform";
 import { decodeStoredShellSnapshot } from "@lathe/client-runtime/state/shell";
-import {
-  type EnvironmentId,
-  ServerConfig,
-  ServerProviders,
-  VcsListRefsResult,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { VcsListRefsResult } from "@lathe/contracts/git";
+import { ServerConfig, ServerProviders } from "@lathe/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

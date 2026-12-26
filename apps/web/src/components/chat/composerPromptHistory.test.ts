@@ -1,4 +1,4 @@
-import { ScheduledTaskId } from "@lathe/contracts";
+import { ScheduledTaskId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

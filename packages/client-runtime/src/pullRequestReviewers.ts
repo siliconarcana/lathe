@@ -4,7 +4,7 @@ import type {
   PullRequestComment,
   PullRequestReviewerCandidate,
   PullRequestReviewerCandidateList,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { foldPullRequestCompletionSearch } from "@lathe/shared/pullRequestComposerTrigger";
 
 /** A host's current approver list takes precedence over commit dates in reviewer summaries. */

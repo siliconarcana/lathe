@@ -6,7 +6,8 @@ import {
   type PreviewStreamFileChooser,
   type PreviewStreamInput,
 } from "@lathe/client-runtime/preview/server-browser-stream";
-import type { EnvironmentId, PreviewStreamHostSetup } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PreviewStreamHostSetup } from "@lathe/contracts/preview";
 import { msg } from "gt-i18n";
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { Text, View } from "nitro-ui-renderer";

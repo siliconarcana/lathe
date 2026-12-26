@@ -1,17 +1,15 @@
-import { SourceControlProviderKind } from "@lathe/contracts";
+import { IsoDateTime, NonNegativeInt, TrimmedNonEmptyString } from "@lathe/contracts/baseSchemas";
+import {
+  resolvePullRequestAuthorFilter,
+  type PullRequestCapabilities,
+  type PullRequestListFilters,
+  type PullRequestStackHead,
+} from "@lathe/contracts/pullRequest";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { randomUuidV4 } from "@lathe/provider-core/server/randomUuid";
-import {
-  IsoDateTime,
-  NonNegativeInt,
-  resolvePullRequestAuthorFilter,
-  TrimmedNonEmptyString,
-  type PullRequestCapabilities,
-  type PullRequestListFilters,
-  type PullRequestStackHead,
-} from "@lathe/contracts";
 import {
   gitHubActionsJobId,
   PullRequestProviderError,

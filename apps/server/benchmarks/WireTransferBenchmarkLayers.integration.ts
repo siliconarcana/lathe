@@ -10,27 +10,27 @@ import { makeManualOnlyProviderMaintenanceCapabilities } from "@lathe/provider-c
 import { fromRunner } from "@lathe/provider-core/server/textGenerationOperations";
 import * as FeatureFlags from "@lathe/shared/FeatureFlags";
 import * as SourceControlRateLimit from "@lathe/source-control-core/server/SourceControlRateLimit";
+import { AuthEnvironmentScope } from "@lathe/contracts/auth";
 import {
-  AuthEnvironmentScope,
   AuthSessionId,
-  CALM_HOST_PRESSURE,
   EventId,
   NodeId,
-  ORCHESTRATION_PROTOCOL_VERSION,
-  ProviderDriverKind,
-  ProviderInstanceId,
   RunId,
   TurnItemId,
-  VcsProcessSpawnError,
   type EnvironmentId,
-  type ProjectEntry,
-  type PullRequestDiffResult,
+} from "@lathe/contracts/baseSchemas";
+import { ORCHESTRATION_PROTOCOL_VERSION } from "@lathe/contracts/environment";
+import type { VcsStatusLocalResult, VcsStatusRemoteResult } from "@lathe/contracts/git";
+import type { ProjectEntry } from "@lathe/contracts/project";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { PullRequestDiffResult } from "@lathe/contracts/pullRequest";
+import {
+  CALM_HOST_PRESSURE,
   type ResourceMonitorSnapshotEvent,
-  type ReviewDiffPreviewResult,
-  type ServerProvider,
-  type VcsStatusLocalResult,
-  type VcsStatusRemoteResult,
-} from "@lathe/contracts";
+} from "@lathe/contracts/resourceTelemetry";
+import type { ReviewDiffPreviewResult } from "@lathe/contracts/review";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { VcsProcessSpawnError } from "@lathe/contracts/vcs";
 import * as Clock from "effect/Clock";
 import type * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

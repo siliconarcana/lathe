@@ -1,8 +1,8 @@
-import {
-  type ServerProviderAuth,
-  type ServerProviderModel,
-  type ServerProviderSubProvider,
-} from "@lathe/contracts";
+import type {
+  ServerProviderAuth,
+  ServerProviderModel,
+  ServerProviderSubProvider,
+} from "@lathe/contracts/server";
 import type { FxSettings } from "../settings.ts";
 import { createModelCapabilities } from "@lathe/shared/model";
 import { resolveSpawnCommand } from "@lathe/shared/shell";

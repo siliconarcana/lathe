@@ -1,7 +1,7 @@
 import {
   GUEST_MESSAGE_MAX_ATTACHMENT_BYTES,
   GUEST_MESSAGE_MAX_ATTACHMENTS,
-} from "@lathe/contracts";
+} from "@lathe/contracts/guestShare";
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
 import { imageMimeType } from "@lathe/shared/image";
 import { markdownDestinationHostPath } from "@lathe/shared/markdownLinks";

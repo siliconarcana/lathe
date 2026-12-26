@@ -1,4 +1,4 @@
-import type { ServerSelfUpdateOutcome } from "@lathe/contracts";
+import type { ServerSelfUpdateOutcome } from "@lathe/contracts/server";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Cause from "effect/Cause";

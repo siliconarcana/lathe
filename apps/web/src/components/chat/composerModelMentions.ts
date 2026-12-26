@@ -1,5 +1,5 @@
 import { rankComposerModelMentions } from "@lathe/client-runtime/composer-model-mentions";
-import type { ProviderInstanceId } from "@lathe/contracts";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 
 import { isProviderInstancePickerReady, type ProviderInstanceEntry } from "../../providerInstances";
 import type { ComposerCommandItem } from "./ComposerCommandMenu";

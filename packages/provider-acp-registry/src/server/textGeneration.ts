@@ -1,4 +1,4 @@
-import { TextGenerationError } from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
 import { readCustomModelEntries } from "@lathe/shared/model";
 import * as FileSystem from "effect/FileSystem";
 import * as Effect from "effect/Effect";

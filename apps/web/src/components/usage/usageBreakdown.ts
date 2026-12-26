@@ -1,4 +1,4 @@
-import type { UsageTokenTotals } from "@lathe/contracts";
+import type { UsageTokenTotals } from "@lathe/contracts/usage";
 import {
   isModelCostUnknown,
   splitOutputTokens,

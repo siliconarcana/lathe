@@ -9,7 +9,7 @@ import type {
   PullRequestReaction,
   PullRequestReactionContent,
   PullRequestReviewThread,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import type { ProviderChangeRequest } from "@lathe/source-control-core/server/PullRequestProvider";
 import { dedupeChecks } from "@lathe/source-control-core/server/pullRequestChecks";
 import { forgejoHeadBranch, isForgejoWipTitle } from "./forgejoPullRequests.ts";

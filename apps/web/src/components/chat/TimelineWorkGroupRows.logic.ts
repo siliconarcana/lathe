@@ -1,5 +1,5 @@
 import { toServerClock } from "@lathe/client-runtime/clock";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { formatDuration } from "@lathe/shared/orchestrationTimingCopy";
 import { type M, msg } from "gt-react";
 

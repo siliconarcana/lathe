@@ -1,9 +1,9 @@
-import {
-  ProviderDriverKind,
-  type AntigravitySettings,
-  type ServerProviderUsageLimits,
-  type ServerProviderUsageWindow,
-} from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type {
+  ServerProviderUsageLimits,
+  ServerProviderUsageWindow,
+} from "@lathe/contracts/providerUsageLimits";
+import type { AntigravitySettings } from "@lathe/contracts/settings";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { compareSemverVersions } from "@lathe/shared/semver";
 import { resolveSpawnCommand } from "@lathe/shared/shell";

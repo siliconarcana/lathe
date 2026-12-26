@@ -1,6 +1,6 @@
 import { T, msg, useGT, useMessages } from "gt-react";
 import { type MessageResolver } from "~/i18n/messages";
-import { type WorktreeSetupSnapshot, type WorktreeSetupStage } from "@lathe/contracts";
+import type { WorktreeSetupSnapshot, WorktreeSetupStage } from "@lathe/contracts/worktreeSetup";
 import { worktreeSetupStageLabel } from "@lathe/client-runtime/contract-labels";
 import { formatDuration } from "@lathe/shared/orchestrationTimingCopy";
 import {

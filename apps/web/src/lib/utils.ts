@@ -1,4 +1,4 @@
-import { MessageId, ProjectId, ThreadId } from "@lathe/contracts";
+import { MessageId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { isMacPlatform } from "@lathe/shared/keybindings";
 import { normalizeSearchText } from "@lathe/shared/searchRanking";
 import { type CxOptions, cx } from "class-variance-authority";

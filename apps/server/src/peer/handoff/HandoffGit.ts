@@ -1,9 +1,7 @@
-import {
-  MAX_HANDOFF_SUBAGENT_BRANCHES,
-  LATHE_PROJECT_FILE_NAME,
-  VcsProcessTimeoutError,
-  type WorktreeSubmodules,
-} from "@lathe/contracts";
+import type { WorktreeSubmodules } from "@lathe/contracts/environment";
+import { MAX_HANDOFF_SUBAGENT_BRANCHES } from "@lathe/contracts/orchestratorMcp";
+import { LATHE_PROJECT_FILE_NAME } from "@lathe/contracts/latheProjectFile";
+import { VcsProcessTimeoutError } from "@lathe/contracts/vcs";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as KeyedLock from "@lathe/shared/KeyedLock";
 import { resolveProjectFileBackedSetting } from "@lathe/shared/projectSettings";

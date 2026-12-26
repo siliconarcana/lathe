@@ -5,15 +5,12 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeWS from "@effect/platform-node/NodeWS";
 import { test as base, type Cookie } from "@e2e-dev/web";
-import {
-  type ClientSettings,
-  CommandId,
-  EnvironmentHttpApi,
-  ORCHESTRATION_PROTOCOL_VERSION,
-  type ProjectMutation,
-  ProjectId,
-  WsRpcGroup,
-} from "@lathe/contracts";
+import { CommandId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { ORCHESTRATION_PROTOCOL_VERSION } from "@lathe/contracts/environment";
+import { EnvironmentHttpApi } from "@lathe/contracts/environmentHttp";
+import type { ProjectMutation } from "@lathe/contracts/project";
+import { WsRpcGroup } from "@lathe/contracts/rpc";
+import type { ClientSettings } from "@lathe/contracts/settings";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -24,16 +21,15 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
-import {
-  Cookies,
-  FetchHttpClient,
-  HttpClient,
-  HttpClientError,
-  HttpClientRequest,
-  HttpClientResponse,
-} from "effect/http";
-import { RpcClient, RpcSerialization } from "effect/rpc";
-import { Socket } from "effect/socket";
+import * as Cookies from "effect/http/Cookies";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as RpcClient from "effect/rpc/RpcClient";
+import * as RpcSerialization from "effect/rpc/RpcSerialization";
+import * as Socket from "effect/socket/Socket";
 
 import { APP_DIR, LATHE_HOME } from "../e2e.config.ts";
 import { run, ScenarioError } from "./shell.ts";
@@ -68,10 +64,7 @@ export interface Lathe extends LatheState {
    * Opens the app, signed in, at a path or on a thread `lathe.thread` returned. Opening the thread
    * by its link is the reliable way to reach it: a sidebar row covers its own title text.
    */
-  readonly open: (
-    target?: string | LatheThread,
-    settings?: Partial<ClientSettings>,
-  ) => Promise<void>;
+  readonly open: (target?: string | LatheThread, settings?: Partial<ClientSettings>) => Promise<void>;
 }
 
 /** e2e's fixtures are promise functions; this is the one place an Effect becomes a promise. */

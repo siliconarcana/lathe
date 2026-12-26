@@ -1,4 +1,4 @@
-import { isLocalEditorFileUrl } from "@lathe/contracts";
+import { isLocalEditorFileUrl } from "@lathe/contracts/editor";
 import { fileBasename, isAbsolutePath, workspaceRelativeFilePath } from "@lathe/shared/path";
 import {
   inlineCodeFilePathCandidate,

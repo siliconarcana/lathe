@@ -1,8 +1,8 @@
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
   ORCHESTRATION_PROTOCOL_VERSION,
   type ExecutionEnvironmentDescriptor,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environment";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

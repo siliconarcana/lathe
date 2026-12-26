@@ -2,7 +2,7 @@ import {
   ServerNpmReleaseError,
   ServerNpmReleaseInput,
   type ServerNpmRelease,
-} from "@lathe/contracts";
+} from "@lathe/contracts/server";
 import { npmReleaseDatabaseMigration } from "@lathe/shared/cliRelease";
 import { resolveCommandPath } from "@lathe/shared/shell";
 import * as Cache from "effect/Cache";
@@ -14,7 +14,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
-import { HttpClient } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
 
 import * as ProcessRunner from "../processRunner.ts";
 

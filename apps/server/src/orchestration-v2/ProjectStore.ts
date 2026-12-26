@@ -1,14 +1,9 @@
-import {
-  type ApplicationProjectEvent,
-  IsoDateTime,
-  ModelSelection,
-  type OrchestrationProjectShell,
-  StoredProjectIcon,
-  ProjectId,
-  ProjectScript,
-  ProjectTrackedFolders,
-  ThreadEnvMode,
-} from "@lathe/contracts";
+import type { ApplicationProjectEvent } from "@lathe/contracts/applicationEvent";
+import { IsoDateTime, ProjectId } from "@lathe/contracts/baseSchemas";
+import { ThreadEnvMode } from "@lathe/contracts/environment";
+import { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
+import { StoredProjectIcon, ProjectScript, ProjectTrackedFolders } from "@lathe/contracts/project";
 import * as Context from "effect/Context";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import { isWindowsAbsolutePath, normalizeProjectPathForComparison } from "@lathe/shared/path";

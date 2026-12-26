@@ -2,17 +2,19 @@ import {
   AuthMcpClientAccess,
   AuthMcpRegistrationError,
   AuthMcpTokenError,
-  EnvironmentHttpApi,
-  EnvironmentId,
-  type ExecutionEnvironmentCapabilities,
-  managedCapabilityDenial,
   MCP_PEER_LINK_SOFTWARE_ID,
+} from "@lathe/contracts/auth";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ExecutionEnvironmentCapabilities } from "@lathe/contracts/environment";
+import { EnvironmentHttpApi } from "@lathe/contracts/environmentHttp";
+import { managedCapabilityDenial } from "@lathe/contracts/managedPolicy";
+import {
   type PeerLink,
   type PeerLinkCreateInput,
-  PeerLinkError,
   type PeerLinkName,
   type PeerLinkSummary,
-} from "@lathe/contracts";
+  PeerLinkError,
+} from "@lathe/contracts/peerLink";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";

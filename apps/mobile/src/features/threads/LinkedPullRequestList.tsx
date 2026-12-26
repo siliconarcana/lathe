@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import type { ThreadPullRequestLink } from "@lathe/contracts";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
 import {

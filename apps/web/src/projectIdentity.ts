@@ -1,5 +1,5 @@
 import { PROJECT_ICON_COLORS } from "./projectIconColors";
-import type { ProjectIconColor } from "@lathe/contracts";
+import type { ProjectIconColor } from "@lathe/contracts/project";
 import { projectMonogram } from "@lathe/shared/projectMonogram";
 
 export interface ProjectIdentity {

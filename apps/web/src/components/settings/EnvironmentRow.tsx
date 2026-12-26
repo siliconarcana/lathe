@@ -4,7 +4,8 @@ import {
   connectionRouteLabelText,
   connectionRoutes,
 } from "@lathe/client-runtime/connection";
-import type { DesktopSshEnvironmentTarget, EnvironmentMachineKind } from "@lathe/contracts";
+import type { EnvironmentMachineKind } from "@lathe/contracts/environment";
+import type { DesktopSshEnvironmentTarget } from "@lathe/contracts/ipc";
 import * as Option from "effect/Option";
 import { mSource, msg, useMessages } from "gt-react";
 import type { ReactNode } from "react";

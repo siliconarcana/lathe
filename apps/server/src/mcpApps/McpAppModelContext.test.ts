@@ -1,4 +1,4 @@
-import { ThreadId, TurnItemId } from "@lathe/contracts";
+import { ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import { assert, it } from "@effect/vitest";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";

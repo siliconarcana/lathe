@@ -1,4 +1,4 @@
-import { trimUnescapedCliArgEdges } from "@lathe/contracts";
+import { trimUnescapedCliArgEdges } from "@lathe/contracts/baseSchemas";
 import { tokenizeCliArgs } from "@lathe/shared/cliArgs";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

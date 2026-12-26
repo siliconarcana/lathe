@@ -13,7 +13,8 @@ import {
   type WorkflowRunNode,
   withWorkflowRun,
 } from "@lathe/client-runtime/workflows";
-import { EnvironmentId, type WorkflowQuestion } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { WorkflowQuestion } from "@lathe/contracts/workflow";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { T, Var, useGT, useMessages } from "gt-react-native";
 import { useRef, useState } from "react";

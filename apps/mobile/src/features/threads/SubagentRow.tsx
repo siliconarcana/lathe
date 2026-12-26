@@ -6,15 +6,14 @@ import {
 } from "@lathe/client-runtime/state/provider-instance-display";
 import { resolveSubagentMetadata } from "@lathe/client-runtime/state/subagent-display";
 import { formatSubagentEffort } from "@lathe/client-runtime/state/thread-execution";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
 import type {
-  EnvironmentId,
-  OrchestrationProjectShell,
   OrchestrationV2Subagent,
   OrchestrationV2ThreadShell,
-  ProjectId,
-  ProviderInstanceId,
-  ServerConfig,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { msg, T, useMessages, Var } from "gt-react-native";
 import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";

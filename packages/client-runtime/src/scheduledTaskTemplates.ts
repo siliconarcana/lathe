@@ -1,4 +1,4 @@
-import type { ScheduledTask } from "@lathe/contracts";
+import type { ScheduledTask } from "@lathe/contracts/scheduledTask";
 import { msg } from "gt-i18n";
 
 export interface ScheduledTaskTemplate {

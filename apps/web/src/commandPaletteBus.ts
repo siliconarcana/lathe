@@ -1,4 +1,5 @@
-import type { EnvironmentId, PullRequestLinkedThreadsResult } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestLinkedThreadsResult } from "@lathe/contracts/pullRequest";
 
 import type { DraftId } from "./composerDraftStore";
 import {

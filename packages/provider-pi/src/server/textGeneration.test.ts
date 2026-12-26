@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import { ProviderInstanceId } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { createModelSelection } from "@lathe/shared/model";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";

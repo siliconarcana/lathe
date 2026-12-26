@@ -1,15 +1,11 @@
 import { projectEntryPath, projectPanelPath } from "@lathe/client-runtime/project-entry-path";
 import { msg } from "gt-i18n";
-import type {
-  EnvironmentId,
-  ProjectEntry,
-  ProjectListEntriesResult,
-  ScopedThreadRef,
-  ThreadId,
-} from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ProjectEntry, ProjectListEntriesResult } from "@lathe/contracts/project";
 import { executeAtomQuery } from "@lathe/client-runtime/state/runtime";
 import { fileBasename } from "@lathe/shared/path";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Platform } from "nitro-ui-core";
 import { type StackNavigationProp, useNavigation, useRoute } from "nitro-ui-navigation";

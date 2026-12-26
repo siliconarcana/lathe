@@ -1,4 +1,4 @@
-import type { ServerConfigStreamEvent } from "@lathe/contracts";
+import type { ServerConfigStreamEvent } from "@lathe/contracts/server";
 
 const KEYBINDINGS_TOAST_COOLDOWN_MS = 2_000;
 

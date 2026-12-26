@@ -1,7 +1,7 @@
 import { usageLimitsShowUsedAtom } from "../../state/preferences";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { providerClients } from "@lathe/client-runtime/provider-clients";
 import { normalizeProviderAccentColor } from "@lathe/client-runtime/state/provider-instance-display";
 import {

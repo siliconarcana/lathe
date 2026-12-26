@@ -1,6 +1,7 @@
 import { createPeerPairingCodeCommand } from "@lathe/client-runtime/state/peerPairingCode";
 import { runAtomCommand, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { AuthMcpClientAccess, EnvironmentId } from "@lathe/contracts";
+import type { AuthMcpClientAccess } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import * as Result from "effect/Result";
 
 import { connectionAtomRuntime } from "../connection/runtime";

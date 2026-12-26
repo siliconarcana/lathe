@@ -1,16 +1,16 @@
 import { ANTIGRAVITY_BUILTIN_SKILL_SCOPE } from "./Drivers/AntigravitySkills.ts";
 import { resolveProviderProbeTimeoutMs } from "@lathe/provider-core/server/snapshotProbe";
-import {
-  ANTIGRAVITY_DEFAULT_MODEL,
-  ProviderDriverKind,
-  type AntigravitySettings,
-  type ProviderSetupError,
-  type RuntimeMode,
-  type ServerProvider,
-  type ServerProviderModel,
-  type ServerProviderSlashCommand,
-  type ServerProviderUsageLimits,
-} from "@lathe/contracts";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@lathe/contracts/model";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
+import type { ProviderSetupError } from "@lathe/contracts/providerSetup";
+import type { ServerProviderUsageLimits } from "@lathe/contracts/providerUsageLimits";
+import type {
+  ServerProvider,
+  ServerProviderModel,
+  ServerProviderSlashCommand,
+} from "@lathe/contracts/server";
+import type { AntigravitySettings } from "@lathe/contracts/settings";
 import { createModelCapabilities } from "@lathe/shared/model";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
