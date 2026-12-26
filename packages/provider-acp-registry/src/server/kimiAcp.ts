@@ -1,4 +1,4 @@
-import type { OrchestrationV2ProviderFailure } from "@lathe/contracts";
+import type { OrchestrationV2ProviderFailure } from "@lathe/contracts/orchestrationV2";
 import { makeProviderFailure } from "@lathe/provider-core/server/failure";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { directoryCandidateNames } from "@lathe/shared/directoryEntries";

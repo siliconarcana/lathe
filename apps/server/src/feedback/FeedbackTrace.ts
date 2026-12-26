@@ -1,4 +1,4 @@
-import type { OrchestrationV2Run, OrchestrationV2TurnItem } from "@lathe/contracts";
+import type { OrchestrationV2Run, OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 
 import {

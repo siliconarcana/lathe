@@ -1,13 +1,12 @@
 import { describe, expect, it } from "@effect/vitest";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ServerConfig } from "@lathe/contracts/server";
 import {
   DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
   MAX_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,
   MIN_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,
-  ProjectId,
-  type ServerConfig,
   type ServerSettings,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 
 import {
   clampAutoSettleDays,

@@ -8,15 +8,15 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { restrictToFirstScrollableAncestor, restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   IsoDate,
   RoadmapItemId,
   RoadmapItemPatch,
   RoadmapItemType,
   RoadmapSprint,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { blockedState, buildTree, roadmapItemsById } from "@lathe/client-runtime/roadmap/tree";
 import {
   ChevronsDownUpIcon,

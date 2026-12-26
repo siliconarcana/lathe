@@ -1,4 +1,5 @@
-import type { Readout, ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { Readout } from "@lathe/contracts/readout";
 import {
   readoutCommandActivity,
   type ReadoutCommandActivity,

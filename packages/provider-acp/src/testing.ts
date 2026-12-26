@@ -1,4 +1,5 @@
-import type { ProviderDriverKind, ProviderReplayEntry } from "@lathe/contracts";
+import type { ProviderReplayEntry } from "@lathe/contracts/orchestrationV2";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

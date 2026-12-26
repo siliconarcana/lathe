@@ -6,14 +6,11 @@ import { useLoadBalancedEnvironment } from "../../hooks/useLoadBalancedEnvironme
 import { useLogicalProjectEnvironments } from "../../hooks/useLogicalProjectEnvironments";
 import { useScratchProject } from "../../hooks/useScratchProject";
 import { useStableCallback } from "../../hooks/useStableCallback";
-import {
-  type EnvironmentId,
-  type ProviderDriverKind,
-  ProviderInstanceId,
-  resolveReportedProviderEnabled,
-  type ScopedProjectRef,
-  type ThreadContextRecord,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ThreadContextRecord } from "@lathe/contracts/composerContext";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
+import { type ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { resolveReportedProviderEnabled } from "@lathe/contracts/settings";
 import {
   scopedThreadKey,
   scopeProjectRef,

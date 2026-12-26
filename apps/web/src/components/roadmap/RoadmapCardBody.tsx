@@ -2,8 +2,8 @@
  * Fork: roadmap. What the Roadmap card shows: the attached work item with its
  * inline edits, or the ways onto the roadmap when the thread is on none.
  */
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   IsoDate,
   RoadmapAreasSettings,
   RoadmapCommand,
@@ -16,7 +16,7 @@ import type {
   RoadmapSprint,
   RoadmapSprintId,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { blockedState, roadmapItemsById } from "@lathe/client-runtime/roadmap/tree";
 import { effectiveArea, effectivePriority } from "@lathe/shared/roadmap";
 import { isSnoozed } from "@lathe/shared/roadmapCalc";

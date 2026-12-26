@@ -1,5 +1,5 @@
 import * as SecretResolverCore from "@lathe/secret-provider-core/server/SecretResolver";
-import type { ServerSettings } from "@lathe/contracts";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 

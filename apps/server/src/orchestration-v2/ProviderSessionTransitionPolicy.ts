@@ -1,9 +1,6 @@
-import type {
-  ModelSelection,
-  ProviderDriverKind,
-  ProviderInteractionMode,
-  RuntimeMode,
-} from "@lathe/contracts";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ProviderInteractionMode, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { modelSelectionsEqual } from "@lathe/shared/model";
 
 import type { ProviderContinuationIdentity } from "@lathe/provider-core/server/driver";

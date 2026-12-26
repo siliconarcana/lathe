@@ -1,14 +1,12 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { describe, expect, it } from "@effect/vitest";
+import { CommandId, EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
-  EnvironmentId,
   type RoadmapCommand,
   RoadmapError,
   RoadmapItemId,
   type RoadmapWorkItem,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

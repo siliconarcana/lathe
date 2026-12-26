@@ -4,8 +4,8 @@
  * as a turn item, when it finishes or its run ends. A run that ends while the thread waits on
  * background work it will wake for hands its readouts to the run that wakes.
  */
+import { type NodeId, type RunId, type ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import {
-  type NodeId,
   READOUT_FRAME_INTERVAL_MS,
   READOUT_MAX_RUNNING_PER_THREAD,
   type Readout,
@@ -14,10 +14,7 @@ import {
   type ReadoutId,
   type ReadoutKind,
   type ReadoutUpdate,
-  type RunId,
-  type ThreadId,
-  TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/readout";
 import { applyReadoutUpdate } from "@lathe/shared/readout";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

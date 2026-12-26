@@ -1,4 +1,4 @@
-import type { GitHubAccountRule } from "@lathe/contracts";
+import type { GitHubAccountRule } from "@lathe/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

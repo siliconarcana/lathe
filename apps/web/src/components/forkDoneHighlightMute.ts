@@ -2,7 +2,8 @@
  * Fork: done-highlight mute. A muted thread shows no Done highlight and raises no completion
  * notification. Failures, requests and plans still surface.
  */
-import { type ContextMenuItem, isDoneHighlightMuted } from "@lathe/contracts";
+import { isDoneHighlightMuted } from "@lathe/contracts/forkOrchestration";
+import type { ContextMenuItem } from "@lathe/contracts/ipc";
 import type { ThreadSnoozeShell } from "@lathe/client-runtime/state/thread-settled";
 import { msg } from "gt-react";
 

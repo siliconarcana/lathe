@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, HomeWidget } from "@lathe/contracts";
-import { AsyncResult } from "effect/reactivity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { HomeWidget } from "@lathe/contracts/homeWidget";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-i18n";
 import { Text, View } from "nitro-ui-renderer";
 

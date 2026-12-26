@@ -1,5 +1,5 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { linkedThreadSurface } from "../linkedThreadSurface";

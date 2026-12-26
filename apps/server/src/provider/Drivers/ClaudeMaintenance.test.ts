@@ -1,6 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
-import { ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@lathe/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { enrichProviderSnapshotWithVersionAdvisory } from "@lathe/provider-core/server/maintenanceResolver";
 import * as ProviderLatestVersions from "@lathe/provider-core/server/ProviderLatestVersions";

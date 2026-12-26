@@ -1,4 +1,4 @@
-import type { KeybindingCommand } from "@lathe/contracts";
+import type { KeybindingCommand } from "@lathe/contracts/keybindings";
 
 import { isContextMenuOpen } from "../contextMenuFallback";
 

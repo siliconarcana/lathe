@@ -4,7 +4,7 @@ import {
   RoadmapItemId,
   RoadmapSprintId,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import type {
   RoadmapTimelineLayout,
   RoadmapTimelineRow,

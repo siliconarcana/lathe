@@ -1,4 +1,6 @@
-import type { ModelSelection, OrchestrationV2ThreadShell, ServerProvider } from "@lathe/contracts";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { OrchestrationV2ThreadShell } from "@lathe/contracts/orchestrationV2";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { scrubModelId } from "@lathe/shared/telemetryScrub";
 
 import { BUNDLED_MODEL_MANIFEST } from "../provider/ModelManifest.ts";

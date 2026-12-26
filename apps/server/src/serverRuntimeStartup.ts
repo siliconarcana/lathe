@@ -1,17 +1,15 @@
+import { CommandId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { DEFAULT_MODEL } from "@lathe/contracts/model";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { Project } from "@lathe/contracts/project";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@lathe/contracts/providerPolicy";
+import { sendingTelemetryTier } from "@lathe/contracts/server";
 import {
-  CommandId,
   DEFAULT_AUTOMATIC_GIT_FETCH_INTERVAL,
-  DEFAULT_MODEL,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
   DEFAULT_SERVER_SETTINGS,
-  type ModelSelection,
-  type Project,
-  ProjectId,
-  ProviderInstanceId,
   resolveProviderInstanceEnabled,
-  sendingTelemetryTier,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import * as ForkLegacyImport from "./orchestration-v2/fork/ForkLegacyImport.ts";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import * as Cause from "effect/Cause";

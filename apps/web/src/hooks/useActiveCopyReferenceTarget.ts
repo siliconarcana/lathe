@@ -1,13 +1,11 @@
 import { RegistryContext } from "@effect/atom-react";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import {
-  EnvironmentId,
-  type IssueTrackerKind,
-  ProjectId,
-  type ScopedThreadRef,
-  type ThreadPullRequestLink,
-} from "@lathe/contracts";
-import { AsyncResult, type AtomRegistry } from "effect/reactivity";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { IssueTrackerKind } from "@lathe/contracts/issue";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { type M, mSource, useMessages } from "gt-react";
 import { useContext } from "react";
 

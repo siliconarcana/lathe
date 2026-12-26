@@ -12,7 +12,7 @@ import type {
   RoadmapThreadRef,
   RoadmapUnit,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRightIcon,

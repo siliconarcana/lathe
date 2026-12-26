@@ -1,4 +1,4 @@
-import type { ThreadId } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { safeDecodeURIComponent } from "@lathe/shared/markdownLinks";

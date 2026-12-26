@@ -1,4 +1,5 @@
-import { DEFAULT_SERVER_SETTINGS, EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
 import { planAutoSettleSettingsSync } from "./autoSettleSettingsSync";

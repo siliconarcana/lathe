@@ -1,12 +1,8 @@
 import { managedCapabilityDenial } from "@lathe/client-runtime/contract-labels";
 import { runAtomCommand, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import {
-  AuthFilesystemReadScope,
-  AuthTerminalOperateScope,
-  type EnvironmentId,
-  type ProjectId,
-  type WorktreeLayoutCommand,
-} from "@lathe/contracts";
+import { AuthFilesystemReadScope, AuthTerminalOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { WorktreeLayoutCommand } from "@lathe/contracts/workspaceFolders";
 import { getMessages, msg } from "gt-react";
 
 import { appAtomRegistry } from "./rpc/atomRegistry";

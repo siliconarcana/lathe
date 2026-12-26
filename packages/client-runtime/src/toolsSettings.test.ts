@@ -1,4 +1,8 @@
-import { suggestMcpServerName, type AgentMcpServer, type McpServerConfig } from "@lathe/contracts";
+import {
+  suggestMcpServerName,
+  type AgentMcpServer,
+  type McpServerConfig,
+} from "@lathe/contracts/agentTools";
 import { describe, expect, it } from "vite-plus/test";
 
 import { isAgentMcpServerInLathe } from "./toolsSettings.ts";

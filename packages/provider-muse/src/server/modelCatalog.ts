@@ -1,6 +1,7 @@
 import { resolveProviderProbeTimeoutMs } from "@lathe/provider-core/server/snapshotProbe";
 import type { SendUserTurnOptions } from "@muse-code/sdk";
-import { ModelCapabilities, ServerProviderModel } from "@lathe/contracts";
+import { ModelCapabilities } from "@lathe/contracts/model";
+import { ServerProviderModel } from "@lathe/contracts/server";
 import { MuseSettings } from "../settings.ts";
 import { createModelCapabilities, getProviderOptionDescriptors } from "@lathe/shared/model";
 import * as HostProcess from "@lathe/shared/HostProcess";

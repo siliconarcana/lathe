@@ -15,15 +15,12 @@ import {
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
 import { hasFeatureFlag } from "@lathe/client-runtime/state/server";
-import {
-  AuthProvidersManageScope,
-  type EnvironmentId,
-  type SecretProviderId,
-  type ServerSettings,
-  type ThreadId,
-} from "@lathe/contracts";
+import { AuthProvidersManageScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { SecretProviderId } from "@lathe/contracts/secretReference";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import { type SecureTextFieldView, LatheUIKit } from "app-latheuikit";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { useRef, useState } from "react";
 import { renderRoot, Text, TextInput, View, ViewController } from "nitro-ui-renderer";

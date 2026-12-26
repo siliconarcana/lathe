@@ -16,14 +16,10 @@ import {
   resolveUserMessagePresentation,
   withoutVoiceReferences,
 } from "@lathe/client-runtime/user-message";
-import {
-  AuthOrchestrationOperateScope,
-  type ChatAttachment,
-  type EnvironmentId,
-  type RunId,
-  type ThreadId,
-} from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import * as Atom from "effect/reactivity/Atom";
 import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
 import { msg, T, useGT, useMessages } from "gt-react-native";

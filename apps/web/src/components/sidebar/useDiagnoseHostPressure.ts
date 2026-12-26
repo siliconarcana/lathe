@@ -7,24 +7,18 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type HostPressure,
-  type HostPressureKind,
-  type MessageId,
-  type ProjectId,
-  type ServerProvider,
-  type ServerSettings,
-  type ThreadId,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, MessageId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { HostPressure, HostPressureKind } from "@lathe/contracts/resourceTelemetry";
+import type { ServerProvider } from "@lathe/contracts/server";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import {
   buildHostPressureDiagnosisPrompt,
   hostPressureDiagnosisThreadTitle,
   resolveHostPressureDiagnosisModelSelection,
 } from "@lathe/shared/hostPressureDiagnosis";
 import { useNavigate } from "@tanstack/react-router";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-react";
 
 import { m } from "~/i18n/messages";

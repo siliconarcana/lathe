@@ -6,7 +6,7 @@ import {
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import { projectCloneDisplayName, type ProjectCloneSnapshot } from "@lathe/contracts";
+import { projectCloneDisplayName, type ProjectCloneSnapshot } from "@lathe/contracts/projectClone";
 import { msg } from "gt-i18n";
 import { Text, View } from "nitro-ui-renderer";
 

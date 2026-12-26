@@ -40,6 +40,7 @@ import * as DpopProofs from "../../../relay/src/auth/DpopProofs.ts";
 import * as RelayTokens from "../../../relay/src/auth/RelayTokens.ts";
 import * as RelayConfiguration from "../../../relay/src/Config.ts";
 import * as RelayDb from "../../../relay/src/db.ts";
+import * as ClerkHttpClient from "../../../relay/src/auth/ClerkHttpClient.ts";
 import * as IdentityProvider from "../../../relay/src/auth/IdentityProvider.ts";
 import * as CloudflareApiPause from "../../../relay/src/environments/CloudflareApiPause.ts";
 import * as EnvironmentConnector from "../../../relay/src/environments/EnvironmentConnector.ts";
@@ -196,7 +197,7 @@ export const makeLatheConnectRuntime = <EP, RP, EA, RA>(
           Layer.provideMerge(Layer.succeed(RelayDb.RelayDb, platform.db)),
         ),
       ),
-      Layer.provideMerge(IdentityProvider.layerClerk),
+      Layer.provideMerge(IdentityProvider.layerClerk.pipe(Layer.provide(ClerkHttpClient.layer))),
     )
     .pipe(
       Layer.provideMerge(Layer.effect(RelayConfiguration.RelayConfiguration, platform.settings)),

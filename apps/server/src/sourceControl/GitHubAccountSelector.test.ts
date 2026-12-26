@@ -4,14 +4,12 @@ import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as TestClock from "effect/testing/TestClock";
-import { ChildProcessSpawner } from "effect/process";
-import {
-  ProjectId,
-  SourceControlProviderKind,
-  VcsProcessExitError,
-  type RepositoryIdentity,
-  type ServerSettings,
-} from "@lathe/contracts";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
+import type { ServerSettings } from "@lathe/contracts/settings";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
+import { VcsProcessExitError } from "@lathe/contracts/vcs";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 
 import { runMigrations } from "../persistence/Migrations.ts";

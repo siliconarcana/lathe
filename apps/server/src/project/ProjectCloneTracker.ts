@@ -1,19 +1,19 @@
-import { SourceControlProviderKind } from "@lathe/contracts";
-import type {
-  ProjectCloneSnapshot,
-  ProjectCloneStage,
-  ProjectCloneStartInput,
-  ProjectCloneStartResult,
-  ProjectId,
-  SourceControlCloneProtocol,
-  SourceControlRepositoryInfo,
-} from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
+import { OrchestrationDispatchCommandError } from "@lathe/contracts/orchestrationDispatch";
 import {
-  OrchestrationDispatchCommandError,
+  type ProjectCloneSnapshot,
+  type ProjectCloneStage,
+  type ProjectCloneStartInput,
+  type ProjectCloneStartResult,
   PROJECT_CLONE_DETAIL_MAX_LENGTH,
   PROJECT_CLONE_ERROR_MAX_LENGTH,
+} from "@lathe/contracts/projectClone";
+import {
+  SourceControlProviderKind,
   SourceControlRepositoryError,
-} from "@lathe/contracts";
+  type SourceControlCloneProtocol,
+  type SourceControlRepositoryInfo,
+} from "@lathe/contracts/sourceControl";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

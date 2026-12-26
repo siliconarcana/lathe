@@ -1,4 +1,4 @@
-import type { OrchestrationV2TurnItem } from "@lathe/contracts";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
 
 import type { ThreadStructureTurnItem } from "../state/models.ts";
 

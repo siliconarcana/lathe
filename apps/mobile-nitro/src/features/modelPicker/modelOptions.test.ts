@@ -1,4 +1,5 @@
-import type { ModelSelection, ServerConfig } from "@lathe/contracts";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildModelOptions, groupByProvider } from "./modelOptions.ts";

@@ -1,4 +1,5 @@
-import { type AuthEnvironmentScope, EnvironmentHttpApi } from "@lathe/contracts";
+import type { AuthEnvironmentScope } from "@lathe/contracts/auth";
+import { EnvironmentHttpApi } from "@lathe/contracts/environmentHttp";
 import * as Cause from "effect/Cause";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import { MessageId, ProviderDriverKind, ProviderTurnId, ThreadId } from "@lathe/contracts";
+import { MessageId, ProviderTurnId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import * as KeyedLock from "@lathe/shared/KeyedLock";
 import * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";

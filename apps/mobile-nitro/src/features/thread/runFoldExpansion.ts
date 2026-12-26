@@ -1,5 +1,5 @@
 import type { ThreadFeedEntry } from "@lathe/client-runtime/work-log/thread-feed";
-import type { RunId } from "@lathe/contracts";
+import type { RunId } from "@lathe/contracts/baseSchemas";
 
 export interface RunFoldExpansionState {
   readonly expandedRuns: ReadonlySet<RunId>;

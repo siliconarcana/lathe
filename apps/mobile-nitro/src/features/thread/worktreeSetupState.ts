@@ -4,7 +4,8 @@ import {
   type HeldWorktreeSetup,
   worktreeSetupSettledTurn,
 } from "@lathe/client-runtime/worktree-setup";
-import type { ThreadId, WorktreeSetupSnapshot } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { WorktreeSetupSnapshot } from "@lathe/contracts/worktreeSetup";
 
 /** A subscription can close or replay an older value during the setup handoff. */
 export function resolveWorktreeSetupSnapshot(

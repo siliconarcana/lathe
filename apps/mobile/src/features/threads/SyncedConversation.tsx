@@ -1,6 +1,6 @@
 import { executeProjectSync } from "@lathe/client-runtime/state/project-sync";
 import { settlePromise, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { useState } from "react";
 import { Pressable, View } from "react-native";

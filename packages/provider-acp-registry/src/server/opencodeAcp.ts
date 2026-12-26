@@ -1,4 +1,5 @@
-import { type OrchestrationV2UserInputQuestion, TrimmedNonEmptyString } from "@lathe/contracts";
+import { TrimmedNonEmptyString } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2UserInputQuestion } from "@lathe/contracts/orchestrationV2";
 import type { AcpAdapterFlavor } from "@lathe/provider-acp/server/adapter";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";

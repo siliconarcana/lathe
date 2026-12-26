@@ -3,10 +3,14 @@ import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
 import { PrimaryConnectionTarget } from "@lathe/client-runtime/connection";
 import { chooseLoadBalancedEnvironment } from "@lathe/client-runtime/load-balancing";
 import * as Option from "effect/Option";
-import type { VcsListRefsInput, VcsRef } from "@lathe/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { VcsListRefsInput, VcsRef } from "@lathe/contracts/git";
+import type { ProjectReadFileResult } from "@lathe/contracts/project";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import type { EnvironmentPresentation } from "../../state/environments";
-import type { ProjectReadFileResult, ServerProvider } from "@lathe/contracts";
 import {
   scopedThreadKey,
   scopeProjectRef,
@@ -14,13 +18,6 @@ import {
 } from "@lathe/client-runtime/environment";
 import { createModelSelection } from "@lathe/shared/model";
 import { DEFAULT_UNIFIED_SETTINGS } from "@lathe/contracts/settings";
-import {
-  EnvironmentId,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ThreadId,
-} from "@lathe/contracts";
 import { threadContextRecord } from "@lathe/shared/composerContextReferences";
 import { expect, it, vi } from "vite-plus/test";
 

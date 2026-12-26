@@ -1,17 +1,18 @@
 import {
   MessageId,
-  type ModelSelection,
   NodeId,
   ProjectId,
-  type ProviderInstanceId,
   RunAttemptId,
   RunId,
-  type OrchestrationV2ProviderThread,
   type ThreadId,
-  ProviderDriverKind,
-  ProviderReplayEntry,
+} from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import {
+  type OrchestrationV2ProviderThread,
   type ProviderReplayTranscript,
-} from "@lathe/contracts";
+  ProviderReplayEntry,
+} from "@lathe/contracts/orchestrationV2";
+import { type ProviderInstanceId, ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import type * as DateTime from "effect/DateTime";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import * as Effect from "effect/Effect";

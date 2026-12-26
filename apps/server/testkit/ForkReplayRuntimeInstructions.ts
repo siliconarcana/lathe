@@ -1,4 +1,4 @@
-import type { ProviderReplayTranscript } from "@lathe/contracts";
+import type { ProviderReplayTranscript } from "@lathe/contracts/orchestrationV2";
 
 import { buildRuntimeInstructions } from "@lathe/provider-core/server/runtimeInstructions";
 

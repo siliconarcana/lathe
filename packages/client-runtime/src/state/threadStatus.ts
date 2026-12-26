@@ -1,4 +1,4 @@
-import { isDoneHighlightMuted } from "@lathe/contracts";
+import { isDoneHighlightMuted } from "@lathe/contracts/forkOrchestration";
 
 import { resolveThreadConnectionStatus, type EnvironmentThreadShell } from "./models.ts";
 import { hasUnseenRunFailure } from "./threadSettled.ts";

@@ -1,18 +1,19 @@
 import type {
   MessageId,
-  ModelSelection,
-  OrchestrationV2ProviderThread,
-  ProviderApprovalDecision,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
-  ProviderUserInputAnswers,
   RunId,
   RuntimeRequestId,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { OrchestrationV2ProviderThread } from "@lathe/contracts/orchestrationV2";
+import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type {
+  ProviderApprovalDecision,
+  ProviderUserInputAnswers,
+} from "@lathe/contracts/providerPolicy";
 import * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 
 interface CallViewBase {
@@ -62,6 +63,7 @@ export interface SteerTurnCallView extends CallViewBase {
   readonly messageId: MessageId;
   readonly text: string;
   readonly requeuedIfUnread: boolean;
+  readonly delegatedCompletion: boolean;
   readonly raw: ProviderAdapter.ProviderAdapterSteerInput;
 }
 

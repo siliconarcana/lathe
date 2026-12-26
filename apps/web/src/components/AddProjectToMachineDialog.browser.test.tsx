@@ -1,4 +1,5 @@
-import { EnvironmentId, ProjectId, type ProjectCloneSnapshot } from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ProjectCloneSnapshot } from "@lathe/contracts/projectClone";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";

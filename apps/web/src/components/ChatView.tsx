@@ -82,7 +82,28 @@ import { usePendingThreadRequests } from "./chat/usePendingThreadRequests";
 import { isScratchProject } from "@lathe/client-runtime/state/projects";
 import { resolveWorktreeRepositorySelection } from "@lathe/client-runtime/state/thread-repositories";
 import { visibleThreadPullRequests } from "@lathe/shared/threadPullRequests";
-import type { UsageLimitSourceSnapshots } from "@lathe/contracts";
+import type { Citation } from "@lathe/contracts/assistantCitations";
+import {
+  AuthOrchestrationOperateScope,
+  AuthSourceControlWriteScope,
+  AuthPreviewOperateScope,
+  AuthTerminalOperateScope,
+} from "@lathe/contracts/auth";
+import type { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ChatFileAttachment } from "@lathe/contracts/chatAttachment";
+import type { ResponseContextRecord, ThreadContextRecord } from "@lathe/contracts/composerContext";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import {
+  missingWorkspacePath,
+  WORKSPACE_MISSING_ERROR_CODE,
+} from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { ProviderInteractionMode, RuntimeMode } from "@lathe/contracts/providerPolicy";
+import type { UsageLimitSourceSnapshots } from "@lathe/contracts/providerUsageLimits";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { resolveIdleCompaction } from "@lathe/contracts/settings";
 import { feedbackBannerItem } from "./chat/ComposerFeedback";
 import { freshSessionBannerItem } from "./chat/ComposerFreshSession";
 import { heldComposerSendBannerItem } from "./chat/ComposerHeldSendBanner";
@@ -115,29 +136,6 @@ import { MissingWorkspaceWarning } from "./chat/ThreadWorkspaceDialog";
 import { ChatBannerLane } from "./chat/ChatBannerLane";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import {
-  AuthOrchestrationOperateScope,
-  AuthSourceControlWriteScope,
-  AuthPreviewOperateScope,
-  AuthTerminalOperateScope,
-  missingWorkspacePath,
-  WORKSPACE_MISSING_ERROR_CODE,
-  type Citation,
-  type ResponseContextRecord,
-  type ChatFileAttachment,
-  type EnvironmentId,
-  type MessageId,
-  type ModelSelection,
-  type PreviewAnnotationPayload,
-  ProviderInstanceId,
-  type ServerProvider,
-  type ScopedThreadRef,
-  type ThreadContextRecord,
-  type ThreadId,
-  ProviderInteractionMode,
-  resolveIdleCompaction,
-  RuntimeMode,
-} from "@lathe/contracts";
 import {
   canResumeThread,
   deriveProviderExtensionStatuses,
@@ -178,6 +176,7 @@ import {
 import { formatModelSlugName, resolveSelectableModel } from "@lathe/shared/model";
 import { projectScriptCwd, resolveProjectScripts } from "@lathe/shared/projectScripts";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
+import { backgroundWorkHoldsCompletion } from "@lathe/shared/orchestrationV2PendingBackgroundWork";
 import { orchestrationV2WorktreePending } from "@lathe/shared/orchestrationV2ThreadError";
 import { resolveTerminalSessionLabel } from "@lathe/shared/terminalLabelsCopy";
 import { useAtomValue } from "@effect/atom-react";
@@ -210,7 +209,7 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@lathe/client-runtime/state/runtime";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { isElectron, isMacDesktop } from "../env";
 import { LiveWorkingTreeReview } from "./chat/WorkingTreeReview";
 import { useActiveThreadRef } from "../hooks/useActiveThreadRef";
@@ -3982,6 +3981,9 @@ export default function ChatView(props: ChatViewProps) {
       return;
     void sendStandaloneCommand(ASK_TO_SETTLE_PROMPT, gt`Failed to send message.`);
   });
+  const threadOwesWorkStable = useStableCallback(
+    () => hasQueuedTurns || backgroundWorkHoldsCompletion(pendingBackgroundTasks),
+  );
   const scrollToEndSummary =
     [
       childInputNow?.waitingLabel ?? null,
@@ -4714,6 +4716,7 @@ export default function ChatView(props: ChatViewProps) {
                                 onAskToSettle={canAskToSettle ? askToSettle : undefined}
                                 onSend={onComposerSendStable}
                                 onSteerNextQueuedMessage={steerNextQueuedMessageStable}
+                                threadOwesWork={threadOwesWorkStable}
                                 captureDetachedSend={captureDetachedSend}
                                 onResume={onComposerResumeStable}
                                 onInterrupt={onInterruptStable}
@@ -5072,7 +5075,6 @@ export default function ChatView(props: ChatViewProps) {
       (parentPanel && scopedThreadKey(parentPanel.hostRef) !== activeThreadKey) ? null : (
         <ThreadFilePreviewDialogHost
           threadRef={activeThreadRef}
-          panelOnThreadPage={embedded}
           workspaceRoot={activeWorkspaceRoot}
           projectName={activeProject?.title ?? null}
           projectId={activeProject?.id}

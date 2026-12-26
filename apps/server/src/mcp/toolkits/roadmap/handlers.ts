@@ -1,14 +1,13 @@
+import { CommandId, type ThreadId } from "@lathe/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@lathe/contracts/orchestratorMcp";
 import {
-  CommandId,
-  OrchestratorMcpFailure,
   type RoadmapActor,
   type RoadmapItemCommand,
   type RoadmapError,
   RoadmapItemId,
   type RoadmapThreadRef,
   type RoadmapWorkItem,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { sourceControlDefinitions } from "../../../sourceControl/sourceControlDefinitions.ts";
 import { effectiveArea, effectivePriority } from "@lathe/shared/roadmap";
 import * as SecureRandom from "effect/crypto/SecureRandom";

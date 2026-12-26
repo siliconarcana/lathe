@@ -1,6 +1,7 @@
 import { assetImageCacheKey } from "@lathe/client-runtime/state/asset-image-cache-key";
 import type { AssetUrlState } from "@lathe/client-runtime/state/assets";
-import type { AssetResource, EnvironmentId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { ImageLoader } from "nitro-ui-renderer/hybrids";
 import { useLayoutEffect } from "react";
 

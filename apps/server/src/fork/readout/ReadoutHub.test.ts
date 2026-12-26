@@ -1,11 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  NodeId,
-  READOUT_MAX_RUNNING_PER_THREAD,
-  type ReadoutFrame,
-  RunId,
-  ThreadId,
-} from "@lathe/contracts";
+import { NodeId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { READOUT_MAX_RUNNING_PER_THREAD, type ReadoutFrame } from "@lathe/contracts/readout";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

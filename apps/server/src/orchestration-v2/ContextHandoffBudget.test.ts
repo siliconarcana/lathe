@@ -1,19 +1,20 @@
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import { assert, describe, it } from "@effect/vitest";
 import {
-  type ChatAttachment,
   ContextHandoffId,
   MessageId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderThreadId,
   RunId,
   ThreadId,
   TurnItemId,
+} from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import {
   OrchestrationV2ContextHandoff,
   type OrchestrationV2HistoricalMessage,
   type OrchestrationV2ProviderThread,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

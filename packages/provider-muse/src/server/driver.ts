@@ -1,4 +1,5 @@
-import { ProviderDriverKind, type ServerProvider } from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { MuseSettings } from "../settings.ts";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Effect from "effect/Effect";

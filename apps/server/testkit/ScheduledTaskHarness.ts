@@ -1,12 +1,9 @@
 import * as GitHubAccountSelector from "../src/sourceControl/GitHubAccountSelector.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ThreadId,
-  type OrchestrationV2ThreadProjection,
-} from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ThreadProjection } from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import * as TextGenerationOperations from "@lathe/provider-core/server/textGenerationOperations";

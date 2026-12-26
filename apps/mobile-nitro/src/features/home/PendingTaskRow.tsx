@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import type { EnvironmentMachineKind } from "@lathe/contracts";
+import type { EnvironmentMachineKind } from "@lathe/contracts/environment";
 import { msg } from "gt-i18n";
 import { Text, View } from "nitro-ui-renderer";
 

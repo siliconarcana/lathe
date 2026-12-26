@@ -1,7 +1,5 @@
-import {
-  type OrchestrationV2TurnItem,
-  type UserInputAttachmentAnswerPayload,
-} from "@lathe/contracts";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
+import type { UserInputAttachmentAnswerPayload } from "@lathe/contracts/providerPolicy";
 import { questionAnswerEntries } from "@lathe/shared/questionAnswers";
 import { mSource, msg, type M } from "gt-i18n";
 

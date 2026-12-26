@@ -1,16 +1,10 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import {
-  CommandId,
-  MessageId,
-  type ModelSelection,
-  type OrchestrationV2Command,
-  ProjectId,
-  ProviderInstanceId,
-  type ProviderReplayEntry,
-  ThreadId,
-} from "@lathe/contracts";
+import { CommandId, MessageId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { OrchestrationV2Command, ProviderReplayEntry } from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import { readProviderReplayTranscript } from "@lathe/provider-testing/replayTranscript";
 import { checkpointWorkspace } from "@lathe/provider-testing/replayWorkspace";

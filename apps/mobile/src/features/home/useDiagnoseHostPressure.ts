@@ -5,20 +5,15 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type HostPressure,
-  type HostPressureKind,
-  MessageId,
-  ThreadId,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import { type EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { HostPressure, HostPressureKind } from "@lathe/contracts/resourceTelemetry";
 import {
   buildHostPressureDiagnosisPrompt,
   hostPressureDiagnosisThreadTitle,
   resolveHostPressureDiagnosisModelSelection,
 } from "@lathe/shared/hostPressureDiagnosis";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, useMessages } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";

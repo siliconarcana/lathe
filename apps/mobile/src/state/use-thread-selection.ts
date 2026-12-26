@@ -2,21 +2,17 @@ import { useAtomValue } from "@effect/atom-react";
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useState } from "react";
 import { useMessages } from "gt-react-native";
-import {
-  EnvironmentId,
-  pickForkThreadFields,
-  ThreadId,
-  type OrchestrationV2ThreadShell,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@lathe/contracts/environment";
+import { pickForkThreadFields } from "@lathe/contracts/forkOrchestration";
+import type { OrchestrationV2ThreadShell } from "@lathe/contracts/orchestrationV2";
 import type { EnvironmentThreadOutline, ThreadStructure } from "@lathe/client-runtime/state/models";
 import { presentThreadShell } from "@lathe/client-runtime/state/shell";
 import {
   deriveLatestThreadRun,
   deriveThreadStructureRuntime,
 } from "@lathe/client-runtime/state/thread-execution";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { scopedThreadKey } from "../lib/scopedEntities";
 import { useProject, useQuietThreadShell } from "./entities";

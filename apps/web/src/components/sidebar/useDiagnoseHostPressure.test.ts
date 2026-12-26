@@ -1,16 +1,10 @@
 import type { AtomCommandResult } from "@lathe/client-runtime/state/runtime";
-import {
-  CALM_HOST_PRESSURE,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  MessageId,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-  ThreadId,
-} from "@lathe/contracts";
-import { AsyncResult } from "effect/reactivity";
+import { EnvironmentId, MessageId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { CALM_HOST_PRESSURE } from "@lathe/contracts/resourceTelemetry";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {

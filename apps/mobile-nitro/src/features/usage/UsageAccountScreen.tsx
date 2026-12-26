@@ -2,13 +2,13 @@ import { useAtomValue } from "@effect/atom-react";
 import { providerClients } from "@lathe/client-runtime/provider-clients";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import { resetCreditFailureText } from "@lathe/client-runtime/state/usage";
-import {
-  AuthProvidersManageScope,
-  EnvironmentId,
-  type ProviderConsumeResetCreditInput,
-  type ProviderConsumeResetCreditOutcome,
-  type ServerProviderResetCredits,
-} from "@lathe/contracts";
+import { AuthProvidersManageScope } from "@lathe/contracts/auth";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type {
+  ProviderConsumeResetCreditInput,
+  ProviderConsumeResetCreditOutcome,
+  ServerProviderResetCredits,
+} from "@lathe/contracts/providerUsageLimits";
 import {
   collectLimitAccounts,
   collectLimitPools,

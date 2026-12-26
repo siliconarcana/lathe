@@ -1,10 +1,6 @@
-import {
-  CommandId,
-  type OrchestrationV2ThreadShell,
-  ProjectId,
-  type ThreadId,
-  type ThreadWorkspaceDestination,
-} from "@lathe/contracts";
+import { CommandId, ProjectId, type ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@lathe/contracts/orchestrationV2";
+import type { ThreadWorkspaceDestination } from "@lathe/contracts/rpc";
 import { expandHomePath } from "@lathe/provider-core/server/pathExpansion";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as KeyedLock from "@lathe/shared/KeyedLock";

@@ -33,10 +33,14 @@ import {
   type ChangeRequestTerminology,
 } from "@lathe/client-runtime/source-control-clients";
 import * as Schema from "effect/Schema";
-import type { AsyncResult } from "effect/reactivity";
+import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   COMPOSER_CONTEXT_REVIEW_TEXT_MAX_CHARS,
-  GitCommandError,
+  type PullRequestContextMetadata,
+} from "@lathe/contracts/composerContext";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
+import { GitCommandError, type VcsRef } from "@lathe/contracts/git";
+import {
   PullRequestDetail,
   PullRequestOperationError,
   type PullRequestAction,
@@ -46,22 +50,21 @@ import {
   type PullRequestComment,
   type PullRequestActivity,
   type PullRequestCommit,
-  type PullRequestContextMetadata,
   type PullRequestDetailView,
   type PullRequestMergeability,
   type PullRequestReaction,
   type PullRequestMergeMethod,
   type PullRequestRef,
-  type RepositoryIdentity,
   type PullRequestConversationThread,
   type PullRequestReviewThread,
   type PullRequestState,
   type PullRequestUpdateMethod,
-  SourceControlProviderKind,
-  type ThreadLinkedPullRequest,
-  type ThreadPullRequestLink,
-  type VcsRef,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
+import type {
+  ThreadLinkedPullRequest,
+  ThreadPullRequestLink,
+} from "@lathe/contracts/threadPullRequest";
 import {
   resolveThreadCurrentPullRequestLink,
   threadPullRequestKeysEqual,
@@ -384,9 +387,13 @@ export function resolveThreadPanelPullRequestAction(
   return canPerformPullRequestAction(detail, "merge") ? "merge" : null;
 }
 
+// One saved order for the Summary comments and the Timeline, kept across pull requests.
+export const PULL_REQUEST_COMMENT_ORDER_STORAGE_KEY = "lathe:pull-request-comment-order:v1";
+export const PullRequestCommentOrderSchema = Schema.Literals(["newest", "oldest"]);
+
 export function orderPullRequestComments<T extends { readonly createdAt: string }>(
   comments: ReadonlyArray<T>,
-  order: "newest" | "oldest",
+  order: typeof PullRequestCommentOrderSchema.Type,
 ): ReadonlyArray<T> {
   return order === "newest" ? comments.toReversed() : comments;
 }

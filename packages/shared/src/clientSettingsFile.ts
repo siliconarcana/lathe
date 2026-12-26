@@ -1,4 +1,4 @@
-import { ClientSettingsSchema } from "@lathe/contracts";
+import { ClientSettingsSchema } from "@lathe/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

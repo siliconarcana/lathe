@@ -1,13 +1,13 @@
 import {
   AuthAccessTokenType,
-  type AuthClientPresentationMetadata,
   AuthEnvironmentBootstrapTokenType,
   AuthTokenExchangeGrantType,
-  type ClientConnectionMethod,
+  type AuthClientPresentationMetadata,
   type AuthEnvironmentScope,
   type AuthWebSocketTicketResult,
   type AuthWebSocketTicketUse,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import type { ClientConnectionMethod } from "@lathe/contracts/baseSchemas";
 import { encodeOAuthScope } from "@lathe/shared/oauthScope";
 import { hashTelemetryId } from "@lathe/shared/telemetryId";
 import * as Effect from "effect/Effect";

@@ -1,4 +1,4 @@
-import type { PullRequestAction } from "@lathe/contracts";
+import type { PullRequestAction } from "@lathe/contracts/pullRequest";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

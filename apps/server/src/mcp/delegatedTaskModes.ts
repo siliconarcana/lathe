@@ -1,14 +1,12 @@
+import type { ProviderOptionDescriptor, ProviderOptionSelection } from "@lathe/contracts/model";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import {
-  type ModelSelection,
   OrchestratorMcpFailure,
   type OrchestratorMcpDelegateTaskInput,
   type OrchestratorMcpInteractionMode,
   type OrchestratorMcpRuntimeMode,
-  type ProviderInteractionMode,
-  type ProviderOptionDescriptor,
-  type ProviderOptionSelection,
-  type RuntimeMode,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestratorMcp";
+import type { ProviderInteractionMode, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { ACP_SESSION_MODE_OPTION_ID } from "@lathe/provider-acp/server/sessionConfig";
 import { SLASH_COMMAND_PATTERN } from "@lathe/shared/model";
 import * as Effect from "effect/Effect";

@@ -5,7 +5,7 @@ import type {
   OrchestrationV2ThreadHistoryPage,
   OrchestrationV2ThreadProjection,
   OrchestrationV2TurnItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { isOrchestrationV2TurnItemVisible } from "@lathe/shared/orchestrationV2Timeline";
 import * as DateTime from "effect/DateTime";
 import * as Base64Url from "effect/encoding/Base64Url";

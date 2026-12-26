@@ -8,12 +8,12 @@ import {
   hasSavedBearerRoute,
   type EnvironmentConnectionPhase,
 } from "@lathe/client-runtime/connection";
-import {
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type ExecutionEnvironmentDescriptor,
-  resolveEnvironmentMachineKind,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type {
+  EnvironmentMachineKind,
+  ExecutionEnvironmentDescriptor,
+} from "@lathe/contracts/environment";
+import { resolveEnvironmentMachineKind } from "@lathe/contracts/server";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
 import { Pressable, type TextLayoutEvent, View } from "react-native";

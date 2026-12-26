@@ -1,10 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  EnvironmentId,
-  ProviderInstanceId,
-  RuntimeRequestId,
-  ScheduledTaskId,
-} from "@lathe/contracts";
+import { EnvironmentId, RuntimeRequestId, ScheduledTaskId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";
 import * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";

@@ -1,7 +1,13 @@
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
+import { EnvironmentAuthorizationError } from "@lathe/contracts/auth";
+import type {
+  RunId,
+  EnvironmentId as EnvironmentIdType,
+  ThreadId as ThreadIdType,
+} from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import {
-  EnvironmentAuthorizationError,
   isOrchestrationV2WorkActive,
   ORCHESTRATION_V2_WS_METHODS,
   OrchestrationV2GetThreadProjectionError,
@@ -11,11 +17,7 @@ import {
   type OrchestrationV2ThreadStreamItem,
   type OrchestrationV2ThreadTextDelta,
   type OrchestrationV2TurnItem,
-  type RunId,
-  type ScopedThreadRef,
-  type EnvironmentId as EnvironmentIdType,
-  type ThreadId as ThreadIdType,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { boundedSnapshotProjection } from "@lathe/shared/orchestrationV2BoundedSnapshot";
 import { pendingBackgroundTurnItems } from "@lathe/shared/orchestrationV2PendingBackgroundWork";
 import * as Cause from "effect/Cause";
@@ -37,7 +39,7 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import { HttpClient } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
 
 import { observeServerTime } from "../clock.ts";
 import * as RemoteEnvironmentAuthorization from "../authorization/service.ts";

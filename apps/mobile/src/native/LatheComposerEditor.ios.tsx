@@ -1,5 +1,5 @@
 import { PASTED_TEXT_ATTACHMENT_THRESHOLD_BYTES } from "@lathe/client-runtime/text-paste";
-import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@lathe/contracts";
+import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@lathe/contracts/chatAttachment";
 import { collectComposerInlineTokens } from "@lathe/shared/composerInlineTokens";
 import { markdownMathRanges } from "@lathe/shared/markdownMath";
 import { fileDisplayName } from "@lathe/shared/path";

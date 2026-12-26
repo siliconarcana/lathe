@@ -1,7 +1,9 @@
 import { resolveProviderProbeTimeoutMs } from "@lathe/provider-core/server/snapshotProbe";
 import * as NodeURL from "node:url";
 
-import type { ChatAttachment, ModelSelection, ProviderApprovalDecision } from "@lathe/contracts";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ProviderApprovalDecision } from "@lathe/contracts/providerPolicy";
 import type {
   Agent,
   Command,

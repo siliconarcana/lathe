@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import type { ProjectSyncRequest, ProjectSyncResponse } from "@lathe/contracts";
+import type { ProjectSyncRequest, ProjectSyncResponse } from "@lathe/contracts/projectSync";
 
 import { render } from "../../../test/render";
 

@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import type { ScopedThreadRef, ThreadId } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronDownIcon, HistoryIcon } from "lucide-react";
 import { memo } from "react";

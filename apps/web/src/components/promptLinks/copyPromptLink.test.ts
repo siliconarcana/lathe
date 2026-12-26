@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import { EnvironmentId, ThreadId, type ComposerContextId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ComposerContextId } from "@lathe/contracts/composerContext";
 import { formatComposerContextReference } from "@lathe/shared/composerContextReferences";
 import { parseNewThreadLink } from "@lathe/client-runtime/prompt-links";
 import { describe, expect, it } from "vite-plus/test";

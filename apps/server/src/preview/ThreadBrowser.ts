@@ -1,9 +1,6 @@
-import {
-  type BrowserLinkTarget,
-  DEFAULT_BROWSER_LINK_TARGET,
-  type PreviewError,
-  type ThreadId,
-} from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { PreviewError } from "@lathe/contracts/preview";
+import { type BrowserLinkTarget, DEFAULT_BROWSER_LINK_TARGET } from "@lathe/contracts/settings";
 import {
   CLIENT_SETTINGS_FILE_NAME,
   decodeClientSettingsJson,

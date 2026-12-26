@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { appSignInTargetForRemote } from "@lathe/client-runtime/source-control-clients";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import { getMessages, msg } from "gt-react";

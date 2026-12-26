@@ -1,8 +1,8 @@
 import {
-  AdvertisedEndpoint,
   DesktopServerExposureModeSchema,
   DesktopServerExposureStateSchema,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
+import { AdvertisedEndpoint } from "@lathe/contracts/remoteAccess";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

@@ -1,4 +1,4 @@
-import type { Edition } from "@lathe/contracts";
+import type { Edition } from "@lathe/contracts/settings";
 import { useSyncExternalStore } from "react";
 
 import { useClientSettings } from "../hooks/useSettings";

@@ -12,14 +12,14 @@ import {
   macOSMemoryMessage,
   shownHostPressureKinds,
 } from "@lathe/client-runtime/host-pressure-dismissals";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   HOST_PRESSURE_KINDS,
+  hostPressureRanking,
   type HostPressure,
   type HostPressureAgent,
   type HostPressureKind,
-  hostPressureRanking,
-} from "@lathe/contracts";
+} from "@lathe/contracts/resourceTelemetry";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages, plural, part } from "gt-react";
 import { StethoscopeIcon, TriangleAlertIcon, XIcon } from "lucide-react";

@@ -1,6 +1,20 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import { ProcessSignalActions } from "./ProcessSignalActions";
-import { AuthEnvironmentMaintainScope } from "@lathe/contracts";
+import { AuthEnvironmentMaintainScope } from "@lathe/contracts/auth";
+import type { BackgroundBooleanState } from "@lathe/contracts/background";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type {
+  ResourceAttributionEntry,
+  ResourceTelemetryAggregate,
+  ResourceTelemetryHistoryBucket,
+  ResourceTelemetryIoSemantics,
+  ResourceTelemetryProcess,
+  ResourceTelemetryProcessCategory,
+  ResourceTelemetryProcessSummary,
+  ResourceTelemetrySourceHealth,
+  ResourceTelemetrySourceStatus,
+} from "@lathe/contracts/resourceTelemetry";
+import type { ServerProcessSignal } from "@lathe/contracts/server";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import {
   ActivityIcon,
@@ -14,20 +28,6 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from "lucide-react";
-import type {
-  BackgroundBooleanState,
-  EnvironmentId,
-  ResourceAttributionEntry,
-  ResourceTelemetryAggregate,
-  ResourceTelemetryHistoryBucket,
-  ResourceTelemetryIoSemantics,
-  ResourceTelemetryProcess,
-  ResourceTelemetryProcessCategory,
-  ResourceTelemetryProcessSummary,
-  ResourceTelemetrySourceHealth,
-  ResourceTelemetrySourceStatus,
-  ServerProcessSignal,
-} from "@lathe/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import { RegistryContext } from "@effect/atom-react";

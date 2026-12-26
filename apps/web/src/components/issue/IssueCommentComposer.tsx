@@ -6,7 +6,8 @@ import {
   issueCommentDraftAtom,
 } from "@lathe/client-runtime/state/issues";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId, IssueCommentAudience, IssueRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { IssueCommentAudience, IssueRef } from "@lathe/contracts/issue";
 import { useMessages, msg, useGT } from "gt-react";
 import { ArrowUpIcon, ChevronDownIcon } from "lucide-react";
 import { useContext, useRef } from "react";

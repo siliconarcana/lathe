@@ -1,4 +1,4 @@
-import type { EnvironmentContextRecord } from "@lathe/contracts";
+import type { EnvironmentContextRecord } from "@lathe/contracts/composerContext";
 
 import { useGT } from "gt-react";
 

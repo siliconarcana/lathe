@@ -1,12 +1,12 @@
 import * as DateTime from "effect/DateTime";
+import type { RunId } from "@lathe/contracts/baseSchemas";
 import type {
   OrchestrationV2CheckpointFileSummary,
   OrchestrationV2ConversationMessage,
   OrchestrationV2Run,
   OrchestrationV2ThreadProjection,
   OrchestrationV2TurnItem,
-  RunId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 
 export type DigestTurnState = "running" | "completed" | "interrupted" | "error" | "queued";
 

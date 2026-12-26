@@ -1,13 +1,13 @@
+import { TextGenerationError } from "@lathe/contracts/git";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
   type ListTextGeneratorModelsInput,
   type ListTextGeneratorModelsResult,
-  type ProviderInstanceId,
-  TextGenerationError,
   type TextGeneratorConfig,
-  TextGeneratorError,
   type TextGeneratorModel,
+  TextGeneratorError,
   textGeneratorForSelection,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import * as TextGenerationOperations from "@lathe/provider-core/server/textGenerationOperations";
 import * as SecretResolver from "@lathe/secret-provider-core/server/SecretResolver";
 import * as Context from "effect/Context";
@@ -15,7 +15,7 @@ import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
-import { HttpClient } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
 
 import * as SecretResolverLayer from "../secrets/SecretResolver.ts";
 import { requireSettingsSecret } from "../secrets/settingsSecretValue.ts";

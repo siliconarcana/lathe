@@ -1,4 +1,4 @@
-import type { ThreadHighlightPalette } from "@lathe/contracts";
+import type { ThreadHighlightPalette } from "@lathe/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

@@ -2,7 +2,7 @@
  * Fork: readouts. `POST /api/readouts` takes newline-delimited `ReadoutUpdate`s from a process an
  * agent started, authenticated by the thread's feed token. See docs/internals/readouts.md.
  */
-import { ReadoutUpdate } from "@lathe/contracts";
+import { ReadoutUpdate } from "@lathe/contracts/readout";
 import * as ByteSize from "effect/ByteSize";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -1,4 +1,4 @@
-import type { GitHubAccountRule } from "@lathe/contracts";
+import type { GitHubAccountRule } from "@lathe/contracts/settings";
 
 /** `*` matches any run of characters; everything else is literal. Case-insensitive, whole-owner match. */
 export function matchesOwnerPattern(pattern: string, owner: string): boolean {

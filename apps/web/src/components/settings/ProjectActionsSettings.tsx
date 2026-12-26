@@ -2,8 +2,9 @@ import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 
 import { useScopedSettingsWriteAllowed } from "./useScopedSettings";
 import { scopedSettingsTargetMember } from "./scopedSettings";
-import { AuthSettingsWriteScope } from "@lathe/contracts";
-import { EnvironmentId, type LatheProjectFileScript } from "@lathe/contracts";
+import { AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { LatheProjectFileScript } from "@lathe/contracts/latheProjectFile";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

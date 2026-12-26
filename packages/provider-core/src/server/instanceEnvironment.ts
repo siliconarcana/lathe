@@ -1,4 +1,4 @@
-import type { ProviderInstanceEnvironment } from "@lathe/contracts";
+import type { ProviderInstanceEnvironment } from "@lathe/contracts/providerInstance";
 import { stripAppImageRuntimeEnv } from "@lathe/shared/appImageRuntimeEnv";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { vendorCliInstallDirectories } from "@lathe/shared/vendorCliInstall";

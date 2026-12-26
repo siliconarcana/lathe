@@ -1,4 +1,5 @@
-import type { EnvironmentId, OrchestrationV2ThreadTranscript } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ThreadTranscript } from "@lathe/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 
 export function threadTranscriptHeader(

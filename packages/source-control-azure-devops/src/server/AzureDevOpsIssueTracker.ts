@@ -17,7 +17,7 @@ import {
   type IssueInvolvement,
   type IssueLinkedPullRequest,
   type IssueViewerPermissions,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
 import {
   IssueTrackerError,
   type IssueTrackerApi,

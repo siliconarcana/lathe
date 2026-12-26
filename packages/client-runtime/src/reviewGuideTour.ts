@@ -3,7 +3,7 @@ import type {
   PullRequestReviewGuideExcerpt,
   PullRequestReviewGuideResult,
   PullRequestReviewGuideStop,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequestReviewGuide";
 import { quoteGitPatchPath } from "@lathe/shared/gitPatchPath";
 import { mSource, msg, plural, part } from "gt-i18n";
 import type { M } from "gt-i18n";

@@ -1,10 +1,8 @@
 import { msg } from "gt-i18n";
 import { detailFromError, translatableDetail } from "../errors/translatable.ts";
-import type {
-  DesktopSshEnvironmentTarget,
-  EnvironmentId,
-  ExecutionEnvironmentDescriptor,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ExecutionEnvironmentDescriptor } from "@lathe/contracts/environment";
+import type { DesktopSshEnvironmentTarget } from "@lathe/contracts/ipc";
 import { resolveRemotePairingTarget } from "@lathe/shared/remote";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

@@ -1,4 +1,4 @@
-import { ModelSelection } from "@lathe/contracts";
+import { ModelSelection } from "@lathe/contracts/modelSelection";
 import type { UsageSpeed } from "@lathe/provider-core/server/usage";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as Context from "effect/Context";

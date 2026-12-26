@@ -5,17 +5,15 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@lathe/contracts/environment";
 import type {
-  EnvironmentId,
-  ProjectId,
   PullRequestAction,
   PullRequestDetail,
   PullRequestMergeMethod,
   PullRequestRef,
   PullRequestSummary,
-  ScopedProjectRef,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { useMessages, msg, select, plural, part } from "gt-react";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";

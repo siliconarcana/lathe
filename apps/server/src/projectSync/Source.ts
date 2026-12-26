@@ -4,17 +4,13 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import type * as NodeSqlite from "node:sqlite";
-import {
-  ChatAttachment,
-  DEFAULT_MODEL,
-  IsoDateTime,
-  ModelSelection,
-  ProjectSyncProjectSnapshot,
-  ProviderInstanceId,
-  ProviderInteractionMode,
-  RuntimeMode,
-  ThreadId,
-} from "@lathe/contracts";
+import { IsoDateTime, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import { ProjectSyncProjectSnapshot } from "@lathe/contracts/forkOrchestration";
+import { DEFAULT_MODEL } from "@lathe/contracts/model";
+import { ModelSelection } from "@lathe/contracts/modelSelection";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { ProviderInteractionMode, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { openReadOnlyDatabase, snapshotDatabase } from "./SqliteSnapshot.ts";

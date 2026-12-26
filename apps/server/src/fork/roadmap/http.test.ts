@@ -1,13 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import {
-  AuthRoadmapReadScope,
-  CommandId,
-  EnvironmentId,
-  type RoadmapActor,
-  type RoadmapCommand,
-  RoadmapItemId,
-  ThreadId,
-} from "@lathe/contracts";
+import { AuthRoadmapReadScope } from "@lathe/contracts/auth";
+import { CommandId, EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { type RoadmapActor, type RoadmapCommand, RoadmapItemId } from "@lathe/contracts/roadmap";
 import * as Effect from "effect/Effect";
 
 import * as EnvironmentAuth from "../../auth/EnvironmentAuth.ts";

@@ -1,4 +1,4 @@
-import { type VcsStatusResult } from "@lathe/contracts";
+import type { VcsStatusResult } from "@lathe/contracts/git";
 import { describe, expect, it } from "vite-plus/test";
 import { buildMenuItems, getGitActionDisabledReason, resolveQuickAction } from "./gitActions.ts";
 

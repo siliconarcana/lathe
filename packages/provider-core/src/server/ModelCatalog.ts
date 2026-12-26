@@ -1,4 +1,6 @@
-import type { ModelCapabilities, ProviderDriverKind, ServerProviderModel } from "@lathe/contracts";
+import type { ModelCapabilities } from "@lathe/contracts/model";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProviderModel } from "@lathe/contracts/server";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 

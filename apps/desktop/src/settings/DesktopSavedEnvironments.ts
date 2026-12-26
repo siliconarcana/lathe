@@ -1,4 +1,5 @@
-import { EnvironmentId, type PersistedSavedEnvironmentRecord } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PersistedSavedEnvironmentRecord } from "@lathe/contracts/ipc";
 import { fromLenientJson } from "@lathe/shared/schemaJson";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

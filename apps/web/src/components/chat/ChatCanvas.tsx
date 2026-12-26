@@ -12,7 +12,7 @@ import {
 import { useThreadDetailsColumnWidth } from "./threadDetailsColumnWidth";
 import { selectThreadPanelOpen, useRightPanelStore } from "../../rightPanelStore";
 import { observeResize } from "../../lib/observeResize";
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 
 function panelWidthTransitions(element: HTMLElement) {
   const panels = element

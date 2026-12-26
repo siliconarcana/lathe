@@ -1,4 +1,4 @@
-import { OrchestrationV2TurnItemJson } from "@lathe/contracts";
+import { OrchestrationV2TurnItemJson } from "@lathe/contracts/orchestrationV2";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

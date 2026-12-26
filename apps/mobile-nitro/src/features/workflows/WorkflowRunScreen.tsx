@@ -18,8 +18,9 @@ import {
   type WorkflowRunNode,
   withWorkflowRun,
 } from "@lathe/client-runtime/workflows";
-import type { EnvironmentId, WorkflowQuestion } from "@lathe/contracts";
-import { AsyncResult } from "effect/reactivity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { WorkflowQuestion } from "@lathe/contracts/workflow";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-i18n";
 import { useRef, useState } from "react";
 import { type StackNavigationProp, useNavigation, useRoute } from "nitro-ui-navigation";

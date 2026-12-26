@@ -1,4 +1,4 @@
-import { TrimmedNonEmptyString } from "@lathe/contracts";
+import { TrimmedNonEmptyString } from "@lathe/contracts/baseSchemas";
 import { compareSemverVersions, parseSemver } from "@lathe/shared/semver";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

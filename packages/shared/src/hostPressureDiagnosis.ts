@@ -1,14 +1,15 @@
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import {
   type HostPressure,
   type HostPressureKind,
-  type ModelSelection,
-  type ServerProvider,
-  type ServerSettings,
   hostPressureRanking,
-  isProviderAvailable,
+} from "@lathe/contracts/resourceTelemetry";
+import { type ServerProvider, isProviderAvailable } from "@lathe/contracts/server";
+import {
+  type ServerSettings,
   resolveProjectProviderInstanceEnabled,
   textGeneratorForSelection,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import { resolveSelectableModel } from "./model.ts";
 
 export const DEFAULT_HOST_PRESSURE_DIAGNOSIS_PROMPT =

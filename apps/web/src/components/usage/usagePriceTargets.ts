@@ -1,4 +1,5 @@
-import type { EnvironmentId, ServerSettingsPatch, UsageModelPriceOverride } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ServerSettingsPatch, UsageModelPriceOverride } from "@lathe/contracts/settings";
 import { getMessages, msg } from "gt-react";
 
 export interface UsagePriceTarget {

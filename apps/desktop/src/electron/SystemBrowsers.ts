@@ -4,7 +4,7 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
-import type { SystemBrowser } from "@lathe/contracts";
+import type { SystemBrowser } from "@lathe/contracts/ipc";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

@@ -4,7 +4,7 @@ import {
   describeAttemptLogEntry,
   type AttemptLogTone,
 } from "@lathe/client-runtime/connection";
-import type { DesktopSshEnvironmentTarget } from "@lathe/contracts";
+import type { DesktopSshEnvironmentTarget } from "@lathe/contracts/ipc";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useLayoutEffect, useRef, type ReactNode } from "react";

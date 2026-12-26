@@ -1,7 +1,7 @@
 import {
   latheConnectTroubleshootingUrl,
   type LatheConnectTroubleshootingSection,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environmentHttp";
 import type { RelayEnvironmentStatusResponse } from "@lathe/contracts/relay";
 import * as DateTime from "effect/DateTime";
 

@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { applySyncedLibrary, emptyLibrary } from "./themeSync.ts";
 import { describe, expect, it } from "vite-plus/test";
 import { mergeThemes } from "./themeSync.ts";

@@ -1,6 +1,6 @@
 import "~/index.css";
 
-import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { serializeAssistantCitation } from "@lathe/shared/assistantCitations";
 import { expect, it } from "vite-plus/test";
 

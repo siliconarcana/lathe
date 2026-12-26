@@ -4,13 +4,13 @@
  * `projection_thread_document_comments` table, so fork databases carry them into v2 untouched.
  * Each change publishes the thread's whole list; clients and the MCP tools read the same service.
  */
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   type ThreadDocumentComment,
   type ThreadDocumentCommentMutateInput,
   type ThreadDocumentComments,
   ThreadDocumentCommentsError,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/forkOrchestration";
 import { applyThreadDocumentCommentEvent } from "@lathe/shared/threadDocumentComments";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

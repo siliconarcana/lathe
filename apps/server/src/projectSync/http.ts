@@ -2,9 +2,9 @@ import {
   AuthAccessWriteScope,
   AuthOrchestrationReadScope,
   AuthOrchestrationOperateScope,
-  EnvironmentHttpApi,
-  type ProjectSyncRequest,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import { EnvironmentHttpApi } from "@lathe/contracts/environmentHttp";
+import type { ProjectSyncRequest } from "@lathe/contracts/projectSync";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import { annotateEnvironmentRequest, requireEnvironmentScope } from "../auth/http.ts";

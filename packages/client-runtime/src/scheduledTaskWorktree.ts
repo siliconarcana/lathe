@@ -1,4 +1,5 @@
-import { trimAsciiWhitespace, type VcsRef } from "@lathe/contracts";
+import { trimAsciiWhitespace } from "@lathe/contracts/baseSchemas";
+import type { VcsRef } from "@lathe/contracts/git";
 import { refSearchMatcher, sanitizeNewRefName } from "@lathe/shared/git";
 
 /** An empty base is automatic: the project's default branch, else `main` or `master`. */

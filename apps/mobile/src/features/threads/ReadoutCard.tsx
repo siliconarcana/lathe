@@ -1,13 +1,13 @@
 import { toServerClock } from "@lathe/client-runtime/clock";
 import type { ReadoutCommandActivity } from "@lathe/client-runtime/readout/activity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   Readout,
   ReadoutBars,
   ReadoutSpark,
   ReadoutStat,
   ReadoutTone,
-} from "@lathe/contracts";
+} from "@lathe/contracts/readout";
 import { nextReadoutPace, type ReadoutPace } from "@lathe/shared/readout";
 import {
   formatReadoutNumber,

@@ -4,23 +4,28 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { describe, expect, it } from "@effect/vitest";
 import {
   AuthSessionId,
-  RpcClientId,
-  DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  SecretProviderId,
-  SecretProviderKind,
-  ServerConfigStreamEvent,
+  RpcClientId,
   TrimmedNonEmptyString,
-  UsageLimitSourceId,
+} from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type {
+  ServerProviderUsageWindow,
+  UsageLimitSourceSnapshot,
+} from "@lathe/contracts/providerUsageLimits";
+import { SecretProviderId } from "@lathe/contracts/secretReference";
+import {
+  ServerConfigStreamEvent,
   applyUsageLimitSourceCheckStamps,
   usageLimitSourceCheckStamps,
   type ServerProvider,
-  type ServerProviderUsageWindow,
+} from "@lathe/contracts/server";
+import {
+  DEFAULT_SERVER_SETTINGS,
+  SecretProviderKind,
   type ServerSettings as ServerSettingsValue,
-  type UsageLimitSourceSnapshot,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
+import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import * as SecretResolver from "@lathe/secret-provider-core/server/SecretResolver";
 import { collectLimitAccounts } from "@lathe/shared/usageLimits";
 import * as DateTime from "effect/DateTime";
@@ -37,7 +42,10 @@ import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
-import { HttpClient, HttpClientError, HttpClientRequest, HttpClientResponse } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as HttpClientError from "effect/http/HttpClientError";
+import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 import { defaultIrisSettings } from "@lathe/iris-contract/settings";
 import type { AccountStatus, GatewaySnapshot } from "@lathe/iris-contract/status";

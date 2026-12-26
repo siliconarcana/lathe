@@ -1,5 +1,6 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
-import type { EnvironmentId, ProjectEntry } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProjectEntry } from "@lathe/contracts/project";
 import { useAtomMount, useAtomSubscribe } from "@effect/atom-react";
 import { executeAtomQuery } from "@lathe/client-runtime/state/runtime";
 import * as Cause from "effect/Cause";

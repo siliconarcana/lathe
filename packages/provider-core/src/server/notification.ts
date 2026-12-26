@@ -1,4 +1,5 @@
 import { graphemePrefix } from "@lathe/shared/graphemes";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 import type {
   OrchestrationV2ConversationMessage,
   OrchestrationV2Notification,
@@ -6,8 +7,7 @@ import type {
   OrchestrationV2Subagent,
   OrchestrationV2ThreadReference,
   OrchestrationV2TurnItem,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 
 type NotificationOutcome = OrchestrationV2Notification["outcome"];
 

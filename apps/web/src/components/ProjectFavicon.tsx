@@ -3,7 +3,8 @@ import {
   getProjectFaviconResourceKey,
   isProjectFaviconFallbackUrl,
 } from "@lathe/shared/projectFavicon";
-import type { ProjectIconOverride, ThreadGroup } from "@lathe/contracts";
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
+import type { ProjectIconOverride } from "@lathe/contracts/project";
 import { FolderCodeIcon, ListTreeIcon } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 import { createElement, lazy, Suspense, useState } from "react";

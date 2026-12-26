@@ -1,4 +1,6 @@
-import type { EnvironmentId, ModelSelection, ServerSettingsPatch } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ServerSettingsPatch } from "@lathe/contracts/settings";
 import {
   DEFAULT_HOST_PRESSURE_DIAGNOSIS_PROMPT,
   isHostPressureDiagnosisModelUsable,

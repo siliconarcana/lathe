@@ -2,7 +2,7 @@
  * Fork: readouts. Hands command starts, ends and output from the provider event pump to listeners
  * built above the orchestration runtime, which the pump cannot depend on directly.
  */
-import type { ThreadId, TurnItemId } from "@lathe/contracts";
+import type { ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

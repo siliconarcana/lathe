@@ -4,7 +4,7 @@
  * no record of the call itself. The server provides the reporter around each
  * call and knows what the call was for; without one, reports go nowhere.
  */
-import type { UsageProviderKind, UsageTokenTotals } from "@lathe/contracts";
+import type { UsageProviderKind, UsageTokenTotals } from "@lathe/contracts/usage";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 

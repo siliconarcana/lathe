@@ -4,7 +4,7 @@
  *
  * @module DesktopManagedPolicy
  */
-import type { ManagedPolicyDocument } from "@lathe/contracts";
+import type { ManagedPolicyDocument } from "@lathe/contracts/managedPolicy";
 import {
   layerWindowsRegistry,
   ManagedPolicyFileError,

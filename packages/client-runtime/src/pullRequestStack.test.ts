@@ -1,4 +1,6 @@
-import { ProjectId, type PullRequestStack, type ThreadPullRequestLink } from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestStack } from "@lathe/contracts/pullRequest";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

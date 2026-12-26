@@ -1,4 +1,5 @@
-import type { ProviderDriverKind, ServerProviderCompatibilityAdvisory } from "@lathe/contracts";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProviderCompatibilityAdvisory } from "@lathe/contracts/server";
 import * as Effect from "effect/Effect";
 
 /** Rates a detected provider version against the host's compatibility policy. */

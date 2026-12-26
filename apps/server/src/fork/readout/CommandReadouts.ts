@@ -3,7 +3,8 @@
  * shows progress. The command's own row records the result, so these readouts are never written:
  * they leave when the command ends.
  */
-import { ReadoutId, type ThreadId, type TurnItemId } from "@lathe/contracts";
+import type { ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import { ReadoutId } from "@lathe/contracts/readout";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

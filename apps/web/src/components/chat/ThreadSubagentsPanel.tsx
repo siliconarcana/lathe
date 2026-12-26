@@ -25,14 +25,14 @@ import {
   type ThreadSubagentOverviewRow,
 } from "@lathe/client-runtime/state/thread-subagents";
 import { subagentRequest, threadFamilyRead } from "@lathe/client-runtime/state/threads";
-import {
-  AuthOrchestrationOperateScope,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadShell,
-  type ScopedThreadRef,
-  type ServerProvider,
-  type ThreadId,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type {
+  OrchestrationV2Subagent,
+  OrchestrationV2ThreadShell,
+} from "@lathe/contracts/orchestrationV2";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { deriveSubagentElapsedMs } from "@lathe/shared/orchestrationTiming";
 import { LegendList } from "@legendapp/list/react";
 import { useNavigate } from "@tanstack/react-router";

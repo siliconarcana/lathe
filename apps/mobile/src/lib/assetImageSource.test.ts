@@ -1,5 +1,5 @@
 import { assetImageCacheKey } from "@lathe/client-runtime/state/asset-image-cache-key";
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { assetImageSource } from "./assetImageSource";

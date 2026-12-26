@@ -1,4 +1,6 @@
-import { CustomModelSetting, TrimmedString, makeProviderSettingsSchema } from "@lathe/contracts";
+import { TrimmedString } from "@lathe/contracts/baseSchemas";
+import { CustomModelSetting } from "@lathe/contracts/model";
+import { makeProviderSettingsSchema } from "@lathe/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

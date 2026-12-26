@@ -1,13 +1,9 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  CommandId,
-  ModelSelection,
-  type OrchestrationV2AppThread,
-  ProjectId,
-  ProviderInstanceId,
-  SNOOZE_REMINDER_NOTICE_TITLE,
-  ThreadId,
-} from "@lathe/contracts";
+import { CommandId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { SNOOZE_REMINDER_NOTICE_TITLE } from "@lathe/contracts/forkOrchestration";
+import { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { OrchestrationV2AppThread } from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 

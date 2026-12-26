@@ -1,4 +1,4 @@
-import type { ComposerContextId, ComposerContextKind } from "@lathe/contracts";
+import type { ComposerContextId, ComposerContextKind } from "@lathe/contracts/composerContext";
 import {
   collectComposerContextReferences,
   formatComposerContextReference,

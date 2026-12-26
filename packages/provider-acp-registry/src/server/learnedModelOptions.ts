@@ -1,10 +1,7 @@
-import {
-  ProviderOptionDescriptor,
-  type ProviderInstanceId,
-  type ServerProvider,
-  type ServerProviderModel,
-  type ServerSettings,
-} from "@lathe/contracts";
+import { ProviderOptionDescriptor } from "@lathe/contracts/model";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider, ServerProviderModel } from "@lathe/contracts/server";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import { createModelCapabilities } from "@lathe/shared/model";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";

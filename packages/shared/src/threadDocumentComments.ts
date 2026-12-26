@@ -5,7 +5,7 @@ import type {
   ThreadDocumentCommentReopenedPayload,
   ThreadDocumentCommentResolvedPayload,
   ThreadDocumentCommentUpdatedPayload,
-} from "@lathe/contracts";
+} from "@lathe/contracts/forkOrchestration";
 
 import { compareDateTimeStrings } from "./dateTime.ts";
 

@@ -1,8 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
+import { CommandId, EnvironmentId, EventId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
-  EnvironmentId,
-  EventId,
   isRoadmapSprintEvent,
   type RoadmapActor,
   type RoadmapCommand,
@@ -16,8 +14,7 @@ import {
   RoadmapSprintId,
   type RoadmapThreadRef,
   type RoadmapWorkItem,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as DateTime from "effect/DateTime";
 import * as Result from "effect/Result";
 

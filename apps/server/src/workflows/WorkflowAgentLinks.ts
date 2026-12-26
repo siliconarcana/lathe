@@ -1,12 +1,12 @@
 // Agent steps in a linked environment: the same three operations, as that environment's Lathe tools.
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   OrchestratorMcpFailure,
   OrchestratorMcpThreadInterruptResult,
   OrchestratorMcpThreadReadResult,
   OrchestratorMcpThreadSendResult,
   OrchestratorMcpThreadWaitResult,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestratorMcp";
 import {
   fileBasename,
   isWindowsDrivePath,

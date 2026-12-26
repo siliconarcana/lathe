@@ -1,4 +1,4 @@
-import { READOUT_MAX_SPARK, type Readout, type ReadoutUpdate } from "@lathe/contracts";
+import { READOUT_MAX_SPARK, type Readout, type ReadoutUpdate } from "@lathe/contracts/readout";
 
 type ClearableKey = "detail" | "progress" | "stats" | "bars" | "spark";
 const CLEARABLE_KEYS: ReadonlyArray<ClearableKey> = [

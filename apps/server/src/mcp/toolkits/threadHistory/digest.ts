@@ -1,9 +1,9 @@
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ThreadDocumentComment } from "@lathe/contracts/forkOrchestration";
 import type {
   OrchestrationV2CheckpointFileSummary,
   OrchestrationV2TurnItem,
-  ThreadDocumentComment,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 
 import { cutToBytes } from "./text.ts";

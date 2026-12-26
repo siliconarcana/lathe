@@ -3,8 +3,8 @@ import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import { parseThreadKey, threadKey } from "@lathe/client-runtime/state/entities";
 import { threadWokeAt } from "@lathe/client-runtime/state/thread-settled";
 import { createThreadVisitTracker } from "@lathe/client-runtime/state/thread-visits";
-import { type ScopedThreadRef } from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import * as Atom from "effect/reactivity/Atom";
 
 import { environmentCatalog } from "../../connection/catalog";
 import { useThreadHtmlPreviewTheme } from "../../hooks/useHtmlRenderTheme";

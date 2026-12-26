@@ -20,7 +20,7 @@ import {
   type IssueTrackerConnectInput,
   type IssueTrackerConnection,
   type IssueTrackerConnectionList,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
 import {
   isStandaloneIssueTracker,
   type IssueTrackerCredential,

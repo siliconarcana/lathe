@@ -8,9 +8,9 @@ import {
   toggleSelection,
 } from "@lathe/client-runtime/pull-request-selection";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
-import type { PullRequestLabelCandidate } from "@lathe/contracts";
+import type { PullRequestLabelCandidate } from "@lathe/contracts/pullRequest";
 import { withTextDirectionMark } from "@lathe/shared/textDirection";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-i18n";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRoute } from "nitro-ui-navigation";

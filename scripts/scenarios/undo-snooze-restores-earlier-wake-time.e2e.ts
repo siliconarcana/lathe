@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { CommandId, ThreadId } from "@lathe/contracts";
+import { CommandId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { expect } from "e2e";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

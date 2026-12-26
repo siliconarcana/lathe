@@ -1,4 +1,4 @@
-import type { PullRequestReviewPosition } from "@lathe/contracts";
+import type { PullRequestReviewPosition } from "@lathe/contracts/pullRequest";
 
 import { HUNK_HEADER, headerPath } from "./pullRequestReviewGuideNormalize.ts";
 

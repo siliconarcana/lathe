@@ -1,7 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import { missingWorkspacePath, type EnvironmentId } from "@lathe/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { missingWorkspacePath } from "@lathe/contracts/orchestrationV2";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
 import { filesystemEnvironment } from "../../state/filesystem.ts";
 import { projectEnvironment } from "../../state/projects.ts";

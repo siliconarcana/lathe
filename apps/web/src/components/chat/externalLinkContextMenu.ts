@@ -1,4 +1,4 @@
-import type { ContextMenuItem, SystemBrowser } from "@lathe/contracts";
+import type { ContextMenuItem, SystemBrowser } from "@lathe/contracts/ipc";
 import { type M, getMessages, msg } from "gt-react";
 
 type ExternalLinkContextMenuAction =

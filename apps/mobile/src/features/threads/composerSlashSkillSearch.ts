@@ -1,4 +1,4 @@
-import type { ServerProviderSkill } from "@lathe/contracts";
+import type { ServerProviderSkill } from "@lathe/contracts/server";
 import { providerSkillSearchText } from "@lathe/client-runtime/providerSkills";
 import { scoreQueryMatch } from "@lathe/shared/searchRanking";
 

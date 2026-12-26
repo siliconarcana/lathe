@@ -1,10 +1,10 @@
+import type { DesktopUpdateState } from "@lathe/contracts/ipc";
+import type { DesktopUpdateStatusReport } from "@lathe/contracts/resourceTelemetry";
 import {
   ServerSelfUpdateError,
-  type DesktopUpdateState,
-  type DesktopUpdateStatusReport,
   type ServerSelfUpdateProgressStage,
   type ServerSelfUpdateResult,
-} from "@lathe/contracts";
+} from "@lathe/contracts/server";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Duration from "effect/Duration";

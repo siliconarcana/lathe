@@ -1,4 +1,5 @@
-import type { AssetResource, EnvironmentId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { useState } from "react";
 
 import { type AssetUrlState, useAssetUrlState, useShownImageAssetUrlState } from "./assetUrls";

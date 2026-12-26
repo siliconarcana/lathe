@@ -3,10 +3,10 @@ import {
   EnvironmentId,
   MessageId,
   ProjectId,
-  ProviderInstanceId,
   RunId,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { isThreadWorking } from "@lathe/client-runtime/state/thread-inbox";
 import { describe, expect, it } from "vite-plus/test";
 

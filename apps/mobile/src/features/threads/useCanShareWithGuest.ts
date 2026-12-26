@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { canShareWithGuest } from "@lathe/client-runtime/state/guest-share";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 
 import { environmentServerConfigsAtom, serverEnvironment } from "../../state/server";
 

@@ -1,4 +1,4 @@
-import type { PullRequestInvolvement, PullRequestListState } from "@lathe/contracts";
+import type { PullRequestInvolvement, PullRequestListState } from "@lathe/contracts/pullRequest";
 import { T, useGT, useMessages } from "gt-react";
 import { Plug2Icon, SearchIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";

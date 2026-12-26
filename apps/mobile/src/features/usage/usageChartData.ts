@@ -1,4 +1,4 @@
-import type { UsageProviderKind } from "@lathe/contracts";
+import type { UsageProviderKind } from "@lathe/contracts/usage";
 import type { DailyTotals } from "@lathe/shared/usageMerge";
 
 import { PROVIDER_ORDER } from "./usageProviders";

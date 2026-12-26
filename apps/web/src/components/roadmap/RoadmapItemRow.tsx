@@ -10,7 +10,7 @@ import type {
   RoadmapItemType,
   RoadmapPriority,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { Link } from "@tanstack/react-router";
 import {
   CheckIcon,

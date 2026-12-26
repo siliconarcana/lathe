@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import { EnvironmentId, ProviderDriverKind, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { expect, it } from "vite-plus/test";
 
 import { composerTargetKey, useComposerDraftStore } from "../../composerDraftStore";

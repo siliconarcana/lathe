@@ -1,20 +1,16 @@
 import "~/index.css";
 import { RegistryContext } from "@effect/atom-react";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
-import {
-  AuthSourceControlWriteScope,
-  EnvironmentId,
-  ProjectId,
-  ThreadId,
-  type AuthSessionState,
-  type ScopedThreadRef,
-  ThreadIssueLink,
-  type ThreadPullRequestLink,
-  type VcsRef,
-} from "@lathe/contracts";
+import { AuthSourceControlWriteScope, type AuthSessionState } from "@lathe/contracts/auth";
+import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { VcsRef } from "@lathe/contracts/git";
+import { ThreadIssueLink } from "@lathe/contracts/issue";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 

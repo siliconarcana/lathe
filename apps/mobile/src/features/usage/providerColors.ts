@@ -1,4 +1,4 @@
-import type { UsageProviderKind } from "@lathe/contracts";
+import type { UsageProviderKind } from "@lathe/contracts/usage";
 
 export function providerColors(scheme: "light" | "dark"): Record<UsageProviderKind, string> {
   return {

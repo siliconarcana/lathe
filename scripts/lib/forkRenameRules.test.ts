@@ -30,6 +30,52 @@ describe("findRenameOccurrences", () => {
 describe("FORK_RENAME_RULES", () => {
   it.each<readonly [string, string, RenameClass]>([
     [
+      "apps/server/src/cloud/servicePreflight.ts",
+      "program?.match(/[\\\\/]versions[\\\\/]([^\\\\/]+)[\\\\/]t3(?:\\.exe)?/i)",
+      "identifier",
+    ],
+    [
+      "apps/server/src/cloud/servicePreflight.ts",
+      "/\\/runtime\\/(?:versions\\/[^/]+|launcher)\\/t3$/.test(name)",
+      "identifier",
+    ],
+    [
+      "apps/server/src/cloud/servicePreflight.ts",
+      'program.endsWith("/runtime/launcher/t3")',
+      "identifier",
+    ],
+    [
+      "apps/server/src/cloud/servicePreflight.ts",
+      'program.replace(/launcher\\/t3$/, "versions")',
+      "identifier",
+    ],
+    [
+      "apps/server/src/cloud/servicePreflight.ts",
+      'probe.stdout.trim().replace(/^t3 v/, "")',
+      "identifier",
+    ],
+    [
+      "apps/server/src/project/ProjectSetupScriptRunner.ts",
+      "$__t3q.Length -lt 10000",
+      "identifier",
+    ],
+    [
+      "apps/server/src/vcs/GitVcsDriverCore.ts",
+      "const reason = `t3-forget ${target}`;",
+      "identifier",
+    ],
+    [
+      "packages/client-runtime/package.json",
+      '"./t3-connect-state": "./src/t3ConnectState.ts"',
+      "identifier",
+    ],
+    [
+      "packages/audio-cpp/src/runtime.ts",
+      'export const AUDIO_CPP_VERSION = "t3-2026.12.19-signed";',
+      "wire-peer",
+    ],
+    [".github/workflows/sign-audio-cpp.yml", "VERSION: t3-2026.12.19", "wire-peer"],
+    [
       "packages/client-runtime/src/connection/routes.ts",
       'export type IndirectUploadRoute = "t3-connect" | "other";',
       "identifier",

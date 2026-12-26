@@ -1,4 +1,4 @@
-import { SyntaxTheme } from "@lathe/contracts";
+import { SyntaxTheme } from "@lathe/contracts/settings";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const { registerCustomTheme, resolveTheme } = vi.hoisted(() => ({

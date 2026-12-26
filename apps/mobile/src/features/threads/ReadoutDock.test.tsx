@@ -1,4 +1,5 @@
-import type { EnvironmentId, Readout, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { Readout } from "@lathe/contracts/readout";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";

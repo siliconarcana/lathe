@@ -1,6 +1,6 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { KiroSettings } from "@lathe/provider-kiro/settings";
 import { resolveSelfInvocation } from "@lathe/shared/nodeRuntime";
 import * as Effect from "effect/Effect";

@@ -1,4 +1,4 @@
-import { CommandId, EventId, ProviderSessionId, ThreadId } from "@lathe/contracts";
+import { CommandId, EventId, ProviderSessionId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { assert, it } from "@effect/vitest";
 import * as Arr from "effect/Array";
 import * as Context from "effect/Context";

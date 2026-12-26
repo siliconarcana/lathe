@@ -1,4 +1,4 @@
-import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts";
+import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";

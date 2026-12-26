@@ -1,12 +1,10 @@
-import type {
-  BackgroundGenerationPurpose,
-  BranchNamingOptions,
-  ChatAttachment,
-  ModelSelection,
-  ProjectId,
-  PullRequestReviewGuide,
-  TextGenerationError,
-} from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import type { BackgroundGenerationPurpose } from "@lathe/contracts/forkBackgroundUsage";
+import type { TextGenerationError } from "@lathe/contracts/git";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { PullRequestReviewGuide } from "@lathe/contracts/pullRequestReviewGuide";
+import type { BranchNamingOptions } from "@lathe/contracts/settings";
 import type * as Duration from "effect/Duration";
 import type * as Effect from "effect/Effect";
 import type * as Schema from "effect/Schema";
@@ -58,7 +56,7 @@ export interface BranchNameGenerationInput {
   attachments?: ReadonlyArray<ChatAttachment> | undefined;
   modelSelection: ModelSelection;
   projectId?: ProjectId | null | undefined;
-  /** How long to wait for the model's answer once the provider is ready, not for it to start. */
+  /** Limits the model's answer, and separately any wait for a provider update. Startup is not counted. */
   responseTimeout?: `${number} ${Duration.Unit}` | undefined;
 }
 

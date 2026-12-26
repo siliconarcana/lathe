@@ -1,10 +1,5 @@
-import {
-  AntigravitySettings,
-  ClaudeSettings,
-  CodexSettings,
-  isProviderDriverKind,
-  ProviderDriverKind,
-} from "@lathe/contracts";
+import { isProviderDriverKind, ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import { AntigravitySettings, ClaudeSettings, CodexSettings } from "@lathe/contracts/settings";
 import { acpRegistryClient } from "@lathe/provider-acp-registry/client";
 import { makeProviderClientRegistry, type ProviderIcon } from "@lathe/provider-core/client";
 import { modelShortName } from "@lathe/provider-core/modelShortName";

@@ -1,9 +1,6 @@
-import {
-  isSecretReference,
-  type EnvironmentId,
-  type SecretReference,
-  type SettingsSecretValue,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { SecretReference } from "@lathe/contracts/secretReference";
+import { isSecretReference, type SettingsSecretValue } from "@lathe/contracts/settingsSecretValue";
 import { T, useGT, Var } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 import { useState } from "react";

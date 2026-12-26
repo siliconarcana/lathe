@@ -1,8 +1,5 @@
-import {
-  ProviderSetupError,
-  type ProviderAuthMethod,
-  type ProviderInstanceId,
-} from "@lathe/contracts";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { ProviderSetupError, type ProviderAuthMethod } from "@lathe/contracts/providerSetup";
 import * as ProviderAuthFlow from "@lathe/provider-core/server/providerAuthFlow";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

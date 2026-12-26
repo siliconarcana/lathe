@@ -5,7 +5,7 @@ import {
   uniquePastedSecretName,
 } from "@lathe/client-runtime/secret-request";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { msg } from "gt-i18n";
 
 import { m as mNow } from "../../i18n/messages.ts";

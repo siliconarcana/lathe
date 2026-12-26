@@ -4,7 +4,7 @@ import {
   type IssueComment,
   type IssueEvent,
   type IssueState,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
 import {
   IssueTrackerError,
   type IssueScopeTarget,

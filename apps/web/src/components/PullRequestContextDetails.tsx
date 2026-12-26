@@ -1,4 +1,4 @@
-import type { PullRequestContextMetadata } from "@lathe/contracts";
+import type { PullRequestContextMetadata } from "@lathe/contracts/composerContext";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { useGT, useMessages, select } from "gt-react";
 import { ArrowRightIcon } from "lucide-react";

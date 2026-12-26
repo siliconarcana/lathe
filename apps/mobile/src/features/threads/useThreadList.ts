@@ -18,7 +18,7 @@ import {
   type ThreadListMessageMatches,
   type ThreadListProjectFolders,
 } from "@lathe/client-runtime/state/thread-list";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { SnoozePresetSetting } from "@lathe/contracts/settings";
 import { useLocale, useMessages } from "gt-react-native";
 import { useMemo, useState, useSyncExternalStore } from "react";

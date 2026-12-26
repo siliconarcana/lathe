@@ -1,4 +1,4 @@
-import type { ServerProviderSubProvider } from "@lathe/contracts";
+import type { ServerProviderSubProvider } from "@lathe/contracts/server";
 
 export interface SubProviderGroup<Model> {
   readonly subProvider: ServerProviderSubProvider;

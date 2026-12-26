@@ -1,4 +1,5 @@
-import { ProviderDriverKind, type ServerProvider } from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { compareSemverVersions } from "@lathe/shared/semver";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

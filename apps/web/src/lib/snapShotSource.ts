@@ -1,4 +1,4 @@
-import type { SnapShotAccessibilityNode, SnapShotSource } from "@lathe/contracts";
+import type { SnapShotAccessibilityNode, SnapShotSource } from "@lathe/contracts/chatAttachment";
 
 export function resizeSnapShotSource(
   source: SnapShotSource,

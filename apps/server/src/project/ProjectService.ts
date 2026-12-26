@@ -1,16 +1,14 @@
+import { CommandId, ProjectId, type ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
+import { isListedThreadLineage } from "@lathe/contracts/orchestrationV2";
 import {
-  CommandId,
-  isListedThreadLineage,
-  type OrchestrationProjectShell,
   PROJECT_TRACKED_FOLDERS_MAX,
-  ProjectId,
   type Project,
   type ProjectCreatePayload,
   type ProjectTrackedFolder,
   type ProjectUpdatePayload,
   type ProjectSnapshot,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/project";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as KeyedLock from "@lathe/shared/KeyedLock";
 import * as Clock from "effect/Clock";
@@ -852,6 +850,7 @@ export const make = Effect.gen(function* () {
         "runtimeRequests",
         "subagents",
         "providerSessions",
+        "providerThreads",
       ],
       // The plan cancels only active runs' work, so finished runs' history stays unread.
       { recentCommandRuns: { keepRunIds: [] }, runtimeRequestStatuses: ["pending"] },

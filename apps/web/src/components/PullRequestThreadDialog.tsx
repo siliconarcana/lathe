@@ -1,4 +1,5 @@
-import { AuthOrchestrationOperateScope, type EnvironmentId, type ThreadId } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

@@ -3,7 +3,8 @@
  * project's "Agent thread history" setting. Upstream's session manager grants
  * the rest and adds these through one call.
  */
-import type { ServerSettings, ThreadId } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import * as Effect from "effect/Effect";
 

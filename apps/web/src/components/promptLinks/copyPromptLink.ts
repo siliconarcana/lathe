@@ -6,11 +6,9 @@ import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
 } from "@lathe/shared/composerContextReferences";
-import {
-  type ModelSelection,
-  repositoryGroupingKeyOf,
-  type ServerProvider,
-} from "@lathe/contracts";
+import { repositoryGroupingKeyOf } from "@lathe/contracts/environment";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { trimMessageText } from "@lathe/shared/model";
 import {
   buildNewThreadLink,

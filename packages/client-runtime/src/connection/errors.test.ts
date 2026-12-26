@@ -1,4 +1,4 @@
-import { EnvironmentAuthInvalidError } from "@lathe/contracts";
+import { EnvironmentAuthInvalidError } from "@lathe/contracts/environmentHttp";
 import { RelayEnvironmentConnectNotAuthorizedError } from "@lathe/contracts/relay";
 import { describe, expect, it } from "@effect/vitest";
 

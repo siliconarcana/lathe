@@ -1,7 +1,7 @@
 import { resolveFilesystemReadAccess } from "@lathe/client-runtime/state/filesystem";
 import { projectPanelPath } from "@lathe/client-runtime/project-entry-path";
 import { environmentSession } from "../../state/session";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { AppBar } from "../../components/ui/AppBar";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { useGT, useMessages } from "gt-react-native";

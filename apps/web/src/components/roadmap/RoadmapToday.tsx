@@ -4,13 +4,13 @@
  */
 import { buildToday, type RoadmapTodaySection } from "@lathe/client-runtime/roadmap/today";
 import { roadmapItemsById } from "@lathe/client-runtime/roadmap/tree";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   IsoDate,
   RoadmapItemId,
   RoadmapSprint,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { effectivePriority } from "@lathe/shared/roadmap";
 import { localDateOf } from "@lathe/shared/roadmapCalc";
 import { ChevronRightIcon, SunIcon } from "lucide-react";

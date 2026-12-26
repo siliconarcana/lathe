@@ -4,7 +4,7 @@ import {
   type RoadmapSprint,
   RoadmapSprintId,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import type { RoadmapForecast } from "@lathe/shared/roadmapCalc";
 import { describe, expect, it } from "vite-plus/test";
 

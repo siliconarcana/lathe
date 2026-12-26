@@ -1,5 +1,5 @@
 import type { DeviceHubAccess } from "@lathe/client-runtime/device/hub-access";
-import type { PreviewStreamHostSetup } from "@lathe/contracts";
+import type { PreviewStreamHostSetup } from "@lathe/contracts/preview";
 import type {
   PreviewStreamControl,
   PreviewStreamDownload,

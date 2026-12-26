@@ -1,4 +1,4 @@
-import type { EnvironmentSpeechModel } from "@lathe/contracts";
+import type { EnvironmentSpeechModel } from "@lathe/contracts/speech";
 import { foldSearchText } from "@lathe/shared/path";
 
 const languageNames = new Map<string, Intl.DisplayNames>();

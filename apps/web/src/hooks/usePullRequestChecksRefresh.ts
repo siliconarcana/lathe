@@ -1,5 +1,5 @@
 import { pullRequestChecksRefreshIntervalMs } from "@lathe/client-runtime/pull-request-checks";
-import type { PullRequestCheck } from "@lathe/contracts";
+import type { PullRequestCheck } from "@lathe/contracts/pullRequest";
 
 import { useLiveRefresh } from "./useLiveRefresh";
 

@@ -1,4 +1,6 @@
-import { EnvironmentId, ProviderDriverKind, type AcpRegistrySearchAgent } from "@lathe/contracts";
+import type { AcpRegistrySearchAgent } from "@lathe/contracts/acpRegistry";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { userEvent } from "vite-plus/test/browser";
 import { describe, expect, it, vi } from "vite-plus/test";
 

@@ -3,7 +3,7 @@ import {
   type PullRequestCapabilities,
   type PullRequestListState,
   type PullRequestViewerPermissions,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { normalizeHost } from "@lathe/source-control-core/server/pullRequestUtils";
 import {
   PullRequestProviderError,

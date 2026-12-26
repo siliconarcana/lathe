@@ -1,6 +1,6 @@
 // Scan skills without opening an ACP session and starting its MCP servers.
 
-import type { ServerProviderSkill } from "@lathe/contracts";
+import type { ServerProviderSkill } from "@lathe/contracts/server";
 import * as ByteSize from "effect/ByteSize";
 import { compareEntryNames, resolveEntryType } from "@lathe/shared/directoryEntries";
 import * as Effect from "effect/Effect";

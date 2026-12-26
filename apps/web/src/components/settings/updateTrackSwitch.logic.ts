@@ -1,5 +1,5 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
-import type { DesktopBridge, DesktopUpdateChannel, DesktopUpdateState } from "@lathe/contracts";
+import type { DesktopBridge, DesktopUpdateChannel, DesktopUpdateState } from "@lathe/contracts/ipc";
 import { acceptsTrackSwitchRelease } from "@lathe/shared/cliRelease";
 import { mSource, getMessages, msg } from "gt-react";
 

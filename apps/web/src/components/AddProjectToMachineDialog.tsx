@@ -9,12 +9,10 @@ import {
   projectSubdirectory,
 } from "@lathe/client-runtime/operations/projects";
 import { resolvePastedPath } from "@lathe/shared/path";
-import {
-  type EnvironmentId,
-  type ProjectIgnoredFile,
-  type ScopedProjectRef,
-  resolveEnvironmentMachineKind,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
+import type { ProjectIgnoredFile } from "@lathe/contracts/project";
+import { resolveEnvironmentMachineKind } from "@lathe/contracts/server";
 import {
   type CloneProtocol,
   cloneUrlForProtocol,

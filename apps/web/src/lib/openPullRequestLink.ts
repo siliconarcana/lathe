@@ -1,7 +1,8 @@
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import { parsePullRequestAnchor } from "@lathe/shared/pullRequestAnchor";
-import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { type MouseEvent } from "react";

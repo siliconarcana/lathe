@@ -1,13 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
+import { CommandId, EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
-  EnvironmentId,
   type RoadmapActor,
   type RoadmapCommand,
   RoadmapError,
   RoadmapItemId,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";

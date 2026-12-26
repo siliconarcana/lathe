@@ -12,15 +12,14 @@ import { resolveFilesystemReadAccess } from "@lathe/client-runtime/state/filesys
 import { environmentSession } from "./session";
 import { useEnvironmentConnection } from "./presentation";
 import { mergeBranchRefPages, type VcsRefTarget } from "@lathe/client-runtime/state/vcs";
-import type {
-  EnvironmentId,
-  OrchestrationV2ProjectedTurnItem,
-  ProjectId,
-  ThreadPullRequestLink,
-  VcsListRefsInput,
-  VcsListRefsResult,
-  VcsRef,
-} from "@lathe/contracts";
+import {
+  type EnvironmentId,
+  type ProjectId,
+  trimAsciiWhitespace,
+} from "@lathe/contracts/baseSchemas";
+import type { VcsListRefsInput, VcsListRefsResult, VcsRef } from "@lathe/contracts/git";
+import type { OrchestrationV2ProjectedTurnItem } from "@lathe/contracts/orchestrationV2";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import {
   createThreadSearchResultsAtomFamily,
   makeThreadSearchKey,
@@ -31,14 +30,14 @@ import {
   type ThreadSearchResultsState,
   type ThreadSearchScope,
 } from "@lathe/client-runtime/state/thread-search";
-import { trimAsciiWhitespace } from "@lathe/contracts";
 import { messageSearchTokens } from "@lathe/shared/paletteSearch";
 import { normalizeThreadSearchQuery } from "@lathe/shared/String";
 import { useAtomValue } from "@effect/atom-react";
 import * as Cause from "effect/Cause";
 import { turnItemDetailRevision } from "@lathe/client-runtime/work-log/item-detail";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useEffect, useMemo, useState } from "react";
 
 import { appAtomRegistry } from "./atom-registry";

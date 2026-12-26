@@ -12,7 +12,8 @@ import {
 } from "@lathe/client-runtime/platform";
 import { EnvironmentQueryStore } from "@lathe/client-runtime/state/query-persistence";
 import { decodeStoredShellSnapshot } from "@lathe/client-runtime/state/shell";
-import { EnvironmentId, ServerConfig, ServerProviders } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { ServerConfig, ServerProviders } from "@lathe/contracts/server";
 import { ServerSettingsFullWire } from "@lathe/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

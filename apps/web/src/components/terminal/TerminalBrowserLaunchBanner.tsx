@@ -8,7 +8,7 @@ import {
   terminalBrowserLaunchRelayMode,
   type TerminalBrowserLaunch,
 } from "@lathe/client-runtime/state/terminal";
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { useState } from "react";
 
 import { useHostedAuthRelay } from "~/browser/useHostedAuthRelay";

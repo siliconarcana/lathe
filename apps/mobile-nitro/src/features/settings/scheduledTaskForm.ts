@@ -15,7 +15,7 @@ import {
   type ScheduledTask,
   type ScheduledTaskUpsertSchedule,
   type ScheduledTaskWebhookSignature,
-} from "@lathe/contracts";
+} from "@lathe/contracts/scheduledTask";
 import { msg, part, plural, select } from "gt-i18n";
 
 import type { MessageResolver } from "../../i18n/messages.ts";

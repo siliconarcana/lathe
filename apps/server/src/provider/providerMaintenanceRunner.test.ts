@@ -1,13 +1,12 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeFileSystem from "@effect/platform-node/NodeFileSystem";
 import { describe, it, assert } from "@effect/vitest";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
-  ProviderDriverKind,
-  ProviderInstanceId,
   type ServerProvider,
   type ServerProviderUpdateState,
-} from "@lathe/contracts";
-import { ServerProviderUpdateError } from "@lathe/contracts";
+  ServerProviderUpdateError,
+} from "@lathe/contracts/server";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
@@ -23,8 +22,10 @@ import * as Sink from "effect/Sink";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
-import { HttpClient, HttpClientResponse } from "effect/http";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { SpawnExecutableResolution } from "@lathe/shared/shell";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";

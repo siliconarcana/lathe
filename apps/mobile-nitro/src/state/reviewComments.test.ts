@@ -1,11 +1,10 @@
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   COMPOSER_CONTEXT_REVIEW_DIFF_MAX_CHARS,
   COMPOSER_CONTEXT_REVIEW_TEXT_MAX_CHARS,
-  EnvironmentId,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
 import type { ReviewCommentTarget } from "@lathe/shared/reviewCommentFormat";
-import { AtomRegistry } from "effect/reactivity";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vite-plus/test";
 
 const storage = vi.hoisted(() => {

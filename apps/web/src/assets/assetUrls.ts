@@ -13,8 +13,10 @@ import {
 } from "@lathe/client-runtime/state/assets";
 import type { EnvironmentConnectionPhase } from "@lathe/client-runtime/connection";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import { AssetResource, EnvironmentId } from "@lathe/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import { AssetResource } from "@lathe/contracts/assets";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useState } from "react";
 
 import { assetEnvironment } from "~/state/assets";

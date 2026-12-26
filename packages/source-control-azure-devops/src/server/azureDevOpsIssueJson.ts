@@ -16,7 +16,7 @@ import type {
   IssueReaction,
   IssueReactionContent,
   IssueState,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
 import { decodeJsonResult } from "@lathe/shared/schemaJson";
 import type { TrackerIssueSummary } from "@lathe/source-control-core/server/IssueTracker";
 

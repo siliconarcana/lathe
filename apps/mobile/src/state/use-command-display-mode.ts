@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { CommandDisplayMode } from "@lathe/contracts";
-import { AsyncResult } from "effect/reactivity";
+import type { CommandDisplayMode } from "@lathe/contracts/settings";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { mobilePreferencesAtom } from "./preferences";
 

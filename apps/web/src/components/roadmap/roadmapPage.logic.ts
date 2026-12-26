@@ -1,5 +1,5 @@
+import type { CommandId } from "@lathe/contracts/baseSchemas";
 import {
-  type CommandId,
   type IsoDate,
   type RoadmapArea,
   type RoadmapAreasSettings,
@@ -13,7 +13,7 @@ import {
   type RoadmapSprint,
   RoadmapSprintId,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import type { EnvironmentConnectionPresentation } from "@lathe/client-runtime/connection";
 import { buildTree, type RoadmapTreeNode } from "@lathe/client-runtime/roadmap/tree";
 import { canParent, effectiveArea, wouldCreateParentCycle } from "@lathe/shared/roadmap";

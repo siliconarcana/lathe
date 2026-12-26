@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import * as Schema from "effect/Schema";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 import { useLocalStorage } from "../../hooks/useLocalStorage";

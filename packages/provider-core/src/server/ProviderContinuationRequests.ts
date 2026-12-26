@@ -1,11 +1,6 @@
-import {
-  type OrchestrationV2Notification,
-  MessageId,
-  ProviderDriverKind,
-  ProviderThreadId,
-  RunId,
-  ThreadId,
-} from "@lathe/contracts";
+import { MessageId, ProviderThreadId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2Notification } from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { Quiescence } from "@lathe/shared/Quiescence";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";

@@ -2,21 +2,20 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
 import {
-  ANTIGRAVITY_DEFAULT_MODEL,
   EnvironmentId,
   MessageId,
   NodeId,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderSessionId,
   RunAttemptId,
   RunId,
   ThreadId,
-  type AntigravitySettings,
-  type ProviderInstallState,
-  type ServerProvider,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@lathe/contracts/model";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ProviderInstallState } from "@lathe/contracts/providerSetup";
+import type { ServerProvider } from "@lathe/contracts/server";
+import type { AntigravitySettings } from "@lathe/contracts/settings";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";

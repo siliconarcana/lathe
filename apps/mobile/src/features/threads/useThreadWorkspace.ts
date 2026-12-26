@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import { missingWorkspacePath, type EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { missingWorkspacePath } from "@lathe/contracts/orchestrationV2";
 
 import { useProject } from "../../state/entities";
 import { filesystemEnvironment } from "../../state/filesystem";

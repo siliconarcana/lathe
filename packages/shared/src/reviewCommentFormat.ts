@@ -4,7 +4,7 @@ import {
   COMPOSER_CONTEXT_SHORT_STRING_MAX_CHARS,
   type ComposerContextId,
   type ReviewCommentContextRecord,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
 
 import { sanitizeComposerContextLabel } from "./composerContextReferences.ts";
 import {

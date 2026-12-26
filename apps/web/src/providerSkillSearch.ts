@@ -1,5 +1,5 @@
 import { formatProviderSkillDisplayName } from "@lathe/shared/inlineSkills";
-import type { ServerProviderSkill } from "@lathe/contracts";
+import type { ServerProviderSkill } from "@lathe/contracts/server";
 import {
   dedupeProviderSkillsByName,
   isProviderSkillUserInvocable,

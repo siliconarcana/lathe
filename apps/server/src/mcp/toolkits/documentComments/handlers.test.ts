@@ -1,18 +1,17 @@
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  ProviderInstanceId,
   ThreadDocumentCommentsError,
-  ThreadId,
-  type OrchestrationV2ThreadShell,
   type ThreadDocumentComment,
   type ThreadDocumentCommentMutateInput,
-} from "@lathe/contracts";
+} from "@lathe/contracts/forkOrchestration";
+import type { OrchestrationV2ThreadShell } from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
-import type { Tool } from "effect/ai";
+import type * as Tool from "effect/ai/Tool";
 
 import * as DocumentComments from "../../../fork/DocumentComments.ts";
 import * as Orchestrator from "../../../orchestration-v2/Orchestrator.ts";

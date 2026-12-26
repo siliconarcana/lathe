@@ -1,9 +1,9 @@
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   OrchestrationV2ShellHttpSnapshot,
   type OrchestrationV2ShellSnapshot,
-  type ThreadId,
-  ThreadPullRequestLink,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Predicate from "effect/Predicate";

@@ -1,4 +1,5 @@
-import { NonNegativeInt, ThreadId, type VcsError } from "@lathe/contracts";
+import { NonNegativeInt, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { VcsError } from "@lathe/contracts/vcs";
 import * as Schema from "effect/Schema";
 
 import type { ProjectionRepositoryError } from "../persistence/Errors.ts";

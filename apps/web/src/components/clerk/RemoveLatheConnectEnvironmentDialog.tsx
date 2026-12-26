@@ -1,5 +1,5 @@
 import { Discovery } from "@lathe/client-runtime/relay";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
 

@@ -1,19 +1,16 @@
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import type { UnifiedSettings } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { RuntimeMode } from "@lathe/contracts/providerPolicy";
+import type { ServerProvider } from "@lathe/contracts/server";
+import type { UnifiedSettings } from "@lathe/contracts/settings";
 import { createModelSelection, normalizeSelectionOptions } from "@lathe/shared/model";
 import { useMessages } from "gt-react";
 import type { Dispatch } from "react";
 import type { ComposerThreadTarget, DraftSessionState } from "../../composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
-import {
-  type EnvironmentId,
-  type ModelSelection,
-  ProviderInstanceId,
-  type ServerProvider,
-  type ThreadId,
-  RuntimeMode,
-} from "@lathe/contracts";
 import type { deriveThreadStructureRuntime } from "@lathe/client-runtime/state/thread-execution";
 import { type SetStateAction } from "react";
 import { useNavigate } from "@tanstack/react-router";

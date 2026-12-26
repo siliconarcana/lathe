@@ -293,7 +293,7 @@ function SidebarUtilityItem({
   onContextMenu?: (event: MouseEvent) => void;
 }) {
   return (
-    <SidebarMenuItem className={showLabel ? "min-w-0 flex-1" : "shrink-0"}>
+    <SidebarMenuItem className={showLabel ? "min-w-0 flex-1 *:max-w-full" : "shrink-0"}>
       <SharedTooltipTrigger
         render={
           <SidebarMenuButton
@@ -490,8 +490,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
         </>
       )}
       <SidebarThreadUndoNotice />
-      <SidebarUpdatePill />
       <SidebarHostPressureWarning />
+      <SidebarUpdatePill />
     </SidebarMenu>
   );
 });

@@ -1,4 +1,4 @@
-import type { ScheduledTaskWebhookEndpoint } from "@lathe/contracts";
+import type { ScheduledTaskWebhookEndpoint } from "@lathe/contracts/scheduledTask";
 import { isLocalLoopbackHost } from "@lathe/shared/hostClassification";
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";

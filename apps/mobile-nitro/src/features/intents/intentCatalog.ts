@@ -2,7 +2,7 @@ import { isPickableProjectMember } from "@lathe/client-runtime/state/project-gro
 import { resolveThreadListRowStatus } from "@lathe/client-runtime/state/thread-list";
 import { filterSearchableThreads } from "@lathe/client-runtime/state/thread-search";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/models";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 
 /** Matches ios/LatheIntents/LatheIntentCatalog.swift. */
 export interface IntentCatalog {

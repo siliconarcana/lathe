@@ -1,5 +1,5 @@
 import { registerCustomTheme, resolveTheme, type DiffsTheme } from "@pierre/diffs";
-import type { SyntaxTheme } from "@lathe/contracts";
+import type { SyntaxTheme } from "@lathe/contracts/settings";
 
 type Appearance = "light" | "dark";
 type CustomSyntaxTheme = Exclude<SyntaxTheme, "pierre">;

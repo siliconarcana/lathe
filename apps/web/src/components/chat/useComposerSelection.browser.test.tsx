@@ -1,18 +1,14 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import type { AtomCommandResult } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import {
-  EnvironmentId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  RunId,
-  ThreadId,
-  type ServerProvider,
-} from "@lathe/contracts";
+import { EnvironmentId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { DEFAULT_UNIFIED_SETTINGS, type UnifiedSettings } from "@lathe/contracts/settings";
 import { createModelSelection } from "@lathe/shared/model";
 import * as Cause from "effect/Cause";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 

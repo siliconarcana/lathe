@@ -1,4 +1,4 @@
-import { PastedTextAttachmentSource } from "@lathe/contracts";
+import { PastedTextAttachmentSource } from "@lathe/contracts/chatAttachment";
 import type { PickedAttachment } from "app-latheuikit";
 import * as Schema from "effect/Schema";
 

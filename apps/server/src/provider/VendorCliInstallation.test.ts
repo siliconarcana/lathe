@@ -1,7 +1,8 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { ProviderDriverKind, type ProviderInstallState } from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ProviderInstallState } from "@lathe/contracts/providerSetup";
 import { withVendorCliInstallPath } from "@lathe/provider-core/server/instanceEnvironment";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import type { VendorCliInstallDriver } from "@lathe/shared/vendorCliInstall";

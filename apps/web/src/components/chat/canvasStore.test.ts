@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 import {
   createChatCanvasStore,

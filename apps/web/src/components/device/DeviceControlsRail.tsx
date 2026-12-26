@@ -1,4 +1,4 @@
-import type { DeviceHostSummary, DevicePlatform } from "@lathe/contracts";
+import type { DeviceHostSummary, DevicePlatform } from "@lathe/contracts/device";
 import {
   Camera,
   ChevronLeft,

@@ -2,7 +2,7 @@ import {
   pullRequestConversationThreads,
   type PullRequestActivity,
   type PullRequestDetail,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import type { ReviewGuideGenerationInput } from "@lathe/provider-core/server/textGeneration";
 import { graphemePrefix } from "@lathe/shared/graphemes";
 

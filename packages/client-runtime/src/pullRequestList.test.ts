@@ -1,11 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import {
-  EnvironmentId,
-  ProjectId,
-  SourceControlProviderKind,
-  type PullRequestListEntry,
-  type PullRequestListInput,
-} from "@lathe/contracts";
+import { ProjectId, EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestListEntry, PullRequestListInput } from "@lathe/contracts/pullRequest";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import * as Schema from "effect/Schema";
 
 import {

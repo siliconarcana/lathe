@@ -1,4 +1,4 @@
-import type { ProjectIconOverride } from "@lathe/contracts";
+import type { ProjectIconOverride } from "@lathe/contracts/project";
 import { T } from "gt-react";
 import { useState } from "react";
 

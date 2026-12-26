@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import { DEFAULT_SERVER_SETTINGS, ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 
 import { gatewayRoutedInstanceIds } from "./gatewayRoutedInstances.ts";
 

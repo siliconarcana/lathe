@@ -1,9 +1,8 @@
+import type { ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   OrchestratorMcpFailure,
   type OrchestratorMcpThreadImportInput,
-  type ProjectId,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestratorMcp";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import * as Context from "effect/Context";

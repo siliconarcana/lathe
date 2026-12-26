@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { CHATGPT_USAGE_URL } from "@lathe/shared/usageLimits";
 import { collectExternalUsageLinks } from "@lathe/shared/usageLimitsCopy";
 import { T, useMessages, Var } from "gt-react-native";

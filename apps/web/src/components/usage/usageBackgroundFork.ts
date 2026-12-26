@@ -1,6 +1,7 @@
 // Fork: background generation usage. A model's background share is its own
 // breakdown row, named for its purpose.
-import { backgroundGenerationPurposeLabel, type UsageBucket } from "@lathe/contracts";
+import { backgroundGenerationPurposeLabel } from "@lathe/contracts/forkBackgroundUsage";
+import type { UsageBucket } from "@lathe/contracts/usage";
 import type { ModelTotals } from "@lathe/shared/usageMerge";
 
 export function modelRowKey(model: ModelTotals): string {

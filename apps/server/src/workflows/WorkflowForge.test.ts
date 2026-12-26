@@ -1,12 +1,10 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import {
-  IssueTrackerKind,
-  type OrchestrationProjectShell,
-  ProjectId,
-  type RepositoryIdentity,
-  SourceControlProviderKind,
-} from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
+import { IssueTrackerKind } from "@lathe/contracts/issue";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import type {
   IssueTrackerApi,
   TrackerIssueDetail,

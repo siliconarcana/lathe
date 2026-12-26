@@ -3,20 +3,22 @@ import {
   CheckpointScopeId,
   CommandId,
   MessageId,
-  ModelSelection,
   NodeId,
   NonNegativeInt,
-  OrchestrationV2ProviderThread,
   ProviderSessionId,
   RunAttemptId,
-  ProviderApprovalDecision,
-  ProviderUserInputAnswers,
   ProviderThreadId,
   ProviderTurnId,
   RunId,
   RuntimeRequestId,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { ModelSelection } from "@lathe/contracts/modelSelection";
+import { OrchestrationV2ProviderThread } from "@lathe/contracts/orchestrationV2";
+import {
+  ProviderApprovalDecision,
+  ProviderUserInputAnswers,
+} from "@lathe/contracts/providerPolicy";
 import * as Context from "effect/Context";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as DateTime from "effect/DateTime";

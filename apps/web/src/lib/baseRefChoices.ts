@@ -1,4 +1,4 @@
-import type { VcsRef } from "@lathe/contracts";
+import type { VcsRef } from "@lathe/contracts/git";
 import { refSearchMatches } from "@lathe/shared/git";
 
 export interface BaseRefChoice {

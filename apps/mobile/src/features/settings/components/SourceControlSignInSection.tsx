@@ -1,6 +1,6 @@
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
 import { type M, useGT, useMessages } from "gt-react-native";
-import type { SourceControlSignInPrompt } from "@lathe/contracts";
+import type { SourceControlSignInPrompt } from "@lathe/contracts/sourceControl";
 import {
   readHostCredentialSettings,
   type SourceControlAppSignIn,

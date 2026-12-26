@@ -1,6 +1,6 @@
-import type { UsageProviderKind } from "@lathe/contracts";
-
-import { PROVIDER_DISPLAY_NAMES, ProviderDriverKind } from "@lathe/contracts";
+import { PROVIDER_DISPLAY_NAMES } from "@lathe/contracts/model";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { UsageProviderKind } from "@lathe/contracts/usage";
 
 import type { UsageMetric } from "./usageShortcuts";
 

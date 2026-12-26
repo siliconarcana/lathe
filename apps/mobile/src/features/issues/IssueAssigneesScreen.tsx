@@ -10,7 +10,7 @@ import {
   noIssuePicks,
 } from "@lathe/client-runtime/issue-selection";
 import { isSelected, toggleSelection } from "@lathe/client-runtime/pull-request-selection";
-import type { IssueAssigneeCandidate } from "@lathe/contracts";
+import type { IssueAssigneeCandidate } from "@lathe/contracts/issue";
 import { useMessages, msg, useGT } from "gt-react-native";
 import { useEffectEvent, useEffect, useState } from "react";
 

@@ -1,4 +1,4 @@
-import type { ThreadDocumentComment } from "@lathe/contracts";
+import type { ThreadDocumentComment } from "@lathe/contracts/forkOrchestration";
 import * as Effect from "effect/Effect";
 
 import * as DocumentComments from "../../../fork/DocumentComments.ts";

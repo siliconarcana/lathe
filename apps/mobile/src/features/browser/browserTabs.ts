@@ -1,4 +1,4 @@
-import type { PreviewSessionSnapshot } from "@lathe/contracts";
+import type { PreviewSessionSnapshot } from "@lathe/contracts/preview";
 import { isLoopbackHost } from "@lathe/shared/preview";
 import { mSource, msg } from "gt-react-native";
 

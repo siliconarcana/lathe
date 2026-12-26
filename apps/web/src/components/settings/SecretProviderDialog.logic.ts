@@ -1,9 +1,9 @@
+import { SecretProviderId } from "@lathe/contracts/secretReference";
 import {
-  SecretProviderId,
   SecretProviderKind,
   SecretProviderLabel,
   type SecretProviderConfig,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import {
   OnePasswordSecretProviderConfig,
   type OnePasswordAccount,

@@ -1,4 +1,4 @@
-import type { CommandDisplayMode } from "@lathe/contracts";
+import type { CommandDisplayMode } from "@lathe/contracts/settings";
 
 /**
  * Fork: terminal cards for command rows, ported from horde. Commands render as

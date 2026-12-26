@@ -1,4 +1,4 @@
-import type { DesktopPreviewPointerEvent } from "@lathe/contracts";
+import type { DesktopPreviewPointerEvent } from "@lathe/contracts/ipc";
 import { create } from "zustand";
 
 interface BrowserPointerStoreState {

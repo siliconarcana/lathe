@@ -1,9 +1,6 @@
-import {
-  type EnvironmentId,
-  type VcsStatusResult,
-  type VcsStatusSubscriptionInput,
-  WS_METHODS,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { VcsStatusResult, VcsStatusSubscriptionInput } from "@lathe/contracts/git";
+import { WS_METHODS } from "@lathe/contracts/rpc";
 import { applyGitStatusStreamEvent } from "@lathe/shared/git";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

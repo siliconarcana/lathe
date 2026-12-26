@@ -1,9 +1,7 @@
-import {
-  ProviderDriverKind,
-  type OrchestrationV2ProviderCapabilities,
-  type ProviderOptionDescriptor,
-  type RuntimeMode,
-} from "@lathe/contracts";
+import type { ProviderOptionDescriptor } from "@lathe/contracts/model";
+import type { OrchestrationV2ProviderCapabilities } from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { AcpProviderCapabilities } from "@lathe/provider-acp/server/capabilities";
 
 export const FX_DRIVER_KIND = ProviderDriverKind.make("fx");

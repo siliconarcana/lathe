@@ -1,10 +1,6 @@
-import {
-  AuthAccessWriteScope,
-  EnvironmentId,
-  type RoadmapArea,
-  type RoadmapAreaSettings,
-  type RoadmapUnit,
-} from "@lathe/contracts";
+import { AuthAccessWriteScope } from "@lathe/contracts/auth";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { RoadmapArea, RoadmapAreaSettings, RoadmapUnit } from "@lathe/contracts/roadmap";
 import { useState } from "react";
 
 import { requestConfirmDialog } from "~/confirmDialog";

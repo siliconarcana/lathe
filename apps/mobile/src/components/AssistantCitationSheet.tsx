@@ -1,4 +1,7 @@
-import { ASSISTANT_CITATION_MAX_COMMENT_LENGTH, type AssistantCitation } from "@lathe/contracts";
+import {
+  ASSISTANT_CITATION_MAX_COMMENT_LENGTH,
+  type AssistantCitation,
+} from "@lathe/contracts/assistantCitations";
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import { useState } from "react";
 import { T, useGT } from "gt-react-native";

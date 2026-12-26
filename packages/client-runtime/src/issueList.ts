@@ -1,5 +1,5 @@
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   IssueListCursors,
   IssueListEntry,
   IssueListProjectError,
@@ -7,9 +7,8 @@ import type {
   IssueListSort,
   IssueScopeRef,
   IssueTrackerSummary,
-  ProjectId,
-  SourceControlProviderKind,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
+import type { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
 import { pullRequestFilterProjects } from "./pullRequestProjectFilter.ts";

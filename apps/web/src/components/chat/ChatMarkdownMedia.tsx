@@ -2,10 +2,10 @@ import { mediaFileReference, mediaUrlReference } from "@lathe/client-runtime/med
 import type {
   AssetImageDimensions,
   AssetResource,
-  EnvironmentId,
-  ScopedThreadRef,
   SOURCE_CONTROL_MEDIA_ASSET,
-} from "@lathe/contracts";
+} from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import {
   isWindowsAbsolutePath,
   normalizeProjectPathForComparison,

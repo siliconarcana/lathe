@@ -40,7 +40,9 @@ import {
   pullRequestRoutingPermissionFor,
 } from "@lathe/client-runtime/connection";
 import { EnvironmentQueryStore } from "@lathe/client-runtime/state/query-persistence";
-import { EnvironmentId, ServerConfig, ThreadId, VcsListRefsResult } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { VcsListRefsResult } from "@lathe/contracts/git";
+import { ServerConfig } from "@lathe/contracts/server";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

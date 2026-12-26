@@ -2,7 +2,7 @@
  * Fork: roadmap. The command palette's roadmap actions and its work item
  * picker, which attaches a thread to an item.
  */
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { attachedItemFor } from "@lathe/client-runtime/roadmap/tree";
 import { useRouter } from "@tanstack/react-router";
 import {

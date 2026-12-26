@@ -1,4 +1,5 @@
-import type { EnvironmentId, ThreadGroup } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
 
 import { readEnvironmentThreadGroupsEnabled, readThreadShells } from "../state/entities";
 

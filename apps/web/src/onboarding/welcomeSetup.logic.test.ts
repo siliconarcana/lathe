@@ -1,11 +1,7 @@
-import {
-  type ProviderAuthState,
-  ProviderDriverKind,
-  type ProviderInstallState,
-  ProviderInstanceId,
-  type ServerProvider,
-  type ServerSettings,
-} from "@lathe/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ProviderAuthState, ProviderInstallState } from "@lathe/contracts/providerSetup";
+import type { ServerProvider } from "@lathe/contracts/server";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

@@ -1,5 +1,6 @@
 import { useAtomCommand } from "~/state/use-atom-command";
-import type { EnvironmentId, PullRequestRef, PullRequestReviewerCandidate } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestRef, PullRequestReviewerCandidate } from "@lathe/contracts/pullRequest";
 import {
   hostReviewerQuery,
   reviewerCandidateView,

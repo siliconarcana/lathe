@@ -1,10 +1,7 @@
-import {
-  IssueTrackerKind,
-  ORCHESTRATION_PROTOCOL_VERSION,
-  ProjectId,
-  PullRequestOperationError,
-  type PullRequestRef,
-} from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import { ORCHESTRATION_PROTOCOL_VERSION } from "@lathe/contracts/environment";
+import { IssueTrackerKind } from "@lathe/contracts/issue";
+import { PullRequestOperationError, type PullRequestRef } from "@lathe/contracts/pullRequest";
 import { describe, expect, it } from "@effect/vitest";
 
 import { SshConnectionProfile } from "../src/connection/catalog.ts";

@@ -6,7 +6,7 @@ import {
   type EnvironmentProject,
   type EnvironmentThreadShell,
 } from "@lathe/client-runtime/state/shell";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
   foldSearchQuery,
   projectSearchPathTerm,

@@ -1,6 +1,6 @@
 import "~/index.css";
 
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
   PreviewStreamControl,
   PreviewStreamEvents,

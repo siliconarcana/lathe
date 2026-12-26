@@ -1,11 +1,7 @@
-import {
-  ComposerContextId,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  ProjectId,
-  ThreadId,
-} from "@lathe/contracts";
-import { Schema } from "effect";
+import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ComposerContextId } from "@lathe/contracts/composerContext";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
+import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
 
 import { collectComposerContextReferences } from "./composerContextReferences.ts";

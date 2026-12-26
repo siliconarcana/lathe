@@ -1,4 +1,5 @@
-import type { ProviderDriverKind, ProviderInstanceId, ServerProvider } from "@lathe/contracts";
+import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import type * as Stream from "effect/Stream";
 import type { ManagedServerProvider } from "@lathe/provider-core/server/snapshot";
 

@@ -1,10 +1,7 @@
-import {
-  SecretProviderId,
-  SecretProviderKind,
-  SecretRequestError,
-  ThreadId,
-  TurnItemId,
-} from "@lathe/contracts";
+import { ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import { SecretProviderId } from "@lathe/contracts/secretReference";
+import { SecretRequestError } from "@lathe/contracts/secretRequest";
+import { SecretProviderKind } from "@lathe/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

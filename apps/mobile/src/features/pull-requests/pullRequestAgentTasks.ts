@@ -1,7 +1,10 @@
 import type { PullRequestAgentTask } from "@lathe/client-runtime/pull-request-agent-tasks";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import type { MenuAction } from "@react-native-menu/menu";
-import type { PullRequestDetail, PullRequestLinkedThreadsResult } from "@lathe/contracts";
+import type {
+  PullRequestDetail,
+  PullRequestLinkedThreadsResult,
+} from "@lathe/contracts/pullRequest";
 import { mSource, msg, select } from "gt-react-native";
 
 import type { MessageResolver } from "../../i18n/messages";

@@ -22,7 +22,7 @@ import {
   setLastConnectedRouteInCatalog,
   setRoutesInCatalog,
 } from "@lathe/client-runtime/platform";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

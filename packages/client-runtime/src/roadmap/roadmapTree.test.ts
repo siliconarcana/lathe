@@ -1,12 +1,11 @@
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
   RoadmapItemId,
   type RoadmapSprint,
   RoadmapSprintId,
   type RoadmapThreadRef,
   type RoadmapWorkItem,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

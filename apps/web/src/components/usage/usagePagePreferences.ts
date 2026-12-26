@@ -1,4 +1,4 @@
-import { UsageProviderKind } from "@lathe/contracts";
+import { UsageProviderKind } from "@lathe/contracts/usage";
 import * as Schema from "effect/Schema";
 
 import { getLocalStorageItem, setLocalStorageItem } from "../../hooks/useLocalStorage";

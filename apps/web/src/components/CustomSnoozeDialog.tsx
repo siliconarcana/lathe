@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { T, useGT } from "gt-react";
 import { useNavigate } from "@tanstack/react-router";
-import { SNOOZE_REMINDER_MAX_CHARS } from "@lathe/contracts";
+import { SNOOZE_REMINDER_MAX_CHARS } from "@lathe/contracts/forkOrchestration";
 import { finishCustomSnooze } from "./customSnoozeDialogStore";
 import {
   localSnoozeDate,

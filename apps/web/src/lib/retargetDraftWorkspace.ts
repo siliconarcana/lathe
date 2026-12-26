@@ -1,8 +1,6 @@
-import {
-  DEFAULT_SERVER_SETTINGS,
-  type ScopedProjectRef,
-  type LatheProjectFile,
-} from "@lathe/contracts";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
+import type { LatheProjectFile } from "@lathe/contracts/latheProjectFile";
 import { resolveNewThreadEnvMode, resolveProjectSettings } from "@lathe/shared/projectSettings";
 
 import type { DraftSessionState } from "../composerDraftStore";

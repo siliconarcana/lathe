@@ -4,7 +4,7 @@ import {
   type OrchestrationV2Run,
   type OrchestrationV2TurnItem,
   RUN_STOPPED_BY_PROVIDER_REASON,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import type * as DateTime from "effect/DateTime";
 import type * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 

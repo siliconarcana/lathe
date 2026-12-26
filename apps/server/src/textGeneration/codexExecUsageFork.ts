@@ -3,7 +3,7 @@
  * rollout, so the usage scan never sees the call. With `--json` its stdout is
  * one event per line, and `turn.completed` carries the turn's usage.
  */
-import type { UsageTokenTotals } from "@lathe/contracts";
+import type { UsageTokenTotals } from "@lathe/contracts/usage";
 import { totalsFromInclusiveInput } from "@lathe/provider-core/server/textGenerationUsageFork";
 import { tokenCount, totalTokens } from "@lathe/provider-core/server/usage";
 import * as Option from "effect/Option";

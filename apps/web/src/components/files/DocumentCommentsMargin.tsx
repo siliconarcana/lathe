@@ -1,4 +1,7 @@
-import type { ThreadDocumentComment, ThreadDocumentCommentAnchor } from "@lathe/contracts";
+import type {
+  ThreadDocumentComment,
+  ThreadDocumentCommentAnchor,
+} from "@lathe/contracts/forkOrchestration";
 import {
   CircleCheckIcon,
   MessageSquareIcon,

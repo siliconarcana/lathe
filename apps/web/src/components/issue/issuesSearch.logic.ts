@@ -1,11 +1,7 @@
 import { pullRequestFilterProjects } from "@lathe/client-runtime/pull-request-project-filter";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/models";
-import {
-  ISSUE_LIST_MAX_EXCLUDED_PROJECTS,
-  type EnvironmentId,
-  type IssueListInput,
-  type ProjectId,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { ISSUE_LIST_MAX_EXCLUDED_PROJECTS, type IssueListInput } from "@lathe/contracts/issue";
 import type { IssueListTarget } from "@lathe/client-runtime/state/issues";
 
 import { boundIssueFilterText } from "./issueListPreferences";

@@ -1,5 +1,6 @@
 import { graphemePrefixByCodePoints } from "@lathe/shared/graphemes";
-import type { RunId, ScreenReaderAnnouncements } from "@lathe/contracts";
+import type { RunId } from "@lathe/contracts/baseSchemas";
+import type { ScreenReaderAnnouncements } from "@lathe/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import { workEntryFileAction } from "@lathe/client-runtime/work-log/presentation";
 import { searchToolLabelParts } from "@lathe/shared/toolActivity";

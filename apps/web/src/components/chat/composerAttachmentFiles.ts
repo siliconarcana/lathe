@@ -1,9 +1,9 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   isProviderSendTurnSupportedImageMimeType,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
-  type ServerConfig,
-} from "@lathe/contracts";
+} from "@lathe/contracts/chatAttachment";
+import type { ServerConfig } from "@lathe/contracts/server";
 import {
   indirectUploadRoute,
   type IndirectUploadRoute,

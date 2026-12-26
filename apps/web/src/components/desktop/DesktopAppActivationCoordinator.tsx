@@ -1,4 +1,4 @@
-import type { DesktopAppActivationRequest } from "@lathe/contracts";
+import type { DesktopAppActivationRequest } from "@lathe/contracts/desktopAppActivation";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { useOpenLocalWorkspace } from "../../hooks/useOpenLocalWorkspace";

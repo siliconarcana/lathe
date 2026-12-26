@@ -8,7 +8,7 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeOS from "node:os";
 import * as NodeUtil from "node:util";
 
-import type { ReadoutState, ReadoutStat, ReadoutUpdate } from "@lathe/contracts";
+import type { ReadoutState, ReadoutStat, ReadoutUpdate } from "@lathe/contracts/readout";
 import {
   READOUT_FEED_TOKEN_ENV,
   READOUT_FEED_URL_ENV,

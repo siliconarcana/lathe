@@ -10,7 +10,7 @@ import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import * as SqlClient from "effect/sql/SqlClient";
-import type { ProjectId } from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
 import { resolveGitHubAccount } from "@lathe/shared/gitHubAccountRouting";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import * as GitHubRequestPolicy from "@lathe/source-control-github/server/GitHubRequestPolicy";

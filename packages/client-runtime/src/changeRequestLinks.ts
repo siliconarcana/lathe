@@ -1,10 +1,7 @@
-import type {
-  EnvironmentId,
-  ProjectId,
-  PullRequestRef,
-  RepositoryIdentity,
-  SourceControlProviderKind,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
+import type { PullRequestRef } from "@lathe/contracts/pullRequest";
+import type { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { canonicalRepositoryPath } from "@lathe/shared/git";
 import type { ChangeRequestLink } from "@lathe/source-control-core/shared/definition";
 

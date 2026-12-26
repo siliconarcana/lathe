@@ -2,8 +2,8 @@ import { resolveChangeRequestLinkTarget } from "@lathe/client-runtime/change-req
 import { parsePullRequestReference } from "@lathe/client-runtime/pull-request-link-input";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { executeAtomQuery, runAtomCommand } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId } from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, select } from "gt-i18n";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 

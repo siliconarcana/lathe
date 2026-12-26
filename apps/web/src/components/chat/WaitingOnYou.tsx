@@ -7,9 +7,9 @@ import {
   type WaitingKind,
   type WaitingThread,
 } from "@lathe/client-runtime/state/waiting-on-you";
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { ChevronDownIcon, HandIcon } from "lucide-react";
 import { useEffect } from "react";

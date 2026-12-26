@@ -1,4 +1,4 @@
-import { AuthMcpClientAccess } from "@lathe/contracts";
+import { AuthMcpClientAccess } from "@lathe/contracts/auth";
 import { T, useMessages } from "gt-react";
 import { useId } from "react";
 

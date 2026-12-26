@@ -1,8 +1,12 @@
 import { RegistryContext } from "@effect/atom-react";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
-import { PullRequestOperationError, type PullRequestDiffResult } from "@lathe/contracts";
+import {
+  PullRequestOperationError,
+  type PullRequestDiffResult,
+} from "@lathe/contracts/pullRequest";
 import * as Effect from "effect/Effect";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";

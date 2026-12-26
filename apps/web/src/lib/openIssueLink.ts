@@ -1,4 +1,6 @@
-import type { EnvironmentId, IssueTrackerConnectionList, ScopedThreadRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { IssueTrackerConnectionList } from "@lathe/contracts/issue";
 import { resolveIssueLinkTarget } from "@lathe/client-runtime/issue-links";
 import { useNavigate } from "@tanstack/react-router";
 import type { MouseEvent } from "react";

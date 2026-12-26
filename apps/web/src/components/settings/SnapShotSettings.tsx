@@ -1,13 +1,15 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import type {
+  DesktopSnapShotShortcutAvailability,
+  DesktopSnapShotSetupAction,
+} from "@lathe/contracts/ipc";
 import {
   isModifierPairShortcut,
   type ClientSettingsPatch,
-  type DesktopSnapShotShortcutAvailability,
-  type DesktopSnapShotSetupAction,
   type SnapShotShortcut,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import { PlayIcon } from "lucide-react";
 import { settlePromise } from "@lathe/client-runtime/state/runtime";
 import * as Cause from "effect/Cause";

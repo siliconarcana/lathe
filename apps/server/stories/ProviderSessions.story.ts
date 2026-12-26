@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ProviderDriverKind } from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { makeProviderFailure } from "@lathe/provider-core/server/failure";
 
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";

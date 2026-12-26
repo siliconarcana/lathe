@@ -1,10 +1,9 @@
-import {
-  ThreadId,
-  type OrchestrationProjectShell,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2ThreadShell,
-  type ProjectId,
-} from "@lathe/contracts";
+import { ThreadId, type ProjectId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
+import type {
+  OrchestrationV2ConversationMessage,
+  OrchestrationV2ThreadShell,
+} from "@lathe/contracts/orchestrationV2";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

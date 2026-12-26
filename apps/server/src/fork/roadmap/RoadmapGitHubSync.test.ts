@@ -1,12 +1,7 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, describe, it } from "@effect/vitest";
-import {
-  CommandId,
-  EnvironmentId,
-  type RoadmapCommand,
-  type RoadmapItemId,
-  type RoadmapWorkItem,
-} from "@lathe/contracts";
+import { CommandId, EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { RoadmapCommand, RoadmapItemId, RoadmapWorkItem } from "@lathe/contracts/roadmap";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import * as GitHubIssueApi from "@lathe/source-control-github/server/GitHubIssueApi";
 import * as GitHubRequestPolicy from "@lathe/source-control-github/server/GitHubRequestPolicy";

@@ -4,7 +4,7 @@ import {
   type RoadmapIssueSource,
   RoadmapItemId,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import type { GitHubIssue } from "@lathe/source-control-github/server/GitHubIssueApi";
 
 import { issueItemType, reconcileIssue } from "./RoadmapGitHubReconcile.ts";

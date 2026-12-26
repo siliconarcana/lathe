@@ -7,8 +7,10 @@ import {
   resolveQuickAction,
   vcsActionLabelText,
 } from "@lathe/client-runtime/state/vcs";
-import { AuthSourceControlWriteScope, type VcsStatusResult } from "@lathe/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import { AuthSourceControlWriteScope } from "@lathe/contracts/auth";
+import type { VcsStatusResult } from "@lathe/contracts/git";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 

@@ -1,7 +1,7 @@
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- FileSystem.access has no execute check.
 import * as NodeFSP from "node:fs/promises";
 
-import type { DesktopCliCommandState } from "@lathe/contracts";
+import type { DesktopCliCommandState } from "@lathe/contracts/ipc";
 import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Context from "effect/Context";

@@ -1,4 +1,5 @@
-import type { EnvironmentId, EnvironmentMachineKind } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@lathe/contracts/environment";
 import { groupIconFallbacks } from "@lathe/client-runtime/state/project-grouping";
 import { projectSearchPathTerm } from "@lathe/shared/paletteSearch";
 import { mSource, T, useGT } from "gt-react";

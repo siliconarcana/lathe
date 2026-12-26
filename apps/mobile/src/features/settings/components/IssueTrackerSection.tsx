@@ -8,13 +8,9 @@ import {
   issueTrackerSummary,
 } from "@lathe/client-runtime/state/issue-trackers";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type {
-  EnvironmentId,
-  IssueTrackerConnection,
-  IssueTrackerConnectionList,
-  ProjectId,
-} from "@lathe/contracts";
-import { AsyncResult } from "effect/reactivity";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { IssueTrackerConnection, IssueTrackerConnectionList } from "@lathe/contracts/issue";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useNavigation } from "@react-navigation/native";
 import { useGT, useMessages } from "gt-react-native";
 import { useState } from "react";

@@ -1,7 +1,7 @@
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/models";
 import { scopedThreadKey, scopeThreadRef } from "@lathe/client-runtime/environment";
 import { groupIconFallbacks } from "@lathe/client-runtime/state/project-grouping";
-import type { ContextMenuSource } from "@lathe/contracts";
+import type { ContextMenuSource } from "@lathe/contracts/ipc";
 import { ChevronDownIcon, PinIcon, PlusIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { memo, useState } from "react";

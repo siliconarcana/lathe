@@ -1,4 +1,5 @@
-import { EnvironmentId, ProjectId, type ProjectSyncResponse } from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ProjectSyncResponse } from "@lathe/contracts/projectSync";
 import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
