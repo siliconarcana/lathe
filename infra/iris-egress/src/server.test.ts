@@ -2,7 +2,7 @@ import * as NodeHttp from "node:http";
 import type * as NodeNet from "node:net";
 
 import { describe, expect, it } from "@effect/vitest";
-import { signEgressRequest } from "@lathe/iris-core/egress/hmac";
+import { IRIS_EGRESS_RELAYED_HEADER, signEgressRequest } from "@lathe/iris-core/egress/hmac";
 import * as Mac from "effect/crypto/Mac";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -121,6 +121,7 @@ describe("@lathe/iris-egress shim", () => {
         expect(res.status).toBe(200);
         expect(res.headers.get("content-type")).toBe("text/event-stream");
         expect(res.headers.get("x-upstream-quota")).toBe("0.25");
+        expect(res.headers.get(IRIS_EGRESS_RELAYED_HEADER)).toBe("1");
         const sseBody = yield* Effect.promise(() => res.text());
         expect(sseBody).toContain("event: message_start");
         expect(sseBody).toContain("event: message_stop");
@@ -155,6 +156,7 @@ describe("@lathe/iris-egress shim", () => {
           fetch(`${baseUrl}/relay`, { method: "POST", headers: staleHeaders }),
         );
         expect(staleRes.status).toBe(401);
+        expect(staleRes.headers.get(IRIS_EGRESS_RELAYED_HEADER)).toBeNull();
 
         const validHeaders = yield* signEgressRequest({
           method: "POST",

@@ -6,6 +6,7 @@ import {
   type OpenAIRate,
   type Usage,
 } from "@lathe/iris-core/billing";
+import type { EgressTransportError } from "@lathe/iris-core/egress/transport";
 import type { QuotaState } from "@lathe/iris-core/quota";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -181,6 +182,11 @@ export interface ProxyHandlerResult {
 
 export function isRetryableStatus(status: number): boolean {
   return RETRYABLE_STATUS_CODES.has(status);
+}
+
+/** Every account goes through the same relay, so changing account only adds load to one that is down. */
+export function canRetryOnAnotherAccount(error: EgressTransportError): boolean {
+  return error.mode === "direct";
 }
 
 export function resolveUpstreamBaseUrl(

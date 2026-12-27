@@ -15,6 +15,12 @@ auto_start_machines = true
 min_machines_running = 0
 processes = ["app"]
 
+# Queue in Fly's proxy rather than run out of memory. The 2026-12-27 outage put a request at roughly 8 MB.
+[http_service.concurrency]
+type = "requests"
+soft_limit = 40
+hard_limit = 60
+
 [[http_service.checks]]
 grace_period = "5s"
 interval = "30s"
@@ -24,4 +30,4 @@ path = "/healthz"
 
 [[vm]]
 size = "shared-cpu-1x"
-memory = "256mb"
+memory = "1gb"

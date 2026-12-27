@@ -35,6 +35,7 @@ import { ANTIGRAVITY_USER_AGENT } from "../oauth/antigravity.ts";
 import {
   type AcquiredLease,
   anthropicErrorResponse,
+  canRetryOnAnotherAccount,
   copyRequestHeaders,
   copyResponseHeaders,
   DEFAULT_MAX_PRECOMMIT_ATTEMPTS,
@@ -487,7 +488,7 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
 
     if (Either.isFailure(fetchResult)) {
       excludedAccountIds.push(lease.credential.accountId);
-      if (attempt + 1 < maxAttempts) {
+      if (attempt + 1 < maxAttempts && canRetryOnAnotherAccount(fetchResult.failure)) {
         const nextLeaseResult = yield* deps.coordinator
           .failAndReacquire(
             {

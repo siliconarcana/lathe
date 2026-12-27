@@ -18,6 +18,7 @@ import * as Schema from "effect/Schema";
 import {
   type AcquiredLease,
   anthropicErrorResponse,
+  canRetryOnAnotherAccount,
   copyRequestHeaders,
   copyResponseHeaders,
   DEFAULT_MAX_PRECOMMIT_ATTEMPTS,
@@ -390,7 +391,7 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
 
     if (Either.isFailure(fetchResult)) {
       excludedAccountIds.push(lease.credential.accountId);
-      if (attempt + 1 < maxAttempts) {
+      if (attempt + 1 < maxAttempts && canRetryOnAnotherAccount(fetchResult.failure)) {
         const nextLeaseResult = yield* deps.coordinator
           .failAndReacquire(
             {

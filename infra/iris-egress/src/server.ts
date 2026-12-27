@@ -6,6 +6,9 @@ import * as NodeURL from "node:url";
 
 export const EGRESS_REPLAY_WINDOW_MS = 30_000;
 
+// The Worker treats a 401 or 502 to 504 without this header as the relay being down.
+const RELAYED_HEADER = "x-iris-egress-relayed";
+
 export const EGRESS_ALLOWED_HOSTS: ReadonlySet<string> = new Set([
   "api.anthropic.com",
   "platform.claude.com",
@@ -164,6 +167,7 @@ export async function handleEgressRequest(
         responseHeaders[key] = value;
       }
     });
+    responseHeaders[RELAYED_HEADER] = "1";
     res.writeHead(upstream.status, responseHeaders);
     if (!upstream.body) {
       res.end();
@@ -175,6 +179,7 @@ export async function handleEgressRequest(
     await NodeStream.promises.pipeline(readable, res);
   } catch (error) {
     if (!res.headersSent) {
+      res.setHeader(RELAYED_HEADER, "1");
       writeJson(res, 502, {
         error: "upstream_fetch_failed",
         detail: error instanceof Error ? error.message : String(error),

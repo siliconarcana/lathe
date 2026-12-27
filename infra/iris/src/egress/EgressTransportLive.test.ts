@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import {
   IRIS_EGRESS_METHOD_HEADER,
+  IRIS_EGRESS_RELAYED_HEADER,
   IRIS_EGRESS_SIG_HEADER,
   IRIS_EGRESS_TARGET_HEADER,
   IRIS_EGRESS_TS_HEADER,
@@ -77,6 +78,41 @@ describe("@lathe/iris EgressTransportLive", () => {
         });
         expect(verified.target).toBe("https://chatgpt.com/backend-api/codex/responses");
       }).pipe(Effect.provide(macLayer)),
+  );
+
+  it.effect("tells a relay that is down apart from an upstream error it relayed", () =>
+    Effect.gen(function* () {
+      const fetchWith = (mode: "fly-relay" | "direct", upstream: Response) =>
+        Effect.gen(function* () {
+          const transport = yield* EgressTransport;
+          return yield* transport.fetch(
+            "anthropic",
+            new Request("https://api.anthropic.com/v1/messages", { method: "POST", body: "{}" }),
+          );
+        }).pipe(
+          Effect.provide(
+            makeEgressTransportLayer({
+              flyShimOrigin: "https://iris-egress.fly.dev",
+              sharedSecret: TEST_SECRET,
+              resolveMode: () => Effect.succeed(mode),
+              fetcher: async () => upstream,
+            }).pipe(Layer.provide(macLayer)),
+          ),
+        );
+      const relayed = { headers: { [IRIS_EGRESS_RELAYED_HEADER]: "1" } };
+
+      // Fly's proxy answers 502 to 504 itself, and the relay answers 401 to a request that queued too long.
+      for (const status of [401, 502, 503, 504]) {
+        const error = yield* fetchWith("fly-relay", new Response("", { status })).pipe(Effect.flip);
+        expect(error.mode).toBe("fly-relay");
+        expect(error.status).toBe(status);
+
+        const passed = yield* fetchWith("fly-relay", new Response("", { status, ...relayed }));
+        expect(passed.status).toBe(status);
+        const direct = yield* fetchWith("direct", new Response("", { status }));
+        expect(direct.status).toBe(status);
+      }
+    }),
   );
 
   it.effect("sends directly to upstream when provider policy selects direct", () =>
