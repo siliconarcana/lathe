@@ -441,6 +441,24 @@ describe("@lathe/iris-web views", () => {
         cacheCreationTokens: 0,
         costUsd: 0.39,
         traceId: "4bf92f3577b34da6",
+        attempts: [
+          {
+            account: "first-slot",
+            provider: "anthropic",
+            accountType: "oauth",
+            model: "claude-opus-5-5",
+            status: 429,
+            latencyMs: 30,
+          },
+          {
+            account: "claude-max-1",
+            provider: "anthropic",
+            accountType: "oauth",
+            model: "claude-opus-5-5",
+            status: 200,
+            latencyMs: 550,
+          },
+        ],
       },
     ]);
 
@@ -452,6 +470,8 @@ describe("@lathe/iris-web views", () => {
     expect(trafficHtml).toContain("claude-opus-5-5");
     expect(trafficHtml).toContain("zeus");
     expect(trafficHtml).toContain("$0.39");
+    expect(trafficHtml).toContain("2 attempts");
+    expect(trafficHtml).toContain("first-slot");
 
     const spendHtml = renderToStaticMarkup(
       <RegistryContext.Provider value={registry}>

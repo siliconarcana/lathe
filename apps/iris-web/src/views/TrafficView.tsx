@@ -41,6 +41,7 @@ export function TrafficView({ rpc, onNotify }: TrafficViewProps) {
   const [accountFilter, setAccountFilter] = useState<string>("all");
   const [machineFilter, setMachineFilter] = useState<string>("all");
   const [errorsOnly, setErrorsOnly] = useState(false);
+  const [retriesOnly, setRetriesOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -80,16 +81,24 @@ export function TrafficView({ rpc, onNotify }: TrafficViewProps) {
 
   const displayByAccount = displayNamesByAccountName(snapshot?.accounts ?? []);
   const accountLabel = (account: string) => displayByAccount.get(account) ?? account;
-  const accounts = [...new Set(combinedLogs.map((l) => l.account))].toSorted((a, b) =>
-    accountLabel(a).localeCompare(accountLabel(b)),
-  );
+  const accounts = [
+    ...new Set(
+      combinedLogs.flatMap((entry) => [
+        entry.account,
+        ...(entry.attempts ?? []).map((attempt) => attempt.account),
+      ]),
+    ),
+  ].toSorted((a, b) => accountLabel(a).localeCompare(accountLabel(b)));
   const machines = [
     ...new Set(combinedLogs.map((l) => callerLabel(l)).filter((m) => m !== "-")),
   ].toSorted();
 
+  const matchesRoute = (route: Pick<LogEntrySummary, "provider" | "account">) =>
+    (providerFilter === "all" || route.provider === providerFilter) &&
+    (accountFilter === "all" || route.account === accountFilter);
   const filtered = combinedLogs.filter((entry) => {
-    if (providerFilter !== "all" && entry.provider !== providerFilter) return false;
-    if (accountFilter !== "all" && entry.account !== accountFilter) return false;
+    if (!matchesRoute(entry) && !entry.attempts?.some(matchesRoute)) return false;
+    if (retriesOnly && (entry.attempts?.length ?? 0) < 2) return false;
     if (machineFilter !== "all" && callerLabel(entry) !== machineFilter) return false;
     if (errorsOnly && entry.status < 400 && !entry.error) return false;
     return true;
@@ -179,9 +188,19 @@ export function TrafficView({ rpc, onNotify }: TrafficViewProps) {
           type="button"
           className="iris-chip"
           data-active={errorsOnly}
+          aria-pressed={errorsOnly}
           onClick={() => setErrorsOnly((cur) => !cur)}
         >
           Errors only
+        </button>
+        <button
+          type="button"
+          className="iris-chip"
+          data-active={retriesOnly}
+          aria-pressed={retriesOnly}
+          onClick={() => setRetriesOnly((cur) => !cur)}
+        >
+          Retries only
         </button>
 
         <div className="ml-auto flex items-center gap-2">
@@ -269,6 +288,11 @@ export function TrafficView({ rpc, onNotify }: TrafficViewProps) {
                         </td>
                         <td className="px-2 py-1.5 whitespace-nowrap">
                           {accountLabel(entry.account)}
+                          {entry.attempts && entry.attempts.length > 1 ? (
+                            <span className="ml-2 text-[12px] text-[var(--warning-foreground)]">
+                              {entry.attempts.length} attempts
+                            </span>
+                          ) : null}
                         </td>
                         <td className="px-2 py-1.5 whitespace-nowrap text-[var(--fg-soft)]">
                           {callerLabel(entry)}
@@ -358,6 +382,60 @@ export function TrafficView({ rpc, onNotify }: TrafficViewProps) {
               ) : null}
             </div>
 
+            {selected.attempts?.length ? (
+              <section className="min-w-0 border-b border-[var(--line)] pb-3 text-[12.5px]">
+                <h3 className="mb-2 font-medium">Upstream attempts</h3>
+                <ol className="space-y-2.5">
+                  {selected.attempts.map((attempt, index) => (
+                    <li
+                      key={`${attempt.provider}:${attempt.account}`}
+                      className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 wrap-anywhere"
+                    >
+                      <span className="min-w-0">
+                        {index + 1}. {accountLabel(attempt.account)}
+                        <span className="ml-1 text-[11px] text-[var(--fg-soft)]">
+                          {attempt.accountType === "oauth" ? "OAuth" : "API key"}
+                        </span>
+                      </span>
+                      <span className="iris-num text-[var(--fg-soft)]">
+                        {attempt.status === null ? "Transport error" : `HTTP ${attempt.status}`}
+                        {" · "}
+                        {formatLatencyMs(attempt.latencyMs)}
+                      </span>
+                      <div className="col-span-2 min-w-0 text-[var(--fg-soft)]">
+                        {attempt.model !== selected.model ||
+                        attempt.provider !== selected.provider ? (
+                          <div>
+                            {providerLabel(attempt.provider)} · {attempt.model}
+                          </div>
+                        ) : null}
+                        {attempt.quotaRejected ? <div>Quota rejected</div> : null}
+                        {attempt.retryAfterMs ? (
+                          <div>Retry after {formatLatencyMs(attempt.retryAfterMs)}</div>
+                        ) : null}
+                        {attempt.status === 429 &&
+                        !attempt.quotaRejected &&
+                        !attempt.retryAfterMs ? (
+                          <div>No quota or retry hint</div>
+                        ) : null}
+                        {attempt.requestId ? (
+                          <div className="iris-mono select-all text-[11px] break-all">
+                            {attempt.requestId}
+                          </div>
+                        ) : null}
+                        {attempt.stop ? (
+                          <div className="text-[var(--warning-foreground)]">
+                            {attempt.stop === "attempt_limit"
+                              ? "Attempt limit reached"
+                              : "No alternative account available"}
+                          </div>
+                        ) : null}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
             <div className="grid grid-cols-2 gap-2.5 text-[12.5px]">
               <div>
                 <div className="text-[11.5px] text-[var(--fg-faint)]">Input</div>

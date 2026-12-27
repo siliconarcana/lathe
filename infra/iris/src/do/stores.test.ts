@@ -116,8 +116,28 @@ describe("@lathe/iris DO SQLite stores", () => {
         Effect.gen(function* () {
           yield* LogStore.migrate;
 
+          const attempts = [
+            {
+              account: "claude-2",
+              provider: "anthropic",
+              accountType: "oauth",
+              model: "claude-opus-4-6",
+              status: 429,
+              latencyMs: 30,
+              requestId: "req_first",
+            },
+            {
+              account: "claude-1",
+              provider: "anthropic",
+              accountType: "oauth",
+              model: "claude-opus-4-6",
+              status: 200,
+              latencyMs: 90,
+            },
+          ] as const;
           yield* LogStore.appendRequest({
             id: "req-1",
+            attempts,
             timestampMs: TS,
             kind: "messages",
             provider: "anthropic",
@@ -154,9 +174,17 @@ describe("@lathe/iris DO SQLite stores", () => {
           });
 
           expect(yield* LogStore.countRequests).toBe(2);
+          yield* LogStore.migrate;
+          const history = yield* LogStore.listRecentRequests({ account: "claude-2" });
+          expect(history).toHaveLength(1);
+          expect(history[0]?.attempts).toEqual(attempts);
+          expect((yield* LogStore.listRecentRequests({ statusMin: 429 })).map((r) => r.id)).toEqual(
+            ["req-2"],
+          );
           const recentErrors = yield* LogStore.listRecentRequests({ errorsOnly: true });
           expect(recentErrors).toHaveLength(1);
           expect(recentErrors[0]?.id).toBe("req-2");
+          expect(recentErrors[0]).not.toHaveProperty("attempts");
 
           const rollup = yield* LogStore.querySpendRollups({
             fromMs: TS - 3_600_000,

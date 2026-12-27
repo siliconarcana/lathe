@@ -1,7 +1,7 @@
 import * as Schema from "effect/Schema";
 
 import { ConnectedEnvironmentView } from "./connect.ts";
-import { ProviderId } from "./primitives.ts";
+import { AccountType, ProviderId } from "./primitives.ts";
 import { ReloginSessionView } from "./relogin.ts";
 import { IrisSettings } from "./settings.ts";
 import {
@@ -16,6 +16,20 @@ import {
   Runway,
   UsageWindow,
 } from "./status.ts";
+
+export const UpstreamAttempt = Schema.Struct({
+  account: Schema.String,
+  accountType: AccountType,
+  provider: ProviderId,
+  model: Schema.String,
+  status: Schema.NullOr(Schema.Int),
+  latencyMs: Schema.Int,
+  requestId: Schema.optional(Schema.String),
+  quotaRejected: Schema.optional(Schema.Boolean),
+  retryAfterMs: Schema.optional(Schema.Int),
+  stop: Schema.optional(Schema.Literals(["attempt_limit", "no_alternative"])),
+});
+export type UpstreamAttempt = typeof UpstreamAttempt.Type;
 
 export const LogEntrySummary = Schema.Struct({
   id: Schema.String,
@@ -35,6 +49,7 @@ export const LogEntrySummary = Schema.Struct({
   cacheCreationTokens: Schema.Int,
   costUsd: Schema.optional(Schema.Number),
   traceId: Schema.optional(Schema.String),
+  attempts: Schema.optional(Schema.Array(UpstreamAttempt)),
   error: Schema.optional(Schema.String),
 });
 export type LogEntrySummary = typeof LogEntrySummary.Type;
