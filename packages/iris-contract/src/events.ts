@@ -9,6 +9,8 @@ import {
   AccountSpendSummary,
   AccountState,
   AccountStatus,
+  RelayHealth,
+  RelayHour,
   ResetCredits,
   Route,
   RouteKind,
@@ -143,6 +145,12 @@ export const SettingsUpdated = Schema.TaggedStruct("SettingsUpdated", {
 });
 export type SettingsUpdated = typeof SettingsUpdated.Type;
 
+export const RelayChecked = Schema.TaggedStruct("RelayChecked", {
+  relay: RelayHealth,
+  hour: RelayHour,
+});
+export type RelayChecked = typeof RelayChecked.Type;
+
 export const GatewayDelta = Schema.Union([
   AccountQuotaPatched,
   AccountStateChanged,
@@ -159,5 +167,6 @@ export const GatewayDelta = Schema.Union([
   ForecastUpdated,
   LogEntryAppended,
   SettingsUpdated,
+  RelayChecked,
 ]);
 export type GatewayDelta = typeof GatewayDelta.Type;

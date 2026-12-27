@@ -74,6 +74,15 @@ describe("renderIrisPrometheusMetrics", () => {
           api: { exhausted: false },
           computedAt: 1_800_003_600_000,
         },
+        relay: {
+          state: "nearly_full",
+          since: 1_800_003_500_000,
+          checkedAt: 1_800_003_600_000,
+          memoryFreeBytes: 100,
+          memoryTotalBytes: 1_000,
+          requests: 30,
+          requestLimit: 60,
+        },
         activeLogins: [],
         connectedEnvironments: [],
       },
@@ -165,6 +174,11 @@ describe("renderIrisPrometheusMetrics", () => {
     expect(text).toContain(
       'iris_fleet_runway_hours{stage="prod",domain="iris.ainslies.us",scope="fleet"} 5',
     );
+    expect(text).toContain('iris_relay_up{stage="prod",domain="iris.ainslies.us"} 1');
+    expect(text).toContain(
+      'iris_relay_memory_free_ratio{stage="prod",domain="iris.ainslies.us"} 0.1',
+    );
+    expect(text).toContain('iris_relay_load_ratio{stage="prod",domain="iris.ainslies.us"} 0.5');
     expect(text).toContain('iris_backup_age_seconds{stage="prod",domain="iris.ainslies.us"} 3600');
   });
 });

@@ -31,6 +31,7 @@ const startTestServer = (
       const captured: Array<CapturedUpstream> = [];
       const server = createEgressServer({
         secret: TEST_SECRET,
+        requestLimit: 60,
         now: () => nowMs,
         fetcher: async (url, init) => {
           const body = init.body ? await new Response(init.body).text() : "";
@@ -63,15 +64,44 @@ const startTestServer = (
   );
 
 describe("@lathe/iris-egress shim", () => {
-  it.effect("responds 200 on /healthz", () =>
+  it.effect("reports its memory and the requests in progress on /healthz", () =>
     Effect.scoped(
       Effect.gen(function* () {
-        const { baseUrl } = yield* startTestServer();
-        const res = yield* Effect.promise(() => fetch(`${baseUrl}/healthz`));
-        expect(res.status).toBe(200);
-        expect(yield* Effect.promise(() => res.json())).toEqual({ ok: true });
+        let finish = () => undefined as void;
+        const { baseUrl } = yield* startTestServer(
+          () =>
+            new Response(
+              new ReadableStream<Uint8Array>({
+                start(controller) {
+                  controller.enqueue(new Uint8Array([1]));
+                  finish = () => controller.close();
+                },
+              }),
+            ),
+        );
+        const health = () => Effect.promise(async () => (await fetch(`${baseUrl}/healthz`)).json());
+
+        const idle = yield* health();
+        expect(idle).toMatchObject({ ok: true, requests: 0, requestLimit: 60 });
+        expect(idle.memoryFreeBytes).toBeGreaterThan(0);
+        expect(idle.memoryTotalBytes).toBeGreaterThan(idle.memoryFreeBytes);
+        expect(idle.startedAt).toBeLessThanOrEqual(FIXED_NOW_MS);
+
+        const headers = yield* signEgressRequest({
+          method: "GET",
+          target: "https://api.anthropic.com/v1/models",
+          secret: Redacted.make(TEST_SECRET),
+          timestampMs: FIXED_NOW_MS,
+        });
+        const streaming = yield* Effect.promise(() =>
+          fetch(`${baseUrl}/relay`, { method: "POST", headers }),
+        );
+        expect((yield* health()).requests).toBe(1);
+        finish();
+        yield* Effect.promise(() => streaming.arrayBuffer());
+        expect((yield* health()).requests).toBe(0);
       }),
-    ),
+    ).pipe(Effect.provide(macLayer)),
   );
 
   it.effect("forwards HMAC-signed streaming requests and strips proxy headers", () =>

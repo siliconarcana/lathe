@@ -238,5 +238,28 @@ export function renderIrisPrometheusMetrics(input: IrisMetricsInput): string {
     );
   }
 
+  const relay = input.snapshot.relay;
+  if (relay) {
+    lines.push("# HELP iris_relay_up 0 once the Fly relay has missed two checks in a row.");
+    lines.push("# TYPE iris_relay_up gauge");
+    lines.push(metricLine("iris_relay_up", relay.state === "down" ? 0 : 1, base));
+    if (relay.memoryFreeBytes !== undefined && relay.memoryTotalBytes) {
+      lines.push("# HELP iris_relay_memory_free_ratio Share of the relay's memory still free.");
+      lines.push("# TYPE iris_relay_memory_free_ratio gauge");
+      lines.push(
+        metricLine(
+          "iris_relay_memory_free_ratio",
+          relay.memoryFreeBytes / relay.memoryTotalBytes,
+          base,
+        ),
+      );
+    }
+    if (relay.requests !== undefined && relay.requestLimit) {
+      lines.push("# HELP iris_relay_load_ratio Requests in the relay as a share of its limit.");
+      lines.push("# TYPE iris_relay_load_ratio gauge");
+      lines.push(metricLine("iris_relay_load_ratio", relay.requests / relay.requestLimit, base));
+    }
+  }
+
   return `${lines.join("\n")}\n`;
 }

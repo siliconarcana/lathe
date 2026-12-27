@@ -22,6 +22,28 @@ spec:
             summary: "Iris v2 production gateway is unreachable"
             description: 'Prometheus has not observed iris_up{stage="prod"} == 1 for over 2 minutes (https://iris.ainslies.us/metrics).'
 
+        - alert: IrisRelayDown
+          expr: iris_relay_up{stage="prod"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            service: iris
+            namespace: o11y
+          annotations:
+            summary: "The Iris relay is not answering"
+            description: "Requests that Iris sends through the relay are failing, Claude and Codex included. Check the Fly app iris-egress-ainslies, and the Relay section of https://iris.ainslies.us."
+
+        - alert: IrisRelayNearlyFull
+          expr: iris_relay_memory_free_ratio{stage="prod"} < 0.2 or iris_relay_load_ratio{stage="prod"} >= 0.66
+          for: 2m
+          labels:
+            severity: warning
+            service: iris
+            namespace: o11y
+          annotations:
+            summary: "The Iris relay is nearly full"
+            description: "Claude and Codex requests fail when the relay runs out of memory, and wait when it reaches its request limit. Give the Fly app iris-egress-ainslies more memory, or see the Relay section of https://iris.ainslies.us."
+
         - alert: IrisAllProviderAccountsUnhealthy
           expr: sum by (provider) (iris_account_healthy{stage="prod"}) == 0
           for: 2m

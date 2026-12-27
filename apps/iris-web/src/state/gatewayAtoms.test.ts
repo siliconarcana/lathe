@@ -133,6 +133,26 @@ describe("@lathe/iris-web gatewayAtoms", () => {
     expect(removed.accounts.map((a) => a.id)).toEqual(["acc-1"]);
   });
 
+  it("replaces the current hour of relay checks and appends a new one", () => {
+    const relay = { state: "ok", since: TS, checkedAt: TS } as const;
+    const hour = { startsAt: TS, checks: 1, failedChecks: 0, restarts: 0 };
+    const first = applyGatewayDelta(baseSnapshot, { _tag: "RelayChecked", relay, hour });
+    const second = applyGatewayDelta(first, {
+      _tag: "RelayChecked",
+      relay: { ...relay, state: "down" },
+      hour: { ...hour, checks: 2 },
+    });
+    const third = applyGatewayDelta(second, {
+      _tag: "RelayChecked",
+      relay,
+      hour: { ...hour, startsAt: TS + 3_600_000 },
+    });
+
+    expect(second.relay?.state).toBe("down");
+    expect(second.relayHours).toEqual([{ ...hour, checks: 2 }]);
+    expect(third.relayHours?.map((h) => h.startsAt)).toEqual([TS, TS + 3_600_000]);
+  });
+
   it("applies a rename and reorder, and clears the display name when the delta has none", () => {
     const renamed = applyGatewayDelta(baseSnapshot, {
       _tag: "AccountUpdated",

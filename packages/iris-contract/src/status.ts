@@ -115,10 +115,35 @@ export type EgressMode = typeof EgressMode.Type;
 export const EgressPolicy = Schema.Struct({
   providers: Schema.Record(ProviderId, EgressMode),
   flyShimRegion: Schema.optional(Schema.String),
-  flyShimLastWakeMs: Schema.optional(Schema.Int),
   updatedAt: Schema.Int,
 });
 export type EgressPolicy = typeof EgressPolicy.Type;
+
+export const RelayState = Schema.Literals(["ok", "nearly_full", "down"]);
+export type RelayState = typeof RelayState.Type;
+
+/** The latest check of the Fly relay. It has no load figures while the relay is down. */
+export const RelayHealth = Schema.Struct({
+  state: RelayState,
+  since: Schema.Int,
+  checkedAt: Schema.Int,
+  memoryFreeBytes: Schema.optional(Schema.Int),
+  memoryTotalBytes: Schema.optional(Schema.Int),
+  requests: Schema.optional(Schema.Int),
+  requestLimit: Schema.optional(Schema.Int),
+});
+export type RelayHealth = typeof RelayHealth.Type;
+
+/** One hour of relay checks. `peakMemoryUsed` is a share of the total, from 0 to 1. */
+export const RelayHour = Schema.Struct({
+  startsAt: Schema.Int,
+  checks: Schema.Int,
+  failedChecks: Schema.Int,
+  restarts: Schema.Int,
+  peakMemoryUsed: Schema.optional(Schema.Number),
+  peakRequests: Schema.optional(Schema.Int),
+});
+export type RelayHour = typeof RelayHour.Type;
 
 export const RunwayEstimate = Schema.Struct({
   exhaustsAt: Schema.optional(Schema.Int),
@@ -146,6 +171,9 @@ export const GatewaySnapshot = Schema.Struct({
   accounts: Schema.Array(AccountStatus),
   routes: Schema.Array(Route),
   egressPolicy: EgressPolicy,
+  relay: Schema.optional(RelayHealth),
+  /** The last seven days, oldest first. */
+  relayHours: Schema.optional(Schema.Array(RelayHour)),
   settings: Schema.optional(IrisSettings),
   fleetRunway: Schema.optional(Runway),
   activeLogins: Schema.Array(ReloginSessionView),

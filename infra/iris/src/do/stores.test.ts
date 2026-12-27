@@ -345,4 +345,45 @@ describe("@lathe/iris DO SQLite stores", () => {
         }),
       ),
   );
+
+  it.effect("keeps a week of hourly relay peaks in GatewayStore", () =>
+    withSqlite(
+      Effect.gen(function* () {
+        yield* GatewayStore.migrate;
+        const hour = 3_600_000;
+        const start = Math.floor(TS / hour) * hour;
+        const check = (at: number, over: Partial<GatewayStore.RelayCheck> = {}) =>
+          GatewayStore.recordRelayCheck({ at, failed: false, restarted: false, ...over });
+
+        yield* check(start - 8 * 24 * hour, { memoryUsed: 0.9 });
+        yield* check(start + 1_000, { memoryUsed: 0.4, requests: 8 });
+        yield* check(start + 2_000, { memoryUsed: 0.97, requests: 21 });
+        yield* check(start + 3_000, { failed: true });
+        const latest = yield* check(start + 4_000, {
+          memoryUsed: 0.3,
+          requests: 5,
+          restarted: true,
+        });
+
+        const expected = {
+          startsAt: start,
+          checks: 4,
+          failedChecks: 1,
+          restarts: 1,
+          peakMemoryUsed: 0.97,
+          peakRequests: 21,
+        };
+        expect(latest).toEqual(expected);
+        expect(yield* GatewayStore.listRelayHours(start + 5_000)).toEqual([expected]);
+
+        const allFailed = yield* check(start + hour, { failed: true });
+        expect(allFailed).toEqual({
+          startsAt: start + hour,
+          checks: 1,
+          failedChecks: 1,
+          restarts: 0,
+        });
+      }),
+    ),
+  );
 });

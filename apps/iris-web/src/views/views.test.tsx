@@ -161,7 +161,6 @@ function makeFullSnapshot(overrides: Partial<GatewaySnapshot> = {}): GatewaySnap
         antigravity: "fly-relay",
       },
       flyShimRegion: "iad",
-      flyShimLastWakeMs: 148,
       updatedAt: NOW,
     },
     fleetRunway: {
@@ -253,6 +252,49 @@ describe("@lathe/iris-web views", () => {
     expect(html).toContain("Suspended");
     expect(html).toContain("$18.42");
     expect(html).toContain("zeus");
+  });
+
+  it("tracks the relay in Cockpit, and warns there and in /mini before it is full", async () => {
+    const hourStart = Math.floor(NOW / 3_600_000) * 3_600_000;
+    const registry = AtomRegistry.make();
+    registry.set(
+      gatewaySnapshotAtom,
+      makeFullSnapshot({
+        relay: {
+          state: "nearly_full",
+          since: NOW - 60_000,
+          checkedAt: NOW,
+          memoryFreeBytes: 142 * 1_048_576,
+          memoryTotalBytes: 961 * 1_048_576,
+          requests: 46,
+          requestLimit: 60,
+        },
+        relayHours: [
+          {
+            startsAt: hourStart,
+            checks: 12,
+            failedChecks: 0,
+            restarts: 0,
+            peakMemoryUsed: 0.85,
+            peakRequests: 46,
+          },
+        ],
+      }),
+    );
+
+    const cockpit = await renderWithRouter(registry, () => (
+      <CockpitView rpc={noopRpc} onNotify={() => undefined} />
+    ));
+    expect(cockpit).toContain("Nearly full");
+    expect(cockpit).toContain("142 MB of 961 MB memory is free, with 46 of 60 requests");
+    expect(cockpit).toContain('href="/routes"');
+    expect(cockpit).toContain("The highest was 85%");
+    expect(cockpit).toContain("height:85%");
+
+    const mini = await renderWithRouter(registry, () => (
+      <MiniView onOpenCommandPalette={() => undefined} />
+    ));
+    expect(mini).toContain("The relay is nearly full");
   });
 
   it("links each signed-out account to its own provider's sign-in page", async () => {
