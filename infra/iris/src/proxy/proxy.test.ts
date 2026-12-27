@@ -253,6 +253,8 @@ describe("@lathe/iris streaming LLM proxy handlers", () => {
               headers: {
                 "anthropic-ratelimit-unified-status": "rejected",
                 "anthropic-ratelimit-unified-5h-utilization": "1.0",
+                "request-id": "req_first",
+                "set-cookie": "secret-cookie",
               },
             });
           }
@@ -286,7 +288,132 @@ describe("@lathe/iris streaming LLM proxy handlers", () => {
         expect(harness.failures[0]?.accountId).toBe("acc-1");
         expect(harness.failures[0]?.reason).toBe("quota_rejected");
         expect(harness.completions[0]?.accountId).toBe("acc-2");
+        expect(harness.logs).toHaveLength(1);
+        expect(harness.logs[0]?.attempts).toEqual([
+          {
+            account: "claude-1",
+            provider: "anthropic",
+            accountType: "oauth",
+            model: "claude-opus-4-6",
+            status: 429,
+            latencyMs: 0,
+            quotaRejected: true,
+            requestId: "req_first",
+          },
+          {
+            account: "claude-2",
+            provider: "anthropic",
+            accountType: "oauth",
+            model: "claude-opus-4-6",
+            status: 200,
+            latencyMs: 0,
+          },
+        ]);
+        expect(JSON.stringify(harness.logs)).not.toMatch(/secret-cookie|tok-1|tok-2/);
       }),
+  );
+
+  it.effect(
+    "retains the final 429 and distinguishes exhaustion from reaching the attempt cap",
+    () =>
+      Effect.gen(function* () {
+        for (const count of [1, 3]) {
+          const harness = makeTestHarness(
+            Array.from({ length: count }, (_, i) => ({
+              leaseId: `lease-${i}`,
+              credential: {
+                accountId: `acc-${i}`,
+                accountName: `claude-${i}`,
+                provider: "anthropic",
+                accountType: "oauth",
+                accessToken: "secret-token",
+              },
+            })),
+          );
+          const mock = makeMockEgress(
+            () =>
+              new Response("private response", {
+                status: 429,
+                headers: {
+                  "request-id": "malformed id",
+                  ...(count === 1 ? { "retry-after": "7" } : {}),
+                },
+              }),
+          );
+          const result = yield* handleAnthropicMessages(
+            new Request("https://iris.example.com/v1/messages", {
+              method: "POST",
+              body: '{"model":"claude-sonnet-5-5","messages":[]}',
+            }),
+            harness.deps,
+          ).pipe(Effect.provide(Layer.mergeAll(mock.layer, cryptoLayer)));
+          expect(result.response.status).toBe(429);
+          expect(yield* Effect.promise(() => result.response.text())).toBe("private response");
+          yield* result.onComplete;
+          expect(harness.logs).toHaveLength(1);
+          const log = harness.logs[0];
+          expect(log?.attempts).toHaveLength(count);
+          expect(log?.attempts?.at(-1)).toEqual({
+            accountType: "oauth",
+            provider: "anthropic",
+            model: "claude-sonnet-5-5",
+            account: `claude-${count - 1}`,
+            status: 429,
+            latencyMs: 0,
+            stop: count === 1 ? "no_alternative" : "attempt_limit",
+            ...(count === 1 ? { retryAfterMs: 7000 } : {}),
+          });
+          expect(JSON.stringify(log)).not.toMatch(/private response|secret-token|malformed id/);
+        }
+      }),
+  );
+
+  it.effect("logs a terminal transport failure once without exposing the transport detail", () =>
+    Effect.gen(function* () {
+      const harness = makeTestHarness([
+        {
+          leaseId: "lease-1",
+          credential: {
+            accountId: "acc-1",
+            accountName: "slot",
+            provider: "openrouter",
+            accountType: "api_key",
+          },
+        },
+      ]);
+      const transport = Layer.succeed(EgressTransport, {
+        fetch: () =>
+          Effect.fail(
+            new EgressTransportError({
+              provider: "openrouter",
+              mode: "direct",
+              detail: "private transport detail",
+            }),
+          ),
+      });
+      const result = yield* handleOpenRouterRequest(
+        new Request("https://iris.example.com/openrouter/v1/chat/completions", {
+          method: "POST",
+          body: '{"model":"example/model","messages":[]}',
+        }),
+        { ...harness.deps, traceId: "trace", environmentId: "env" },
+      ).pipe(Effect.provide(Layer.mergeAll(transport, cryptoLayer)));
+      yield* result.onComplete;
+      expect(result.response.status).toBe(502);
+      expect(harness.completions).toHaveLength(1);
+      expect(harness.logs).toHaveLength(1);
+      expect(harness.logs[0]).toMatchObject({
+        traceId: "trace",
+        environmentId: "env",
+        identity: "zeus",
+        status: 502,
+        account: "slot",
+        attempts: [
+          { account: "slot", accountType: "api_key", status: null, stop: "no_alternative" },
+        ],
+      });
+      expect(JSON.stringify(harness.logs)).not.toContain("private transport detail");
+    }),
   );
 
   it.effect(

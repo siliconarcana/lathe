@@ -7,7 +7,6 @@ import {
   extractUsageOpenAI,
   type Usage,
 } from "@lathe/iris-core/billing";
-import { EgressTransport } from "@lathe/iris-core/egress/transport";
 import {
   extractModel,
   extractSessionId,
@@ -32,13 +31,13 @@ import * as Either from "effect/Result";
 import * as Schema from "effect/Schema";
 
 import { ANTIGRAVITY_USER_AGENT } from "../oauth/antigravity.ts";
+import { makeAttemptLog } from "./attemptLog.ts";
 import {
   type AcquiredLease,
   anthropicErrorResponse,
   canRetryOnAnotherAccount,
   copyRequestHeaders,
   copyResponseHeaders,
-  DEFAULT_MAX_PRECOMMIT_ATTEMPTS,
   drainResponseBody,
   failureReasonFromStatus,
   generateRequestId,
@@ -268,10 +267,8 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
   request: Request,
   deps: ProxyHandlerDeps,
 ) {
-  const transport = yield* EgressTransport;
   const startedAt = yield* Clock.currentTimeMillis;
   const requestId = yield* generateRequestId();
-  const maxAttempts = Math.max(1, deps.maxAttempts ?? DEFAULT_MAX_PRECOMMIT_ATTEMPTS);
 
   const rawBodyResult = yield* readRequestBytes(request).pipe(Effect.result);
   if (Either.isFailure(rawBodyResult)) {
@@ -291,6 +288,13 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
   const sessionId = extractSessionId(strippedBody);
   const identity = deps.identity || sessionId || "";
 
+  const log = makeAttemptLog(deps, {
+    id: requestId,
+    timestampMs: startedAt,
+    identity,
+    kind: "messages",
+  });
+  const { maxAttempts } = log;
   const acquireBase = {
     provider: "anthropic" as const,
     model: requestedModel,
@@ -303,17 +307,11 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
   if (Either.isFailure(initialLeaseResult)) {
     return {
       response: leaseUnavailableResponse(initialLeaseResult.failure),
-      onComplete: deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind: "messages",
+      onComplete: log.appendRequest({
         provider: "anthropic",
         model: requestedModel,
         account: "",
         accountType: "oauth",
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: initialLeaseResult.failure.status,
         latencyMs: 0,
         inputTokens: 0,
@@ -357,17 +355,11 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
             cacheCreationTokens: 0,
             error: detail,
           }),
-          deps.logRecorder.appendRequest({
-            id: requestId,
-            timestampMs: startedAt,
-            kind: "messages",
+          log.appendRequest({
             provider: activeProvider,
             model: activeModel,
             account: lease.credential.accountName,
             accountType: lease.credential.accountType,
-            identity,
-            ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-            ...(deps.traceId ? { traceId: deps.traceId } : {}),
             status: errStatus,
             latencyMs: (yield* Clock.currentTimeMillis) - startedAt,
             inputTokens: 0,
@@ -410,17 +402,11 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
             cacheCreationTokens: 0,
             error: detail,
           }),
-          deps.logRecorder.appendRequest({
-            id: requestId,
-            timestampMs: startedAt,
-            kind: "messages",
+          log.appendRequest({
             provider: activeProvider,
             model: activeModel,
             account: lease.credential.accountName,
             accountType: lease.credential.accountType,
-            identity,
-            ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-            ...(deps.traceId ? { traceId: deps.traceId } : {}),
             status: errStatus,
             latencyMs: (yield* Clock.currentTimeMillis) - startedAt,
             inputTokens: 0,
@@ -483,7 +469,7 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
       });
     }
 
-    const fetchResult = yield* transport.fetch(activeProvider, upstreamRequest).pipe(Effect.result);
+    const fetchResult = yield* log.fetch(lease, activeProvider, activeModel, upstreamRequest);
     const attemptNowMs = yield* Clock.currentTimeMillis;
 
     if (Either.isFailure(fetchResult)) {
@@ -510,41 +496,14 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
           continue;
         }
       }
-      const onComplete = Effect.all([
-        deps.coordinator.complete({
-          leaseId: lease.leaseId,
-          accountId: lease.credential.accountId,
-          provider: activeProvider,
-          status: 502,
-          inputTokens: 0,
-          outputTokens: 0,
-          cacheReadTokens: 0,
-          cacheCreationTokens: 0,
-          error: fetchResult.failure.message,
-        }),
-        deps.logRecorder.appendRequest({
-          id: requestId,
-          timestampMs: startedAt,
-          kind: "messages",
-          provider: activeProvider,
-          model: activeModel,
-          account: lease.credential.accountName,
-          accountType: lease.credential.accountType,
-          identity,
-          ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-          ...(deps.traceId ? { traceId: deps.traceId } : {}),
-          status: 502,
-          latencyMs: attemptNowMs - startedAt,
-          inputTokens: 0,
-          outputTokens: 0,
-          cacheReadTokens: 0,
-          cacheCreationTokens: 0,
-          error: fetchResult.failure.message,
-        }),
-      ]).pipe(Effect.asVoid);
       return {
         response: anthropicErrorResponse(502, "api_error", fetchResult.failure.message),
-        onComplete,
+        onComplete: log.transportFailure(
+          lease,
+          activeProvider,
+          activeModel,
+          fetchResult.failure.message,
+        ),
       } satisfies ProxyHandlerResult;
     }
 
@@ -636,17 +595,11 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
           ...(costUsd !== undefined ? { costUsd } : {}),
           ...(result.error ? { error: result.error } : {}),
         });
-        yield* deps.logRecorder.appendRequest({
-          id: requestId,
-          timestampMs: startedAt,
-          kind: "messages",
+        yield* log.appendRequest({
           provider: activeProvider,
           model: activeModel,
           account: lease.credential.accountName,
           accountType: lease.credential.accountType,
-          identity,
-          ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-          ...(deps.traceId ? { traceId: deps.traceId } : {}),
           status: finalResponse.status,
           latencyMs: finishedAt - startedAt,
           ttftMs,
@@ -703,17 +656,11 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
         ...(costUsd !== undefined ? { costUsd } : {}),
         ...(errorMsg ? { error: errorMsg } : {}),
       }),
-      deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind: "messages",
+      log.appendRequest({
         provider: activeProvider,
         model: activeModel,
         account: lease.credential.accountName,
         accountType: lease.credential.accountType,
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: responseStatus,
         latencyMs: finishedAt - startedAt,
         ttftMs,
@@ -759,17 +706,11 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
           cacheCreationTokens: 0,
           ...(result.error ? { error: result.error } : {}),
         });
-        yield* deps.logRecorder.appendRequest({
-          id: requestId,
-          timestampMs: startedAt,
-          kind: "messages",
+        yield* log.appendRequest({
           provider: activeProvider,
           model: activeModel,
           account: lease.credential.accountName,
           accountType: lease.credential.accountType,
-          identity,
-          ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-          ...(deps.traceId ? { traceId: deps.traceId } : {}),
           status: finalResponse.status,
           latencyMs: finishedAt - startedAt,
           ttftMs,
@@ -816,17 +757,11 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
         cacheCreationTokens: 0,
         ...(errorMsg ? { error: errorMsg } : {}),
       }),
-      deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind: "messages",
+      log.appendRequest({
         provider: activeProvider,
         model: activeModel,
         account: lease.credential.accountName,
         accountType: lease.credential.accountType,
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: responseStatus,
         latencyMs: finishedAt - startedAt,
         ttftMs,
@@ -868,17 +803,11 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
         cacheCreationTokens: 0,
         ...(observedQuota ? { quota: observedQuota } : {}),
       }),
-      deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind: "messages",
+      log.appendRequest({
         provider: activeProvider,
         model: activeModel,
         account: lease.credential.accountName,
         accountType: lease.credential.accountType,
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: finalResponse.status,
         latencyMs: ttftMs,
         ttftMs,
@@ -936,17 +865,11 @@ export const handleAnthropicMessages = Effect.fn("iris.proxy.anthropic.messages"
       ...(observedQuota ? { quota: observedQuota } : {}),
     });
 
-    yield* deps.logRecorder.appendRequest({
-      id: requestId,
-      timestampMs: startedAt,
-      kind: "messages",
+    yield* log.appendRequest({
       provider: activeProvider,
       model: activeModel,
       account: lease.credential.accountName,
       accountType: lease.credential.accountType,
-      identity,
-      ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-      ...(deps.traceId ? { traceId: deps.traceId } : {}),
       status: finalResponse.status,
       latencyMs: finishedAt - startedAt,
       ttftMs,

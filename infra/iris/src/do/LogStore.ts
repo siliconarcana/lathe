@@ -1,4 +1,4 @@
-import type { LogEntrySummary } from "@lathe/iris-contract/events";
+import { type LogEntrySummary, UpstreamAttempt } from "@lathe/iris-contract/events";
 import type { AccountType, ProviderId } from "@lathe/iris-contract/status";
 import type {
   SpendGroupBy,
@@ -10,10 +10,15 @@ import type {
 } from "@lathe/iris-contract/spend";
 import { estimateProviderListPriceUsd } from "@lathe/iris-core/billing";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
+const AttemptsJson = Schema.fromJsonString(Schema.Array(UpstreamAttempt));
+const decodeAttempts = Schema.decodeUnknownOption(AttemptsJson);
+const encodeAttempts = Schema.encodeEffect(AttemptsJson);
 
 export interface RequestLogInput {
   readonly id: string;
@@ -26,6 +31,7 @@ export interface RequestLogInput {
   readonly identity: string;
   readonly environmentId?: string;
   readonly traceId?: string;
+  readonly attempts?: ReadonlyArray<UpstreamAttempt>;
   readonly status: number;
   readonly latencyMs: number;
   readonly ttftMs?: number;
@@ -52,6 +58,7 @@ export interface RecentRequestsQuery {
   readonly account?: string;
   readonly identity?: string;
   readonly errorsOnly?: boolean;
+  readonly statusMin?: number;
 }
 
 export interface SpendRollupImportRow {
@@ -99,6 +106,10 @@ export const migrate = Effect.gen(function* () {
       error TEXT
     )
   `;
+  const columns = yield* sql<{ name: string }>`PRAGMA table_info(requests)`;
+  if (!columns.some((column) => column.name === "attempts_json")) {
+    yield* sql`ALTER TABLE requests ADD COLUMN attempts_json TEXT`;
+  }
   yield* sql`CREATE INDEX IF NOT EXISTS requests_at_idx ON requests (at DESC)`;
   yield* sql`
     CREATE TABLE IF NOT EXISTS quota_obs (
@@ -148,6 +159,7 @@ export const appendRequest = Effect.fn("LogStore.appendRequest")(function* (
   const costUsd = entry.costUsd ?? 0;
   const costUnknown = entry.costUsd === undefined ? 1 : 0;
   const questions = entry.questions ?? 0;
+  const attempts = entry.attempts ? yield* encodeAttempts(entry.attempts) : null;
 
   yield* sql.withTransaction(
     Effect.gen(function* () {
@@ -156,14 +168,15 @@ export const appendRequest = Effect.fn("LogStore.appendRequest")(function* (
           id, at, kind, provider, model, account, account_type, identity,
           environment_id, trace_id, status, latency_ms, ttft_ms,
           input_tokens, output_tokens, cache_read_tokens, cache_creation_tokens,
-          cost_usd, questions, error
+          cost_usd, questions, error, attempts_json
         ) VALUES (
           ${entry.id}, ${entry.timestampMs}, ${entry.kind}, ${entry.provider},
           ${entry.model}, ${entry.account}, ${entry.accountType}, ${entry.identity},
           ${entry.environmentId ?? null}, ${entry.traceId ?? null}, ${entry.status},
           ${entry.latencyMs}, ${entry.ttftMs ?? null}, ${entry.inputTokens},
           ${entry.outputTokens}, ${entry.cacheReadTokens}, ${entry.cacheCreationTokens},
-          ${entry.costUsd ?? null}, ${questions}, ${entry.error ?? null}
+          ${entry.costUsd ?? null}, ${questions}, ${entry.error ?? null},
+          ${attempts}
         )
       `;
       yield* sql`
@@ -398,6 +411,7 @@ interface RequestRow {
   readonly cache_creation_tokens: number;
   readonly cost_usd: number | null;
   readonly error: string | null;
+  readonly attempts_json: string | null;
 }
 
 export const listRecentRequests = Effect.fn("LogStore.listRecentRequests")(function* (
@@ -408,11 +422,18 @@ export const listRecentRequests = Effect.fn("LogStore.listRecentRequests")(funct
   const rows = yield* sql<RequestRow>`
     SELECT id, at, kind, provider, model, account, identity, environment_id, trace_id,
            status, latency_ms, ttft_ms, input_tokens, output_tokens,
-           cache_read_tokens, cache_creation_tokens, cost_usd, error
+           cache_read_tokens, cache_creation_tokens, cost_usd, error, attempts_json
     FROM requests
     WHERE 1 = 1
       ${query.provider !== undefined ? sql`AND provider = ${query.provider}` : sql``}
-      ${query.account !== undefined ? sql`AND account = ${query.account}` : sql``}
+      ${
+        query.account !== undefined
+          ? sql`AND (account = ${query.account} OR EXISTS (
+        SELECT 1 FROM json_each(requests.attempts_json) WHERE json_extract(value, '$.account') = ${query.account}
+      ))`
+          : sql``
+      }
+      ${query.statusMin !== undefined ? sql`AND status >= ${query.statusMin}` : sql``}
       ${query.identity !== undefined ? sql`AND identity = ${query.identity}` : sql``}
       ${query.errorsOnly ? sql`AND (status >= 400 OR error IS NOT NULL)` : sql``}
     ORDER BY at DESC
@@ -438,6 +459,9 @@ export const listRecentRequests = Effect.fn("LogStore.listRecentRequests")(funct
     ...(row.cost_usd !== null ? { costUsd: row.cost_usd } : {}),
     ...(row.trace_id !== null ? { traceId: row.trace_id } : {}),
     ...(row.error !== null ? { error: row.error } : {}),
+    ...(row.attempts_json
+      ? { attempts: Option.getOrUndefined(decodeAttempts(row.attempts_json)) }
+      : {}),
   }));
 });
 

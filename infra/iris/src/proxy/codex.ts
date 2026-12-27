@@ -7,7 +7,6 @@ import {
   rewriteRequest,
   TERMINAL_ERROR_CODE,
 } from "@lathe/iris-core/codexshim";
-import { EgressTransport } from "@lathe/iris-core/egress/transport";
 import { extractModel, insertField, setModel } from "@lathe/iris-core/message";
 import { parseCodexQuotaHeaders } from "@lathe/iris-core/quota";
 import * as Clock from "effect/Clock";
@@ -15,13 +14,13 @@ import * as Effect from "effect/Effect";
 import * as Either from "effect/Result";
 import * as Schema from "effect/Schema";
 
+import { makeAttemptLog } from "./attemptLog.ts";
 import {
   type AcquiredLease,
   anthropicErrorResponse,
   canRetryOnAnotherAccount,
   copyRequestHeaders,
   copyResponseHeaders,
-  DEFAULT_MAX_PRECOMMIT_ATTEMPTS,
   drainResponseBody,
   extractUsageOpenAIAny,
   failureReasonFromStatus,
@@ -214,10 +213,8 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
   request: Request,
   deps: ProxyHandlerDeps,
 ) {
-  const transport = yield* EgressTransport;
   const startedAt = yield* Clock.currentTimeMillis;
   const requestId = yield* generateRequestId();
-  const maxAttempts = Math.max(1, deps.maxAttempts ?? DEFAULT_MAX_PRECOMMIT_ATTEMPTS);
 
   const url = new URL(request.url);
   const pathSpec = CODEX_PATH_MAP[url.pathname];
@@ -251,6 +248,13 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
   const isResponsesTurn = pathSpec.kind === "messages";
   const poolModel = isResponsesTurn ? requestedModel : "codex-tool";
 
+  const log = makeAttemptLog(deps, {
+    id: requestId,
+    timestampMs: startedAt,
+    identity,
+    kind: pathSpec.kind,
+  });
+  const { maxAttempts } = log;
   const acquireBase = {
     provider: "openai_codex" as const,
     model: poolModel,
@@ -263,17 +267,11 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
   if (Either.isFailure(initialLeaseResult)) {
     return {
       response: leaseUnavailableResponse(initialLeaseResult.failure),
-      onComplete: deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind: pathSpec.kind,
+      onComplete: log.appendRequest({
         provider: "openai_codex",
         model: requestedModel,
         account: "",
         accountType: "oauth",
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: initialLeaseResult.failure.status,
         latencyMs: 0,
         inputTokens: 0,
@@ -330,17 +328,11 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
           cacheCreationTokens: 0,
           error: detail,
         }),
-        deps.logRecorder.appendRequest({
-          id: requestId,
-          timestampMs: startedAt,
-          kind: pathSpec.kind,
+        log.appendRequest({
           provider: "openrouter",
           model: activeModel,
           account: lease.credential.accountName,
           accountType: lease.credential.accountType,
-          identity,
-          ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-          ...(deps.traceId ? { traceId: deps.traceId } : {}),
           status: 400,
           latencyMs: (yield* Clock.currentTimeMillis) - startedAt,
           inputTokens: 0,
@@ -386,7 +378,7 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
           upstreamOverrides: deps.upstreamOverrides,
         });
 
-    const fetchResult = yield* transport.fetch(targetProvider, upstreamReq).pipe(Effect.result);
+    const fetchResult = yield* log.fetch(lease, targetProvider, activeModel, upstreamReq);
     const attemptNowMs = yield* Clock.currentTimeMillis;
 
     if (Either.isFailure(fetchResult)) {
@@ -416,17 +408,12 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
       }
       return {
         response: anthropicErrorResponse(502, "api_error", fetchResult.failure.message),
-        onComplete: deps.coordinator.complete({
-          leaseId: lease.leaseId,
-          accountId: lease.credential.accountId,
-          provider: targetProvider,
-          status: 502,
-          inputTokens: 0,
-          outputTokens: 0,
-          cacheReadTokens: 0,
-          cacheCreationTokens: 0,
-          error: fetchResult.failure.message,
-        }),
+        onComplete: log.transportFailure(
+          lease,
+          targetProvider,
+          activeModel,
+          fetchResult.failure.message,
+        ),
       } satisfies ProxyHandlerResult;
     }
 
@@ -517,17 +504,11 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
           ...(costUsd !== undefined ? { costUsd } : {}),
           error: detail,
         }),
-        deps.logRecorder.appendRequest({
-          id: requestId,
-          timestampMs: startedAt,
-          kind: pathSpec.kind,
+        log.appendRequest({
           provider: targetProvider,
           model: activeModel,
           account: lease.credential.accountName,
           accountType: lease.credential.accountType,
-          identity,
-          ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-          ...(deps.traceId ? { traceId: deps.traceId } : {}),
           status: 400,
           latencyMs: finishedAt - startedAt,
           ttftMs,
@@ -565,17 +546,11 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
         cacheCreationTokens: 0,
         ...(costUsd !== undefined ? { costUsd } : {}),
       }),
-      deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind: pathSpec.kind,
+      log.appendRequest({
         provider: targetProvider,
         model: activeModel,
         account: lease.credential.accountName,
         accountType: lease.credential.accountType,
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: finalResponse.status,
         latencyMs: finishedAt - startedAt,
         ttftMs,
@@ -614,17 +589,11 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
         cacheCreationTokens: 0,
         ...(observedQuota ? { quota: observedQuota } : {}),
       }),
-      deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind: pathSpec.kind,
+      log.appendRequest({
         provider: targetProvider,
         model: activeModel,
         account: lease.credential.accountName,
         accountType: lease.credential.accountType,
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: finalResponse.status,
         latencyMs: ttftMs,
         ttftMs,
@@ -686,17 +655,11 @@ export const handleCodexRequest = Effect.fn("iris.proxy.codex")(function* (
       ...(restoreErr ? { error: restoreErr } : {}),
     });
 
-    yield* deps.logRecorder.appendRequest({
-      id: requestId,
-      timestampMs: startedAt,
-      kind: pathSpec.kind,
+    yield* log.appendRequest({
       provider: targetProvider,
       model: activeModel,
       account: lease.credential.accountName,
       accountType: lease.credential.accountType,
-      identity,
-      ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-      ...(deps.traceId ? { traceId: deps.traceId } : {}),
       status: finalResponse.status,
       latencyMs: finishedAt - startedAt,
       ttftMs,
