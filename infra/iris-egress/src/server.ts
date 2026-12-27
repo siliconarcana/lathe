@@ -1,5 +1,6 @@
 import * as NodeCrypto from "node:crypto";
 import * as NodeHttp from "node:http";
+import * as NodeOS from "node:os";
 import * as NodeStream from "node:stream";
 import type * as NodeStreamWeb from "node:stream/web";
 import * as NodeURL from "node:url";
@@ -39,6 +40,8 @@ export interface EgressServerOptions {
   readonly secret: string;
   readonly allowedHosts?: ReadonlySet<string>;
   readonly replayWindowMs?: number;
+  /** What the cockpit measures the requests in progress against. Fly enforces it, not this server. */
+  readonly requestLimit?: number;
   readonly now?: () => number;
   readonly fetcher?: (input: string, init: RequestInit) => Promise<Response>;
 }
@@ -96,11 +99,6 @@ export async function handleEgressRequest(
   res: NodeHttp.ServerResponse,
   options: EgressServerOptions,
 ): Promise<void> {
-  if (req.url === "/healthz" && req.method === "GET") {
-    writeJson(res, 200, { ok: true });
-    return;
-  }
-
   const target = readHeader(req, "x-iris-egress-target")?.trim();
   const ts = readHeader(req, "x-iris-egress-ts")?.trim();
   const sig = readHeader(req, "x-iris-egress-sig")?.trim();
@@ -191,7 +189,23 @@ export async function handleEgressRequest(
 }
 
 export function createEgressServer(options: EgressServerOptions): NodeHttp.Server {
+  const startedAt = (options.now ?? Date.now)();
+  let requests = 0;
   return NodeHttp.createServer((req, res) => {
+    if (req.url === "/healthz" && req.method === "GET") {
+      writeJson(res, 200, {
+        ok: true,
+        // On Linux this is MemAvailable, the figure the kernel's OOM killer acts on.
+        memoryFreeBytes: NodeOS.freemem(),
+        memoryTotalBytes: NodeOS.totalmem(),
+        requests,
+        requestLimit: options.requestLimit,
+        startedAt,
+      });
+      return;
+    }
+    requests++;
+    res.once("close", () => requests--);
     void handleEgressRequest(req, res, options);
   });
 }
@@ -202,7 +216,12 @@ if (process.argv[1] && NodeURL.pathToFileURL(process.argv[1]).href === import.me
     throw new Error("EGRESS_SHARED_SECRET is required");
   }
   const port = Number(process.env.PORT ?? 8080);
-  createEgressServer({ secret }).listen(port, "0.0.0.0", () => {
-    console.log(`iris-egress listening on :${port}`);
-  });
+  const requestLimit = Number(process.env.REQUEST_LIMIT) || undefined;
+  createEgressServer({ secret, ...(requestLimit ? { requestLimit } : {}) }).listen(
+    port,
+    "0.0.0.0",
+    () => {
+      console.log(`iris-egress listening on :${port}`);
+    },
+  );
 }

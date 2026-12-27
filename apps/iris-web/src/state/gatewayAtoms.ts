@@ -216,5 +216,15 @@ export function applyGatewayDelta(snapshot: GatewaySnapshot, delta: GatewayDelta
         ...snapshot,
         settings: delta.settings,
       };
+
+    case "RelayChecked":
+      return {
+        ...snapshot,
+        relay: delta.relay,
+        relayHours: [
+          ...(snapshot.relayHours ?? []).filter((hour) => hour.startsAt !== delta.hour.startsAt),
+          delta.hour,
+        ],
+      };
   }
 }

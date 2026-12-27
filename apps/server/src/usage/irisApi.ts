@@ -483,6 +483,7 @@ export function applyIrisDelta(snapshot: GatewaySnapshot, delta: GatewayDelta): 
     case "LoginSessionUpdated":
     case "EnvironmentPresenceChanged":
     case "LogEntryAppended":
+    case "RelayChecked":
       return snapshot;
   }
 }

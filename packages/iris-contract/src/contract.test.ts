@@ -71,7 +71,6 @@ describe("@lathe/iris-contract", () => {
             antigravity: "fly-relay",
           },
           flyShimRegion: "iad",
-          flyShimLastWakeMs: 145,
           updatedAt: SAMPLE_TS,
         },
         fleetRunway: {

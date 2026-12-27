@@ -6,6 +6,8 @@ dockerfile = "Dockerfile"
 
 [env]
 PORT = "8080"
+# Shown in the Iris cockpit. Keep it equal to hard_limit below.
+REQUEST_LIMIT = "60"
 
 [http_service]
 internal_port = 8080

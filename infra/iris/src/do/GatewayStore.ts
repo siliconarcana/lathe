@@ -6,6 +6,7 @@ import type {
   AccountType,
   EgressPolicy,
   ProviderId,
+  RelayHour,
   ResetCredits,
   Route,
   RouteKind,
@@ -55,7 +56,6 @@ const EgressPolicyJson = Schema.fromJsonString(
       Schema.Literals(["fly-relay", "direct"]),
     ),
     flyShimRegion: Schema.optional(Schema.String),
-    flyShimLastWakeMs: Schema.optional(Schema.Int),
     updatedAt: Schema.Int,
   }),
 );
@@ -207,6 +207,16 @@ export const migrate = Effect.gen(function* () {
       spend_usd REAL NOT NULL DEFAULT 0,
       updated_at INTEGER NOT NULL,
       PRIMARY KEY (provider, account_id, window_key)
+    )
+  `;
+  yield* sql`
+    CREATE TABLE IF NOT EXISTS relay_hours (
+      starts_at INTEGER PRIMARY KEY,
+      checks INTEGER NOT NULL,
+      failed_checks INTEGER NOT NULL,
+      restarts INTEGER NOT NULL,
+      peak_memory_used REAL,
+      peak_requests INTEGER
     )
   `;
 });
@@ -612,6 +622,76 @@ export const putEgressPolicy = Effect.fn("GatewayStore.putEgressPolicy")(functio
       value_json = excluded.value_json,
       updated_at = excluded.updated_at
   `;
+});
+
+const RELAY_HOUR_MS = 60 * 60 * 1_000;
+const RELAY_HISTORY_MS = 7 * 24 * RELAY_HOUR_MS;
+
+export interface RelayCheck {
+  readonly at: number;
+  readonly failed: boolean;
+  readonly restarted: boolean;
+  /** Share of the relay's memory in use, from 0 to 1. */
+  readonly memoryUsed?: number;
+  readonly requests?: number;
+}
+
+interface RelayHourRow {
+  readonly starts_at: number;
+  readonly checks: number;
+  readonly failed_checks: number;
+  readonly restarts: number;
+  readonly peak_memory_used: number | null;
+  readonly peak_requests: number | null;
+}
+
+const toRelayHour = (row: RelayHourRow): RelayHour => ({
+  startsAt: row.starts_at,
+  checks: row.checks,
+  failedChecks: row.failed_checks,
+  restarts: row.restarts,
+  ...(row.peak_memory_used !== null ? { peakMemoryUsed: row.peak_memory_used } : {}),
+  ...(row.peak_requests !== null ? { peakRequests: row.peak_requests } : {}),
+});
+
+/** Adds a check to its hour and answers that hour. Hours older than the history are dropped. */
+export const recordRelayCheck = Effect.fn("GatewayStore.recordRelayCheck")(function* (
+  check: RelayCheck,
+) {
+  const sql = yield* SqlClient.SqlClient;
+  const startsAt = Math.floor(check.at / RELAY_HOUR_MS) * RELAY_HOUR_MS;
+  const failed = check.failed ? 1 : 0;
+  const restarts = check.restarted ? 1 : 0;
+  yield* sql`DELETE FROM relay_hours WHERE starts_at < ${check.at - RELAY_HISTORY_MS}`;
+  const rows = yield* sql<RelayHourRow>`
+    INSERT INTO relay_hours (
+      starts_at, checks, failed_checks, restarts, peak_memory_used, peak_requests
+    ) VALUES (
+      ${startsAt}, 1, ${failed}, ${restarts}, ${check.memoryUsed ?? null}, ${check.requests ?? null}
+    )
+    ON CONFLICT (starts_at) DO UPDATE SET
+      checks = checks + 1,
+      failed_checks = failed_checks + excluded.failed_checks,
+      restarts = restarts + excluded.restarts,
+      peak_memory_used = MAX(
+        COALESCE(peak_memory_used, excluded.peak_memory_used),
+        COALESCE(excluded.peak_memory_used, peak_memory_used)
+      ),
+      peak_requests = MAX(
+        COALESCE(peak_requests, excluded.peak_requests),
+        COALESCE(excluded.peak_requests, peak_requests)
+      )
+    RETURNING *
+  `;
+  return toRelayHour(rows[0]!);
+});
+
+export const listRelayHours = Effect.fn("GatewayStore.listRelayHours")(function* (nowMs: number) {
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql<RelayHourRow>`
+    SELECT * FROM relay_hours WHERE starts_at >= ${nowMs - RELAY_HISTORY_MS} ORDER BY starts_at
+  `;
+  return rows.map(toRelayHour);
 });
 
 export const getIrisSettings = Effect.fn("GatewayStore.getIrisSettings")(function* (nowMs: number) {

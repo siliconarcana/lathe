@@ -252,7 +252,7 @@ export const serializeBackupPayload = Effect.fn("iris.backup.serializePayload")(
 });
 
 /**
- * Exports all GatewayStore SQLite tables into a checksummed backup envelope.
+ * Exports the GatewayStore SQLite tables, except the relay history, into a checksummed backup envelope.
  * Credentials are already AES-256-GCM encrypted at rest in SQLite, so the
  * serialized snapshot never contains plaintext OAuth tokens or API keys.
  */

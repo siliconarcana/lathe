@@ -7,6 +7,7 @@ import type { IrisRpcClient } from "../client/irisClient.ts";
 import { AddAccountPanel } from "../components/AddAccountPanel.tsx";
 import { EditAccountPanel } from "../components/EditAccountPanel.tsx";
 import { ProviderIcon } from "../components/ProviderIcon.tsx";
+import { RelayHistory } from "../components/RelayHistory.tsx";
 import { ReloginWizard } from "../components/ReloginWizard.tsx";
 import {
   accountDisplayName,
@@ -22,6 +23,7 @@ import {
   sortAccountsByAvailability,
   providerLabel,
 } from "../lib/format.ts";
+import { describeRelay, relayNotice } from "../lib/relay.ts";
 import {
   attentionAccountsAtom,
   gatewaySnapshotAtom,
@@ -65,6 +67,12 @@ function barFillClass(tone: "normal" | "warn" | "crit"): string {
   return "bg-[var(--fill)]";
 }
 
+const TONE_TEXT_CLASS = {
+  normal: "",
+  warn: "text-[var(--warning-foreground)]",
+  crit: "text-[var(--destructive-foreground)]",
+} as const;
+
 function egressLabel(mode: "fly-relay" | "direct" | undefined): string {
   return mode === "direct" ? "Direct" : "Relay";
 }
@@ -89,6 +97,8 @@ export function CockpitView({ rpc, onNotify }: CockpitViewProps) {
   }
 
   const nowMs = snapshot.capturedAt;
+  const relay = describeRelay(snapshot);
+  const notice = relayNotice(snapshot);
 
   const meteredAccounts = snapshot.accounts.filter((a) => isProviderBilled(a.provider));
   const meteredSpendUsd = meteredAccounts.reduce((sum, a) => sum + (a.spend?.spendUsd ?? 0), 0);
@@ -165,16 +175,37 @@ export function CockpitView({ rpc, onNotify }: CockpitViewProps) {
         </div>
         <div className="border-t border-l border-[var(--line)] px-3.5 py-2.5 md:border-t-0">
           <div className="text-[12.5px] text-[var(--fg-soft)]">Relay</div>
-          <div className="iris-num text-[19px] leading-snug font-semibold">
-            {snapshot.egressPolicy.flyShimLastWakeMs !== undefined ? "Warm" : "Standby"}{" "}
-            <small className="text-[13px] font-normal text-[var(--fg-soft)]">
-              {snapshot.egressPolicy.flyShimLastWakeMs !== undefined
-                ? `${snapshot.egressPolicy.flyShimLastWakeMs} ms`
-                : (snapshot.egressPolicy.flyShimRegion ?? "iad")}
-            </small>
+          <div
+            className={`iris-num text-[19px] leading-snug font-semibold ${TONE_TEXT_CLASS[relay.tone]}`}
+          >
+            {relay.label}{" "}
+            {relay.detail ? (
+              <small className="text-[13px] font-normal whitespace-nowrap text-[var(--fg-soft)]">
+                {relay.detail}
+              </small>
+            ) : null}
           </div>
         </div>
       </section>
+
+      {notice ? (
+        <section
+          aria-label="Relay warning"
+          className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius)] px-3.5 py-2.5 ${
+            notice.tone === "crit"
+              ? "bg-[var(--destructive-surface)]"
+              : "bg-[var(--warning-surface)]"
+          }`}
+        >
+          <div className="min-w-0 flex-1 basis-[280px] text-[13.5px]">
+            <b className={`font-semibold ${TONE_TEXT_CLASS[notice.tone]}`}>{notice.title}</b>{" "}
+            <span className="iris-num text-[var(--fg-soft)]">{notice.detail}</span>
+          </div>
+          <Link to="/routes" className="iris-btn no-underline">
+            Open Routes
+          </Link>
+        </section>
+      ) : null}
 
       {/* Needs Attention banner */}
       {attentionAccounts.length > 0 ? (
@@ -621,6 +652,10 @@ export function CockpitView({ rpc, onNotify }: CockpitViewProps) {
           );
         })}
       </div>
+
+      {snapshot.relayHours ? (
+        <RelayHistory relayHours={snapshot.relayHours} nowMs={snapshot.relay?.checkedAt ?? nowMs} />
+      ) : null}
 
       {/* Connected Machines strip */}
       <footer className="flex flex-wrap items-center gap-3.5 pt-1 text-[12.5px] text-[var(--fg-soft)]">
