@@ -21,6 +21,7 @@ import * as Schema from "effect/Schema";
 
 import {
   anthropicErrorResponse,
+  canRetryOnAnotherAccount,
   DEFAULT_MAX_PRECOMMIT_ATTEMPTS,
   drainResponseBody,
   encodeJson,
@@ -171,7 +172,7 @@ export const handleJevDecide = Effect.fn("iris.proxy.jev.decide")(function* (
     const fetchResult = yield* transport.fetch("openrouter", upstreamReq).pipe(Effect.result);
     if (Either.isFailure(fetchResult)) {
       excludedAccountIds.push(lease.credential.accountId);
-      if (attempt + 1 < maxAttempts) {
+      if (attempt + 1 < maxAttempts && canRetryOnAnotherAccount(fetchResult.failure)) {
         const nextLeaseResult = yield* deps.coordinator
           .failAndReacquire(
             {

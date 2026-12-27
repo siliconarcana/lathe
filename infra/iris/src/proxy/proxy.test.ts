@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import type { ProviderId } from "@lathe/iris-contract/status";
-import { EgressTransport } from "@lathe/iris-core/egress/transport";
+import { EgressTransport, EgressTransportError } from "@lathe/iris-core/egress/transport";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -490,6 +490,98 @@ describe("@lathe/iris streaming LLM proxy handlers", () => {
         expect(harness.completions[0]?.outputTokens).toBe(60);
         expect(harness.completions[0]?.costUsd).toBeGreaterThan(0);
       }),
+  );
+
+  it.effect("tries another account after a direct failure but not when the relay is down", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(FIXED_TIME_MS);
+      const post = (path: string, body: string) =>
+        new Request(`https://iris.example.com${path}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body,
+        });
+      const handlers = [
+        {
+          provider: "anthropic",
+          run: (deps: ProxyHandlerDeps) =>
+            handleAnthropicMessages(
+              post("/v1/messages", '{"model":"claude-opus-5-6","max_tokens":8,"messages":[]}'),
+              deps,
+            ),
+        },
+        {
+          provider: "openai_codex",
+          run: (deps: ProxyHandlerDeps) =>
+            handleCodexRequest(post("/codex/v1/responses", '{"model":"gpt-5.4","input":[]}'), deps),
+        },
+        {
+          provider: "antigravity",
+          run: (deps: ProxyHandlerDeps) =>
+            handleAntigravityRequest(
+              post("/antigravity/v1internal:generateContent", '{"model":"gemini-2.5-pro"}'),
+              deps,
+            ),
+        },
+        {
+          provider: "openrouter",
+          run: (deps: ProxyHandlerDeps) =>
+            handleOpenRouterRequest(
+              post("/openrouter/v1/chat/completions", '{"model":"openai/gpt-5.4","messages":[]}'),
+              deps,
+            ),
+        },
+        {
+          provider: "openrouter",
+          run: (deps: ProxyHandlerDeps) =>
+            handleJevDecide(
+              post(
+                "/v1/jev/decide",
+                '{"state":"s","questions":{"q":{"type":"noul","instructions":"?"}}}',
+              ),
+              { enabled: true, model: "typesafe/jev-v1" },
+              deps,
+            ),
+        },
+      ] as const;
+
+      for (const [index, { provider, run }] of handlers.entries()) {
+        for (const mode of ["fly-relay", "direct"] as const) {
+          const harness = makeTestHarness(
+            ["a", "b", "c"].map((id) => ({
+              leaseId: `lease-${id}`,
+              credential: {
+                accountId: id,
+                accountName: id,
+                provider,
+                accountType: "oauth" as const,
+                accessToken: "token",
+                projectId: "project",
+                apiKey: "key",
+              },
+            })),
+          );
+          let attempts = 0;
+          const failing = Layer.succeed(EgressTransport, {
+            fetch: () => {
+              attempts++;
+              return Effect.fail(new EgressTransportError({ provider, mode, detail: "down" }));
+            },
+          });
+
+          const result = yield* run(harness.deps).pipe(
+            Effect.provide(Layer.mergeAll(failing, cryptoLayer)),
+          );
+          yield* result.onComplete;
+
+          const label = `handler ${index} (${provider}) over ${mode}`;
+          expect(attempts, label).toBe(mode === "direct" ? 3 : 1);
+          expect(harness.failures, label).toHaveLength(mode === "direct" ? 2 : 0);
+          expect(result.response.status, label).toBe(502);
+          expect(harness.completions, label).toHaveLength(1);
+        }
+      }
+    }),
   );
 
   it.effect("handles native Codex, OpenRouter, Antigravity CCPA, and Jev decision routes", () =>

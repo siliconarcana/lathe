@@ -20,7 +20,7 @@ Before committing to this topology, we empirically tested all 11 upstream provid
 **Resulting cost posture (~$0/mo incremental committed spend):**
 
 - **Cloudflare Workers + SQLite DOs + R2 + Queues + Static Assets:** Fits inside existing Cloudflare Workers Paid plan ($5/mo account-wide base).
-- **Fly.io Stateless Egress Shim (`iad`, `shared-cpu-1x`, 256–512 MB, `auto_stop = "suspend"`, `min_machines_running = 0`, zero volume):** Fits inside Fly's $5/mo Free-plan usage credit (~$0.50–$2/mo effective usage).
+- **Fly.io Stateless Egress Shim (`iad`, `shared-cpu-1x`, 1 GB, `auto_stop = "suspend"`, `min_machines_running = 0`, zero volume):** Costs at most $6.70/mo when it never suspends. 256 MB ran out of memory at about 20 concurrent requests on 2026-12-27 and took every relayed provider down.
 - **Retired external paid dependencies:** AWS EC2 + EBS + Envoy ingress, PlanetScale (from `infra/relay`), Clerk (from `infra/relay`), Axiom (from `infra/relay`).
 
 ---
@@ -195,7 +195,7 @@ t3code-fork/
 │   │       └── o11y.ts         # @libo11y/workers + @libo11y/effect setup & metrics
 │   │
 │   └── iris-egress/            # @lathe/iris-egress (Fly.io auto-suspend stateless streaming shim)
-│       ├── fly.toml            # iad, shared-cpu-1x, 256-512MB, auto_stop="suspend", min=0
+│       ├── fly.toml            # iad, shared-cpu-1x, 1GB, auto_stop="suspend", min=0
 │       ├── Dockerfile
 │       └── src/server.ts       # ~40-line Bun/Node streaming forwarder with HMAC + host allowlist
 │
@@ -311,7 +311,7 @@ Ports **100%** of [infra/relay](file:///fast/code/t3code-fork/infra/relay/src/pe
 
 ## 5. Fly.io Stateless Egress Shim (`infra/iris-egress`)
 
-A minimal (~40–60 LOC) Bun/Node HTTP server deployed to Fly.io (`iad`, `shared-cpu-1x`, 256–512 MB, `auto_stop_machines = "suspend"`, `min_machines_running = 0`, no volumes).
+A minimal (~40–60 LOC) Bun/Node HTTP server deployed to Fly.io (`iad`, `shared-cpu-1x`, 1 GB, `auto_stop_machines = "suspend"`, `min_machines_running = 0`, no volumes).
 
 ### 5.1 Wire Protocol (Worker → Fly Shim)
 

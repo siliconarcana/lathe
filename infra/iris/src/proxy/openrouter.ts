@@ -9,6 +9,7 @@ import * as Schema from "effect/Schema";
 import {
   type AcquiredLease,
   anthropicErrorResponse,
+  canRetryOnAnotherAccount,
   copyRequestHeaders,
   copyResponseHeaders,
   DEFAULT_MAX_PRECOMMIT_ATTEMPTS,
@@ -160,7 +161,7 @@ export const handleOpenRouterRequest = Effect.fn("iris.proxy.openrouter")(functi
     const fetchResult = yield* transport.fetch("openrouter", upstreamReq).pipe(Effect.result);
     if (Either.isFailure(fetchResult)) {
       excludedAccountIds.push(lease.credential.accountId);
-      if (attempt + 1 < maxAttempts) {
+      if (attempt + 1 < maxAttempts && canRetryOnAnotherAccount(fetchResult.failure)) {
         const nextLeaseResult = yield* deps.coordinator
           .failAndReacquire(
             {

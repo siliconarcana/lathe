@@ -1,5 +1,5 @@
 import type { EgressMode, ProviderId } from "@lathe/iris-contract/status";
-import { signEgressRequest } from "@lathe/iris-core/egress/hmac";
+import { IRIS_EGRESS_RELAYED_HEADER, signEgressRequest } from "@lathe/iris-core/egress/hmac";
 import { EgressTransport, EgressTransportError } from "@lathe/iris-core/egress/transport";
 import * as Mac from "effect/crypto/Mac";
 import * as Effect from "effect/Effect";
@@ -30,6 +30,10 @@ const HOP_BY_HOP_HEADERS = new Set([
   "upgrade",
   "host",
 ]);
+
+// Fly's proxy answers 502 to 504 when no machine is healthy. The relay answers 401 when a
+// request queued in that proxy past the signature's replay window.
+const RELAY_DOWN_STATUSES: ReadonlySet<number> = new Set([401, 502, 503, 504]);
 
 function normalizeShimRelayUrl(origin: string): string {
   const trimmed = origin.replace(/\/+$/u, "");
@@ -109,7 +113,7 @@ export const makeEgressTransportLayer = (
             ...(hasBody ? { body: request.body, duplex: "half" as const } : {}),
           };
 
-          return yield* Effect.tryPromise({
+          const response = yield* Effect.tryPromise({
             try: () => runFetch(relayUrl, init),
             catch: (cause) =>
               new EgressTransportError({
@@ -118,6 +122,19 @@ export const makeEgressTransportLayer = (
                 detail: cause instanceof Error ? cause.message : String(cause),
               }),
           });
+          if (
+            RELAY_DOWN_STATUSES.has(response.status) &&
+            !response.headers.has(IRIS_EGRESS_RELAYED_HEADER)
+          ) {
+            yield* Effect.promise(async () => response.body?.cancel().catch(() => undefined));
+            return yield* new EgressTransportError({
+              provider,
+              mode,
+              status: response.status,
+              detail: `relay unavailable (HTTP ${response.status})`,
+            });
+          }
+          return response;
         }),
       });
     }),
