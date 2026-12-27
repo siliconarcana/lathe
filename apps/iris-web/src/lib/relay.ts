@@ -1,9 +1,12 @@
-import type { GatewaySnapshot, ProviderId, RelayHour } from "@lathe/iris-contract/status";
+import type {
+  GatewaySnapshot,
+  ProviderId,
+  RelayHistory,
+  RelayPeriod,
+  RelayRange,
+} from "@lathe/iris-contract/status";
 
 import { type BarTone, formatCountdown, PROVIDER_ORDER, providerLabel } from "./format.ts";
-
-const HOUR_MS = 3_600_000;
-const HISTORY_DAYS = 7;
 
 /** Where the relay counts as nearly full. The gateway warns at the same point. */
 export const RELAY_NEARLY_FULL = 0.8;
@@ -84,85 +87,151 @@ export function relayNotice(snapshot: GatewaySnapshot): RelayNotice | null {
   };
 }
 
-/** One missed check can be a blip. The gateway also waits for a second before it says down. */
-export function hadOutage(hour: RelayHour): boolean {
-  return hour.failedChecks >= 2;
+interface RangeView {
+  readonly range: RelayRange;
+  readonly label: string;
+  readonly measure: string;
+  readonly tickEvery: { readonly minutes: number } | { readonly days: number };
 }
 
-function dayLabel(timestampMs: number): string {
-  const date = new Date(timestampMs);
-  return `${date.toLocaleDateString("en-US", { weekday: "short" })} ${date.getDate()}`;
+export const RELAY_RANGES: ReadonlyArray<RangeView> = [
+  {
+    range: "5m",
+    label: "5 min",
+    measure: "Memory use at each check",
+    tickEvery: { minutes: 1 },
+  },
+  {
+    range: "30m",
+    label: "30 min",
+    measure: "Highest memory use each minute",
+    tickEvery: { minutes: 5 },
+  },
+  {
+    range: "1h",
+    label: "1 hour",
+    measure: "Highest memory use each minute",
+    tickEvery: { minutes: 10 },
+  },
+  {
+    range: "1d",
+    label: "1 day",
+    measure: "Highest memory use every 15 minutes",
+    tickEvery: { minutes: 240 },
+  },
+  {
+    range: "7d",
+    label: "1 week",
+    measure: "Highest memory use each hour",
+    tickEvery: { days: 1 },
+  },
+  {
+    range: "30d",
+    label: "30 days",
+    measure: "Highest memory use every 6 hours",
+    tickEvery: { days: 5 },
+  },
+];
+
+function twoDigits(value: number): string {
+  return String(value).padStart(2, "0");
 }
 
-function hourLabel(timestampMs: number): string {
+function clockLabel(date: Date): string {
+  return `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
+}
+
+function dayLabel(date: Date, range: RelayRange): string {
+  return range === "30d"
+    ? date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    : `${date.toLocaleDateString("en-US", { weekday: "short" })} ${date.getDate()}`;
+}
+
+/** A moment in the range, and the preposition it takes in a sentence. */
+function momentLabel(timestampMs: number, range: RelayRange) {
   const date = new Date(timestampMs);
-  const hh = String(date.getHours()).padStart(2, "0");
-  const mm = String(date.getMinutes()).padStart(2, "0");
-  return `${dayLabel(timestampMs)} at ${hh}:${mm}`;
+  if (range === "5m") {
+    return { preposition: "at", label: `${clockLabel(date)}:${twoDigits(date.getSeconds())}` };
+  }
+  if (range === "30m" || range === "1h") return { preposition: "at", label: clockLabel(date) };
+  return { preposition: "on", label: `${dayLabel(date, range)} at ${clockLabel(date)}` };
 }
 
 function atOnce(requests: number): string {
   return `${requests} ${requests === 1 ? "request" : "requests"} at once`;
 }
 
-export function describeRelayHour(hour: RelayHour): string {
+function missedChecks(period: RelayPeriod): string | null {
+  if (period.failedChecks === 0) return null;
+  if (period.checks === 1) return "no answer";
+  return `${period.failedChecks} of ${period.checks} checks missed`;
+}
+
+export function describeRelayPeriod(period: RelayPeriod, range: RelayRange): string {
   const facts = [
-    hour.peakMemoryUsed !== undefined
-      ? `up to ${Math.round(hour.peakMemoryUsed * 100)}% of memory used`
+    period.peakMemoryUsed !== undefined
+      ? `${period.checks > 1 ? "up to " : ""}${Math.round(period.peakMemoryUsed * 100)}% of memory used`
       : null,
-    hour.peakRequests !== undefined ? atOnce(hour.peakRequests) : null,
-    hour.failedChecks > 0 ? `${hour.failedChecks} of ${hour.checks} checks missed` : null,
-    hour.restarts > 0
-      ? `restarted ${hour.restarts === 1 ? "once" : `${hour.restarts} times`}`
+    period.peakRequests !== undefined ? atOnce(period.peakRequests) : null,
+    missedChecks(period),
+    period.restarts > 0
+      ? `restarted ${period.restarts === 1 ? "once" : `${period.restarts} times`}`
       : null,
   ].filter((fact) => fact !== null);
-  return `${hourLabel(hour.startsAt)}: ${facts.join(", ")}`;
+  return `${momentLabel(period.startsAt, range).label}: ${facts.join(", ")}`;
 }
 
-export interface RelayDay {
-  readonly startsAt: number;
+export interface RelayTick {
+  readonly at: number;
   readonly label: string;
-  readonly slots: ReadonlyArray<{ readonly startsAt: number; readonly hour?: RelayHour }>;
+  /** From 0 at the start of the range to 1 at its end. */
+  readonly position: number;
 }
 
-/** The last seven local days, each with a slot per hour. A day has 23 or 25 when clocks change. */
-export function relayDays(
-  relayHours: ReadonlyArray<RelayHour>,
-  nowMs: number,
-): ReadonlyArray<RelayDay> {
-  const now = new Date(nowMs);
-  const midnight = (daysAgo: number) =>
-    new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo).getTime();
+/** Round local times across the range. Date arithmetic keeps them round when clocks change. */
+export function relayTicks({ range, fromMs, toMs }: RelayHistory): ReadonlyArray<RelayTick> {
+  const every = RELAY_RANGES.find((view) => view.range === range)!.tickEvery;
+  const first = new Date(fromMs);
+  const today = new Date(toMs - 1).toDateString();
+  const tickAt = (index: number) =>
+    "days" in every
+      ? new Date(first.getFullYear(), first.getMonth(), first.getDate() + index * every.days)
+      : new Date(first.getFullYear(), first.getMonth(), first.getDate(), 0, index * every.minutes);
 
-  return Array.from({ length: HISTORY_DAYS }, (_, index) => {
-    const daysAgo = HISTORY_DAYS - 1 - index;
-    const startsAt = midnight(daysAgo);
-    const slotCount = Math.round((midnight(daysAgo - 1) - startsAt) / HOUR_MS);
-    const slots = Array.from({ length: slotCount }, (_slot, slotIndex) => {
-      const slotStartsAt = startsAt + slotIndex * HOUR_MS;
-      const hour = relayHours.find(
-        (h) => h.startsAt >= slotStartsAt && h.startsAt < slotStartsAt + HOUR_MS,
-      );
-      return { startsAt: slotStartsAt, ...(hour ? { hour } : {}) };
-    });
-    return { startsAt, label: daysAgo === 0 ? "Today" : dayLabel(startsAt), slots };
-  });
+  const ticks: Array<RelayTick> = [];
+  for (let index = 0; ; index += 1) {
+    const date = tickAt(index);
+    const at = date.getTime();
+    if (at >= toMs) return ticks;
+    if (at < fromMs) continue;
+    const label =
+      "minutes" in every
+        ? clockLabel(date)
+        : range === "7d" && date.toDateString() === today
+          ? "Today"
+          : dayLabel(date, range);
+    ticks.push({ at, label, position: (at - fromMs) / (toMs - fromMs) });
+  }
 }
 
-export function relayHistorySummary(relayHours: ReadonlyArray<RelayHour>): string {
-  if (relayHours.length === 0) return "No checks yet. The first one arrives within a minute.";
-  const highest = relayHours
-    .filter((hour) => hour.peakMemoryUsed !== undefined)
+export function relayHistorySummary({ range, periods }: RelayHistory): string {
+  if (periods.length === 0) return "No checks in this time.";
+  const when = (period: RelayPeriod) => {
+    const { preposition, label } = momentLabel(period.startsAt, range);
+    return `${preposition} ${label}`;
+  };
+  const highest = periods
+    .filter((period) => period.peakMemoryUsed !== undefined)
     .toSorted((a, b) => (b.peakMemoryUsed ?? 0) - (a.peakMemoryUsed ?? 0))[0];
-  const lastOutage = relayHours.findLast(hadOutage);
+  const lastOutage = periods.findLast((period) => period.down);
 
   return [
     highest?.peakMemoryUsed !== undefined
-      ? `The highest was ${Math.round(highest.peakMemoryUsed * 100)}% on ${hourLabel(highest.startsAt)}${
+      ? `The highest was ${Math.round(highest.peakMemoryUsed * 100)}% ${when(highest)}${
           highest.peakRequests !== undefined ? `, with ${atOnce(highest.peakRequests)}` : ""
         }.`
       : null,
-    lastOutage ? `It last stopped answering on ${hourLabel(lastOutage.startsAt)}.` : null,
+    lastOutage ? `It last stopped answering ${when(lastOutage)}.` : null,
   ]
     .filter((sentence) => sentence !== null)
     .join(" ");

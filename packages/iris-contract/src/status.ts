@@ -134,16 +134,31 @@ export const RelayHealth = Schema.Struct({
 });
 export type RelayHealth = typeof RelayHealth.Type;
 
-/** One hour of relay checks. `peakMemoryUsed` is a share of the total, from 0 to 1. */
-export const RelayHour = Schema.Struct({
+export const RelayRange = Schema.Literals(["5m", "30m", "1h", "1d", "7d", "30d"]);
+export type RelayRange = typeof RelayRange.Type;
+
+/** The relay checks in one period. `peakMemoryUsed` is a share of the total, from 0 to 1. */
+export const RelayPeriod = Schema.Struct({
   startsAt: Schema.Int,
   checks: Schema.Int,
   failedChecks: Schema.Int,
+  /** Two checks in a row failed. One missed check on its own is not an outage. */
+  down: Schema.Boolean,
   restarts: Schema.Int,
   peakMemoryUsed: Schema.optional(Schema.Number),
   peakRequests: Schema.optional(Schema.Int),
 });
-export type RelayHour = typeof RelayHour.Type;
+export type RelayPeriod = typeof RelayPeriod.Type;
+
+/** Oldest period first. Periods without a check are left out. */
+export const RelayHistory = Schema.Struct({
+  range: RelayRange,
+  fromMs: Schema.Int,
+  toMs: Schema.Int,
+  periodMs: Schema.Int,
+  periods: Schema.Array(RelayPeriod),
+});
+export type RelayHistory = typeof RelayHistory.Type;
 
 export const RunwayEstimate = Schema.Struct({
   exhaustsAt: Schema.optional(Schema.Int),
@@ -172,8 +187,6 @@ export const GatewaySnapshot = Schema.Struct({
   routes: Schema.Array(Route),
   egressPolicy: EgressPolicy,
   relay: Schema.optional(RelayHealth),
-  /** The last seven days, oldest first. */
-  relayHours: Schema.optional(Schema.Array(RelayHour)),
   settings: Schema.optional(IrisSettings),
   fleetRunway: Schema.optional(Runway),
   activeLogins: Schema.Array(ReloginSessionView),

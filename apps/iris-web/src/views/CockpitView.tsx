@@ -7,7 +7,7 @@ import type { IrisRpcClient } from "../client/irisClient.ts";
 import { AddAccountPanel } from "../components/AddAccountPanel.tsx";
 import { EditAccountPanel } from "../components/EditAccountPanel.tsx";
 import { ProviderIcon } from "../components/ProviderIcon.tsx";
-import { RelayHistory } from "../components/RelayHistory.tsx";
+import { RelayHistoryPanel } from "../components/RelayHistory.tsx";
 import { ReloginWizard } from "../components/ReloginWizard.tsx";
 import {
   accountDisplayName,
@@ -653,9 +653,7 @@ export function CockpitView({ rpc, onNotify }: CockpitViewProps) {
         })}
       </div>
 
-      {snapshot.relayHours ? (
-        <RelayHistory relayHours={snapshot.relayHours} nowMs={snapshot.relay?.checkedAt ?? nowMs} />
-      ) : null}
+      <RelayHistoryPanel rpc={rpc} relay={snapshot.relay} />
 
       {/* Connected Machines strip */}
       <footer className="flex flex-wrap items-center gap-3.5 pt-1 text-[12.5px] text-[var(--fg-soft)]">

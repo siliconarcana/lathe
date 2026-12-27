@@ -231,7 +231,8 @@ All DOs follow the exact Effect 4 + Alchemy pattern established in [HookInboxObj
 - `identity_names` `(identity TEXT PK, display_name TEXT)`
 - `retired_accounts` `(id TEXT PK, retired_at INT)` — prevents late refresh/login from resurrecting deleted slots.
 - `spend_ledger_window` `(provider TEXT, account_id TEXT, window_key TEXT, spend_usd REAL, updated_at INT, PRIMARY KEY (provider, account_id, window_key))` — authoritative cap accounting surviving deleted accounts.
-- `relay_hours` `(starts_at INT PK, checks INT, failed_checks INT, restarts INT, peak_memory_used REAL, peak_requests INT)`: one row per hour of relay checks, kept for seven days. `peak_memory_used` is a share from 0 to 1. A restart is counted when the relay reports a new `startedAt`. R2 snapshots leave this table out.
+- `relay_hours` `(starts_at INT PK, checks INT, failed_checks INT, down_checks INT, restarts INT, peak_memory_used REAL, peak_requests INT)`: one row per hour of relay checks, kept for 30 days. `down_checks` counts missed checks that follow another missed check. `peak_memory_used` is a share from 0 to 1. A restart is counted when the relay reports a new `startedAt`.
+- `relay_checks` `(at INT PK, failed INT, restarted INT, memory_used REAL, requests INT)`: one row per relay check, kept for a day. `memory_used` is a share from 0 to 1. R2 snapshots leave out `relay_hours` and `relay_checks`.
 
 **In-Memory Coordination State (reconstructed/ephemeral across hibernation):**
 
@@ -373,9 +374,8 @@ export class EgressTransport extends Context.Service<
 - **Transport:** Cloudflare **WebSocket Hibernation API** (`state.acceptWebSocket(ws, tags)`) inside `GatewayDO` (and proxied subscriptions to `LogDO` / `ConnectDO` or dedicated `/v2/ws/logs` & `/v2/ws/connect` sockets — or a thin Worker WS fan-in; **note:** direct DO Hibernating WebSockets per topic—`/v2/ws/gateway`, `/v2/ws/logs`, `/v2/ws/connect`—OR one Worker-terminated socket? Wait: _Cloudflare Hibernatable WebSockets require the client WS to terminate directly on the Durable Object!_ If `GatewayDO` owns `/v2/ws` for status+logins+presence, `ConnectDO` notifies `GatewayDO` via a tiny RPC on environment presence changes (rare!), and `LogDO` owns `/v2/ws/logs` only while the Traffic tab is actually open—**both sockets hibernate at $0 cost!**).
 - **Encoding:** Effect 4 RPC with **MsgPack** (binary frames, compact, fast in V8 and Node) negotiated via WebSocket subprotocol (`iris.rpc.v2.msgpack`, fallback `iris.rpc.v2.json`), plus `@libo11y/effect` `gateSocketRpcProtocol` for single-carrier W3C trace propagation.
 - **Canonical State & Delta Frames (`@lathe/iris-contract`):**
-  - **Initial Hydration:** `GatewaySnapshot` (accounts with server-derived `state`, normalized `windows[]`, `resetCredits`, `health`, `inflight`, `spend`, `routes[]`, `fleetRunway`, `activeLogins[]`, `connectedEnvironments[]`, `egressPolicy`, `relay`, `relayHours[]`).
+  - **Initial Hydration:** `GatewaySnapshot` (accounts with server-derived `state`, normalized `windows[]`, `resetCredits`, `health`, `inflight`, `spend`, `routes[]`, `fleetRunway`, `activeLogins[]`, `connectedEnvironments[]`, `egressPolicy`, `relay`).
     - `relay` is the latest known relay state. It is absent until one check is answered or two are missed, and while no provider uses the relay. It has no memory or request figures while the relay is `down`.
-    - `relayHours[]` is the `relay_hours` table, oldest hour first.
   - **Typed Deltas:**
     - `AccountQuotaPatched`
     - `AccountStateChanged` (pause/resume/pin/cooldown/circuit/health)
@@ -387,7 +387,10 @@ export class EgressTransport extends Context.Service<
     - `EnvironmentPresenceChanged` (online/offline/tunnel/endpoint updates)
     - `ForecastUpdated` (sent on 15s cadence only while subscribers are active)
     - `LogEntryAppended` (on `/v2/ws/logs` when Traffic Inspector is open)
-    - `RelayChecked` (the new `relay` and the current hour's `relayHours` entry, after each relay check once the state is known)
+    - `RelayChecked` (the new `relay`, after each relay check once the state is known)
+- **Relay History:** `gateway.getRelayHistory` (`{ range }`, on `/v2/rpc`) returns `RelayHistory`: `range`, `fromMs`, `toMs`, `periodMs` and `periods[]`, oldest first. Periods without a check are left out. The Cockpit loads it again after each `RelayChecked`. A period is `down` when two checks in a row were missed. One missed check on its own is not an outage.
+  - From `relay_checks`: `5m` has one period per check, `30m` and `1h` one per minute, and `1d` one per 15 minutes.
+  - From `relay_hours`: `7d` has one period per hour and `30d` one per six hours.
 
 ### 6.3 No v1 Surface
 
@@ -466,7 +469,7 @@ Built on the exact stack already in `@lathe/web` (`React`, `@effect/atom-react`,
    - **Provider Swimlanes** (Claude, Codex, Antigravity, OpenRouter): compact account cards showing active indicator, 5h / 7d / Fable progress bars with countdown timers, banked reset credits with 1-click **Redeem** (live inline progress), and instant action bar (_Pin_, _Pause/Resume_, _Relogin_ drawer, drag handle for priority).
    - **Needs Attention Banner:** Surfaces any `reauthentication_required` or `entitlement_suspended` account at the top with a 1-click inline paste/device OAuth wizard.
    - **Relay Warning Banner:** Appears when the relay is nearly full or down and at least one pooled account's provider uses it. It names the affected providers and links to Routes.
-   - **Relay History:** The highest relay memory use for each hour of the last seven days, or three days on narrow screens. It marks hours that reached 80% as nearly full, and hours with two or more missed checks as not answering.
+   - **Relay History:** The highest relay memory use in each period of the last 5 minutes, 30 minutes, hour, day, week (the default) or 30 days. It marks periods that reached 80% as nearly full, and `down` periods as not answering.
 2. **Routes & Egress Studio:**
    - Clean split view for **Model Routes**, **Fallback Routes**, and **Codex Routes** (with Tool Shim badge & OpenRouter catalog autocomplete showing live per-token pricing before saving).
    - **Per-Provider Egress Matrix:** Visual toggle (`Fly Shim` vs `Direct`) + live probe test button per provider. The heading shows the relay's region and state, with its free memory or how long it has been down.

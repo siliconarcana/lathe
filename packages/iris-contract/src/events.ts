@@ -10,7 +10,6 @@ import {
   AccountState,
   AccountStatus,
   RelayHealth,
-  RelayHour,
   ResetCredits,
   Route,
   RouteKind,
@@ -147,7 +146,6 @@ export type SettingsUpdated = typeof SettingsUpdated.Type;
 
 export const RelayChecked = Schema.TaggedStruct("RelayChecked", {
   relay: RelayHealth,
-  hour: RelayHour,
 });
 export type RelayChecked = typeof RelayChecked.Type;
 
