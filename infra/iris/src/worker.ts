@@ -7,7 +7,7 @@ import {
 } from "@lathe/iris-contract/rpc";
 import { IrisSettingsPatch } from "@lathe/iris-contract/settings";
 import type { SpendRollupQuery } from "@lathe/iris-contract/spend";
-import { EgressMode, ProviderId, Route, RouteKind } from "@lathe/iris-contract/status";
+import { EgressMode, ProviderId, RelayRange, Route, RouteKind } from "@lathe/iris-contract/status";
 import { IRIS_EGRESS_ALLOWED_HOSTS } from "@lathe/iris-core/egress/hmac";
 import * as Alchemy from "alchemy";
 import * as Cause from "effect/Cause";
@@ -201,6 +201,7 @@ const decodeSubmitReloginCodePayload = Schema.decodeUnknownOption(SubmitReloginC
 const decodeSessionIdPayload = Schema.decodeUnknownOption(SessionIdPayload);
 const decodeRestoreBackupPayload = Schema.decodeUnknownOption(RestoreBackupPayload);
 const decodeRedeemResetCreditPayload = Schema.decodeUnknownOption(RedeemResetCreditPayload);
+const decodeRelayHistoryPayload = Schema.decodeUnknownOption(Schema.Struct({ range: RelayRange }));
 const decodeUpdateSettingsPayload = Schema.decodeUnknownOption(IrisSettingsPatch);
 const decodeListRecentRequestsPayload = Schema.decodeUnknownOption(ListRecentRequestsPayload);
 const decodeSpendQueryPayload = Schema.decodeUnknownOption(SpendQueryPayload);
@@ -767,6 +768,18 @@ export const layer = IrisWorker.make(
               }
               const res = yield* provideAlchemy(getGatewayStub().cancelRelogin(payload.value));
               return HttpServerResponse.jsonUnsafe(res, { status: res.ok ? 200 : 400 });
+            }
+            case "gateway.getRelayHistory": {
+              const payload = decodeRelayHistoryPayload(parsedBody);
+              if (Option.isNone(payload)) {
+                return HttpServerResponse.jsonUnsafe(
+                  { code: "invalid_argument", detail: "Invalid getRelayHistory payload" },
+                  { status: 400 },
+                );
+              }
+              return HttpServerResponse.jsonUnsafe(
+                yield* provideAlchemy(getGatewayStub().getRelayHistory(payload.value.range)),
+              );
             }
             case "gateway.getSettings":
               return HttpServerResponse.jsonUnsafe(

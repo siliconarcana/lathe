@@ -24,6 +24,8 @@ import type {
   EgressPolicy,
   GatewaySnapshot,
   ProviderId,
+  RelayHistory,
+  RelayRange,
   Route,
   RouteKind,
   Runway,
@@ -273,6 +275,7 @@ export class GatewayDO extends Cloudflare.DurableObject<
     readonly getSnapshot: () => Call<GatewaySnapshot>;
     readonly getEgressPolicy: () => Call<EgressPolicy>;
     readonly setEgressMode: (provider: ProviderId, mode: EgressMode) => Call<EgressPolicy>;
+    readonly getRelayHistory: (range: RelayRange) => Call<RelayHistory>;
     readonly upsertAccount: (account: GatewayStore.StoredAccount) => Call<void>;
     readonly addAccount: (input: AddAccountPayload) => Call<AccountAdminResult<AccountStatus>>;
     readonly updateAccount: (
@@ -889,7 +892,7 @@ export const layer = GatewayDO.make(
         const next = advanceRelayWatch(relayWatch, report, now);
         relayWatch = next.watch;
         const load = Option.getOrUndefined(report);
-        const hour = yield* run(
+        yield* run(
           GatewayStore.recordRelayCheck({
             at: now,
             failed: load === undefined,
@@ -901,34 +904,25 @@ export const layer = GatewayDO.make(
           }),
         );
         if (relayWatch.health) {
-          yield* broadcastDelta({ _tag: "RelayChecked", relay: relayWatch.health, hour });
+          yield* broadcastDelta({ _tag: "RelayChecked", relay: relayWatch.health });
         }
       });
 
       const buildSnapshot = Effect.fn("GatewayDO.buildSnapshot")(function* () {
         const now = yield* Clock.currentTimeMillis;
         sweepExpiredLeases(now);
-        const [
-          storedAccounts,
-          quotas,
-          healths,
-          resetCreditsMap,
-          routes,
-          egressPolicy,
-          settings,
-          relayHours,
-        ] = yield* run(
-          Effect.all([
-            GatewayStore.listAccounts,
-            GatewayStore.listQuotaStates,
-            GatewayStore.listAccountHealth,
-            GatewayStore.listResetCredits,
-            GatewayStore.listRoutes,
-            GatewayStore.getEgressPolicy(now),
-            GatewayStore.getIrisSettings(now),
-            GatewayStore.listRelayHours(now),
-          ]),
-        );
+        const [storedAccounts, quotas, healths, resetCreditsMap, routes, egressPolicy, settings] =
+          yield* run(
+            Effect.all([
+              GatewayStore.listAccounts,
+              GatewayStore.listQuotaStates,
+              GatewayStore.listAccountHealth,
+              GatewayStore.listResetCredits,
+              GatewayStore.listRoutes,
+              GatewayStore.getEgressPolicy(now),
+              GatewayStore.getIrisSettings(now),
+            ]),
+          );
 
         let inflightTotal = 0;
         const accounts: Array<AccountStatus> = storedAccounts.map((account) => {
@@ -998,7 +992,6 @@ export const layer = GatewayDO.make(
           routes,
           egressPolicy,
           ...(relayWatch.health ? { relay: relayWatch.health } : {}),
-          relayHours,
           settings,
           fleetRunway,
           activeLogins,
@@ -1455,6 +1448,11 @@ export const layer = GatewayDO.make(
         getEgressPolicy: Effect.fn("GatewayDO.getEgressPolicy")(function* () {
           const now = yield* Clock.currentTimeMillis;
           return yield* run(GatewayStore.getEgressPolicy(now));
+        }),
+
+        getRelayHistory: Effect.fn("GatewayDO.getRelayHistory")(function* (range: RelayRange) {
+          const now = yield* Clock.currentTimeMillis;
+          return yield* run(GatewayStore.getRelayHistory(range, now));
         }),
 
         setEgressMode: Effect.fn("GatewayDO.setEgressMode")(function* (

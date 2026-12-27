@@ -20,6 +20,8 @@ import {
   type EgressPolicy,
   GatewaySnapshot,
   type ProviderId,
+  type RelayHistory,
+  type RelayRange,
   type Route,
   type RouteKind,
 } from "@lathe/iris-contract/status";
@@ -143,6 +145,8 @@ export function createIrisRpcClient(options: IrisRpcClientOptions = {}) {
       call<{ readonly deleted: boolean }>("gateway.deleteRoute", { kind, fromModel }),
     setEgressPolicy: (provider: ProviderId, mode: EgressMode) =>
       call<EgressPolicy>("gateway.setEgressPolicy", { provider, mode }),
+    getRelayHistory: (range: RelayRange) =>
+      call<RelayHistory>("gateway.getRelayHistory", { range }),
     redeemResetCredit: (params: {
       readonly requestId: string;
       readonly accountName: string;

@@ -19,6 +19,8 @@ import {
   EgressMode,
   EgressPolicy,
   GatewaySnapshot,
+  RelayHistory,
+  RelayRange,
   Route,
   RouteKind,
 } from "./status.ts";
@@ -122,6 +124,11 @@ export const GatewayRpcGroup = RpcGroup.make(
   Rpc.make("gateway.setEgressPolicy", {
     payload: { provider: ProviderId, mode: EgressMode },
     success: EgressPolicy,
+    error: IrisRpcError,
+  }),
+  Rpc.make("gateway.getRelayHistory", {
+    payload: { range: RelayRange },
+    success: RelayHistory,
     error: IrisRpcError,
   }),
   Rpc.make("gateway.redeemResetCredit", {

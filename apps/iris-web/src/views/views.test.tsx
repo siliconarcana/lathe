@@ -13,6 +13,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { createIrisRpcClient } from "../client/irisClient.ts";
+import { RelayChart } from "../components/RelayHistory.tsx";
 import { ReloginWizard } from "../components/ReloginWizard.tsx";
 import {
   gatewayConnectionStatusAtom,
@@ -255,7 +256,6 @@ describe("@lathe/iris-web views", () => {
   });
 
   it("tracks the relay in Cockpit, and warns there and in /mini before it is full", async () => {
-    const hourStart = Math.floor(NOW / 3_600_000) * 3_600_000;
     const registry = AtomRegistry.make();
     registry.set(
       gatewaySnapshotAtom,
@@ -269,16 +269,6 @@ describe("@lathe/iris-web views", () => {
           requests: 46,
           requestLimit: 60,
         },
-        relayHours: [
-          {
-            startsAt: hourStart,
-            checks: 12,
-            failedChecks: 0,
-            restarts: 0,
-            peakMemoryUsed: 0.85,
-            peakRequests: 46,
-          },
-        ],
       }),
     );
 
@@ -288,13 +278,44 @@ describe("@lathe/iris-web views", () => {
     expect(cockpit).toContain("Nearly full");
     expect(cockpit).toContain("142 MB of 961 MB memory is free, with 46 of 60 requests");
     expect(cockpit).toContain('href="/routes"');
-    expect(cockpit).toContain("The highest was 85%");
-    expect(cockpit).toContain("height:85%");
+    for (const range of ["5 min", "30 min", "1 hour", "1 day", "1 week", "30 days"]) {
+      expect(cockpit).toContain(`>${range}</button>`);
+    }
 
     const mini = await renderWithRouter(registry, () => (
       <MiniView onOpenCommandPalette={() => undefined} />
     ));
     expect(mini).toContain("The relay is nearly full");
+  });
+
+  it("draws each relay period at its time, and an outage in its own colour", () => {
+    const html = renderToStaticMarkup(
+      <RelayChart
+        history={{
+          range: "1h",
+          fromMs: NOW - 3_600_000,
+          toMs: NOW,
+          periodMs: 60_000,
+          periods: [
+            {
+              startsAt: NOW - 1_800_000,
+              checks: 2,
+              failedChecks: 0,
+              restarts: 0,
+              down: false,
+              peakMemoryUsed: 0.85,
+              peakRequests: 46,
+            },
+            { startsAt: NOW - 60_000, checks: 2, failedChecks: 2, restarts: 0, down: true },
+          ],
+        }}
+      />,
+    );
+    expect(html).toContain("left:50%");
+    expect(html).toContain("height:85%");
+    expect(html).toContain("var(--warning)");
+    expect(html).toContain("var(--destructive-surface)");
+    expect(html).toContain("The highest was 85%");
   });
 
   it("links each signed-out account to its own provider's sign-in page", async () => {
