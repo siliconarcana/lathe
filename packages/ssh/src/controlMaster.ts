@@ -24,6 +24,7 @@ import {
   runSshCommand,
 } from "./command.ts";
 import { SshCommandError, type SshInvalidTargetError } from "./errors.ts";
+import type { MasterLease } from "./fork/masterForward.ts";
 
 const MASTER_READY_TIMEOUT_MS = 30_000;
 const MASTER_READY_POLL_MS = 100;
@@ -166,6 +167,8 @@ export const make = Effect.fn("ssh/controlMaster.make")(function* (options: {
     ) => Effect.Effect<string | null, never, ControlMasterContext>;
     /** Stops the target's master, if any; the next acquire starts a new one. */
     readonly close: (key: string) => Effect.Effect<void>;
+    /** Fork: the target's running master, for a forward to ride; never starts or probes one. */
+    readonly lease: (key: string) => Effect.Effect<MasterLease | null>;
   },
   never,
   Scope.Scope
@@ -593,5 +596,16 @@ export const make = Effect.fn("ssh/controlMaster.make")(function* (options: {
       );
   });
 
-  return { acquire, reuse, close };
+  const lease = (key: string) =>
+    Effect.suspend(() => {
+      const master = masters.get(key);
+      return master === undefined
+        ? Effect.succeed(null)
+        : master.process.isRunning.pipe(
+            Effect.orElseSucceed(() => false),
+            Effect.map((running) => (running ? master : null)),
+          );
+    });
+
+  return { acquire, reuse, close, lease };
 });

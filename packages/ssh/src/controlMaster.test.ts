@@ -105,6 +105,8 @@ const makeHarness = (input: {
   readonly master?: (attempt: number) => MasterBehavior;
   readonly probe?: (attempt: number) => "ok" | "hang";
   readonly launch?: (attempt: number) => { readonly exitCode: number; readonly stderr?: string };
+  /** How the master answers `ssh -O forward`. */
+  readonly forward?: (attempt: number) => { readonly exitCode: number; readonly stderr?: string };
   readonly prompt?: () => string | null;
   /** Held right after the askpass secret file is written. */
   readonly secretWritten?: Gate;
@@ -128,6 +130,7 @@ const makeHarness = (input: {
   let masters = 0;
   let probes = 0;
   let launches = 0;
+  let forwards = 0;
   let prompts = 0;
   const spawnWaiters = new Map<string, () => void>();
 
@@ -248,6 +251,12 @@ const makeHarness = (input: {
         }
         case "control.exit":
           return exitedProcess("", 255, "Control socket connect: Connection refused\n");
+        case "control.forward": {
+          const result = input.forward?.(++forwards) ?? { exitCode: 0 };
+          return exitedProcess("", result.exitCode, result.stderr ?? "");
+        }
+        case "control.cancel":
+          return exitedProcess("");
         default:
           return exitedProcess('{"credential":"LCL4R2TPHDKQ"}\n');
       }
@@ -408,7 +417,7 @@ const captureLogs = () => {
 };
 
 describe("owned control master", () => {
-  it.effect("runs one-shots through an owned master and keeps the tunnel direct", () => {
+  it.effect("runs one-shots through an owned master and forwards the tunnel through it", () => {
     const harness = makeHarness({});
     return Effect.gen(function* () {
       const manager = yield* SshTunnel.SshEnvironmentManager;
@@ -437,11 +446,14 @@ describe("owned control master", () => {
           assert.deepEqual(optionValues(entry.args, "ControlPath"), [`ControlPath=${socket}`]);
         }
       }
-      // A mux client's forward belongs to the master and outlives the client,
-      // so the tunnel keeps its own connection and its exit still means "gone".
-      const [tunnel] = harness.argsOf("tunnel");
-      assert.deepEqual(optionValues(tunnel?.args ?? [], "ControlPath"), ["ControlPath=none"]);
-      assert.deepEqual(harness.events, ["master", "launch", "tunnel", "script"]);
+      // The forward rides the master, so one sign-in covers the whole connect.
+      assert.equal(harness.count("tunnel"), 0);
+      const [forward] = harness.argsOf("control.forward");
+      assert.deepEqual(optionValues(forward?.args ?? [], "ControlPath"), [`ControlPath=${socket}`]);
+      assert.deepEqual(optionValues(forward?.args ?? [], "ControlMaster"), ["ControlMaster=no"]);
+      assert.isTrue(forward?.args.includes("-L"));
+      assert.equal(forward?.args[(forward?.args.indexOf("-L") ?? 0) + 1], "41773:127.0.0.1:3773");
+      assert.deepEqual(harness.events, ["master", "launch", "control.forward", "script"]);
     }).pipe(Effect.provide(harness.layer()), Effect.scoped);
   });
 
@@ -461,7 +473,16 @@ describe("owned control master", () => {
 
       assert.includeMembers(
         harness.spawned.map((entry) => entry.kind),
-        ["resolve", "master", "launch", "tunnel", "script", "probe", "control.exit"],
+        [
+          "resolve",
+          "master",
+          "launch",
+          "control.forward",
+          "script",
+          "probe",
+          "control.cancel",
+          "control.exit",
+        ],
       );
       for (const entry of harness.spawned) {
         assert.lengthOf(optionValues(entry.args, "ControlMaster"), 1, entry.kind);
@@ -623,13 +644,17 @@ describe("owned control master", () => {
       const result = yield* Fiber.join(reconnect);
 
       assert.equal(result.pairingToken, "LCL4R2TPHDKQ");
+      // The master is checked before the tunnel riding it is reused, so its
+      // replacement rebuilds the forward instead of handing back a dead port.
       assert.deepEqual(harness.events, [
         "master",
         "launch",
-        "tunnel",
+        "control.forward",
         "probe",
         "master.kill",
         "master",
+        "launch",
+        "control.forward",
         "script",
       ]);
       const sockets = harness.argsOf("master").map((entry) => controlPathOf(entry.args));
@@ -657,8 +682,49 @@ describe("owned control master", () => {
         "master.kill",
         "master",
         "launch",
-        "tunnel",
+        "control.forward",
       ]);
+    }).pipe(Effect.provide(harness.layer()), Effect.scoped);
+  });
+
+  it.effect("rebuilds the tunnel on a new master when the master it rides ends", () => {
+    const harness = makeHarness({});
+    return Effect.gen(function* () {
+      const manager = yield* SshTunnel.SshEnvironmentManager;
+      yield* manager.ensureEnvironment(target);
+      yield* harness.crashLatestMaster;
+      for (let turn = 0; turn < 10; turn += 1) {
+        yield* Effect.yieldNow;
+      }
+
+      yield* manager.ensureEnvironment(target);
+
+      assert.deepEqual(harness.events, [
+        "master",
+        "launch",
+        "control.forward",
+        "master",
+        "launch",
+        "control.forward",
+      ]);
+      // A forward that went with its master has nothing left to cancel.
+      assert.equal(harness.count("control.cancel"), 0);
+    }).pipe(Effect.provide(harness.layer()), Effect.scoped);
+  });
+
+  it.effect("fails the connect with ssh's reason when the master cannot forward the port", () => {
+    const harness = makeHarness({
+      forward: () => ({
+        exitCode: 255,
+        stderr: "mux_client_forward: forwarding request failed: Port forwarding failed\n",
+      }),
+    });
+    return Effect.gen(function* () {
+      const manager = yield* SshTunnel.SshEnvironmentManager;
+      const error = yield* manager.ensureEnvironment(target).pipe(Effect.flip);
+
+      assert.include(JSON.stringify(error), "Port forwarding failed");
+      assert.equal(harness.count("tunnel"), 0);
     }).pipe(Effect.provide(harness.layer()), Effect.scoped);
   });
 
@@ -670,8 +736,15 @@ describe("owned control master", () => {
       harness.events.length = 0;
       yield* manager.disconnectEnvironment(target);
 
-      assert.deepEqual(harness.events, ["tunnel.kill", "probe", "script", "master.kill"]);
+      assert.deepEqual(harness.events, ["control.cancel", "probe", "script", "master.kill"]);
       const socket = controlPathOf(harness.argsOf("master")[0]?.args ?? []);
+      const [forward] = harness.argsOf("control.forward");
+      const [cancel] = harness.argsOf("control.cancel");
+      assert.deepEqual(optionValues(cancel?.args ?? [], "ControlPath"), [`ControlPath=${socket}`]);
+      assert.equal(
+        cancel?.args[(cancel?.args.indexOf("-L") ?? 0) + 1],
+        forward?.args[(forward?.args.indexOf("-L") ?? 0) + 1],
+      );
       assert.deepEqual(optionValues(harness.argsOf("script")[0]?.args ?? [], "ControlPath"), [
         `ControlPath=${socket}`,
       ]);
@@ -741,7 +814,8 @@ describe("owned control master", () => {
       });
 
       assert.equal(harness.count("master"), 1);
-      assert.equal(harness.count("tunnel"), 1);
+      assert.equal(harness.count("control.forward"), 1);
+      assert.equal(harness.count("tunnel"), 0);
     }).pipe(Effect.provide(harness.layer()), Effect.scoped);
   });
 
@@ -758,7 +832,7 @@ describe("owned control master", () => {
 
       yield* manager.ensureEnvironment(target);
 
-      assert.deepEqual(harness.events, ["control.exit", "master", "launch", "tunnel"]);
+      assert.deepEqual(harness.events, ["control.exit", "master", "launch", "control.forward"]);
     }).pipe(Effect.provide(harness.layer()), Effect.scoped);
   });
 
@@ -903,14 +977,15 @@ describe("owned control master", () => {
       ]) {
         assert.isNumber(first?.[phase], phase);
       }
-      // A healthy tunnel is reused without any one-shot, so no master is needed.
+      // A tunnel that rides the master is reused once the master answers.
       assert.deepInclude(second, {
         tunnel: "reused",
-        controlMaster: "not-used",
+        controlMaster: "reused",
         issuedPairingToken: false,
       });
       assert.isNumber(second?.existingTunnelCheckMs);
-      for (const phase of ["controlMasterMs", "launchMs", "tunnelStartMs", "pairingMs"]) {
+      assert.isNumber(second?.controlMasterMs);
+      for (const phase of ["launchMs", "tunnelStartMs", "pairingMs"]) {
         assert.notProperty(second ?? {}, phase);
       }
 
