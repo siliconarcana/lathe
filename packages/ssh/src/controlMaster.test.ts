@@ -631,7 +631,7 @@ describe("owned control master", () => {
     }).pipe(Effect.provide(harness.layer()), Effect.scoped);
   });
 
-  it.effect("replaces a master whose health probe hangs", () => {
+  it.effect("keeps a master whose first health probe is only slow", () => {
     const harness = makeHarness({ probe: (attempt) => (attempt === 1 ? "hang" : "ok") });
     return Effect.gen(function* () {
       const manager = yield* SshTunnel.SshEnvironmentManager;
@@ -644,12 +644,44 @@ describe("owned control master", () => {
       const result = yield* Fiber.join(reconnect);
 
       assert.equal(result.pairingToken, "LCL4R2TPHDKQ");
+      // Through a ProxyCommand a healthy connection can answer late. Replacing it
+      // would sign in again, which is another Touch ID with a Secure Enclave key.
+      assert.deepEqual(harness.events, [
+        "master",
+        "launch",
+        "control.forward",
+        "probe",
+        "probe",
+        "script",
+      ]);
+      assert.equal(harness.count("master"), 1);
+    }).pipe(Effect.provide(harness.layer()), Effect.scoped);
+  });
+
+  it.effect("replaces a master whose health probe hangs", () => {
+    const harness = makeHarness({ probe: (attempt) => (attempt <= 2 ? "hang" : "ok") });
+    return Effect.gen(function* () {
+      const manager = yield* SshTunnel.SshEnvironmentManager;
+      yield* manager.ensureEnvironment(target);
+      const probeSpawned = harness.nextSpawn("probe");
+      const reconnect = yield* Effect.forkChild(
+        manager.ensureEnvironment(target, { issuePairingToken: true }),
+      );
+      yield* probeSpawned;
+      const secondProbeSpawned = harness.nextSpawn("probe");
+      yield* passTimeout(Effect.void, Duration.seconds(5));
+      // The second probe has longer, and hangs too.
+      yield* passTimeout(secondProbeSpawned, Duration.seconds(15));
+      const result = yield* Fiber.join(reconnect);
+
+      assert.equal(result.pairingToken, "LCL4R2TPHDKQ");
       // The master is checked before the tunnel riding it is reused, so its
       // replacement rebuilds the forward instead of handing back a dead port.
       assert.deepEqual(harness.events, [
         "master",
         "launch",
         "control.forward",
+        "probe",
         "probe",
         "master.kill",
         "master",
