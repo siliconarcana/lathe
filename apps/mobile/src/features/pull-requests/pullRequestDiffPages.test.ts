@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { PullRequestDiffResult } from "@lathe/contracts";
+import type { PullRequestDiffResult } from "@lathe/contracts/pullRequest";
 import type { ReviewParsedDiff } from "../review/reviewModel";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import {

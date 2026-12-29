@@ -1,15 +1,12 @@
+import { CommandId, EnvironmentId, MessageId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
-  EnvironmentId,
-  MessageId,
   ORCHESTRATION_V2_WS_METHODS,
   OrchestrationV2RpcSchemas,
-  TurnItemId,
   type OrchestrationV2Command,
   type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { describe, expect, it } from "@effect/vitest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

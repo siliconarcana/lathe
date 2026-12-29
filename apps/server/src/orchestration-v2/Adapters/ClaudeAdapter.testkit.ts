@@ -1,4 +1,10 @@
-import { ClaudeSettings } from "@lathe/contracts";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import {
+  ProviderReplayEntry,
+  type ProviderReplayTranscript,
+} from "@lathe/contracts/orchestrationV2";
+import type { ProviderApprovalDecision } from "@lathe/contracts/providerPolicy";
+import { ClaudeSettings } from "@lathe/contracts/settings";
 import {
   query,
   type CanUseTool,
@@ -11,12 +17,6 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { SpawnExecutableResolution } from "@lathe/shared/shell";
-import {
-  ProviderReplayEntry,
-  type ModelSelection,
-  type ProviderApprovalDecision,
-  type ProviderReplayTranscript,
-} from "@lathe/contracts";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Duration from "effect/Duration";

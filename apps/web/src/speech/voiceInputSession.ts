@@ -10,18 +10,18 @@ import {
   type VoiceInputState,
 } from "@lathe/client-runtime/voice-input";
 import type { PreparedConnection } from "@lathe/client-runtime/connection";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { EnvironmentInternalError } from "@lathe/contracts/environmentHttp";
+import { type ClientSettings, DEFAULT_CLIENT_SETTINGS } from "@lathe/contracts/settings";
 import type {
   CloudSpeechModelId,
   CloudSpeechProvider,
-  ClientSettings,
-  EnvironmentId,
   EnvironmentSpeechStatus,
   SpeechCustomWords,
   SpeechPostProcessingOptions,
   SpeechStreamText,
   SpeechTranscriptionOptions,
-} from "@lathe/contracts";
-import { DEFAULT_CLIENT_SETTINGS, EnvironmentInternalError } from "@lathe/contracts";
+} from "@lathe/contracts/speech";
 import { resolveSpeechVocabulary } from "@lathe/shared/speech";
 import * as Schema from "effect/Schema";
 import { useEffect, useSyncExternalStore } from "react";

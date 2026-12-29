@@ -1,4 +1,4 @@
-import { CommandId, type ThreadId } from "@lathe/contracts";
+import { CommandId, type ThreadId } from "@lathe/contracts/baseSchemas";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

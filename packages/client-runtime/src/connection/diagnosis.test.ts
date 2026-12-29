@@ -1,8 +1,8 @@
+import { EnvironmentScopeRequiredError } from "@lathe/contracts/environmentConnectHttp";
 import {
   EnvironmentAuthInvalidError,
   EnvironmentInternalError,
-  EnvironmentScopeRequiredError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environmentHttp";
 import {
   RelayEnvironmentEndpointUnavailableError,
   type RelayProtectedError,

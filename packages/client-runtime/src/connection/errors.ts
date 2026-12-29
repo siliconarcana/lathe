@@ -1,8 +1,5 @@
-import type {
-  ClientConnectionMethod,
-  EnvironmentAuthInvalidError,
-  EnvironmentId,
-} from "@lathe/contracts";
+import type { ClientConnectionMethod, EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentAuthInvalidError } from "@lathe/contracts/environmentHttp";
 import type { RelayProtectedError } from "@lathe/contracts/relay";
 import type { ManagedRelayClientError } from "../relay/managedRelay.ts";
 import { msg } from "gt-i18n";

@@ -1,4 +1,4 @@
-import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { expect } from "e2e";
 import * as Effect from "effect/Effect";
 import * as Path from "effect/Path";

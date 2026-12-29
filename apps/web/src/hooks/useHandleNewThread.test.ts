@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import type { EnvironmentId, ProjectId, RuntimeMode } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
 
 const testState = vi.hoisted(() => {
   type ProjectFile = { readonly defaultThreadEnvMode?: "local" | "worktree" } | null;
@@ -200,10 +201,8 @@ vi.mock("@lathe/client-runtime/environment", () => ({
   scopeProjectRef: (environmentId: string, projectId: string) => ({ environmentId, projectId }),
   scopeThreadRef: (environmentId: string, threadId: string) => ({ environmentId, threadId }),
 }));
-vi.mock("@lathe/contracts", async (importOriginal) => ({
-  // The real module backs the thread chip helpers; only defaults are pinned.
-  ...(await importOriginal<typeof import("@lathe/contracts")>()),
-  DEFAULT_RUNTIME_MODE: "default",
+vi.mock("@lathe/contracts/settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@lathe/contracts/settings")>()),
   DEFAULT_SERVER_SETTINGS: {},
 }));
 vi.mock("@lathe/shared/projectSettings", () => ({

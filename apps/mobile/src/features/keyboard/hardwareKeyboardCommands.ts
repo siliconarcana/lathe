@@ -1,4 +1,5 @@
-import { EnvironmentId, ThreadId, type ThreadJumpKeybindingCommand } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ThreadJumpKeybindingCommand } from "@lathe/contracts/keybindings";
 import { use, useEffect } from "react";
 
 import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";

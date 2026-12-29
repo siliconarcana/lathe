@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, PreviewSessionSnapshot, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { PreviewSessionSnapshot } from "@lathe/contracts/preview";
 import { previewPdfAssetUrl } from "@lathe/shared/preview";
 import { useState } from "react";
 import { View } from "nitro-ui-renderer";

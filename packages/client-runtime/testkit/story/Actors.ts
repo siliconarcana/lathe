@@ -1,8 +1,6 @@
-import {
-  EnvironmentId,
-  type ExecutionEnvironmentDescriptor,
-  type ServerConfigStreamEvent,
-} from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ExecutionEnvironmentDescriptor } from "@lathe/contracts/environment";
+import type { ServerConfigStreamEvent } from "@lathe/contracts/server";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

@@ -1,10 +1,8 @@
 import { T, useGT } from "gt-react";
 import { useState } from "react";
-import {
-  AuthSourceControlWriteScope,
-  type EnvironmentId,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import { AuthSourceControlWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 
 import { cn } from "~/lib/utils";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";

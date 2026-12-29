@@ -1,4 +1,4 @@
-import { PreviewCaptureFailure } from "@lathe/contracts";
+import { PreviewCaptureFailure } from "@lathe/contracts/previewCapture";
 import * as Cause from "effect/Cause";
 import type { PreviewManagerError } from "./Manager.ts";
 

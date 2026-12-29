@@ -29,17 +29,17 @@ import {
   type AddProjectRemoteSource,
   type AddProjectRemoteSourceReadiness,
 } from "@lathe/client-runtime/operations/projects";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef, EnvironmentMachineKind } from "@lathe/contracts/environment";
+import type { FilesystemBrowseEntry } from "@lathe/contracts/filesystem";
 import {
-  type ScopedThreadRef,
-  type EnvironmentId,
-  type ProjectId,
-  type EnvironmentMachineKind,
-  type FilesystemBrowseEntry,
   type KeybindingCommand,
-  type SourceControlDiscoveryResult,
-  type SourceControlRepositoryInfo,
   THREAD_JUMP_KEYBINDING_COMMANDS,
-} from "@lathe/contracts";
+} from "@lathe/contracts/keybindings";
+import type {
+  SourceControlDiscoveryResult,
+  SourceControlRepositoryInfo,
+} from "@lathe/contracts/sourceControl";
 import { filterFilesystemBrowseEntries } from "@lathe/client-runtime/state/filesystem";
 import { type ReactNode } from "react";
 import { mSource, msg } from "gt-react";

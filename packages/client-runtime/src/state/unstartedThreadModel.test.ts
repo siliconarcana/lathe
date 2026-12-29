@@ -1,4 +1,5 @@
-import { ProviderInstanceId, type ServerProvider } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { resolveUnstartedThreadModelSelection } from "./unstartedThreadModel.ts";

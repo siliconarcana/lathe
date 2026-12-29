@@ -1,9 +1,6 @@
-import type {
-  GuestShareView,
-  GuestThreadModel,
-  OrchestrationV2AppThread,
-  ServerProvider,
-} from "@lathe/contracts";
+import type { GuestShareView, GuestThreadModel } from "@lathe/contracts/guestStream";
+import type { OrchestrationV2AppThread } from "@lathe/contracts/orchestrationV2";
+import type { ServerProvider } from "@lathe/contracts/server";
 
 /** The thread's model as the owner's composer labels it, from the configured providers. */
 export function guestThreadModel(

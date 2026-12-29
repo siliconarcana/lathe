@@ -1,4 +1,5 @@
-import type { AssetResource, EnvironmentId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { imageMimeType } from "@lathe/shared/image";
 import { videoMimeType } from "@lathe/shared/video";
 import { msg } from "gt-i18n";

@@ -1,4 +1,4 @@
-import { ProviderInstanceId } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { makeAcpContractDriver } from "@lathe/provider-acp/testing";
 import * as AdapterContract from "@lathe/provider-testing/adapterContract";
 import { resolveSelfInvocation } from "@lathe/shared/nodeRuntime";

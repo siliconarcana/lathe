@@ -1,11 +1,5 @@
-import {
-  CommandId,
-  NodeId,
-  type ReadoutRecordCommand,
-  RunId,
-  ThreadId,
-  TurnItemId,
-} from "@lathe/contracts";
+import { CommandId, NodeId, RunId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import type { ReadoutRecordCommand } from "@lathe/contracts/readout";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

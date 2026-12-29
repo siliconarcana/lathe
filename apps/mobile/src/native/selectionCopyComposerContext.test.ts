@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import {
-  type ComposerContextClipboardFragment,
-  type ComposerContextId,
-  EnvironmentId,
-} from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ComposerContextId } from "@lathe/contracts/composerContext";
+import type { ComposerContextClipboardFragment } from "@lathe/contracts/composerContextClipboard";
 import { writeCopiedSelectionComposerContext } from "./selectionCopyComposerContext";
 
 const fragment: ComposerContextClipboardFragment = {

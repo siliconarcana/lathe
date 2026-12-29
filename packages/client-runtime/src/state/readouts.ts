@@ -1,5 +1,6 @@
-import { type Readout, WS_METHODS } from "@lathe/contracts";
-import type { Atom } from "effect/reactivity";
+import type { Readout } from "@lathe/contracts/readout";
+import { WS_METHODS } from "@lathe/contracts/rpc";
+import type * as Atom from "effect/reactivity/Atom";
 import * as Stream from "effect/Stream";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";

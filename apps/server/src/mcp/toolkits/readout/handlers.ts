@@ -1,4 +1,4 @@
-import { OrchestratorMcpFailure } from "@lathe/contracts";
+import { OrchestratorMcpFailure } from "@lathe/contracts/orchestratorMcp";
 import * as Effect from "effect/Effect";
 
 import * as ReadoutHub from "../../../fork/readout/ReadoutHub.ts";

@@ -1,12 +1,8 @@
-import {
-  AuthOrchestrationOperateScope,
-  AuthSourceControlWriteScope,
-  EnvironmentId,
-  ThreadId,
-  SourceControlProviderKind,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope, AuthSourceControlWriteScope } from "@lathe/contracts/auth";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const state = vi.hoisted(() => ({

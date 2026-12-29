@@ -3,13 +3,12 @@ import {
   resolveOverviewSubagentStopTarget,
   type OverviewSubagentStopTarget,
 } from "@lathe/client-runtime/state/thread-subagents";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadShell,
-  type ThreadId,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2Subagent,
+  OrchestrationV2ThreadShell,
+} from "@lathe/contracts/orchestrationV2";
 import { useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
 

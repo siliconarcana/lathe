@@ -1,9 +1,6 @@
-import type {
-  EnvironmentId,
-  PullRequestArtifactsInput,
-  PullRequestRef,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PullRequestArtifactsInput, PullRequestRef } from "@lathe/contracts/pullRequest";
 import { pullRequestArtifactDocument } from "@lathe/shared/pullRequestArtifact";
 import { T, useGT } from "gt-react";
 import {

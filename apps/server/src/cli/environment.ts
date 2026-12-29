@@ -1,11 +1,11 @@
+import { AuthMcpClientAccess } from "@lathe/contracts/auth";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { ENVIRONMENT_NAME_MAX_LENGTH } from "@lathe/contracts/environment";
 import {
-  AuthMcpClientAccess,
-  ENVIRONMENT_NAME_MAX_LENGTH,
-  EnvironmentId,
   PeerLinkError,
   peerLinkFailureKind,
   type PeerLinkSummary,
-} from "@lathe/contracts";
+} from "@lathe/contracts/peerLink";
 import * as Console from "effect/Console";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

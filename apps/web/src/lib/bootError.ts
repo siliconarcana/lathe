@@ -1,5 +1,5 @@
 import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
-import type { DesktopBridge, DesktopUpdateState } from "@lathe/contracts";
+import type { DesktopBridge, DesktopUpdateState } from "@lathe/contracts/ipc";
 
 const FALLBACK_TRIAGE_COMMAND = "npx @jamesainslie/lathe triage";
 const ISSUE_URL = `${FORK_IDENTITY.repositoryUrl}/issues/new`;

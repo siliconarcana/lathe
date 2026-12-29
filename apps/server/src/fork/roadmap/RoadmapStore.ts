@@ -3,10 +3,9 @@
  * `roadmap_events` log, command receipts, and the item and attachment
  * projections. Callers own the transaction; only `rebuild` opens its own.
  */
+import { CommandId, IsoDateTime } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
   isRoadmapSprintEvent,
-  IsoDateTime,
   RoadmapError,
   RoadmapEvent,
   type RoadmapItemEvent,
@@ -16,7 +15,7 @@ import {
   RoadmapStoredEvent,
   type RoadmapThreadRef,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

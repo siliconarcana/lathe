@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
-import { DEFAULT_TERMINAL_ID, ThreadId } from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import { DEFAULT_TERMINAL_ID } from "@lathe/contracts/terminal";
 import { expect } from "e2e";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

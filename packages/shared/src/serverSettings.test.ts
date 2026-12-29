@@ -1,14 +1,13 @@
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { SecretProviderId } from "@lathe/contracts/secretReference";
+import type { ServerProvider } from "@lathe/contracts/server";
 import {
   DEFAULT_SERVER_SETTINGS,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  SecretProviderId,
   SecretProviderKind,
   ServerSettings,
   ServerSettingsPatch,
-  type ServerProvider,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import * as Duration from "effect/Duration";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";

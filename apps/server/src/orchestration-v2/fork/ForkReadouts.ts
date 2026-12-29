@@ -2,14 +2,12 @@
  * Fork: the turn item a settled readout is written as. Running values never reach orchestration;
  * the readout hub (fork/readout/ReadoutHub.ts) writes each readout once, when it settles.
  */
+import type { ProviderThreadId, ProviderTurnId } from "@lathe/contracts/baseSchemas";
 import type {
   OrchestrationV2TurnItem,
   OrchestrationV2TurnItemStatus,
-  ProviderThreadId,
-  ProviderTurnId,
-  ReadoutRecordCommand,
-  ReadoutState,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { ReadoutRecordCommand, ReadoutState } from "@lathe/contracts/readout";
 import * as DateTime from "effect/DateTime";
 
 export type ReadoutTurnItem = Extract<OrchestrationV2TurnItem, { readonly type: "readout" }>;

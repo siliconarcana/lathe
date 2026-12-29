@@ -8,13 +8,10 @@ import {
   getBrowseParentPath,
   suggestedTrackedFolders,
 } from "@lathe/client-runtime/state/projects";
-import {
-  AuthOrchestrationOperateScope,
-  PROJECT_TRACKED_FOLDERS_MAX,
-  type EnvironmentId,
-  type ProjectTrackedFolder,
-  type WorkspaceFolderState,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { PROJECT_TRACKED_FOLDERS_MAX, type ProjectTrackedFolder } from "@lathe/contracts/project";
+import type { WorkspaceFolderState } from "@lathe/contracts/workspaceFolders";
 import { FolderIcon, PlusIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import { useId, useState } from "react";

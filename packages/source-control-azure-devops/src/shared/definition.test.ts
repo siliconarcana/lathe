@@ -1,4 +1,4 @@
-import { SourceControlProviderKind } from "@lathe/contracts";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import type { ChangeRequestProjectIdentity } from "@lathe/source-control-core/shared/definition";
 import {
   makeSourceControlDefinitionRegistry,

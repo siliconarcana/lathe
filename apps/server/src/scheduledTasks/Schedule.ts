@@ -1,4 +1,7 @@
-import { MIN_SCHEDULED_TASK_INTERVAL_MS, type ScheduledTaskSchedule } from "@lathe/contracts";
+import {
+  MIN_SCHEDULED_TASK_INTERVAL_MS,
+  type ScheduledTaskSchedule,
+} from "@lathe/contracts/scheduledTask";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 

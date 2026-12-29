@@ -3,19 +3,14 @@ import { makeMcpTestBaseLayer } from "../../testkit/McpToolkitSupport.ts";
 import * as GitManager from "../git/GitManager.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as PendingSettleScripts from "./PendingSettleScripts.ts";
-import { EventId } from "@lathe/contracts";
+import { EventId, ProjectId, RuntimeRequestId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import { describe, expect, it } from "@effect/vitest";
-import {
-  ProjectId,
-  ProviderInstanceId,
-  RuntimeRequestId,
-  ThreadId,
-  type OrchestrationV2ThreadShell,
-} from "@lathe/contracts";
 import * as DateTime from "effect/DateTime";
 
 import * as ProjectionStore from "./ProjectionStore.ts";

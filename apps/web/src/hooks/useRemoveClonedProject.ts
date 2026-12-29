@@ -1,7 +1,7 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import { useRouter } from "@tanstack/react-router";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { ScopedProjectRef } from "@lathe/contracts";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
 import { useMessages, msg } from "gt-react";
 
 import { useComposerDraftStore } from "../composerDraftStore";

@@ -1,4 +1,4 @@
-import type { AgentFeedbackMode } from "@lathe/contracts";
+import type { AgentFeedbackMode } from "@lathe/contracts/settings";
 import type { V2AdditionalContextEntry } from "effect-codex-app-server/schema";
 import {
   buildRuntimeInstructions,

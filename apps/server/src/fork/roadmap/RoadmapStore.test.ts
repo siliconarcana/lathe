@@ -1,16 +1,13 @@
 import { assert, it } from "@effect/vitest";
+import { CommandId, EnvironmentId, EventId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
-  EnvironmentId,
-  EventId,
   type RoadmapEvent,
   RoadmapError,
   RoadmapItemId,
   type RoadmapSprint,
   RoadmapSprintId,
   type RoadmapWorkItem,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

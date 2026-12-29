@@ -1,4 +1,5 @@
-import { ThreadId, type ThreadDocumentComment } from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ThreadDocumentComment } from "@lathe/contracts/forkOrchestration";
 import { describe, expect, it } from "vite-plus/test";
 
 import { applyThreadDocumentCommentEvent } from "./threadDocumentComments.ts";

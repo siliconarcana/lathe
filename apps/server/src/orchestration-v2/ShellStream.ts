@@ -1,24 +1,23 @@
-import type {
-  ApplicationStoredEvent,
-  OrchestrationProjectShell,
-  OrchestrationV2OlderSettledCount,
-  OrchestrationV2OlderSettledThreads,
-  OrchestrationV2ShellSnapshot,
-  OrchestrationV2ThreadShell,
-  OrchestrationV2ThreadShellPatch,
-  OrchestrationV2ThreadShellSnapshot,
-  OrchestrationV2ShellStreamItem,
-  OrchestrationV2StoredEvent,
-  ProjectId,
-  ThreadId,
-} from "@lathe/contracts";
+import type { ApplicationStoredEvent } from "@lathe/contracts/applicationEvent";
+import type { ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
+  type OrchestrationProjectShell,
+  OrchestrationProjectShell as ProjectShellSchema,
+} from "@lathe/contracts/orchestrationProject";
+import {
+  type OrchestrationV2OlderSettledCount,
+  type OrchestrationV2OlderSettledThreads,
+  type OrchestrationV2ShellSnapshot,
+  type OrchestrationV2ThreadShell,
+  type OrchestrationV2ThreadShellPatch,
+  type OrchestrationV2ThreadShellSnapshot,
+  type OrchestrationV2ShellStreamItem,
+  type OrchestrationV2StoredEvent,
   isListedThreadLineage,
   isLiveSubagentShell,
   isMovedThreadId,
   isOlderSettledThreadShell,
-  OrchestrationProjectShell as ProjectShellSchema,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { turnItemCanChangeUserWait } from "@lathe/shared/agentAwareness";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- a synchronous digest of a few project rows.

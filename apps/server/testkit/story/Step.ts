@@ -1,10 +1,10 @@
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 import type {
   OrchestrationV2DomainEvent,
   OrchestrationV2Run,
   OrchestrationV2ThreadProjection,
   OrchestrationV2ThreadShell,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import type * as Duration from "effect/Duration";
 import type * as Effect from "effect/Effect";

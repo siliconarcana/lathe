@@ -1,11 +1,8 @@
-import {
-  type EnvironmentId,
-  OrchestratorMcpFailure,
-  type PeerLinkError,
-  type ProviderInteractionMode,
-  type OrchestrationV2LinkedSender,
-  type RuntimeMode,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2LinkedSender } from "@lathe/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@lathe/contracts/orchestratorMcp";
+import type { PeerLinkError } from "@lathe/contracts/peerLink";
+import type { ProviderInteractionMode, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

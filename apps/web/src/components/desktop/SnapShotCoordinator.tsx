@@ -1,12 +1,14 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import {
-  type DesktopBridge,
-  type DesktopPendingSnapShot,
-  type DesktopSnapShotEvent,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+} from "@lathe/contracts/chatAttachment";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type {
+  DesktopBridge,
+  DesktopPendingSnapShot,
+  DesktopSnapShotEvent,
+} from "@lathe/contracts/ipc";
 import { getMessages, useMessages, msg } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 

@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { type EnvironmentConnectionPhase } from "@lathe/client-runtime/connection";
 
 export interface SavedRemoteConnection {

@@ -2,14 +2,14 @@ import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 import type * as Scope from "effect/Scope";
 
+import { CheckpointRef } from "@lathe/contracts/baseSchemas";
+import type { VcsInitInput } from "@lathe/contracts/git";
 import type {
   VcsError,
-  VcsInitInput,
   VcsListRemotesResult,
   VcsListWorkspaceFilesResult,
   VcsRepositoryIdentity,
-} from "@lathe/contracts";
-import { CheckpointRef } from "@lathe/contracts";
+} from "@lathe/contracts/vcs";
 import * as VcsProcess from "./VcsProcess.ts";
 
 export const CHECKPOINT_REFS_PREFIX = "refs/t3/orchestration-v2/checkpoints";

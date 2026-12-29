@@ -1,4 +1,5 @@
-import type { ManagedPolicySummary, TelemetryTier } from "@lathe/contracts";
+import type { ManagedPolicySummary } from "@lathe/contracts/managedPolicy";
+import type { TelemetryTier } from "@lathe/contracts/settings";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import {
   nodeProcessRuntimeAttributes,

@@ -4,7 +4,7 @@ import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { ManagedRelay } from "@lathe/client-runtime/relay";
 
 import type { SavedRemoteConnection } from "../../lib/connection";

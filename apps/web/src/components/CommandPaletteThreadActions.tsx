@@ -1,4 +1,5 @@
-import type { ContextMenuItem, ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ContextMenuItem } from "@lathe/contracts/ipc";
 import {
   ArchiveIcon,
   BellIcon,

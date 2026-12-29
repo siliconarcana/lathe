@@ -1,12 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import {
-  ProjectId,
-  EnvironmentId,
-  ProviderInstanceId,
-  type ScheduledTask,
-  ScheduledTaskId,
-  ThreadId,
-} from "@lathe/contracts";
+import { ProjectId, EnvironmentId, ScheduledTaskId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ScheduledTask } from "@lathe/contracts/scheduledTask";
 import { cannotInheritWebhookSettings } from "@lathe/client-runtime/scheduled-task-webhook";
 
 import {

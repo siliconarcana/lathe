@@ -1,4 +1,5 @@
-import type { OrchestrationV2RunStatus, RunId } from "@lathe/contracts";
+import type { RunId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2RunStatus } from "@lathe/contracts/orchestrationV2";
 
 export interface RunFolds {
   readonly expandedRunIds: ReadonlySet<RunId>;

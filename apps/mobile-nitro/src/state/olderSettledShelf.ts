@@ -8,7 +8,7 @@ import {
   wantedOlderSettledPages,
   type OlderSettledScope,
 } from "@lathe/client-runtime/state/threads";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { appAtomRegistry } from "./registry.ts";

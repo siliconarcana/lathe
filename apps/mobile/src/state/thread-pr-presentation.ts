@@ -1,10 +1,10 @@
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
+import type { VcsStatusResult } from "@lathe/contracts/git";
+import type { PullRequestSummary } from "@lathe/contracts/pullRequest";
 import type {
-  PullRequestSummary,
   ThreadPullRequestKey,
   ThreadPullRequestLink,
-  VcsStatusResult,
-} from "@lathe/contracts";
+} from "@lathe/contracts/threadPullRequest";
 import {
   sourceControlClients,
   type ChangeRequestTerminology,

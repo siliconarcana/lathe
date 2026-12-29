@@ -1,10 +1,10 @@
 import { managedCapabilityDenial } from "@lathe/client-runtime/contract-labels";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import {
-  AuthTerminalOperateScope,
-  type WorktreeLayoutCommand,
-  type WorktreeLayoutCommandKind,
-} from "@lathe/contracts";
+import { AuthTerminalOperateScope } from "@lathe/contracts/auth";
+import type {
+  WorktreeLayoutCommand,
+  WorktreeLayoutCommandKind,
+} from "@lathe/contracts/workspaceFolders";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 

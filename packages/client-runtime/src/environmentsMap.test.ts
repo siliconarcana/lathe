@@ -1,4 +1,5 @@
-import { EnvironmentId, type PeerLinkSummary } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PeerLinkSummary } from "@lathe/contracts/peerLink";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

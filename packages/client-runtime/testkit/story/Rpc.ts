@@ -1,15 +1,14 @@
+import { ClientActivityReportInput } from "@lathe/contracts/background";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { WS_METHODS } from "@lathe/contracts/rpc";
 import {
-  ClientActivityReportInput,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
   ServerConfig,
   ServerConfigStreamEvent,
-  WS_METHODS,
   compactProviderModelCapabilities,
-  encodeSparseServerSettings,
   type ServerConfig as ServerConfigType,
   type ServerConfigStreamEvent as ServerConfigStreamEventType,
-} from "@lathe/contracts";
+} from "@lathe/contracts/server";
+import { DEFAULT_SERVER_SETTINGS, encodeSparseServerSettings } from "@lathe/contracts/settings";
 import { splitSocketFrame } from "@lathe/shared/socketFrameParts";
 import { expect } from "@effect/vitest";
 import * as Clock from "effect/Clock";

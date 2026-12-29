@@ -1,5 +1,5 @@
 import { useStableCallback } from "../../hooks/useStableCallback";
-import { type MessageId, type RunId } from "@lathe/contracts";
+import type { MessageId, RunId } from "@lathe/contracts/baseSchemas";
 import { CHAT_LIST_ANCHOR_OFFSET } from "@lathe/shared/chatList";
 import { Debouncer } from "@tanstack/react-pacer";
 import {

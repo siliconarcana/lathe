@@ -1,4 +1,4 @@
-import type { AuthConnectDevice } from "@lathe/contracts";
+import type { AuthConnectDevice } from "@lathe/contracts/auth";
 
 /**
  * Lathe Connect device keys first seen on a host after `seenThrough`, a host-clock watermark each

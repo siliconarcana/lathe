@@ -1,4 +1,6 @@
-import { EnvironmentId, ProviderInstanceId, RunId, type VcsRef } from "@lathe/contracts";
+import { EnvironmentId, RunId } from "@lathe/contracts/baseSchemas";
+import type { VcsRef } from "@lathe/contracts/git";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { describe, expect, it } from "vite-plus/test";
 import { dedupeRemoteBranchesWithLocalMatches } from "@lathe/shared/git";
 import {

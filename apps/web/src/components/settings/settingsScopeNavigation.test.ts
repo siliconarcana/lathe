@@ -1,4 +1,5 @@
-import { EnvironmentId, ProviderInstanceId, ScheduledTaskId } from "@lathe/contracts";
+import { EnvironmentId, ScheduledTaskId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
   createMemoryHistory,
   createRootRoute,

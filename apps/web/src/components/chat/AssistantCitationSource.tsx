@@ -1,5 +1,7 @@
 import type { LegendListRef } from "@legendapp/list/react";
-import type { AssistantCitation, Citation, MessageId, ScopedThreadRef } from "@lathe/contracts";
+import type { AssistantCitation, Citation } from "@lathe/contracts/assistantCitations";
+import type { MessageId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { type M, useMessages, msg } from "gt-react";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import {

@@ -1,4 +1,6 @@
-import type { EnvironmentId, PullRequestRef, PullRequestReviewGuideStop } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestRef } from "@lathe/contracts/pullRequest";
+import type { PullRequestReviewGuideStop } from "@lathe/contracts/pullRequestReviewGuide";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { ScrollTextIcon, TriangleAlertIcon } from "lucide-react";
 import { useEffect, useEffectEvent } from "react";

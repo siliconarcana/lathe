@@ -6,7 +6,7 @@ import type {
   PullRequestDetail,
   PullRequestListEntry,
   PullRequestMergeability,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { mSource, msg, plural, part, type Msg } from "gt-react-native";
 
 import type { AppSymbolName } from "../../components/ui/AppSymbol";

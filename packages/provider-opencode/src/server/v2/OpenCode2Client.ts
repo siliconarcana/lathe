@@ -1,5 +1,5 @@
 import * as Path from "effect/Path";
-import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@lathe/contracts";
+import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@lathe/contracts/chatAttachment";
 import { OpenCode } from "@opencode/client/effect";
 import { OpenCodeEvent } from "@opencode/protocol/groups/event";
 import * as Effect from "effect/Effect";

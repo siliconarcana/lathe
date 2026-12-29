@@ -1,10 +1,10 @@
+import type { ScheduledTaskId } from "@lathe/contracts/baseSchemas";
 import type {
   OrchestrationV2ProviderThread,
   OrchestrationV2Run,
   OrchestrationV2ThreadProjection,
   OrchestrationV2TurnItem,
-  ScheduledTaskId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 
 import { cancelledBeforeStart } from "./RestartBackgroundNote.ts";
 

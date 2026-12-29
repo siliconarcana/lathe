@@ -1,3 +1,4 @@
+import { projectPanelPath } from "@lathe/client-runtime/project-entry-path";
 import { msg, useGT, useMessages } from "gt-react";
 import {
   legacyThreadPullRequestKey,
@@ -10,22 +11,18 @@ import {
 } from "@lathe/client-runtime/composerThreadItems";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
-import type {
-  EnvironmentId,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  PullRequestListInput,
-  ServerProvider,
-  ThreadId,
-  ThreadPullRequestLink,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { PullRequestListInput } from "@lathe/contracts/pullRequest";
+import type { ServerProvider } from "@lathe/contracts/server";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import {
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
   withLinkedComposerPullRequestsFirst,
 } from "@lathe/shared/composerPullRequestMatches";
 import { formatProviderSkillDisplayName } from "@lathe/shared/inlineSkills";
+import { matchesPullRequestQuery } from "@lathe/shared/pullRequestComposerTrigger";
 
 import type { ComposerTrigger } from "../../composer-logic";
 import type { DraftId } from "../../composerDraftStore";
@@ -46,10 +43,7 @@ import {
 } from "~/state/pullRequests";
 import { useEnvironmentQuery } from "~/state/query";
 import { useComposerPathSearch, useDebouncedValue, useThreadSearch } from "~/state/queries";
-import {
-  matchesPullRequestQuery,
-  rankPullRequestMatches,
-} from "../pullRequest/pullRequestList.logic";
+import { rankPullRequestMatches } from "../pullRequest/pullRequestList.logic";
 import type { ComposerCommandItem } from "./ComposerCommandMenu";
 import { matchComposerModelItems } from "./composerModelMentions";
 import type { ModelEsque } from "./providerIconUtils";
@@ -271,7 +265,7 @@ export function useComposerMenuItems({
         ...workspaceEntries.entries.map((entry) => ({
           id: `path:${entry.kind}:${entry.path}`,
           type: "path" as const,
-          path: entry.path,
+          path: projectPanelPath(entry.path),
           pathKind: entry.kind,
           searchTarget: workspaceEntries.searchedTarget,
           label: basenameOfPath(entry.path).normalize("NFC"),

@@ -6,7 +6,7 @@ import {
   RoadmapSprintId,
   type RoadmapUnit,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

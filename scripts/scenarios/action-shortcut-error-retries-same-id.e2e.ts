@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
-import { WS_METHODS, type ServerSettings } from "@lathe/contracts";
+import { WS_METHODS } from "@lathe/contracts/rpc";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import { expect } from "e2e";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

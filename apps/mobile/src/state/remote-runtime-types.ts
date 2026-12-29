@@ -1,6 +1,7 @@
 import { type EnvironmentConnectionPhase } from "@lathe/client-runtime/connection";
 import type { MarkedText } from "@lathe/client-runtime/errors";
-import { EnvironmentId, ThreadId, type ServerConfig } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ServerConfig } from "@lathe/contracts/server";
 
 export interface EnvironmentRuntimeState {
   readonly connectionState: EnvironmentConnectionPhase;

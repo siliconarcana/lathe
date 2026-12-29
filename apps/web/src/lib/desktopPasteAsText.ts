@@ -1,4 +1,4 @@
-import type { DesktopBridge } from "@lathe/contracts";
+import type { DesktopBridge } from "@lathe/contracts/ipc";
 
 import { focusedThreadPopout } from "../threadPopoutStore";
 

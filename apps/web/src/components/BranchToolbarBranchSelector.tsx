@@ -8,15 +8,14 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
+import { AuthOrchestrationOperateScope, AuthSourceControlWriteScope } from "@lathe/contracts/auth";
 import {
-  AuthOrchestrationOperateScope,
-  AuthSourceControlWriteScope,
   trimAsciiWhitespace,
-  type ContextMenuItem,
   type EnvironmentId,
-  type VcsRef,
   type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { VcsRef } from "@lathe/contracts/git";
+import type { ContextMenuItem } from "@lathe/contracts/ipc";
 import { msg, T, useGT, useMessages, Var, plural, part, select } from "gt-react";
 import { GitBranchIcon } from "lucide-react";
 import {

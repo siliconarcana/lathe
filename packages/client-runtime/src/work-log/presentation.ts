@@ -1,15 +1,16 @@
+import type { AssetImageDimensions, AssetResource } from "@lathe/contracts/assets";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   isOrchestrationV2WorkActive,
+  type OrchestrationV2TurnItem,
+} from "@lathe/contracts/orchestrationV2";
+import {
   isToolLifecycleItemType,
-  type AssetImageDimensions,
-  type AssetResource,
   type RuntimeItemStatus,
   type ToolActivitySource,
   type ToolActivitySurface,
   type ToolActivityIcon,
-  type OrchestrationV2TurnItem,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerRuntime";
 import type { ToolCallVisibility } from "@lathe/contracts/settings";
 import {
   resolveLatheMcpSummaryAction,
@@ -170,7 +171,7 @@ export function providerErrorPresentation(
 }
 
 export interface WorkLogPresentationEntry {
-  readonly questionAnswer?: import("@lathe/contracts").UserInputAttachmentAnswerPayload;
+  readonly questionAnswer?: import("@lathe/contracts/providerPolicy").UserInputAttachmentAnswerPayload;
   readonly id: string;
   readonly createdAt: string;
   readonly label: string;

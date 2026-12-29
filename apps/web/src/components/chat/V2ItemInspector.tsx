@@ -1,14 +1,12 @@
 import { T, Var, useGT, useMessages } from "gt-react";
 import { providerErrorPresentation } from "@lathe/client-runtime/work-log/presentation";
 import type { ToolCallDiffTarget } from "../../diffPanelStore";
+import type { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import type {
-  EnvironmentId,
   OrchestrationV2ProjectedTurnItem,
   OrchestrationV2TurnItem,
-  ScopedThreadRef,
-  ThreadId,
-  TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import {
   fileReadExcerpt,
   fileSearchFailureText,

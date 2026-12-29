@@ -1,14 +1,12 @@
 import * as DateTime from "effect/DateTime";
+import type { EnvironmentId, NodeId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   isOrchestrationV2WorkActive,
-  type EnvironmentId,
-  type NodeId,
   type OrchestrationV2Subagent,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2ThreadShell,
   type OrchestrationV2TurnItemStatus,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { copySorted } from "@lathe/shared/Array";
 
 import { resolveLinkedThreadOpen } from "../linkedThread.ts";

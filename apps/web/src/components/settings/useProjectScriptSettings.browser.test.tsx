@@ -1,15 +1,14 @@
 import { act, render } from "../../../test/render";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
+import type { ProjectScript } from "@lathe/contracts/project";
 import {
   DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  ProjectId,
-  type ProjectScript,
-  type ResolvedKeybindingsConfig,
   type ServerSettings,
   type ServerSettingsPatch,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import { applyServerSettingsPatch } from "@lathe/shared/serverSettings";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { NewProjectScriptInput } from "../projectScriptEditor";

@@ -8,9 +8,8 @@ import type {
   McpServerOAuth,
   McpServerProjectOverride,
   McpServerVariable,
-  ProjectSettingsOverrides,
-  ServerSettings,
-} from "@lathe/contracts";
+} from "@lathe/contracts/agentTools";
+import type { ProjectSettingsOverrides, ServerSettings } from "@lathe/contracts/settings";
 
 /** Where a server lives: the environment, or one project's overrides. */
 type McpServerOwner = { readonly kind: "environment" } | { readonly kind: "project"; id: string };

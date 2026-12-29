@@ -1,4 +1,4 @@
-import type { ProviderInstanceId } from "@lathe/contracts";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import type { ProviderMaintenanceCapabilities } from "@lathe/provider-core/server/maintenanceResolver";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";

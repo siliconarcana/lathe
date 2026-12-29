@@ -1,10 +1,5 @@
-import {
-  CommandId,
-  type EnvironmentId,
-  isRoadmapError,
-  type RoadmapCommand,
-  RoadmapItemId,
-} from "@lathe/contracts";
+import { CommandId, type EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { isRoadmapError, type RoadmapCommand, RoadmapItemId } from "@lathe/contracts/roadmap";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

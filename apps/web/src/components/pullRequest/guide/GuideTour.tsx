@@ -1,4 +1,6 @@
-import type { EnvironmentId, PullRequestRef, PullRequestReviewGuide } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestRef } from "@lathe/contracts/pullRequest";
+import type { PullRequestReviewGuide } from "@lathe/contracts/pullRequestReviewGuide";
 import { T, Var } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 

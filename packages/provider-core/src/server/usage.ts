@@ -1,11 +1,11 @@
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import type {
-  ProviderInstanceId,
-  ServerSettings,
   UsageProviderKind,
   UsageReadError,
   UsageSource,
   UsageTokenTotals,
-} from "@lathe/contracts";
+} from "@lathe/contracts/usage";
 import type * as Effect from "effect/Effect";
 import type * as Schema from "effect/Schema";
 

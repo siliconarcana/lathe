@@ -4,7 +4,7 @@ import {
 } from "@lathe/client-runtime/composer-model-mentions";
 import { pastedSecretReferenceFiles } from "@lathe/client-runtime/secret-request";
 import { formatAttachmentSize } from "@lathe/client-runtime/state/attachments";
-import type { ComposerContextRecord } from "@lathe/contracts";
+import type { ComposerContextRecord } from "@lathe/contracts/composerContext";
 import { assistantCitationLabel, collectCitations } from "@lathe/shared/assistantCitations";
 import { collectComposerContextReferences } from "@lathe/shared/composerContextReferences";
 import {

@@ -5,23 +5,26 @@ import {
 } from "@lathe/client-runtime/state/attachments";
 import {
   CommandId,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
   EnvironmentId,
   IsoDateTime,
   MessageId,
-  ModelSelection,
-  OrchestrationMessageContext,
   ProjectId,
+  ThreadId,
+  type ProjectId as ProjectIdType,
+} from "@lathe/contracts/baseSchemas";
+import { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
+import {
+  ModelSelection,
+  type ModelSelection as ModelSelectionType,
+} from "@lathe/contracts/modelSelection";
+import {
+  DEFAULT_PROVIDER_INTERACTION_MODE,
   ProviderInteractionMode,
   RuntimeMode,
-  ThreadId,
-  type ModelSelection as ModelSelectionType,
-  type ProjectId as ProjectIdType,
   type ProviderInteractionMode as ProviderInteractionModeType,
   type RuntimeMode as RuntimeModeType,
-  type ServerProvider,
-  type ServerProviderModel,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerPolicy";
+import type { ServerProvider, ServerProviderModel } from "@lathe/contracts/server";
 import {
   shouldRetryThreadOutboxDelivery,
   type ThreadOutboxDeliveryAction,

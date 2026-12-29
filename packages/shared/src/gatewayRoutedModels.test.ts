@@ -1,10 +1,7 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-  UsageLimitSourceId,
-  type UsageLimitSourceSnapshot,
-} from "@lathe/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { UsageLimitSourceSnapshot } from "@lathe/contracts/providerUsageLimits";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import { describe, expect, it } from "vite-plus/test";
 
 import { sameGatewayRoutes, withGatewayRoutedModels } from "./gatewayRoutedModels.ts";

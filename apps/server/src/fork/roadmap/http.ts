@@ -7,13 +7,14 @@ import {
   type AuthEnvironmentScope,
   AuthRoadmapReadScope,
   AuthRoadmapWriteScope,
+} from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import {
   EnvironmentHttpApi,
   EnvironmentRoadmapLinkAuth,
   EnvironmentRoadmapLinkPrincipal,
-  type EnvironmentId,
-  type RoadmapActor,
-  RoadmapError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environmentHttp";
+import { type RoadmapActor, RoadmapError } from "@lathe/contracts/roadmap";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";

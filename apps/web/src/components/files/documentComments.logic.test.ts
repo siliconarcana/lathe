@@ -1,4 +1,4 @@
-import type { ThreadDocumentComment } from "@lathe/contracts";
+import type { ThreadDocumentComment } from "@lathe/contracts/forkOrchestration";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

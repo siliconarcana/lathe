@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 
 export type LinkedThreadRouteParams = {
   readonly viaEnvironmentId: string;

@@ -2,9 +2,11 @@ import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage, gitCommandErrorDetail } from "@lathe/client-runtime/errors";
 import { runAtomCommand, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import { AuthSourceControlWriteScope, type VcsListRefsResult, type VcsRef } from "@lathe/contracts";
+import { AuthSourceControlWriteScope } from "@lathe/contracts/auth";
+import type { VcsListRefsResult, VcsRef } from "@lathe/contracts/git";
 import { sanitizeNewRefName } from "@lathe/shared/git";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigation } from "nitro-ui-navigation";
@@ -21,10 +23,10 @@ import { Icon } from "../../ui/Icon.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
+import { Switch } from "../../ui/Switch.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { alert, dismissKeyboard } from "../../ui/uikit.ts";
 import { ListMessage, TextButton } from "../forge/ForgeUI.tsx";
-import { SwitchGlyph } from "../settings/controls.tsx";
 import { useNewChatContext } from "./newChatContext.ts";
 
 const PAGE_SIZE = 100;
@@ -265,7 +267,12 @@ function BranchPicker(props: { readonly draft: NewChatDraft }) {
                 >
                   {m(msg("Start from remote"))}
                 </Text>
-                <SwitchGlyph on={context.startFromOrigin} disabled={false} />
+                <Switch
+                  inRow
+                  value={context.startFromOrigin}
+                  accessibilityTitle={m(msg("Start from remote"))}
+                  onChange={(startFromOrigin) => updateNewChat({ startFromOrigin })}
+                />
               </Pressable>
             </GroupedSection>
           </View>

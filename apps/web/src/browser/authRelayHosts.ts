@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 
 import { previewBridge } from "~/components/preview/previewBridge";
 

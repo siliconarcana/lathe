@@ -1,4 +1,4 @@
-import { TextGenerationError } from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
 import { FxSettings } from "../settings.ts";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import type * as SecureRandom from "effect/crypto/SecureRandom";

@@ -1,7 +1,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useGT } from "gt-react";
 import { Volume2Icon } from "lucide-react";
-import type { EnvironmentId, ReadAloudSettings } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ReadAloudSettings } from "@lathe/contracts/readAloud";
 import { useClientSettings } from "../../hooks/useSettings";
 import { readAloudButtonAction } from "@lathe/client-runtime/read-aloud";
 import { readAloudController, warmReadAloud } from "../../speech/readAloud";

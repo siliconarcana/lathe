@@ -12,16 +12,16 @@ import {
   collectCitations,
   expandCitationsForProvider,
 } from "@lathe/shared/assistantCitations";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@lathe/contracts/chatAttachment";
 import {
-  PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
   COMPOSER_CONTEXT_MAX_RECORDS,
   ComposerContextId,
-  type ComposerContextRecord,
   OrchestrationMessageContext,
-  type ServerProviderSkill,
+  type ComposerContextRecord,
   type EnvironmentContextRecord,
-  type EnvironmentId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
+import type { ServerProviderSkill } from "@lathe/contracts/server";
 import * as Schema from "effect/Schema";
 import {
   ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,

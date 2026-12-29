@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { useEnvironmentLabel } from "../../state/environments";
 import { AddProviderInstanceDialog } from "../settings/AddProviderInstanceDialog";
 

@@ -1,9 +1,8 @@
+import type { RunId, ThreadId } from "@lathe/contracts/baseSchemas";
 import type {
   OrchestrationV2Run,
   OrchestrationV2StoredEvent,
-  RunId,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 import type * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

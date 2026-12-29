@@ -3,12 +3,11 @@
  * lock, plans one event here, and commits it with the projection this module
  * computes; nothing here does I/O.
  */
+import type { EventId, IsoDateTime } from "@lathe/contracts/baseSchemas";
 import {
-  type EventId,
   isRoadmapSprintCommand,
   ROADMAP_NOTE_LIMIT,
   ROADMAP_PIN_LIMIT,
-  type IsoDateTime,
   type RoadmapActor,
   type RoadmapArea,
   type RoadmapCommand,
@@ -28,7 +27,7 @@ import {
   type RoadmapSprintId,
   type RoadmapThreadRef,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import {
   canParent,
   DEFAULT_ROADMAP_AREA,

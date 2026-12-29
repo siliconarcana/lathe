@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import type { ServerProviderModel } from "@lathe/contracts";
+import type { ServerProviderModel } from "@lathe/contracts/server";
 
 import * as ModelCatalog from "./ModelCatalog.ts";
 

@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { createContext } from "react";
 
 import { useRightPanelStore } from "../../rightPanelStore";

@@ -19,7 +19,7 @@ import {
   type BulkThreadActionsPlan,
   type ThreadSelectionState,
 } from "@lathe/client-runtime/state/thread-selection";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { SnoozePresetSetting } from "@lathe/contracts/settings";
 import * as Haptics from "expo-haptics";
 import { part, plural, useGT, useMessages } from "gt-react-native";

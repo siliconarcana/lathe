@@ -6,7 +6,7 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { describe, expect } from "vite-plus/test";
 
-import { ProviderInstanceId } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { createModelSelection } from "@lathe/shared/model";
 
 import type { ProviderInstance } from "@lathe/provider-core/server/driver";

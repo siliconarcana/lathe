@@ -1,16 +1,20 @@
 import {
   AuthOrchestrationReadScope,
   AuthSettingsWriteScope,
-  DEFAULT_CLIENT_SETTINGS,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
   type AuthEnvironmentScope,
   type AuthSessionState,
+} from "@lathe/contracts/auth";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import {
+  DEFAULT_CLIENT_SETTINGS,
+  DEFAULT_SERVER_SETTINGS,
   type ClientSettings,
   type ServerSettings,
   type ServerSettingsPatch,
-} from "@lathe/contracts";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+} from "@lathe/contracts/settings";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { toastManager } from "./ui/toast";
@@ -147,7 +151,7 @@ vi.mock("../state/server", () => ({
   },
 }));
 vi.mock("../state/session", async () => {
-  const { sessionGrantsScope } = await import("@lathe/contracts");
+  const { sessionGrantsScope } = await import("@lathe/contracts/auth");
   return {
     environmentSession: {
       sessionStateAtom: (environmentId: EnvironmentId) => getSessionAtom(environmentId),

@@ -1,12 +1,11 @@
+import { EnvironmentAuthorizationError } from "@lathe/contracts/auth";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
   DEFAULT_SERVER_SETTINGS,
-  EnvironmentAuthorizationError,
-  EnvironmentId,
-  ProjectId,
-  ProviderInstanceId,
   type ServerSettings,
   type ServerSettingsPatch,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { applyServerSettingsPatch } from "@lathe/shared/serverSettings";
 import * as Cause from "effect/Cause";

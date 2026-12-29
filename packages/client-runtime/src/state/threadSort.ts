@@ -1,4 +1,4 @@
-import type { ProjectId } from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
 import type { SidebarProjectSortOrder, SidebarThreadSortOrder } from "@lathe/contracts/settings";
 import {
   generateSpreadPinOrderKeys,

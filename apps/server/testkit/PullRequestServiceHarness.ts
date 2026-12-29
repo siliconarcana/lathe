@@ -2,14 +2,11 @@ import * as GitHubAccountSelector from "../src/sourceControl/GitHubAccountSelect
 import * as Redacted from "effect/Redacted";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import {
-  CommandId,
-  EventId,
-  type OrchestrationProjectShell,
-  type RepositoryIdentity,
-  type ServerSettings,
-  SourceControlProviderKind,
-} from "@lathe/contracts";
+import { CommandId, EventId } from "@lathe/contracts/baseSchemas";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
+import type { ServerSettings } from "@lathe/contracts/settings";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import type { PullRequestProviderApi } from "@lathe/source-control-core/server/PullRequestProvider";
 import * as SourceControlRateLimit from "@lathe/source-control-core/server/SourceControlRateLimit";

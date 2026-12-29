@@ -5,14 +5,14 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@lathe/client-runtime/state/runtime";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import type {
-  EnvironmentId,
   ProviderAuthInteraction,
   ProviderAuthRespondInput,
   ProviderAuthResponse,
-  ProviderInstanceId,
-  ServerProvider,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerSetup";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { lazy, Suspense, useRef, useState } from "react";
 import { CopyIcon } from "lucide-react";

@@ -9,13 +9,13 @@ import { sourceControlClients } from "@lathe/client-runtime/source-control-clien
 import { visibleLinkedThreads } from "@lathe/client-runtime/state/threads";
 import { threadPullRequestLinkMode } from "@lathe/client-runtime/thread-pull-request-compatibility";
 import { normalizeThreadPullRequestKey } from "@lathe/client-runtime/thread-pull-requests";
-import {
-  AuthOrchestrationOperateScope,
-  AuthSourceControlWriteScope,
-  type PullRequestDetail,
-  type PullRequestLinkedThreadsResult,
-} from "@lathe/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import { AuthOrchestrationOperateScope, AuthSourceControlWriteScope } from "@lathe/contracts/auth";
+import type {
+  PullRequestDetail,
+  PullRequestLinkedThreadsResult,
+} from "@lathe/contracts/pullRequest";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, select } from "gt-i18n";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 

@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { withoutPromptLinkParams } from "@lathe/shared/promptLinks";
 import { parseThreadLinkPrompt } from "@lathe/shared/promptLinksCopy";
 import { useLocation, useNavigate } from "@tanstack/react-router";

@@ -1,19 +1,20 @@
-import { SpeechSynthesisError } from "@lathe/contracts";
-import { hasM4aHeader } from "@lathe/shared/m4a";
-import { decodeSpeechUpload } from "@lathe/shared/speech";
 import {
   AuthFilesystemReadScope,
   AuthOrchestrationOperateScope,
   AuthSettingsWriteScope,
   type AuthEnvironmentScope,
+} from "@lathe/contracts/auth";
+import {
   EnvironmentAuthenticatedPrincipal,
   EnvironmentHttpApi,
-  type EnvironmentSpeechModels,
-  type SpeechSynthesisCatalog,
   EnvironmentVoiceBodyLimit,
-  requiredScopesForServerSettingsPatch,
-  TextGenerationError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environmentHttp";
+import { TextGenerationError } from "@lathe/contracts/git";
+import { SpeechSynthesisError, type SpeechSynthesisCatalog } from "@lathe/contracts/readAloud";
+import { requiredScopesForServerSettingsPatch } from "@lathe/contracts/settings";
+import type { EnvironmentSpeechModels } from "@lathe/contracts/speech";
+import { hasM4aHeader } from "@lathe/shared/m4a";
+import { decodeSpeechUpload } from "@lathe/shared/speech";
 import * as ByteSize from "effect/ByteSize";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

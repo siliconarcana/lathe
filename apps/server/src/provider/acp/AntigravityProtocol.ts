@@ -1,8 +1,8 @@
 import type {
   ProviderApprovalOption,
   ProviderUserInputAnswers,
-  UserInputQuestion,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerPolicy";
+import type { UserInputQuestion } from "@lathe/contracts/providerRuntime";
 import { isWorkspaceImagePreviewPath } from "@lathe/shared/filePreview";
 import { resolveLatheMcpToolId } from "@lathe/shared/latheMcpToolPresentation";
 import {

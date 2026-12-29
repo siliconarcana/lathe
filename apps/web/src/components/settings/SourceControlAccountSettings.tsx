@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, ProjectId, SourceControlProviderAuth } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { SourceControlProviderAuth } from "@lathe/contracts/sourceControl";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import { BookMarkedIcon, EyeIcon, EyeOffIcon, PlusIcon, UsersIcon, XIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";

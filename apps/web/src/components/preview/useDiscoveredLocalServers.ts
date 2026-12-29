@@ -1,7 +1,7 @@
-import type { DiscoveredLocalServer } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { DiscoveredLocalServer } from "@lathe/contracts/preview";
 import { isLoopbackHost } from "@lathe/shared/preview";
 
-import type { EnvironmentId } from "@lathe/contracts";
 import { resolveDiscoveredServerUrl } from "~/browser/browserTargetResolver";
 import { useDiscoveredPortsState } from "~/portDiscoveryState";
 

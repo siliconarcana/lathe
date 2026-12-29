@@ -1,5 +1,5 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { Navigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 

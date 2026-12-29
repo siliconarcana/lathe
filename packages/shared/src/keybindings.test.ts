@@ -1,9 +1,9 @@
+import { canonicalJsonDigest } from "@lathe/contracts/canonicalDigest";
 import {
   MAX_KEYBINDINGS_COUNT,
-  canonicalJsonDigest,
   type KeybindingRule,
   type ResolvedKeybindingsConfig,
-} from "@lathe/contracts";
+} from "@lathe/contracts/keybindings";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

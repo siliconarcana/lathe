@@ -11,13 +11,9 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import {
-  AuthAccessWriteScope,
-  type AuthMcpClientAccess,
-  type EnvironmentId,
-  type OrchestrationV2ProjectedTurnItem,
-  type ProjectId,
-} from "@lathe/contracts";
+import { AuthAccessWriteScope, type AuthMcpClientAccess } from "@lathe/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ProjectedTurnItem } from "@lathe/contracts/orchestrationV2";
 import * as Result from "effect/Result";
 import { T, msg, useGT, useMessages } from "gt-react";
 import { CheckIcon, LockIcon, MinusIcon, MonitorUpIcon } from "lucide-react";

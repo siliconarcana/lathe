@@ -1,5 +1,7 @@
-import type { EnvironmentId, SecretReference, UnifiedSettings } from "@lathe/contracts";
-import { parseUrl } from "@lathe/shared/url";
+import { isUsageSourceUrl, usageSourceId } from "@lathe/client-runtime/usage-sources";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { SecretReference } from "@lathe/contracts/secretReference";
+import type { UnifiedSettings } from "@lathe/contracts/settings";
 import { T, useGT } from "gt-react";
 import { useId, useState } from "react";
 
@@ -15,7 +17,6 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { sourceIdFromUrl } from "./AddUsageLimitSourceDialog.logic";
 import { SecretInput } from "./SecretInput";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 import { Label } from "../ui/label";
@@ -51,20 +52,11 @@ export function AddUsageLimitSourceDialog({
   const [clientId, setClientId] = useState("");
   const trimmedUrl = url.trim();
   const http = kind === "http";
-  const endpoint = parseUrl(trimmedUrl);
   const canSave =
-    kind === "iris"
-      ? trimmedUrl.length > 0 &&
-        secret.trim().length > 0 &&
-        issuer.trim().length > 0 &&
-        clientId.trim().length > 0
-      : keyValid &&
-        (http
-          ? endpoint !== null &&
-            /^https?:$/.test(endpoint.protocol) &&
-            !endpoint.username &&
-            !endpoint.password
-          : trimmedUrl.length > 0 && managementKey !== "");
+    isUsageSourceUrl(kind, trimmedUrl) &&
+    (kind === "iris"
+      ? secret.trim().length > 0 && issuer.trim().length > 0 && clientId.trim().length > 0
+      : keyValid && (http || managementKey !== ""));
 
   const reset = () => {
     setKind("cliproxy");
@@ -79,7 +71,7 @@ export function AddUsageLimitSourceDialog({
 
   const save = () => {
     if (!canSave) return;
-    const id = sourceIdFromUrl(trimmedUrl, sources, kind);
+    const id = usageSourceId(trimmedUrl, sources, kind);
     const common = {
       ...(label.trim() ? { label: label.trim() } : {}),
       url: trimmedUrl,

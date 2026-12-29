@@ -1,10 +1,5 @@
-import {
-  EnvironmentId,
-  IssueTrackerKind,
-  ProjectId,
-  ThreadId,
-  type ThreadIssueLink,
-} from "@lathe/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { IssueTrackerKind, type ThreadIssueLink } from "@lathe/contracts/issue";
 import { expect, it } from "vite-plus/test";
 
 import "~/index.css";

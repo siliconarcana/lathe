@@ -1,4 +1,4 @@
-import type { PullRequestAction } from "@lathe/contracts";
+import type { PullRequestAction } from "@lathe/contracts/pullRequest";
 import { type EnvironmentPullRequestEntry } from "@lathe/client-runtime/pull-request-list-merge";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";

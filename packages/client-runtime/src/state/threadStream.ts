@@ -2,7 +2,7 @@ import type {
   OrchestrationV2ThreadHistoryPage,
   OrchestrationV2ThreadProjection,
   OrchestrationV2ThreadStreamItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { boundedSnapshotProjection } from "@lathe/shared/orchestrationV2BoundedSnapshot";
 
 import {

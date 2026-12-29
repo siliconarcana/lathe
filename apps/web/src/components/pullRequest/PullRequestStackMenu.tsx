@@ -1,9 +1,9 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PullRequestRef,
   PullRequestStack,
   PullRequestMergeMethod,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import { ClockIcon, RefreshCwIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useMessages, msg, T, useGT, Var, plural, part, select } from "gt-react";

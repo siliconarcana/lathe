@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { hasRelayRoute } from "@lathe/client-runtime/connection";
 import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { Fragment, useState } from "react";
 import { useNavigation } from "nitro-ui-navigation";
 import type { StackNavigationProp } from "nitro-ui-navigation";

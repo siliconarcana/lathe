@@ -1,23 +1,23 @@
 import type { ThreadStructure, ThreadStructureRuntime } from "@lathe/client-runtime/state/shell";
 import { mSource, msg, plural, part } from "gt-react";
 import { resolveThreadWorkingStartedAt } from "@lathe/client-runtime/state/models";
-import {
-  type AssetResource,
-  type OrchestrationV2Checkpoint,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2PlanArtifact,
-  type OrchestrationV2ProjectedTurnItem,
-  type OrchestrationV2RunAttempt,
-  type OrchestrationV2TurnItem,
-  type RunId,
-  type ToolActivitySurface,
-  type ToolActivityIcon,
-  type ToolActivitySource,
-  type Readout,
-  type ThreadId,
-  type TurnItemId,
-  type OrchestrationV2RunStatus,
-} from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { RunId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2Checkpoint,
+  OrchestrationV2ExecutionNode,
+  OrchestrationV2PlanArtifact,
+  OrchestrationV2ProjectedTurnItem,
+  OrchestrationV2RunAttempt,
+  OrchestrationV2TurnItem,
+  OrchestrationV2RunStatus,
+} from "@lathe/contracts/orchestrationV2";
+import type {
+  ToolActivitySurface,
+  ToolActivityIcon,
+  ToolActivitySource,
+} from "@lathe/contracts/providerRuntime";
+import type { Readout } from "@lathe/contracts/readout";
 import { extractToolActivityPresentation } from "@lathe/client-runtime/work-log/tool-presentation";
 import { classifyToolActivity, collectToolFilePaths } from "@lathe/shared/toolActivity";
 import { formatReadToolLabel, formatSearchToolLabel } from "@lathe/shared/toolActivityCopy";
@@ -72,7 +72,7 @@ export type WorkLogToolLifecycleStatus =
   | "stopped";
 
 export interface WorkLogEntry {
-  readonly questionAnswer?: import("@lathe/contracts").UserInputAttachmentAnswerPayload;
+  readonly questionAnswer?: import("@lathe/contracts/providerPolicy").UserInputAttachmentAnswerPayload;
   readonly id: string;
   readonly createdAt: string;
   readonly runId?: RunId | null;

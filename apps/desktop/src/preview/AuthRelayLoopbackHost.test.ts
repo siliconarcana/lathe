@@ -1,6 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-fetch-in-effect -- The subject binds a real loopback port, so the test drives it with a real browser-shaped request.
 import { it as effectIt } from "@effect/vitest";
-import type { DesktopPreviewAuthRelayCallback } from "@lathe/contracts";
+import type { DesktopPreviewAuthRelayCallback } from "@lathe/contracts/ipc";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";

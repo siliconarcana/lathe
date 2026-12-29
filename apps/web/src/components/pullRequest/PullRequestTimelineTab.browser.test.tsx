@@ -1,9 +1,6 @@
-import {
-  EnvironmentId,
-  ProjectId,
-  SourceControlProviderKind,
-  type PullRequestDetailView,
-} from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestDetailView } from "@lathe/contracts/pullRequest";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { expect, it, vi } from "vite-plus/test";
 
 const linkState = vi.hoisted(() => ({

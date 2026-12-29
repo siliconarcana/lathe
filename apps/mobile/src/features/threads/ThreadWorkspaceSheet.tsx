@@ -5,7 +5,7 @@ import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import { threadCanStartHandoff } from "@lathe/client-runtime/state/peerLinks";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { T, useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
 import { Platform, Pressable, ScrollView, View } from "react-native";

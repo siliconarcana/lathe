@@ -15,8 +15,9 @@ import { runAtomCommand } from "@lathe/client-runtime/state/runtime";
 import type {
   PullRequestReviewerCandidate,
   PullRequestReviewerCandidateList,
-} from "@lathe/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+} from "@lathe/contracts/pullRequest";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, select } from "gt-i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRoute } from "nitro-ui-navigation";

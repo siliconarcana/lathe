@@ -1,5 +1,6 @@
 import { m } from "~/i18n/messages";
 import {
+  gitCommandErrorDetail,
   markedTextEnglish,
   type MarkedText,
   thrownErrorMessage,
@@ -21,15 +22,14 @@ import {
   AuthOrchestrationOperateScope,
   AuthSourceControlWriteScope,
   EnvironmentAuthorizationError,
-  EnvironmentId,
-  type ScopedThreadRef,
-  ThreadId,
   sessionGrantsScope,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { resolveWorktreeCleanup } from "@lathe/shared/projectSettings";
 import * as Cause from "effect/Cause";
 import * as Schema from "effect/Schema";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type M, getMessages, useMessages, msg, part, plural } from "gt-react";
 import { useRouter } from "@tanstack/react-router";
 
@@ -966,7 +966,10 @@ export function useThreadActions() {
     if (cleanupFailure) {
       const removalFailed = removeResult._tag === "Failure";
       const error = squashAtomCommandFailure(cleanupFailure);
-      const message = thrownErrorMessage(error, m) ?? m(msg("An error occurred."));
+      const message =
+        gitCommandErrorDetail(error) ??
+        thrownErrorMessage(error, m) ??
+        m(msg("An error occurred."));
       console.error("Worktree cleanup failed after thread deletion", {
         threadId: threadRef.threadId,
         projectCwd: threadProject.workspaceRoot,

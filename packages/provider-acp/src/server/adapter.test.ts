@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { EnvironmentId, McpServerName, ProviderInstanceId, ThreadId } from "@lathe/contracts";
+import { McpServerName } from "@lathe/contracts/agentTools";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 
 import { acpMcpContext, acpUnnamedTextEndsInsideCode } from "./adapter.ts";
 

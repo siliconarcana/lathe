@@ -1,9 +1,7 @@
-import {
-  ProviderInstanceId,
-  RunId,
-  type OrchestrationV2ThreadProjection,
-  type ServerProvider,
-} from "@lathe/contracts";
+import { RunId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ThreadProjection } from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { describe, expect, it } from "vite-plus/test";
 import {
   resolveModelSwitchChange,

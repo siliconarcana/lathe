@@ -1,7 +1,8 @@
 import { HTML_RENDER_DEFAULT_FONTS, htmlRenderTheme } from "@lathe/shared/htmlRender";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, ScopedThreadRef } from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import * as Atom from "effect/reactivity/Atom";
 import { useSyncExternalStore } from "react";
 
 import { appearanceFontStack } from "../appearanceFonts";

@@ -3,7 +3,8 @@ import {
   isAtomCommandInterrupted,
   runAtomCommand,
 } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId, PullRequestFilesViewedResult, PullRequestRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestFilesViewedResult, PullRequestRef } from "@lathe/contracts/pullRequest";
 
 import { getMessages, msg } from "gt-react";
 

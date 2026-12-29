@@ -9,12 +9,9 @@ import * as NodeFSP from "node:fs/promises";
 import type * as NodeNet from "node:net";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { assert, it } from "@effect/vitest";
-import {
-  EventId,
-  type ManagedPolicyDocument,
-  type ProjectTrackedFolder,
-  ThreadId,
-} from "@lathe/contracts";
+import { EventId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ManagedPolicyDocument } from "@lathe/contracts/managedPolicy";
+import type { ProjectTrackedFolder } from "@lathe/contracts/project";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

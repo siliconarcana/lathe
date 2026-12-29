@@ -1,4 +1,5 @@
-import { EnvironmentId, ProjectId, ProviderInstanceId, ThreadId } from "@lathe/contracts";
+import { ProjectId, EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
   buildContinuePrompt,
   buildThreadContextRecord,

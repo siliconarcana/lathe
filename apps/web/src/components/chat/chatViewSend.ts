@@ -1,16 +1,12 @@
-import {
-  CommandId,
-  type EnvironmentId,
-  type ModelSelection,
-  type ScopedThreadRef,
-  type ThreadId,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-} from "@lathe/contracts";
+import { CommandId, type EnvironmentId, type ThreadId } from "@lathe/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts/chatAttachment";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import {
   wasBootstrapThreadDeleted,
   wasBootstrapThreadNotCreated,
 } from "@lathe/client-runtime/errors";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { type M, getMessages, msg, plural, part } from "gt-react";
 import {
   squashAtomCommandFailure,

@@ -1,4 +1,5 @@
-import type { EnvironmentId, SshDeviceHostConfig } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { SshDeviceHostConfig } from "@lathe/contracts/device";
 import { msg } from "gt-react";
 
 import { translatableError } from "@lathe/client-runtime/errors";

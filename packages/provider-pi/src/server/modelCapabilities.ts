@@ -1,8 +1,8 @@
-import {
-  type ModelCapabilities,
-  type ProviderOptionChoice,
-  type ProviderOptionDescriptor,
-} from "@lathe/contracts";
+import type {
+  ModelCapabilities,
+  ProviderOptionChoice,
+  ProviderOptionDescriptor,
+} from "@lathe/contracts/model";
 import { createModelCapabilities } from "@lathe/shared/model";
 import * as Predicate from "effect/Predicate";
 import { PI_ANTHROPIC_FAST_MODE_MODELS } from "./mcpExtensionSource.ts";

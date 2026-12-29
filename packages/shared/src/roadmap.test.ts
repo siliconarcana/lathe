@@ -1,4 +1,4 @@
-import { RoadmapItemId, type RoadmapItemType } from "@lathe/contracts";
+import { RoadmapItemId, type RoadmapItemType } from "@lathe/contracts/roadmap";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

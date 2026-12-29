@@ -1,7 +1,7 @@
 import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";
 
-import { LatheProjectFile, LATHE_PROJECT_FILE_SCHEMA_URL } from "@lathe/contracts";
+import { LatheProjectFile, LATHE_PROJECT_FILE_SCHEMA_URL } from "@lathe/contracts/latheProjectFile";
 
 import { fromLenientJson } from "./schemaJson.ts";
 

@@ -1,8 +1,8 @@
-import { AuthSettingsWriteScope } from "@lathe/contracts";
+import { AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import type { SshDeviceHostConfig } from "@lathe/contracts/device";
 import { readEnvironmentScope } from "../../state/session";
 import { useRef, useState } from "react";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { SshDeviceHostConfig } from "@lathe/contracts";
 import { deviceEnvironment } from "../../state/device";
 import { useAtomCommand } from "../../state/use-atom-command";
 import {

@@ -1,4 +1,5 @@
-import type { EnvironmentId, ServerConfig } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ServerConfig } from "@lathe/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

@@ -1,5 +1,6 @@
 import { serviceTierSpeed } from "@lathe/client-runtime/model-traits";
-import type { ProviderDriverKind, ProviderOptionDescriptor } from "@lathe/contracts";
+import type { ProviderOptionDescriptor } from "@lathe/contracts/model";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { getProviderOptionCurrentValue } from "@lathe/shared/model";
 import { mSource, msg, T } from "gt-react";
 import { ZapIcon } from "lucide-react";

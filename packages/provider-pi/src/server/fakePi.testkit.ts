@@ -1,4 +1,4 @@
-import { ProviderInstanceId } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as ProviderContinuationRequests from "@lathe/provider-core/server/ProviderContinuationRequests";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Cause from "effect/Cause";

@@ -1,4 +1,5 @@
-import type { RepositoryIdentity, SourceControlProviderError } from "@lathe/contracts";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
+import type { SourceControlProviderError } from "@lathe/contracts/sourceControl";
 import { parseGitRemoteHost } from "@lathe/source-control-core/shared/definition";
 import { repositoryPathFromRemoteUrl } from "@lathe/source-control-core/server/SourceControlProvider";
 import { withoutRemoteUrlCredentials } from "@lathe/shared/cloneUrl";

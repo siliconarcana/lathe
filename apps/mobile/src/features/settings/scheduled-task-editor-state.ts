@@ -1,6 +1,6 @@
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { NavigationState, PartialState } from "@react-navigation/native";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { findLinkedRoute } from "../../lib/appLinking";
 

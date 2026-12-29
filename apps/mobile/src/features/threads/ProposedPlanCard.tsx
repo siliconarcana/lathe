@@ -4,7 +4,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { proposedPlanTitle, stripDisplayedPlanMarkdown } from "@lathe/shared/proposedPlanText";
 import { useMessages, useGT } from "gt-react-native";
 

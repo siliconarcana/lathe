@@ -2,23 +2,22 @@ import type { ProviderMentionSkill } from "@lathe/client-runtime/providerSkills"
 import type { ToolCallDiffTarget } from "../../diffPanelStore";
 import type { SideThreadOpenIntent } from "@lathe/client-runtime/side-thread";
 import type { ThreadRunSummary } from "@lathe/client-runtime/state/models";
-import type {
-  ProviderApprovalDecision,
-  ResponseContextRecord,
-  RuntimeRequestId,
-  WorktreeSetupSnapshot,
-} from "@lathe/contracts";
 import {
+  type RuntimeRequestId,
   type EnvironmentId,
   type MessageId,
-  type OrchestrationV2TurnItem,
   type RunAttemptId,
-  type ScopedThreadRef,
   type RunId,
-  ThreadId,
   type TurnItemId,
-} from "@lathe/contracts";
-import type { AsyncResult, Atom } from "effect/reactivity";
+  ThreadId,
+} from "@lathe/contracts/baseSchemas";
+import type { ResponseContextRecord } from "@lathe/contracts/composerContext";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
+import type { ProviderApprovalDecision } from "@lathe/contracts/providerPolicy";
+import type { WorktreeSetupSnapshot } from "@lathe/contracts/worktreeSetup";
+import type * as AsyncResult from "effect/reactivity/AsyncResult";
+import type * as Atom from "effect/reactivity/Atom";
 import type { CommandOutputView } from "@lathe/client-runtime/state/command-output";
 import type { WorkflowOpening } from "@lathe/client-runtime/state/subagentRuntime";
 import { createContext, type MouseEvent, type ReactNode } from "react";

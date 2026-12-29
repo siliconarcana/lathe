@@ -1,6 +1,6 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import { settlePromise } from "@lathe/client-runtime/state/runtime";
-import type { DesktopSshPasswordPromptRequest } from "@lathe/contracts";
+import type { DesktopSshPasswordPromptRequest } from "@lathe/contracts/ipc";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Cause from "effect/Cause";
 import { type M, msg, T, useGT, Var, useMessages } from "gt-react";

@@ -1,4 +1,4 @@
-import type { FilesystemEntryMetadata } from "@lathe/contracts";
+import type { FilesystemEntryMetadata } from "@lathe/contracts/filesystem";
 import { filePreviewDelimiter } from "@lathe/shared/delimitedPreview";
 import { joinPath, resolveMarkdownLinkPath, resolvePathLinkTarget } from "@lathe/shared/fileLinks";
 import {

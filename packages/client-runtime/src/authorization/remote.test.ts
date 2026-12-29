@@ -5,7 +5,7 @@ import * as Fiber from "effect/Fiber";
 import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
 
-import { EnvironmentAuthInvalidError } from "@lathe/contracts";
+import { EnvironmentAuthInvalidError } from "@lathe/contracts/environmentHttp";
 import { hashTelemetryId } from "@lathe/shared/telemetryId";
 import {
   bootstrapRemoteBearerSession,

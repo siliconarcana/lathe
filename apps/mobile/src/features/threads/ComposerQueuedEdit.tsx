@@ -1,5 +1,6 @@
 import { Button } from "../../components/ui/Button";
-import type { ChatAttachment, EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
 import { voiceMessageDuration } from "@lathe/shared/speech";
 import { ThreadInlineFilePreview } from "./ThreadInlineFilePreview";
 import { Image } from "expo-image";

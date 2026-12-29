@@ -6,7 +6,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import { LATHE_PROJECT_FILE_NAME, type LatheProjectFile } from "@lathe/contracts";
+import { LATHE_PROJECT_FILE_NAME, type LatheProjectFile } from "@lathe/contracts/latheProjectFile";
 import { LatheProjectFileFromJson } from "@lathe/shared/latheProjectFile";
 
 import { projectFilePath } from "./forkLegacyProjectFile.ts";

@@ -4,11 +4,8 @@
  * row; a provider that keeps no history of the call has its usage stored on the row instead.
  * Recording never fails a generation and reading never fails a scan: storage errors are logged.
  */
-import {
-  type BackgroundGenerationPurpose,
-  UsageProviderKind,
-  UsageTokenTotals,
-} from "@lathe/contracts";
+import type { BackgroundGenerationPurpose } from "@lathe/contracts/forkBackgroundUsage";
+import { UsageProviderKind, UsageTokenTotals } from "@lathe/contracts/usage";
 import {
   type TextGenerationUsageReport,
   TextGenerationUsageReporter,

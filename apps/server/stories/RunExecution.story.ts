@@ -1,10 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  ChatAttachmentId,
-  ChatFileAttachment,
-  type OrchestrationV2ThreadProjection,
-  ProviderInstanceId,
-} from "@lathe/contracts";
+import { ChatAttachmentId, ChatFileAttachment } from "@lathe/contracts/chatAttachment";
+import type { OrchestrationV2ThreadProjection } from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";
 import * as Quiescence from "@lathe/shared/Quiescence";
 import * as Effect from "effect/Effect";

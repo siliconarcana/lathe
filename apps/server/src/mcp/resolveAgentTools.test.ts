@@ -1,10 +1,7 @@
-import {
-  DEFAULT_SERVER_SETTINGS,
-  ProjectId,
-  ProviderInstanceId,
-  type ServerProvider,
-  type ServerSettings,
-} from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { DEFAULT_SERVER_SETTINGS, type ServerSettings } from "@lathe/contracts/settings";
 import { isAgentMcpServerOff } from "@lathe/shared/agentTools";
 import { describe, expect, it } from "vite-plus/test";
 

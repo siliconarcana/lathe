@@ -1,12 +1,7 @@
-import {
-  AuthOrchestrationOperateScope,
-  buildRemoteOpenUrl,
-  EDITORS,
-  type ContextMenuItem,
-  type EditorId,
-  type EnvironmentId,
-  type ContextMenuSource,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { buildRemoteOpenUrl, EDITORS, type EditorId } from "@lathe/contracts/editor";
+import type { ContextMenuItem, ContextMenuSource } from "@lathe/contracts/ipc";
 
 import { contextMenuSourceOf } from "./contextMenuSource";
 import { joinDiffFilePath, resolveDiffPathForWorkspace } from "./diffFileActions";

@@ -1,10 +1,10 @@
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
 import type {
-  ModelSelection,
   OrchestrationV2TurnItemStatus,
   OrchestrationV2ThreadShell,
-  OrchestrationProjectShell,
-  ServerProvider,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { formatModelSlugName, resolveSelectableModel } from "@lathe/shared/model";
 import { fileDisplayName } from "@lathe/shared/path";
 import { graphemeCutIndex, trimCutPrefix } from "@lathe/shared/String";

@@ -1,4 +1,5 @@
-import type { OrchestrationV2UserInputQuestion, ProviderUserInputAnswers } from "@lathe/contracts";
+import type { OrchestrationV2UserInputQuestion } from "@lathe/contracts/orchestrationV2";
+import type { ProviderUserInputAnswers } from "@lathe/contracts/providerPolicy";
 import type * as EffectAcpSchema from "effect-acp/compat";
 
 import { unknownRecord } from "./clientPolicy.ts";

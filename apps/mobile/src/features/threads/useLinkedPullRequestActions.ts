@@ -15,7 +15,8 @@ import {
 } from "@lathe/client-runtime/thread-pull-request-compatibility";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
-import { AuthOrchestrationOperateScope, type ThreadPullRequestLink } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import * as Clipboard from "expo-clipboard";
 import { useMessages, useGT, select } from "gt-react-native";
 

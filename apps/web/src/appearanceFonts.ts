@@ -11,7 +11,7 @@ import {
   MIN_INTERFACE_FONT_SIZE,
   MIN_PANEL_FONT_SIZE,
   MIN_PROMPT_FONT_SIZE,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 
 export const DEFAULT_SANS_FONT_STACK =
   '-apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif';

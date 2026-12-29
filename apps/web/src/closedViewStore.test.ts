@@ -1,10 +1,7 @@
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import {
-  type EnvironmentId,
-  INCOGNITO_BROWSER_PROFILE_ID,
-  type PreviewSessionSnapshot,
-  ThreadId,
-} from "@lathe/contracts";
+import { type EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { INCOGNITO_BROWSER_PROFILE_ID } from "@lathe/contracts/browserProfile";
+import type { PreviewSessionSnapshot } from "@lathe/contracts/preview";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { type ClosedViewEntry, useClosedViewStore } from "./closedViewStore";

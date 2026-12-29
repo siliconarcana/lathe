@@ -13,7 +13,8 @@ import * as Scope from "effect/Scope";
 import { createModelSelection } from "@lathe/shared/model";
 import { expect } from "vite-plus/test";
 
-import { CodexSettings, ProviderInstanceId } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { CodexSettings } from "@lathe/contracts/settings";
 
 import * as ServerConfig from "../config.ts";
 import { makeProcessProbe, processProbeSource } from "../testUtils/processProbe.ts";

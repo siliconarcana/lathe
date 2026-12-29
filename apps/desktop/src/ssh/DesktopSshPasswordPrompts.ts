@@ -1,5 +1,7 @@
-import type { DesktopSshPasswordPromptRequest } from "@lathe/contracts";
-import { DesktopSshPasswordPromptResolutionInputSchema } from "@lathe/contracts";
+import {
+  type DesktopSshPasswordPromptRequest,
+  DesktopSshPasswordPromptResolutionInputSchema,
+} from "@lathe/contracts/ipc";
 import type { SshPasswordRequest } from "@lathe/ssh/auth";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";

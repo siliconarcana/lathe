@@ -1,9 +1,9 @@
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
 import {
-  type ChatAttachment,
   isCompactionCommandMessage,
   type OrchestrationV2ProviderCapabilities,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { copySorted } from "@lathe/shared/Array";
 import { isSlashCommand } from "@lathe/shared/composerTrigger";
 import { mSource, msg } from "gt-i18n";

@@ -1,4 +1,4 @@
-import type { ServerConfig } from "@lathe/contracts";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { isLocalLoopbackHost } from "@lathe/shared/hostClassification";
 import * as Option from "effect/Option";
 import { mSource, msg } from "gt-i18n";

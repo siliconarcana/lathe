@@ -12,7 +12,8 @@ import {
   getOrCreateComposerDraftPayloads,
 } from "@lathe/client-runtime/composer-editor/draft-history-cache";
 
-import { EnvironmentId, MessageId, type ServerProviderSkill, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ServerProviderSkill } from "@lathe/contracts/server";
 import { serializeAssistantCitation } from "@lathe/shared/assistantCitations";
 import { collectComposerContextReferences } from "@lathe/shared/composerContextReferences";
 import type { Editor } from "@tiptap/core";

@@ -4,7 +4,7 @@ import {
   injectHtmlRenderBootstrap,
   readFilePreviewScroll,
 } from "@lathe/shared/htmlRender";
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vite-plus/test";

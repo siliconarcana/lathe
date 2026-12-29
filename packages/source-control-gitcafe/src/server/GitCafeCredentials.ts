@@ -1,4 +1,7 @@
-import { requireSettingsSecretLiteral, type SettingsSecretUnresolvedError } from "@lathe/contracts";
+import {
+  requireSettingsSecretLiteral,
+  type SettingsSecretUnresolvedError,
+} from "@lathe/contracts/settingsSecretValue";
 import { normalizeHost } from "@lathe/source-control-core/server/pullRequestUtils";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";

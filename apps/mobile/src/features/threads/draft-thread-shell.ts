@@ -1,12 +1,7 @@
 import { presentThreadShell } from "@lathe/client-runtime/state/shell";
-import type {
-  EnvironmentId,
-  ThreadId,
-  ProjectId,
-  ModelSelection,
-  RuntimeMode,
-  ProviderInteractionMode,
-} from "@lathe/contracts";
+import type { EnvironmentId, ThreadId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { RuntimeMode, ProviderInteractionMode } from "@lathe/contracts/providerPolicy";
 import * as DateTime from "effect/DateTime";
 import { mSource, msg } from "gt-react-native";
 

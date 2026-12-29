@@ -11,7 +11,7 @@ import {
   type IssueCapabilities,
   type IssueEvent,
   type IssueViewerPermissions,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
 import {
   IssueTrackerError,
   type IssueInvolvementFilter,

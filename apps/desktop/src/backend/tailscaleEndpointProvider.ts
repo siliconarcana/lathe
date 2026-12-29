@@ -1,9 +1,6 @@
 import { createAdvertisedEndpoint } from "@lathe/shared/advertisedEndpoint";
-import {
-  ExecutionEnvironmentDescriptor,
-  type AdvertisedEndpoint,
-  type AdvertisedEndpointProvider,
-} from "@lathe/contracts";
+import { ExecutionEnvironmentDescriptor } from "@lathe/contracts/environment";
+import type { AdvertisedEndpoint, AdvertisedEndpointProvider } from "@lathe/contracts/remoteAccess";
 import {
   buildTailscaleHttpsBaseUrl,
   isTailscaleIpv4Address,

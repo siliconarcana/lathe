@@ -1,16 +1,23 @@
 import {
-  type EnvironmentId,
-  isSecretReference,
-  type ProviderInstanceId,
-  type SecretReference,
-  type ServerProvider,
+  nextTextGeneratorId,
+  TEXT_GENERATOR_PRESETS,
+  type TextGeneratorPreset,
+  textGeneratorBrand,
+  textGeneratorDisplayName,
+} from "@lathe/client-runtime/text-generators";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { SecretReference } from "@lathe/contracts/secretReference";
+import type { ServerProvider } from "@lathe/contracts/server";
+import {
   TextGeneratorConfig,
   type TextGeneratorModel,
   type TextGeneratorUpdate,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
+import { isSecretReference } from "@lathe/contracts/settingsSecretValue";
 import { pickModelSelection } from "@lathe/shared/model";
 import { foldSearchText } from "@lathe/shared/path";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { formatEnvironmentQueryError } from "~/state/query";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -25,15 +32,10 @@ import { serverEnvironment } from "../../state/server";
 import {
   checkTextGeneratorConfig,
   rereadTextGeneratorModels,
-  nextTextGeneratorId,
   refreshTextGeneratorModels,
   testTextGeneratorModel,
   useTextGenerationTargets,
   useTextGeneratorModels,
-  TEXT_GENERATOR_PRESETS,
-  type TextGeneratorPreset,
-  textGeneratorBrand,
-  textGeneratorDisplayName,
 } from "../../textGenerators";
 import { getTextGenerationModelOptionsByInstance } from "../../modelSelection";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";

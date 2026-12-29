@@ -1,4 +1,5 @@
-import type { ProjectId, ScopedThreadRef } from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 
 import type { EnvironmentThreadShell } from "./models.ts";
 import { isShownUnderParent } from "./threadShell.ts";

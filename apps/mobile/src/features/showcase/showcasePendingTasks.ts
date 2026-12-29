@@ -1,12 +1,10 @@
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
+import { CommandId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
-  CommandId,
   DEFAULT_PROVIDER_INTERACTION_MODE,
   DEFAULT_RUNTIME_MODE,
-  MessageId,
-  ProviderInstanceId,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerPolicy";
 
 import type { QueuedThreadMessage } from "../../state/thread-outbox-model";
 

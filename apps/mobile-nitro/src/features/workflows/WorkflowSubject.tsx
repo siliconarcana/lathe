@@ -4,7 +4,8 @@ import {
   workflowReferencePullRequest,
   workflowReferenceThreadId,
 } from "@lathe/client-runtime/workflows";
-import type { EnvironmentId, WorkflowRunSubject } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { WorkflowRunSubject } from "@lathe/contracts/workflow";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 
 import { openUrl } from "../../platform/native.ts";

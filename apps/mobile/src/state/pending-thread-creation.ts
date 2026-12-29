@@ -3,7 +3,7 @@ import type { LocalThreadMessage } from "@lathe/client-runtime/work-log/thread-f
 import { threadKey } from "@lathe/client-runtime/state/entities";
 import { asLaunchingThread } from "@lathe/client-runtime/state/thread-inbox";
 import { pendingThreadCreationShell as sharedPendingThreadCreationShell } from "@lathe/client-runtime/state/thread-outbox";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { mSource } from "gt-react-native";
 import type { MessageResolver } from "../i18n/messages";

@@ -1,4 +1,4 @@
-import { EnvironmentId, type ClientConnectionMethod } from "@lathe/contracts";
+import { EnvironmentId, type ClientConnectionMethod } from "@lathe/contracts/baseSchemas";
 import { expect } from "@effect/vitest";
 import * as Clock from "effect/Clock";
 import * as Deferred from "effect/Deferred";

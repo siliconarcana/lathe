@@ -1,9 +1,7 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
-import {
-  AuthFilesystemWriteScope,
-  type EnvironmentId,
-  ProjectWriteFileError,
-} from "@lathe/contracts";
+import { AuthFilesystemWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { ProjectWriteFileError } from "@lathe/contracts/project";
 import {
   type AtomCommandResult,
   isAtomCommandInterrupted,
@@ -13,7 +11,7 @@ import {
 } from "@lathe/client-runtime/state/runtime";
 import { fileContentRevision } from "@lathe/shared/fileContentRevision";
 import * as Schema from "effect/Schema";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { getMessages, msg } from "gt-react";
 import { useEffect } from "react";
 

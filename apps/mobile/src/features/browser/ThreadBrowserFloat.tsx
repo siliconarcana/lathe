@@ -1,5 +1,6 @@
 import { useIsFocused } from "@react-navigation/native";
-import type { EnvironmentId, PreviewSessionSnapshot, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { PreviewSessionSnapshot } from "@lathe/contracts/preview";
 import { previewPdfAssetUrl } from "@lathe/shared/preview";
 import * as Option from "effect/Option";
 import { useGT, useMessages } from "gt-react-native";

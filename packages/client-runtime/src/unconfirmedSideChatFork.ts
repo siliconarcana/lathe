@@ -1,11 +1,7 @@
-import {
-  canonicalJsonDigest,
-  CommandId,
-  MessageId,
-  type OrchestrationMessageContext,
-  type ScopedThreadRef,
-  ThreadId,
-} from "@lathe/contracts";
+import { CommandId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { canonicalJsonDigest } from "@lathe/contracts/canonicalDigest";
+import type { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { remapComposerContextAttachments } from "@lathe/shared/composerContextReferences";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

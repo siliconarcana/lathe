@@ -3,7 +3,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { RelayClientEnvironmentRecord } from "@lathe/contracts/relay";
 import { ServerIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
@@ -15,7 +15,7 @@ import {
   useManagedRelayHostRequests,
   useManagedTunnelUsage,
 } from "../../cloud/managedRelayState";
-import { relayFailureReason } from "../../cloud/relayFailureReason";
+import { relayFailureReason } from "@lathe/client-runtime/relay";
 import { relayEnvironmentDiscovery } from "../../state/relay";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { LatheConnectHostRequests } from "../cloud/HostRequests";

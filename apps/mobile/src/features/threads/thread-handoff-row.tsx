@@ -12,15 +12,14 @@ import {
   resolveProviderInstanceDisplayName,
   shouldShowInstanceBadge,
 } from "@lathe/client-runtime/state/provider-instance-display";
-import { resolveEnvironmentMachineKind } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   OrchestrationV2ModelSwitch,
   OrchestrationV2ProjectedTurnItem,
-  ProviderInstanceId,
-  ServerProvider,
-} from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+} from "@lathe/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { resolveEnvironmentMachineKind, type ServerProvider } from "@lathe/contracts/server";
+import * as Atom from "effect/reactivity/Atom";
 import { useGT } from "gt-react-native";
 import { useMemo } from "react";
 import { Pressable, View, type ColorValue } from "react-native";

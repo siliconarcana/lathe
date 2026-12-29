@@ -1,4 +1,5 @@
-import { managedCapabilityDenial, type ServerConfig } from "@lathe/contracts";
+import { managedCapabilityDenial } from "@lathe/contracts/managedPolicy";
+import type { ServerConfig } from "@lathe/contracts/server";
 
 /**
  * Whether an environment offers "Share with guest": the user may create links there, and its

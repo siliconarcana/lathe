@@ -6,11 +6,8 @@ import {
   sourceControlClients,
   type ChangeRequestTerminology,
 } from "@lathe/client-runtime/source-control-clients";
-import type {
-  PullRequestAction,
-  PullRequestMergeMethod,
-  SourceControlProviderKind,
-} from "@lathe/contracts";
+import type { PullRequestAction, PullRequestMergeMethod } from "@lathe/contracts/pullRequest";
+import type { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { mSource, msg, select } from "gt-react-native";
 
 import type { AppSymbolName } from "../../components/ui/AppSymbol";

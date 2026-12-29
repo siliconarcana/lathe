@@ -1,4 +1,7 @@
-import type { ThreadPullRequestKey, ThreadPullRequestLink } from "@lathe/contracts";
+import type {
+  ThreadPullRequestKey,
+  ThreadPullRequestLink,
+} from "@lathe/contracts/threadPullRequest";
 
 import { foldPullRequestCompletionSearch } from "./pullRequestComposerTrigger.ts";
 import { visibleThreadPullRequests } from "./threadPullRequests.ts";

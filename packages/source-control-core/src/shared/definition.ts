@@ -1,15 +1,16 @@
+import { TrimmedNonEmptyString, TrimmedString } from "@lathe/contracts/baseSchemas";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
+import type {
+  PullRequestAction,
+  PullRequestActor,
+  PullRequestReviewVerdict,
+} from "@lathe/contracts/pullRequest";
+import { secretSetting } from "@lathe/contracts/settings";
+import { SettingsSecretValue } from "@lathe/contracts/settingsSecretValue";
 import {
-  type PullRequestAction,
-  type PullRequestActor,
-  type PullRequestReviewVerdict,
-  type RepositoryIdentity,
-  secretSetting,
-  SettingsSecretValue,
   SourceControlProviderKind,
   type SourceControlProviderInfo,
-  TrimmedNonEmptyString,
-  TrimmedString,
-} from "@lathe/contracts";
+} from "@lathe/contracts/sourceControl";
 import {
   canonicalRepositoryPath,
   normalizeGitRemoteUrl,

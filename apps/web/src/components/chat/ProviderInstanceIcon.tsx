@@ -8,7 +8,7 @@ import {
   providerInstanceTabMetrics,
 } from "@lathe/client-runtime/state/provider-instance-display";
 
-import { ProviderDriverKind } from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import {
   AnthropicIcon,
   AntigravityIcon,

@@ -1,4 +1,4 @@
-import type { DesktopSshOutputEntry } from "@lathe/contracts";
+import type { DesktopSshOutputEntry } from "@lathe/contracts/ipc";
 import { describe, expect, it } from "vite-plus/test";
 
 import { makeSshOutputFollower } from "./sshOutputFollower.ts";

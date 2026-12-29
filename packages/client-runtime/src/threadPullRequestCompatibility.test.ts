@@ -1,5 +1,5 @@
-import type { ExecutionEnvironmentCapabilities } from "@lathe/contracts";
-import { ThreadId } from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ExecutionEnvironmentCapabilities } from "@lathe/contracts/environment";
 import { describe, expect, it } from "@effect/vitest";
 import { planThreadPullRequestMutation } from "./threadPullRequestCompatibility.ts";
 

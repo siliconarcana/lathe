@@ -1,12 +1,10 @@
 /** Fork: the readout hub's view of orchestration, read once per run and written once per readout. */
-import {
-  CommandId,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ThreadShell,
-  ReadoutError,
-  type RunId,
-  type ThreadId,
-} from "@lathe/contracts";
+import { CommandId, type RunId, type ThreadId } from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2DomainEvent,
+  OrchestrationV2ThreadShell,
+} from "@lathe/contracts/orchestrationV2";
+import { ReadoutError } from "@lathe/contracts/readout";
 import { backgroundWorkHoldsCompletion } from "@lathe/shared/orchestrationV2PendingBackgroundWork";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

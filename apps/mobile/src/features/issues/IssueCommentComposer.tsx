@@ -5,7 +5,8 @@ import {
   finishIssueCommentPost,
   issueCommentDraftAtom,
 } from "@lathe/client-runtime/state/issues";
-import type { EnvironmentId, IssueCommentAudience } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { IssueCommentAudience } from "@lathe/contracts/issue";
 import { useMessages, useGT } from "gt-react-native";
 import { useContext, useRef, useState } from "react";
 import { Platform, View } from "react-native";

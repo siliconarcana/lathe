@@ -1,11 +1,7 @@
 import { isProviderCheckPending } from "@lathe/client-runtime/state/provider-instance-display";
-import {
-  ClaudeSettings,
-  CodexSettings,
-  type ExecutionEnvironmentPlatformOs,
-  type ServerProvider,
-  type ServerSettings,
-} from "@lathe/contracts";
+import type { ExecutionEnvironmentPlatformOs } from "@lathe/contracts/environment";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { ClaudeSettings, CodexSettings, type ServerSettings } from "@lathe/contracts/settings";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

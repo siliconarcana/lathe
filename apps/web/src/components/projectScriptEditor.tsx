@@ -1,12 +1,8 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
-import {
-  AuthOrchestrationOperateScope,
-  AuthSettingsWriteScope,
-  type EnvironmentId,
-  type ProjectScript,
-  type ProjectScriptIcon,
-  type ResolvedKeybindingsConfig,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope, AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
+import type { ProjectScript, ProjectScriptIcon } from "@lathe/contracts/project";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

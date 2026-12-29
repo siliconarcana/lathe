@@ -1,10 +1,9 @@
+import { PositiveInt, TrimmedNonEmptyString } from "@lathe/contracts/baseSchemas";
 import {
   AgentThreadHistoryAccess,
   AGENT_THREAD_HISTORY_RECENT_TURNS_MAX,
-  OrchestrationSearchThreadsInput,
-  PositiveInt,
-  TrimmedNonEmptyString,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
+import { OrchestrationSearchThreadsInput } from "@lathe/contracts/threadSearch";
 import * as Schema from "effect/Schema";
 import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";

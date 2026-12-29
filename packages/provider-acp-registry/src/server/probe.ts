@@ -4,15 +4,14 @@ import {
   ACP_REGISTRY_SESSION_CURSOR_MAX_LENGTH,
   AcpRegistryListProvidersResult,
   AcpRegistryOperationError,
-  type AcpRegistryListSessionsResult,
   AcpRegistryProbeResult,
+  type AcpRegistryListSessionsResult,
   type AcpRegistryProbeAuthMethod,
   type AcpRegistryProbeModel,
   type AcpRegistryUrlAuthAction,
-  type ProviderInstanceId,
-  type ServerProviderSkill,
-  type ServerProviderSlashCommand,
-} from "@lathe/contracts";
+} from "@lathe/contracts/acpRegistry";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProviderSkill, ServerProviderSlashCommand } from "@lathe/contracts/server";
 import { AcpRegistrySettings } from "../settings.ts";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";

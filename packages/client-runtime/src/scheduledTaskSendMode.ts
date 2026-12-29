@@ -1,4 +1,4 @@
-import { ScheduledTaskSendMode } from "@lathe/contracts";
+import { ScheduledTaskSendMode } from "@lathe/contracts/scheduledTask";
 import { msg, type Msg } from "gt-i18n";
 
 export const SCHEDULED_TASK_SEND_MODES = ScheduledTaskSendMode.literals;

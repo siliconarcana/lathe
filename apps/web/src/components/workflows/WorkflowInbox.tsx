@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import {
@@ -18,14 +18,13 @@ import {
   withWorkflowRun,
 } from "@lathe/client-runtime/workflows";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  ThreadId,
   type WorkflowRunReference,
   type WorkflowRunSubject,
-  WorkflowRequestError,
   type WorkflowStep,
-} from "@lathe/contracts";
+  WorkflowRequestError,
+} from "@lathe/contracts/workflow";
 import { useMessages, part, plural, T, useGT, Var } from "gt-react";
 import {
   ArrowLeftIcon,

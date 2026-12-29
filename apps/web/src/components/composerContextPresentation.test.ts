@@ -1,4 +1,6 @@
-import { ChatAttachmentId, ComposerContextId, EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { ChatAttachmentId } from "@lathe/contracts/chatAttachment";
+import { ComposerContextId } from "@lathe/contracts/composerContext";
 import { describe, expect, it } from "vite-plus/test";
 
 import { composerFileNeedsReattach } from "~/composerDraftStore";

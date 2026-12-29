@@ -1,4 +1,5 @@
-import type { EnvironmentId, HomeWidget } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { HomeWidget } from "@lathe/contracts/homeWidget";
 import { msg } from "gt-i18n";
 import { Platform } from "nitro-ui-core";
 

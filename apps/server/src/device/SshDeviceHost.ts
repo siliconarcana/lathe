@@ -1,10 +1,10 @@
 import {
   type DeviceHostSummary,
+  type SshDeviceHostConfig,
   DevicePlatformAvailability,
   DeviceToolVersions,
   deviceToolInstallMessage,
-  type SshDeviceHostConfig,
-} from "@lathe/contracts";
+} from "@lathe/contracts/device";
 import { runSshCommand, baseSshArgs, resolveSshCommand } from "@lathe/ssh/command";
 import { SshCommandError } from "@lathe/ssh/errors";
 import * as NetService from "@lathe/shared/Net";

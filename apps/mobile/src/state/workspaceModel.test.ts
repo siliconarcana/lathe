@@ -1,6 +1,6 @@
 import { type EnvironmentShellSummary } from "@lathe/client-runtime/state/shell";
 import { BearerConnectionProfile, BearerConnectionTarget } from "@lathe/client-runtime/connection";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "@effect/vitest";
 import * as Option from "effect/Option";
 

@@ -4,7 +4,8 @@ import {
   MAX_LINKED_PR_SUBTITLE_LENGTH,
   truncateEnd,
 } from "@lathe/client-runtime/thread-pull-requests";
-import type { ThreadPullRequestLink, VcsStatusResult } from "@lathe/contracts";
+import type { VcsStatusResult } from "@lathe/contracts/git";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import { mSource, msg, part, plural } from "gt-react-native";
 
 import type { AppSymbolName, SFSymbol } from "../../components/ui/AppSymbol";

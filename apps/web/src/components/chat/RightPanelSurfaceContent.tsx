@@ -1,17 +1,16 @@
 import { useGT } from "gt-react";
+import type { Citation } from "@lathe/contracts/assistantCitations";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { EditorId } from "@lathe/contracts/editor";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
+import type { IssueTrackerKind } from "@lathe/contracts/issue";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
+import type { ProjectScript } from "@lathe/contracts/project";
 import type {
-  Citation,
-  EditorId,
-  EnvironmentId,
-  IssueTrackerKind,
-  PreviewAnnotationPayload,
-  ProjectId,
-  ProjectScript,
-  ResolvedKeybindingsConfig,
-  ScopedThreadRef,
   ThreadLinkedPullRequest,
   ThreadPullRequestLink,
-} from "@lathe/contracts";
+} from "@lathe/contracts/threadPullRequest";
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import { lazy, Suspense, useState } from "react";
 import { LinkedThreadPane } from "./LinkedThreadPane";

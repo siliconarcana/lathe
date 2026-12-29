@@ -1,13 +1,14 @@
-import { resolvePullRequestAuthorFilter, SourceControlProviderKind } from "@lathe/contracts";
+import {
+  resolvePullRequestAuthorFilter,
+  type PullRequestAction,
+  type PullRequestCapabilities,
+  type PullRequestMergeMethod,
+  type PullRequestViewerPermissions,
+} from "@lathe/contracts/pullRequest";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Result from "effect/Result";
-import type {
-  PullRequestAction,
-  PullRequestCapabilities,
-  PullRequestMergeMethod,
-  PullRequestViewerPermissions,
-} from "@lathe/contracts";
 import { decodeJsonResult } from "@lathe/shared/schemaJson";
 import * as ForgejoCli from "./ForgejoCli.ts";
 import { parseDiffFileRevisions } from "@lathe/source-control-core/server/diffFileRevisions";

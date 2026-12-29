@@ -16,14 +16,10 @@ import {
   sideChatHasStarted,
   sideChatTurnKey,
 } from "@lathe/client-runtime/unconfirmed-side-chat-fork";
-import {
-  CommandId,
-  MessageId,
-  ThreadId,
-  type ModelSelection,
-  type RuntimeMode,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import { CommandId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
 import * as SecureStore from "expo-secure-store";
 import { useMessages, msg, useGT } from "gt-react-native";
 

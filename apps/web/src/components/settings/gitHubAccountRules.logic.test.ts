@@ -1,8 +1,8 @@
+import type { GitHubAccountRule } from "@lathe/contracts/settings";
 import {
   SourceControlProviderKind,
-  type GitHubAccountRule,
   type SourceControlDiscoveryResult,
-} from "@lathe/contracts";
+} from "@lathe/contracts/sourceControl";
 import * as Option from "effect/Option";
 import { describe, expect, it } from "vite-plus/test";
 

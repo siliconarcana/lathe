@@ -19,15 +19,15 @@ import {
   visibleThreadPullRequests,
 } from "@lathe/shared/threadPullRequests";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import {
-  type EnvironmentId,
-  type ProjectId,
-  type PullRequestSummary,
-  type ScopedThreadRef,
-  type ThreadLinkedPullRequest,
-  type ThreadPullRequestLink,
-  type VcsStatusResult,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { VcsStatusResult } from "@lathe/contracts/git";
+import type { ThreadIssueLink } from "@lathe/contracts/issue";
+import type { PullRequestSummary } from "@lathe/contracts/pullRequest";
+import type {
+  ThreadLinkedPullRequest,
+  ThreadPullRequestLink,
+} from "@lathe/contracts/threadPullRequest";
 import { mSource, msg, T, useGT, useMessages, Var, plural, part, select } from "gt-react";
 import { FolderGit2Icon, TerminalIcon } from "lucide-react";
 import type { MessageResolver } from "../i18n/messages";
@@ -97,7 +97,6 @@ import { resolvePullRequestState } from "./pullRequest/pullRequestPresentation";
 import { ThreadDetailsIssueRows } from "./chat/ThreadDetailsIssueRows";
 import { IssueGlyph, issueStatePresentation } from "./issue/issuePresentation";
 import { useSidebarLinkedIssueState } from "../state/issues";
-import type { ThreadIssueLink } from "@lathe/contracts";
 
 export interface PrStatusIndicator {
   label: string;

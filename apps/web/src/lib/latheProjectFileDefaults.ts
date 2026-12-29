@@ -1,13 +1,10 @@
-import {
-  LATHE_PROJECT_FILE_NAME,
-  type EnvironmentId,
-  type ProjectReadFileResult,
-  type LatheProjectFile,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProjectReadFileResult } from "@lathe/contracts/project";
+import { LATHE_PROJECT_FILE_NAME, type LatheProjectFile } from "@lathe/contracts/latheProjectFile";
 import { parseLatheProjectFile } from "@lathe/shared/latheProjectFile";
 import { executeAtomQuery } from "@lathe/client-runtime/state/runtime";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import {
   getProjectFileQueryAtom,

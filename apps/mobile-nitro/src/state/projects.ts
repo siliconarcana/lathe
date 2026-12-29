@@ -1,8 +1,8 @@
 import { buildProjectGroups } from "@lathe/client-runtime/state/project-grouping";
 import { createProjectEnvironmentAtoms } from "@lathe/client-runtime/state/projects";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import type { EnvironmentId, ProjectId } from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import * as Atom from "effect/reactivity/Atom";
 
 import { connectionAtomRuntime } from "../connection/runtime.ts";
 import { m as mNow } from "../i18n/messages.ts";

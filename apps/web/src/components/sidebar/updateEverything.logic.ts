@@ -3,14 +3,12 @@ import {
   managedUpdatesDenial,
 } from "@lathe/client-runtime/contract-labels";
 import type { ServerUpdateState } from "@lathe/client-runtime/state/server";
-import {
-  type DesktopUpdateChannel,
-  type EnvironmentId,
-  PROVIDER_DISPLAY_NAMES,
-  type ProviderDriverKind,
-  type ServerConfig,
-  type ServerSelfUpdateCapability,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ServerSelfUpdateCapability } from "@lathe/contracts/environment";
+import type { DesktopUpdateChannel } from "@lathe/contracts/ipc";
+import { PROVIDER_DISPLAY_NAMES } from "@lathe/contracts/model";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { cliReleaseChannelOf, desktopUpdateChannelOf } from "@lathe/shared/cliRelease";
 import { compareSemverVersions } from "@lathe/shared/semver";
 import { formatConjunctionList } from "@lathe/client-runtime/list-format";
@@ -25,7 +23,7 @@ import {
 import {
   countUpdatedProviders,
   type ProviderUpdateRunOutcome,
-} from "../ProviderUpdateLaunchNotification.logic";
+} from "@lathe/client-runtime/provider-update-all";
 import type { ServerUpdateOutcome, ServerUpdateTarget } from "../ServerUpdateAction";
 
 export interface UpdateEverythingMachine {

@@ -1,10 +1,9 @@
-import {
-  ProjectId,
-  ThreadId,
-  type ProjectSyncMapping,
-  type ProjectSyncProjectSnapshot,
-  type ProjectSyncRecord,
-} from "@lathe/contracts";
+import { ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type {
+  ProjectSyncMapping,
+  ProjectSyncProjectSnapshot,
+  ProjectSyncRecord,
+} from "@lathe/contracts/forkOrchestration";
 import { contentHash, type SyncSource, type SyncThread } from "./Source.ts";
 
 /** Identifies the source conversation across its content-addressed imported versions. */

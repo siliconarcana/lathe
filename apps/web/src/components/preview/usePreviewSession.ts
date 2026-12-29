@@ -4,15 +4,12 @@ import {
   scopeThreadRef,
   scopedThreadKey,
 } from "@lathe/client-runtime/environment";
-import {
-  type EnvironmentId,
-  type PreviewEvent,
-  type PreviewListResult,
-  type ScopedThreadRef,
-  ThreadId,
-} from "@lathe/contracts";
+import { type EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PreviewEvent, PreviewListResult } from "@lathe/contracts/preview";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
 import {
   applyPreviewServerEvent,

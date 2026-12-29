@@ -1,10 +1,6 @@
-import {
-  AuthSettingsWriteScope,
-  type EnvironmentId,
-  type McpStartupFailure,
-  type ProviderThreadId,
-  type ThreadId,
-} from "@lathe/contracts";
+import { AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, ProviderThreadId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { McpStartupFailure } from "@lathe/contracts/server";
 import { useAtomValue } from "@effect/atom-react";
 import { writeAgentMcpServerOff } from "@lathe/client-runtime/state/server";
 import { isAgentMcpServerOff, isLatheMcpServer } from "@lathe/shared/agentTools";

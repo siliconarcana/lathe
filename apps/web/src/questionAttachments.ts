@@ -10,14 +10,10 @@ import {
   resolvedQuestionDraftKeys,
   userInputDraftKey,
 } from "@lathe/client-runtime/state/thread-requests";
-import {
-  type EnvironmentId,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-  type RuntimeRequestId,
-  type ScopedThreadRef,
-  type ThreadContextRecord,
-  type ThreadId,
-} from "@lathe/contracts";
+import type { EnvironmentId, RuntimeRequestId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts/chatAttachment";
+import type { ThreadContextRecord } from "@lathe/contracts/composerContext";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { create } from "zustand";
 import { movePendingKeys, pendingKeyOwners } from "./components/chat/pendingKeys";
 import {

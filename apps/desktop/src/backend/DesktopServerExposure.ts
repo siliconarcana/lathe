@@ -5,11 +5,10 @@ import {
 import { isBenchmarkingAddressHost } from "@lathe/shared/hostClassification";
 import {
   DesktopServerExposureModeSchema,
-  type AdvertisedEndpoint,
-  type AdvertisedEndpointProvider,
   type DesktopServerExposureMode,
   type DesktopServerExposureState,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
+import type { AdvertisedEndpoint, AdvertisedEndpointProvider } from "@lathe/contracts/remoteAccess";
 import { isTailscaleIpv4Address, readTailscaleStatus } from "@lathe/tailscale";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";

@@ -27,11 +27,11 @@ See [Install Lathe](./install.md#command-line) for installation (`curl -fsSL htt
 
 ## Threads, projects, and workflows
 
-| Command          | Description                                                                                                                                                                                                                   |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lathe thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-lathe-thread). |
-| `lathe project`  | Manage projects on the host (e.g. `lathe project add <path> --track <folder>`).                                                                                                                                               |
-| `lathe workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                        |
+| Command          | Description                                                                                                                                                                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lathe thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `settle`, `unsettle`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-lathe-thread). |
+| `lathe project`  | Manage projects on the host (e.g. `lathe project add <path> --track <folder>`).                                                                                                                                                                     |
+| `lathe workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                                              |
 
 ## Environments, auth, themes, and policy
 

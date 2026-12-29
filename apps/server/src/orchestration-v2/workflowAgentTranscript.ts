@@ -2,7 +2,7 @@
 /** Workflow members appear only in transcripts, not provider events. */
 import * as NodePath from "node:path";
 
-import { OrchestrationWorkflowFileError } from "@lathe/contracts";
+import { OrchestrationWorkflowFileError } from "@lathe/contracts/orchestrationV2";
 import { routineSpan } from "@lathe/shared/observability";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

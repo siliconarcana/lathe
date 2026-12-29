@@ -1,9 +1,6 @@
-import type {
-  EnvironmentId,
-  ProjectId,
-  ScopedThreadRef,
-  ThreadHandoffProjectChoice,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ThreadHandoffProjectChoice } from "@lathe/contracts/rpc";
 import { useGT } from "gt-react";
 import { useState } from "react";
 

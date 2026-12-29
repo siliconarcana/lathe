@@ -1,4 +1,5 @@
-import type { ProviderDriverKind, ServerProvider } from "@lathe/contracts";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 
 import type { ProviderInstance } from "@lathe/provider-core/server/driver";
 import type { ServerProviderDraft } from "@lathe/provider-core/server/snapshotProbe";

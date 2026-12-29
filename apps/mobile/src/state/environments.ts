@@ -5,7 +5,8 @@ import {
   type EnvironmentPresentation as BaseEnvironmentPresentation,
 } from "@lathe/client-runtime/connection";
 import type { ComposerEnvironmentCandidate } from "@lathe/client-runtime/composerThreadItems";
-import { type EnvironmentId, resolveEnvironmentMachineKind } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind } from "@lathe/contracts/server";
 
 import { environmentCatalog } from "../connection/catalog";
 import { environmentPresentations } from "./presentation";

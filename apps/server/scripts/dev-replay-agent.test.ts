@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ProviderInstanceId, ProviderSessionId, ThreadId } from "@lathe/contracts";
+import { ProviderSessionId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as AcpRegistryRuntimeCoordinator from "@lathe/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import * as AcpRegistrySupport from "@lathe/provider-acp-registry/server/AcpRegistrySupport";
 import { AcpRegistryDriver } from "@lathe/provider-acp-registry/server/driver";

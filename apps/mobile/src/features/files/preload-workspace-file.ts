@@ -1,7 +1,7 @@
-import { AuthFilesystemReadScope } from "@lathe/contracts";
+import { AuthFilesystemReadScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { readEnvironmentScope } from "../../state/session";
 import { executeAtomQuery } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId } from "@lathe/contracts";
 import {
   isWorkspaceBrowserPreviewPath,
   isWorkspaceImagePreviewPath,

@@ -9,7 +9,7 @@ import type {
   PullRequestDetail,
   PullRequestListEntry,
   PullRequestMergeMethod,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { msg, plural, part, select } from "gt-i18n";
 
 import type { MessageResolver } from "../../i18n/messages.ts";

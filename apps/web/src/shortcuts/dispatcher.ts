@@ -1,4 +1,4 @@
-import type { KeybindingCommand, ResolvedKeybindingsConfig } from "@lathe/contracts";
+import type { KeybindingCommand, ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
 
 import { resolveShortcutCommand, type ShortcutMatchContext } from "../keybindings";
 import { isEditableFocused } from "../lib/editableFocus";

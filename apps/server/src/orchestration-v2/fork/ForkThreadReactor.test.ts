@@ -1,11 +1,10 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  CommandId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ServerCommand,
-  ThreadId,
-} from "@lathe/contracts";
+import { CommandId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2AppThread,
+  OrchestrationV2DomainEvent,
+  OrchestrationV2ServerCommand,
+} from "@lathe/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

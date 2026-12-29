@@ -27,7 +27,7 @@ import {
   type ZipEntry,
   type ZipTreeRow,
 } from "@lathe/client-runtime/zip/tree";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { filePreviewDelimiter, parseDelimitedPreview } from "@lathe/shared/delimitedPreview";
 import {
   decodeFilePreviewText,

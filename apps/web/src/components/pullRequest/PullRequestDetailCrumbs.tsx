@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { type M, useMessages, T, useGT, select } from "gt-react";

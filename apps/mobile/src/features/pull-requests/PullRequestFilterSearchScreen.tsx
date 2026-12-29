@@ -7,13 +7,14 @@ import {
   parsePullRequestQuery,
   pullRequestMenuFilters,
 } from "@lathe/client-runtime/pull-request-query";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PullRequestFilterOptionKind,
   PullRequestFilterOptionsInput,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
 import { Platform } from "react-native";

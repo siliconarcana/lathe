@@ -1,5 +1,5 @@
 import { parseScopedThreadKey, scopedThreadKey } from "@lathe/client-runtime/environment";
-import { type ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { resolveStorage } from "./lib/storage";

@@ -3,7 +3,7 @@ import {
   ChatAttachmentId,
   getProviderAttachmentLimitError,
   type ChatAttachment,
-} from "@lathe/contracts";
+} from "@lathe/contracts/chatAttachment";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { isSvgAttachment } from "@lathe/shared/image";

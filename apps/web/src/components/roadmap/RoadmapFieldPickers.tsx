@@ -1,4 +1,4 @@
-import type { IsoDate } from "@lathe/contracts";
+import type { IsoDate } from "@lathe/contracts/roadmap";
 import { CalendarIcon } from "lucide-react";
 import { useState } from "react";
 

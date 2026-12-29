@@ -5,12 +5,12 @@ import {
   mergeWithDefaultKeybindings,
 } from "@lathe/shared/keybindings";
 
-import {
-  type KeybindingCommand,
-  type KeybindingShortcut,
-  type KeybindingWhenNode,
-  type ResolvedKeybindingsConfig,
-} from "@lathe/contracts";
+import type {
+  KeybindingCommand,
+  KeybindingShortcut,
+  KeybindingWhenNode,
+  ResolvedKeybindingsConfig,
+} from "@lathe/contracts/keybindings";
 import {
   findStepFromShortcut,
   formatShortcutLabel,

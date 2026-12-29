@@ -3,7 +3,7 @@ import {
   COMPOSER_CONTEXT_TERMINAL_TEXT_MAX_CHARS,
   ComposerContextId,
   type ComposerContextRecord,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
 import { formatComposerContextReference } from "@lathe/shared/composerContextReferences";
 import { msg } from "gt-i18n";
 import { useState } from "react";

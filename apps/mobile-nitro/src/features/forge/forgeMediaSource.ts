@@ -1,10 +1,7 @@
 import { withHttpsScheme } from "@lathe/client-runtime/pull-request-references";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
-import {
-  SOURCE_CONTROL_MEDIA_ASSET,
-  type AssetResource,
-  type EnvironmentId,
-} from "@lathe/contracts";
+import { SOURCE_CONTROL_MEDIA_ASSET, type AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 
 import type { AssetUrlState } from "../../state/assets.ts";
 

@@ -1,11 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  type ClientSettings,
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  resolveEnvironmentMachineKind,
-} from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@lathe/contracts/environment";
+import { resolveEnvironmentMachineKind } from "@lathe/contracts/server";
+import type { ClientSettings } from "@lathe/contracts/settings";
+import * as Atom from "effect/reactivity/Atom";
 import { useGT, useMessages } from "gt-react";
 
 import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";

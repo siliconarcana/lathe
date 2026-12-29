@@ -1,5 +1,6 @@
 import type { EnvironmentProject, EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import { EnvironmentId, ProjectId, ProviderInstanceId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildHomeProjectScopes } from "./homeThreadList";

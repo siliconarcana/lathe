@@ -1,11 +1,11 @@
-import {
-  type AssetCreateUrlInput,
-  type AssetCreateUrlResult,
-  type AssetImageDimensions,
-  type AssetResource,
-  EnvironmentId,
-  type ProjectCloneSnapshot,
-} from "@lathe/contracts";
+import type {
+  AssetCreateUrlInput,
+  AssetCreateUrlResult,
+  AssetImageDimensions,
+  AssetResource,
+} from "@lathe/contracts/assets";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProjectCloneSnapshot } from "@lathe/contracts/projectClone";
 import { mediaMimeTypeFromExtension } from "@lathe/shared/mediaPreview";
 import { isWindowsAbsolutePath } from "@lathe/shared/path";
 import {
@@ -18,7 +18,9 @@ import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import type { EnvironmentConnectionPhase } from "../connection/presentation.ts";
 import * as EnvironmentRegistry from "../connection/registry.ts";

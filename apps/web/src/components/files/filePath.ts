@@ -1,5 +1,5 @@
 import { projectEntryPath, projectPanelPath } from "@lathe/client-runtime/project-entry-path";
-import type { ProjectEntry } from "@lathe/contracts";
+import type { ProjectEntry } from "@lathe/contracts/project";
 import { isWindowsAbsolutePath, isHostPath } from "@lathe/shared/path";
 
 export interface FileBreadcrumb {

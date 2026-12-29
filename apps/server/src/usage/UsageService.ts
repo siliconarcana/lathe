@@ -2,20 +2,24 @@
 import * as NodeCrypto from "node:crypto";
 import {
   defaultInstanceIdForDriver,
-  providerInstanceConfigEnabledFlag,
-  type ProviderInstanceConfig,
   ProviderInstanceId,
+  type ProviderInstanceConfig,
+} from "@lathe/contracts/providerInstance";
+import {
+  providerInstanceConfigEnabledFlag,
   resolveProviderInstanceEnabled,
-  type UsageAccessRequest,
-  USAGE_CONTRACT_VERSION,
   type ServerSettings as ServerSettingsValue,
+} from "@lathe/contracts/settings";
+import {
+  type UsageAccessRequest,
   type UsageProviderKind,
   type UsageSource,
   type UsagePricing,
-  UsageSummary,
   type UsageSummaryInput,
+  USAGE_CONTRACT_VERSION,
+  UsageSummary,
   UsageReadError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/usage";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
@@ -32,7 +36,8 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
-import { HttpClient, HttpClientResponse } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import { ATOMIC_WRITE_TEMP_PREFIX, writeFileStringAtomically } from "@lathe/shared/atomicWrite";
 import { formatMalformedUsageWarning } from "@lathe/shared/usageFormat";

@@ -1,4 +1,5 @@
-import { DEFAULT_SERVER_SETTINGS, EnvironmentId, ProjectId } from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import { describe, expect, it } from "vite-plus/test";
 

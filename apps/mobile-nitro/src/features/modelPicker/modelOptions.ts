@@ -1,16 +1,13 @@
 import { resolveModelShortName } from "@lathe/client-runtime/provider-clients";
 import { resolveProviderInstanceDisplayName } from "@lathe/client-runtime/state/provider-instance-display";
-import {
-  isManagedDriverAllowed,
-  isProviderDriverKind,
-  resolveReportedProviderEnabled,
-  type ModelCapabilities,
-  type ModelSelection,
-  type ProjectId,
-  type ProviderOptionSelection,
-  type RuntimeMode,
-  type ServerConfig,
-} from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
+import { isManagedDriverAllowed } from "@lathe/contracts/managedPolicy";
+import type { ModelCapabilities, ProviderOptionSelection } from "@lathe/contracts/model";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import { isProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
+import type { ServerConfig } from "@lathe/contracts/server";
+import { resolveReportedProviderEnabled } from "@lathe/contracts/settings";
 import { getProviderOptionDescriptors } from "@lathe/shared/model";
 
 export type ModelOption = {

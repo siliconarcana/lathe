@@ -1,4 +1,4 @@
-import type { BrowserSearchEngine } from "@lathe/contracts";
+import type { BrowserSearchEngine } from "@lathe/contracts/settings";
 import * as Schema from "effect/Schema";
 
 import { isLocalLoopbackHost, isWildcardHost, normalizeHostname } from "./hostClassification.ts";

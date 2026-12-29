@@ -1,4 +1,5 @@
-import { ThreadId, type DesktopPreviewTabState } from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { DesktopPreviewTabState } from "@lathe/contracts/ipc";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildReportInput } from "./usePreviewBridge";

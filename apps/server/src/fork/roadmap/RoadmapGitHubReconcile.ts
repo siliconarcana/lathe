@@ -11,7 +11,7 @@ import type {
   RoadmapItemState,
   RoadmapItemType,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { canParent, effectiveArea, wouldCreateParentCycle } from "@lathe/shared/roadmap";
 import type { GitHubIssue } from "@lathe/source-control-github/server/GitHubIssueApi";
 

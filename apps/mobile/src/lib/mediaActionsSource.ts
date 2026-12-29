@@ -1,5 +1,6 @@
 import type { MediaReference } from "@lathe/client-runtime/media-reference";
-import type { AssetResource, EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import type { FileBackedComposerAttachment } from "./composerImages";
 
 export type AttachPreviewFile = (

@@ -1,12 +1,6 @@
 import { scopeProjectRef, scopeThreadRef } from "@lathe/client-runtime/environment";
-import {
-  type DesktopBridge,
-  type DesktopSnapShotEvent,
-  type DesktopSnapShotId,
-  EnvironmentId,
-  ProjectId,
-  ThreadId,
-} from "@lathe/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { DesktopBridge, DesktopSnapShotEvent, DesktopSnapShotId } from "@lathe/contracts/ipc";
 import { DEFAULT_CLIENT_SETTINGS } from "@lathe/contracts/settings";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";

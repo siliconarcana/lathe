@@ -1,12 +1,11 @@
-import {
-  type DesktopSshEnvironmentTarget,
-  type EnvironmentId,
-  type OrchestrationV2ShellSnapshot,
-  type OrchestrationV2ThreadDetailSnapshot,
-  type ServerConfig,
-  type ThreadId,
-  type VcsListRefsResult,
-} from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { VcsListRefsResult } from "@lathe/contracts/git";
+import type { DesktopSshEnvironmentTarget } from "@lathe/contracts/ipc";
+import type {
+  OrchestrationV2ShellSnapshot,
+  OrchestrationV2ThreadDetailSnapshot,
+} from "@lathe/contracts/orchestrationV2";
+import type { ServerConfig } from "@lathe/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

@@ -1,8 +1,8 @@
-import {
-  type AcpRegistryAcceptUrlAuthInput,
-  type AcpRegistryUrlAuthAction,
-  type ProviderInstanceId,
-} from "@lathe/contracts";
+import type {
+  AcpRegistryAcceptUrlAuthInput,
+  AcpRegistryUrlAuthAction,
+} from "@lathe/contracts/acpRegistry";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as DateTime from "effect/DateTime";

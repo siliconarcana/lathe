@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import type { RelayAgentActivityAggregateState } from "@lathe/contracts/relay";
 import { describe, expect, it } from "vite-plus/test";
 import {

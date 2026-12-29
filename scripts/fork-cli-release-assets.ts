@@ -17,7 +17,8 @@ import * as Logger from "effect/Logger";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { Command, Flag } from "effect/cli";
+import * as Command from "effect/cli/Command";
+import * as Flag from "effect/cli/Flag";
 
 import { CLI_ARCHIVE_PLATFORM_KEYS, CLI_RELEASE_CHECKSUMS_FILE } from "@lathe/shared/cliRelease";
 import { forkCliArchiveFileNames } from "@lathe/shared/forkCliArtifacts";

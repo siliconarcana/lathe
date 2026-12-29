@@ -1,7 +1,7 @@
 import { useMessages, msg } from "gt-react";
 
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import type { UnifiedSettings } from "@lathe/contracts";
+import type { UnifiedSettings } from "@lathe/contracts/settings";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";

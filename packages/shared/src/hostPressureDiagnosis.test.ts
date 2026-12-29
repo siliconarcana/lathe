@@ -1,12 +1,8 @@
-import {
-  CALM_HOST_PRESSURE,
-  DEFAULT_SERVER_SETTINGS,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-  ThreadId,
-} from "@lathe/contracts";
+import { ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { CALM_HOST_PRESSURE } from "@lathe/contracts/resourceTelemetry";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

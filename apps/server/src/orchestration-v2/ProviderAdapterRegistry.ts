@@ -1,9 +1,7 @@
-import {
-  ProviderInstanceId,
-  ProviderSetupError,
-  type OrchestrationV2ProviderCapabilities,
-  type ServerProvider,
-} from "@lathe/contracts";
+import type { OrchestrationV2ProviderCapabilities } from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { ProviderSetupError } from "@lathe/contracts/providerSetup";
+import type { ServerProvider } from "@lathe/contracts/server";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

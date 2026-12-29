@@ -1,4 +1,4 @@
-import type { TurnItemId } from "@lathe/contracts";
+import type { TurnItemId } from "@lathe/contracts/baseSchemas";
 import {
   appendTerminalOutput,
   EMPTY_TERMINAL_OUTPUT,

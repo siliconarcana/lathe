@@ -10,7 +10,7 @@ import {
   CLAUDE_AGENT_SDK_REPLAY_PROTOCOL,
 } from "../src/orchestration-v2/Adapters/ClaudeAdapter.testkit.ts";
 import { claudeRuntimeQueryPolicyForRuntimePolicy } from "../src/orchestration-v2/Adapters/ClaudeAdapter.ts";
-import type { RuntimeMode } from "@lathe/contracts";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
 import * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import type { RuntimePolicyV2Override } from "../src/orchestration-v2/RuntimePolicy.ts";
 import { makeCheckpointWorkspace } from "@lathe/provider-testing/replayWorkspace";

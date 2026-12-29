@@ -14,7 +14,8 @@ import {
 } from "@lathe/client-runtime/link-request";
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import type { PeerLinkHealth } from "@lathe/client-runtime/state/peerLinks";
-import { AuthAccessWriteScope, type EnvironmentId } from "@lathe/contracts";
+import { AuthAccessWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import { useGT, useMessages, plural, part, n } from "gt-react";

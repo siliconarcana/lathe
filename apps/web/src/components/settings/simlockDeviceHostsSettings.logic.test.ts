@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { SecretProviderId, type EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { SecretProviderId } from "@lathe/contracts/secretReference";
 
 import {
   newSimlockDeviceHost,

@@ -1,9 +1,9 @@
-import {
-  EnvironmentId,
-  UsageLimitSourceId,
-  type ServerProviderResetCredits,
-  type UsageLimitSourceSnapshot,
-} from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type {
+  ServerProviderResetCredits,
+  UsageLimitSourceSnapshot,
+} from "@lathe/contracts/providerUsageLimits";
+import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 

@@ -8,12 +8,10 @@ import {
   type SecretRequestSource,
 } from "@lathe/client-runtime/secret-request";
 import { hasFeatureFlag } from "@lathe/client-runtime/state/server";
-import {
-  AuthProvidersManageScope,
-  type EnvironmentId,
-  type SecretProviderId,
-  type ServerSettings,
-} from "@lathe/contracts";
+import { AuthProvidersManageScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { SecretProviderId } from "@lathe/contracts/secretReference";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import { useAtomValue } from "@effect/atom-react";
 import { T, useGT, useMessages } from "gt-react";
 import { useId, useState } from "react";

@@ -1,14 +1,13 @@
+import { HomeWidgetId, type ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   HomeWidget,
   HomeWidgetContent,
+  HomeWidgetError,
   type HomeWidgetApplyEditsInput,
   type HomeWidgetApplyEditsResult,
   type HomeWidgetElement,
-  HomeWidgetError,
-  HomeWidgetId,
   type HomeWidgetListResult,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/homeWidget";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";

@@ -1,5 +1,5 @@
 import { T, useGT } from "gt-react-native";
-import type { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import { TERMINAL_PALETTES, terminalOutputSpans } from "@lathe/shared/terminalOutput";
 import type React from "react";
 import { useMemo, useRef, useState } from "react";

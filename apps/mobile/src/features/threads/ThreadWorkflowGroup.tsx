@@ -8,7 +8,8 @@ import {
   type SubagentWorkflowGroup,
 } from "@lathe/client-runtime/state/subagentRuntime";
 import type { ThreadSubagentOverviewRow } from "@lathe/client-runtime/state/thread-subagents";
-import { ThreadId, type EnvironmentId, type OrchestrationV2Subagent } from "@lathe/contracts";
+import { ThreadId, type EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2Subagent } from "@lathe/contracts/orchestrationV2";
 import { deriveSubagentElapsedMs } from "@lathe/shared/orchestrationTiming";
 import { formatDuration, formatLiveDuration } from "@lathe/shared/orchestrationTimingCopy";
 import { T, useGT, useMessages, select } from "gt-react-native";

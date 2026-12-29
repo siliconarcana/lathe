@@ -9,7 +9,7 @@ import type {
   RoadmapSprint,
   RoadmapUnit,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { effectiveArea } from "@lathe/shared/roadmap";
 import {
   burned,

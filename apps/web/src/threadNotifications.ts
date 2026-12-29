@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import type { ClientSettings } from "@lathe/contracts/settings";
 import { msg, type Msg } from "gt-react";
 

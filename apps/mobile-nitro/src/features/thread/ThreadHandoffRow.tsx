@@ -11,15 +11,14 @@ import {
   resolveProviderInstanceDisplayName,
   shouldShowInstanceBadge,
 } from "@lathe/client-runtime/state/provider-instance-display";
-import {
-  type EnvironmentId,
-  type OrchestrationV2ModelSwitch,
-  type OrchestrationV2ProjectedTurnItem,
-  type ProviderInstanceId,
-  resolveEnvironmentMachineKind,
-  type ServerProvider,
-} from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2ModelSwitch,
+  OrchestrationV2ProjectedTurnItem,
+} from "@lathe/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { resolveEnvironmentMachineKind, type ServerProvider } from "@lathe/contracts/server";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { type ReactNode, useMemo } from "react";
 import { Text, View } from "nitro-ui-renderer";

@@ -2,7 +2,8 @@ import type { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview
 import { isAtomCommandInterrupted } from "@lathe/client-runtime/state/runtime";
 import { T, useMessages, Var } from "gt-react";
 import { parsePullRequestAnchor, pullRequestLinkCommit } from "@lathe/shared/pullRequestAnchor";
-import type { EnvironmentId, PullRequestRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestRef } from "@lathe/contracts/pullRequest";
 import {
   cloneElement,
   useRef,

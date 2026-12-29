@@ -1,13 +1,12 @@
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   DEFAULT_ROADMAP_AREA_SETTINGS,
-  EnvironmentId,
   type IsoDate,
   type RoadmapArea,
   type RoadmapAreaSettings,
   RoadmapItemId,
   type RoadmapWorkItem,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

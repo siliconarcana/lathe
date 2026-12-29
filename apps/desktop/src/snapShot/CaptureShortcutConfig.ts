@@ -10,7 +10,7 @@ import type {
   DesktopCaptureConfigApplied,
   DesktopCaptureConfigPreview,
   DesktopCaptureConfigRequest,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
 import {
   captureConfigKeys,
   editCaptureConfig,

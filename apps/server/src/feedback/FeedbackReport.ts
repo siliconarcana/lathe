@@ -1,4 +1,4 @@
-import { AgentFeedbackKind, AgentFeedbackTrace } from "@lathe/contracts";
+import { AgentFeedbackKind, AgentFeedbackTrace } from "@lathe/contracts/agentFeedback";
 import { resolveLatheMcpToolId } from "@lathe/shared/latheMcpToolPresentation";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -175,6 +175,8 @@ const LATHE_CLI_COMMANDS: ReadonlyArray<string> = [
   "lathe thread send",
   "lathe thread show",
   "lathe thread configure",
+  "lathe thread settle",
+  "lathe thread unsettle",
   "lathe usage",
   "lathe usage limits",
   "lathe usage tokens",

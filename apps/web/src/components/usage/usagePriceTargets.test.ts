@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { writeUsagePrices, type UsagePriceTarget } from "./usagePriceTargets";

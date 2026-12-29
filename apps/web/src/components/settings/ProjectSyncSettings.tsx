@@ -1,10 +1,6 @@
 import { useState } from "react";
-import {
-  type EnvironmentId,
-  type ProjectId,
-  type ProjectSyncPreview,
-  type ProjectSyncRequest,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ProjectSyncPreview, ProjectSyncRequest } from "@lathe/contracts/projectSync";
 import { newProjectId } from "../../lib/utils";
 import { useProjectSync } from "../../hooks/useProjectSync";
 import { Button } from "../ui/button";

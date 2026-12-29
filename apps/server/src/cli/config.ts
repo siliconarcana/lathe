@@ -7,7 +7,7 @@ import {
 } from "@lathe/shared/observability";
 import * as OtelEnvironment from "@lathe/shared/otelEnvironment";
 import { parsePersistedServerObservabilitySettings } from "@lathe/shared/serverSettings";
-import { DesktopBackendBootstrap } from "@lathe/contracts";
+import { DesktopBackendBootstrap } from "@lathe/contracts/desktopBootstrap";
 import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

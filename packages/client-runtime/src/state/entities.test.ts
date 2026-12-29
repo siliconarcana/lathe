@@ -2,12 +2,12 @@ import {
   EnvironmentId,
   MessageId,
   NodeId,
-  ProviderDriverKind,
   ProviderThreadId,
   RunId,
   RuntimeRequestId,
   TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

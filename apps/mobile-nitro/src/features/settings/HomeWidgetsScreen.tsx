@@ -5,9 +5,10 @@ import {
   runAtomCommand,
   atomCommandFailureMessage,
 } from "@lathe/client-runtime/state/runtime";
-import { AuthOrchestrationOperateScope, type HomeWidget } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { HomeWidget } from "@lathe/contracts/homeWidget";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-i18n";
 import { Text, View } from "nitro-ui-renderer";
 

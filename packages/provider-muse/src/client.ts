@@ -1,4 +1,4 @@
-import { ProviderDriverKind } from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { defineProviderClient } from "@lathe/provider-core/client";
 
 import { MuseSettings } from "./settings.ts";

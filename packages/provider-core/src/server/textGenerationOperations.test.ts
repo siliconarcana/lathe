@@ -1,5 +1,6 @@
 import { assert, describe, expect, it } from "@effect/vitest";
-import { ProviderInstanceId, TextGenerationError } from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

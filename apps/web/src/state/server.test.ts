@@ -4,14 +4,18 @@ import {
   RelayConnectionTarget,
   type EnvironmentConnectionPhase,
 } from "@lathe/client-runtime/connection";
-import { EnvironmentId, type KeybindingRule, type ServerConfig } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { KeybindingRule } from "@lathe/contracts/keybindings";
+import type { ServerConfig } from "@lathe/contracts/server";
 import {
   DEFAULT_KEYBINDINGS,
   DEFAULT_RESOLVED_KEYBINDINGS,
   compileResolvedKeybindingsConfig,
   extractKeybindingOverrides,
 } from "@lathe/shared/keybindings";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {

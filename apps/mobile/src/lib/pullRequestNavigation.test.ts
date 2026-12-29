@@ -1,4 +1,4 @@
-import { ProjectId } from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { pullRequestCandidateForIssueLink } from "./pullRequestNavigation";

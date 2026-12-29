@@ -2,9 +2,9 @@ import "../../composer-markdown-math";
 import { resolveUserMessagePresentation } from "@lathe/client-runtime/user-message";
 import {
   EnvironmentContextRecord,
-  type OrchestrationMessageContext,
   ThreadContextRecord,
-} from "@lathe/contracts";
+  type OrchestrationMessageContext,
+} from "@lathe/contracts/composerContext";
 import {
   ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
   collectComposerContextReferences,
@@ -16,7 +16,7 @@ import {
 } from "@lathe/shared/composerContextLegacy";
 import { restoreTrailingTokenSpace } from "@lathe/shared/composerInlineTokens";
 import { trimMessageText } from "@lathe/shared/model";
-import { Schema } from "effect";
+import * as Schema from "effect/Schema";
 import { collectComposerPromptInlineTokens } from "@lathe/client-runtime/composer-editor/mentions";
 import { PLAN_IMPLEMENTATION_PROMPT_PREFIX } from "../../proposedPlan";
 

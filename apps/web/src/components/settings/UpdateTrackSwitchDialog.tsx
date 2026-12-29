@@ -2,12 +2,12 @@ import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
 import { settlePromise, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { DesktopUpdateChannel } from "@lathe/contracts";
+import type { DesktopUpdateChannel } from "@lathe/contracts/ipc";
 import { acceptsTrackSwitchRelease, desktopUpdateChannelOf } from "@lathe/shared/cliRelease";
 import { isMacPlatform } from "@lathe/shared/keybindings";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { APP_VERSION } from "~/branding";
 import { isLocalEnvironmentDisabled } from "~/localEnvironment";

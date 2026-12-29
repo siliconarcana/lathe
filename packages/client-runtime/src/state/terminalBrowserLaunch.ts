@@ -1,4 +1,4 @@
-import type { TerminalBrowserLaunchResponseMode } from "@lathe/contracts";
+import type { TerminalBrowserLaunchResponseMode } from "@lathe/contracts/terminal";
 
 /**
  * How a terminal sign-in banner carries the result back to the waiting command. `hosted`: the

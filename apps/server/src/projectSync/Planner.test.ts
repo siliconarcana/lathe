@@ -1,11 +1,10 @@
 import { expect, it } from "@effect/vitest";
-import {
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-  type ProjectSyncProjectSnapshot,
-  type ProjectSyncRecord,
-} from "@lathe/contracts";
+import { ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type {
+  ProjectSyncProjectSnapshot,
+  ProjectSyncRecord,
+} from "@lathe/contracts/forkOrchestration";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { planImport, planUndo, syncedThreadKey } from "./Planner.ts";
 import type { SyncSource, SyncThread } from "./Source.ts";
 

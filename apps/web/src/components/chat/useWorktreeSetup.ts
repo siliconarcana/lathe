@@ -1,13 +1,11 @@
 import type { ThreadStructure } from "@lathe/client-runtime/state/shell";
+import type { EnvironmentId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import {
   pendingWorktreeSetupStage,
   WORKTREE_SETUP_STAGE_ORDER,
-  type EnvironmentId,
-  type RunId,
-  type ScopedThreadRef,
-  type ThreadId,
   type WorktreeSetupSnapshot,
-} from "@lathe/contracts";
+} from "@lathe/contracts/worktreeSetup";
 import { useState } from "react";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { useThreadStructureValue } from "../../state/entities";

@@ -1,10 +1,7 @@
 import type { AtomCommandResult } from "@lathe/client-runtime/state/runtime";
-import type {
-  EnvironmentId,
-  PreviewCloseInput,
-  PreviewSessionSnapshot,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PreviewCloseInput, PreviewSessionSnapshot } from "@lathe/contracts/preview";
 
 import { rendersServerTabNatively } from "~/browser/previewRuntime";
 import { useClosedViewStore } from "~/closedViewStore";

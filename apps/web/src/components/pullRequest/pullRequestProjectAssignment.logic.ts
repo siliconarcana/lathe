@@ -2,7 +2,8 @@ import {
   pullRequestRepositoryKey,
   type AssignableProject,
 } from "@lathe/client-runtime/pull-request-list-merge";
-import type { EnvironmentId, EnvironmentMachineKind, ProjectId } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@lathe/contracts/environment";
 
 export interface PickableEnvironment {
   readonly environmentId: EnvironmentId;

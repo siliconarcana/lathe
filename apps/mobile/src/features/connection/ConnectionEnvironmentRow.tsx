@@ -5,10 +5,11 @@ import { ConnectionTraceId } from "./ConnectionTraceId";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { hasSavedBearerRoute, hostFreezeNotice } from "@lathe/client-runtime/connection";
 import type { AtomCommandResult } from "@lathe/client-runtime/state/runtime";
-import { type EnvironmentId, resolveEnvironmentMachineKind } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind } from "@lathe/contracts/server";
 import { useAtomValue } from "@effect/atom-react";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 

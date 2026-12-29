@@ -1,4 +1,5 @@
-import type { ClientSettingsPatch, DesktopSnapShotState, SnapShotSound } from "@lathe/contracts";
+import type { DesktopSnapShotState } from "@lathe/contracts/ipc";
+import type { ClientSettingsPatch, SnapShotSound } from "@lathe/contracts/settings";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";

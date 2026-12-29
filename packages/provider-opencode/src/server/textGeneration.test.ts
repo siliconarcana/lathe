@@ -1,4 +1,6 @@
-import { ProviderInstanceId, settingsSecretLiteral, TextGenerationError } from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { settingsSecretLiteral } from "@lathe/contracts/settingsSecretValue";
 import { OpenCodeSettings } from "../settings.ts";
 import type { OpencodeClient } from "@opencode-ai/sdk/v2";
 import * as NodeServices from "@effect/platform-node/NodeServices";

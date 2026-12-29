@@ -1,4 +1,4 @@
-import type { ProjectEntry } from "@lathe/contracts";
+import type { ProjectEntry } from "@lathe/contracts/project";
 import { normalizeSearchQuery, PATH_QUERY_PREFIX_PATTERN } from "@lathe/shared/searchRanking";
 
 export const PROJECT_FILE_PICKER_RESULT_LIMIT = 200;

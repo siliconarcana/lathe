@@ -7,11 +7,9 @@ import {
   updateMicrophoneOrder,
   type BrowserMicrophone,
 } from "../../speech/browserMicrophones";
-import type {
-  EnvironmentId,
-  EnvironmentSpeechModel,
-  EnvironmentSpeechStatus,
-} from "@lathe/contracts";
+import { AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentSpeechModel, EnvironmentSpeechStatus } from "@lathe/contracts/speech";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, MicIcon, RefreshCwIcon } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
@@ -24,7 +22,6 @@ import {
   preferredMicrophone,
 } from "../../speech/microphoneOrder";
 import { useEnvironmentLabel } from "../../state/environments";
-import { AuthSettingsWriteScope } from "@lathe/contracts";
 import { speechModelDownloadPercent } from "@lathe/shared/speech";
 import { useEnvironmentScope } from "../../state/session";
 import { Button } from "../ui/button";

@@ -1,12 +1,10 @@
 import * as KeyedLock from "@lathe/shared/KeyedLock";
 import { remapComposerContextAttachments } from "@lathe/shared/composerContextReferences";
 import { appendUserInputAttachmentPaths } from "../provider/userInputAttachments.ts";
-import {
-  AuthProvidersManageScope,
-  type ChatAttachment,
-  type CommandId,
-  type OrchestrationV2Command,
-} from "@lathe/contracts";
+import { AuthProvidersManageScope } from "@lathe/contracts/auth";
+import type { CommandId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import type { OrchestrationV2Command } from "@lathe/contracts/orchestrationV2";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
@@ -157,7 +155,8 @@ export const dispatchCommand = Effect.fn("ThreadMessageIntake.dispatchCommand")(
     yield* AttachmentClaims.validateAttachmentLimits(Object.values(incomingByQuestionId).flat());
     const claimedPaths: string[] = [];
     const prepared = yield* Effect.gen(function* () {
-      const attachmentsByQuestionId: import("@lathe/contracts").UserInputAttachments = {};
+      const attachmentsByQuestionId: import("@lathe/contracts/providerPolicy").UserInputAttachments =
+        {};
       for (const [questionId, attachments] of Object.entries(incomingByQuestionId)) {
         const claimed = yield* AttachmentClaims.claimPendingAttachments({
           threadId: command.threadId,

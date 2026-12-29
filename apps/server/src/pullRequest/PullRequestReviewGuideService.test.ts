@@ -9,14 +9,11 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
 import * as Tracer from "effect/Tracer";
-import {
-  ProjectId,
-  SourceControlProviderKind,
-  TextGenerationError,
-  type PullRequestActivity,
-  type PullRequestRef,
-  type RepositoryIdentity,
-} from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
+import { TextGenerationError } from "@lathe/contracts/git";
+import type { PullRequestActivity, PullRequestRef } from "@lathe/contracts/pullRequest";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import * as TextGenerationOperations from "@lathe/provider-core/server/textGenerationOperations";
 import type {
   ProviderChangeRequestDetail,

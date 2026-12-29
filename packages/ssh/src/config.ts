@@ -1,4 +1,4 @@
-import type { DesktopDiscoveredSshHost } from "@lathe/contracts";
+import type { DesktopDiscoveredSshHost } from "@lathe/contracts/ipc";
 import { resolveEntryType } from "@lathe/shared/directoryEntries";
 
 import * as Config from "effect/Config";

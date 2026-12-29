@@ -1,4 +1,5 @@
-import { EnvironmentId, type ThreadPullRequestLink } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import { expect, it, vi } from "vite-plus/test";
 
 import { render } from "../../test/render";

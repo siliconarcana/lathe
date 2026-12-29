@@ -1,4 +1,4 @@
-import type { PullRequestActor } from "@lathe/contracts";
+import type { PullRequestActor } from "@lathe/contracts/pullRequest";
 import { Children, Fragment, isValidElement, memo, type ReactNode } from "react";
 import { type ColorValue, Text, View } from "nitro-ui-renderer";
 

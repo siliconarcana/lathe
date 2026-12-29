@@ -1,13 +1,13 @@
+import type { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
 import type {
   DesktopAppActivationFailure,
   DesktopAppActivationRequest,
   DesktopAppActivationResponse,
-  EnvironmentId,
+} from "@lathe/contracts/desktopAppActivation";
+import type {
   ExecutionEnvironmentPlatformOs,
-  ProjectId,
   ScopedProjectRef,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environment";
 
 export interface DesktopAppActivationProject {
   readonly id: ProjectId;

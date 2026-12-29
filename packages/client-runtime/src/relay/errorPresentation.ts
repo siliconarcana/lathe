@@ -1,4 +1,4 @@
-import type { DpopFailureReason } from "@lathe/contracts";
+import type { DpopFailureReason } from "@lathe/contracts/baseSchemas";
 import {
   T3CHAT_PLAN_TUNNEL_LIMITS,
   type RelayEnvironmentStatusResponse,

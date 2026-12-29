@@ -1,5 +1,5 @@
 import { settlePromise } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { resolveMobileMarkdownMediaSource } from "../../lib/markdownMediaSource";
 import { getBrowseDirectoryPath } from "@lathe/client-runtime/state/projects";
 import { maskMarkdownFrontmatter } from "@lathe/shared/markdownFrontmatter";

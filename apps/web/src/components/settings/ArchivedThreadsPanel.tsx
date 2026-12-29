@@ -1,6 +1,6 @@
 import { foldSearchText } from "@lathe/shared/path";
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
-import type { ContextMenuSource } from "@lathe/contracts";
+import type { ContextMenuSource } from "@lathe/contracts/ipc";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 
 import { settingsScopeEnvironmentLabels } from "./settingsScopeAxis";

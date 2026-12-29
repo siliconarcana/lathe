@@ -5,8 +5,8 @@ import { primaryServerKeybindingsAtom } from "~/state/server";
 import {
   ASSISTANT_CITATION_MAX_TEXT_LENGTH,
   type Citation,
-  type MessageId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/assistantCitations";
+import type { MessageId } from "@lathe/contracts/baseSchemas";
 import { isDocumentCitation } from "@lathe/shared/assistantCitations";
 import { useGT } from "gt-react";
 import { MessageSquarePlusIcon, MessagesSquareIcon, QuoteIcon, Volume2Icon } from "lucide-react";

@@ -4,7 +4,8 @@ import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { ProviderDriverKind, TextGenerationError } from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { getModelSelectionStringOptionValue } from "@lathe/shared/model";
 import {
   brokenVersionDetail,

@@ -1,9 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import {
-  defaultInstanceIdForDriver,
-  ProviderDriverKind,
-  type ServerProvider,
-} from "@lathe/contracts";
+import { defaultInstanceIdForDriver, ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { createModelCapabilities } from "@lathe/shared/model";
 import { assert, it } from "@effect/vitest";
 

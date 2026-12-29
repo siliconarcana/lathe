@@ -7,7 +7,8 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
-import { GraphQLClient, GraphQLClientError } from "effect/graphql";
+import * as GraphQLClient from "effect/graphql/GraphQLClient";
+import * as GraphQLClientError from "effect/graphql/GraphQLClientError";
 
 import { normalizeHost } from "@lathe/source-control-core/server/pullRequestUtils";
 

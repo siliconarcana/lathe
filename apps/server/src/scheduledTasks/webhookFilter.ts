@@ -1,4 +1,4 @@
-import type { ScheduledTaskWebhookFilter } from "@lathe/contracts";
+import type { ScheduledTaskWebhookFilter } from "@lathe/contracts/scheduledTask";
 
 import {
   hasWebhookWildcard,

@@ -1,9 +1,6 @@
-import { ComposerContextId } from "@lathe/contracts";
-import type {
-  ComposerContextClipboardFragment,
-  ComposerContextRecord,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+import { ComposerContextId, type ComposerContextRecord } from "@lathe/contracts/composerContext";
+import type { ComposerContextClipboardFragment } from "@lathe/contracts/composerContextClipboard";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import {
   COMPOSER_CONTEXT_CLIPBOARD_MIME,
   decodeComposerContextFragment,

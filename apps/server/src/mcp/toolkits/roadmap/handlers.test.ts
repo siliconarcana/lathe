@@ -1,21 +1,19 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { describe, expect, it } from "@effect/vitest";
+import { CommandId, EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
-  CommandId,
-  EnvironmentId,
-  ProviderInstanceId,
   type RoadmapCommand,
   RoadmapError,
   type RoadmapImportIssueInput,
   RoadmapItemId,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
-import type { Tool } from "effect/ai";
+import type * as Tool from "effect/ai/Tool";
 
 import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";
 import * as RoadmapGitHubSync from "../../../fork/roadmap/RoadmapGitHubSync.ts";

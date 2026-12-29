@@ -1,11 +1,11 @@
 import { mSource, useMessages, T, msg, useGT } from "gt-react";
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import type { MessageResolver } from "~/i18n/messages";
-import {
-  type OrchestrationV2LimitRecovery,
-  type OrchestrationV2LimitRecoveryUpdate,
-  type RunId,
-} from "@lathe/contracts";
+import type { RunId } from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2LimitRecovery,
+  OrchestrationV2LimitRecoveryUpdate,
+} from "@lathe/contracts/orchestrationV2";
 import { type TimestampFormat } from "@lathe/contracts/settings";
 import { deadlineStore } from "@lathe/client-runtime/clock";
 import { limitRecoveryOwnsSnooze } from "@lathe/client-runtime/state/thread-execution";

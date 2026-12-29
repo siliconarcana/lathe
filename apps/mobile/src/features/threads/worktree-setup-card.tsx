@@ -6,7 +6,7 @@ import {
   WORKTREE_SETUP_STAGE_ORDER,
   type WorktreeSetupSnapshot,
   type WorktreeSetupStage,
-} from "@lathe/contracts";
+} from "@lathe/contracts/worktreeSetup";
 import { worktreeSetupAgentStarted } from "@lathe/client-runtime/worktree-setup";
 import { formatDuration, formatLiveDuration } from "@lathe/shared/orchestrationTimingCopy";
 import { Platform, Pressable, ScrollView, View } from "react-native";

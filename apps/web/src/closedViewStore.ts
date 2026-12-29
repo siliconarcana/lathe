@@ -1,10 +1,8 @@
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
-import {
-  ChatFileAttachment,
-  INCOGNITO_BROWSER_PROFILE_ID,
-  PreviewSessionSnapshot,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+import { INCOGNITO_BROWSER_PROFILE_ID } from "@lathe/contracts/browserProfile";
+import { ChatFileAttachment } from "@lathe/contracts/chatAttachment";
+import { ScopedThreadRef } from "@lathe/contracts/environment";
+import { PreviewSessionSnapshot } from "@lathe/contracts/preview";
 import * as Schema from "effect/Schema";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";

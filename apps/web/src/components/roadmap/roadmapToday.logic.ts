@@ -13,19 +13,17 @@ import type {
   RoadmapTodaySection,
 } from "@lathe/client-runtime/roadmap/today";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/models";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestListEntry, PullRequestListInput } from "@lathe/contracts/pullRequest";
 import {
-  type EnvironmentId,
   type IsoDate,
   isRoadmapError,
-  type ProjectId,
-  type PullRequestListEntry,
-  type PullRequestListInput,
   type RoadmapArea,
   type RoadmapItemId,
   type RoadmapThreadRef,
   type RoadmapUnit,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { addDays } from "@lathe/shared/roadmapCalc";
 
 import { hasUnseenCompletion } from "@lathe/client-runtime/state/thread-status";

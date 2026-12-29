@@ -20,7 +20,7 @@ import {
   transitionThreadHistoryAutoLoad,
   type ThreadHistoryAutoLoadState,
 } from "@lathe/client-runtime/state/threads";
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { T, useGT, useLocale, useMessages } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import type * as React from "react";

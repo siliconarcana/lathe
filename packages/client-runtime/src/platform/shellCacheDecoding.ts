@@ -1,4 +1,4 @@
-import { OrchestrationV2ThreadShellJson } from "@lathe/contracts";
+import { OrchestrationV2ThreadShellJson } from "@lathe/contracts/orchestrationV2";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

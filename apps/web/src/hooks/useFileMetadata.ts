@@ -1,9 +1,7 @@
-import {
-  AuthFilesystemReadScope,
-  FILESYSTEM_METADATA_PATH_MAX_LENGTH,
-  type EnvironmentId,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import { AuthFilesystemReadScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import { FILESYSTEM_METADATA_PATH_MAX_LENGTH } from "@lathe/contracts/filesystem";
 import {
   joinPath,
   parseFileUrlHref,

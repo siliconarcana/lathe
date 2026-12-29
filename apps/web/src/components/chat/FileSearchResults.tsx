@@ -1,4 +1,4 @@
-import type { OrchestrationV2FileSearchResult } from "@lathe/contracts";
+import type { OrchestrationV2FileSearchResult } from "@lathe/contracts/orchestrationV2";
 import { groupFileSearchResults } from "@lathe/client-runtime/work-log/item-detail";
 import { splitSearchText, type SearchRange } from "@lathe/shared/paletteSearch";
 import { useGT, plural, part as gtPart } from "gt-react";

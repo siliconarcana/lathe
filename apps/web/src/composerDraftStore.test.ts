@@ -10,7 +10,9 @@ import {
 } from "@lathe/client-runtime/state/shell";
 import { makeThreadProjectionFixture } from "./test-fixtures";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
   scopedProjectKey,
   scopedThreadKey,
@@ -18,24 +20,22 @@ import {
   scopeThreadRef,
 } from "@lathe/client-runtime/environment";
 import { DEFAULT_UNIFIED_SETTINGS } from "@lathe/contracts/settings";
+import { EnvironmentId, ProjectId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts/chatAttachment";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
+import { DEFAULT_MODEL_BY_PROVIDER, type ProviderOptionSelection } from "@lathe/contracts/model";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type {
+  OrchestrationV2ThreadShell,
+  OrchestrationV2ShellSnapshot,
+} from "@lathe/contracts/orchestrationV2";
 import {
   defaultInstanceIdForDriver,
-  DEFAULT_MODEL_BY_PROVIDER,
-  EnvironmentId,
-  ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-  RunId,
-  ThreadId,
-  type OrchestrationV2ThreadShell,
-  type OrchestrationV2ShellSnapshot,
-  type ModelSelection,
-  type PreviewAnnotationPayload,
-  type ProviderOptionSelection,
-  type ScopedThreadRef,
-  type ServerProvider,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { createModelSelection } from "@lathe/shared/model";
 
 const CODEX_INSTANCE = ProviderInstanceId.make("codex");

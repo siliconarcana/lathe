@@ -1,12 +1,8 @@
-import {
-  type ComposerContextClipboardFragment,
-  type EnvironmentId,
-  type ExecutionEnvironmentCapabilities,
-  type ProjectId,
-  type ServerSettings,
-  type ThreadContextRecord,
-  type ThreadId,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ThreadContextRecord } from "@lathe/contracts/composerContext";
+import type { ComposerContextClipboardFragment } from "@lathe/contracts/composerContextClipboard";
+import type { ExecutionEnvironmentCapabilities } from "@lathe/contracts/environment";
+import type { ServerSettings } from "@lathe/contracts/settings";
 
 import {
   formatComposerContextReference,

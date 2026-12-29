@@ -1,4 +1,5 @@
 import { Spinner } from "~/components/ui/spinner";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import type {
   PullRequestActor,
   PullRequestCheck,
@@ -8,8 +9,7 @@ import type {
   PullRequestMergeability,
   PullRequestReviewDecision,
   PullRequestState,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { formatDiffCount } from "@lathe/client-runtime/diff-count";
 import {
   CircleCheckIcon,

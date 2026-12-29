@@ -6,18 +6,14 @@ import {
 } from "@lathe/client-runtime/state/provider-instance-display";
 import { msg, type M, mSource } from "gt-react-native";
 
-import type {
-  ModelCapabilities,
-  ModelSelection,
-  ProjectId,
-  RuntimeMode,
-  ServerConfig as LatheServerConfig,
-} from "@lathe/contracts";
-import {
-  isManagedDriverAllowed,
-  isProviderDriverKind,
-  resolveReportedProviderEnabled,
-} from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
+import { isManagedDriverAllowed } from "@lathe/contracts/managedPolicy";
+import type { ModelCapabilities } from "@lathe/contracts/model";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import { isProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
+import type { ServerConfig as LatheServerConfig } from "@lathe/contracts/server";
+import { resolveReportedProviderEnabled } from "@lathe/contracts/settings";
 import { normalizeSelectionOptions } from "@lathe/shared/model";
 import { resolveModelShortName } from "@lathe/client-runtime/provider-clients";
 import { resolveProvidersForCwd } from "@lathe/client-runtime/providerSkills";

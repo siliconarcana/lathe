@@ -1,6 +1,6 @@
 import { settlePromise, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Dialog from "../../components/ui/Dialog";
 import { TextInputWrapper } from "expo-paste-input";
 import { AppTextInput as TextInput } from "../../components/ui/AppText";
@@ -10,7 +10,8 @@ import {
   type ComposerMediaSource,
 } from "../../lib/composerImages";
 import { loadResizeImageAttachments } from "../../state/preferences";
-import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS, type UserInputQuestion } from "@lathe/contracts";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts/chatAttachment";
+import type { UserInputQuestion } from "@lathe/contracts/providerRuntime";
 import { useAtomValue } from "@effect/atom-react";
 import { View, type TextInputInstance } from "react-native";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -215,7 +216,9 @@ export function QuestionAttachments(props: {
             focusedRef.current = false;
             onInputFocusChange?.(false);
           }}
-          placeholder={gt`Or type a custom answer`}
+          placeholder={
+            props.question.options.length === 0 ? gt`Type your answer` : gt`Or type a custom answer`
+          }
           className="min-h-[54px] rounded-2xl border border-input-border bg-input px-3.5 py-3 font-sans text-base text-foreground"
         />
       </TextInputWrapper>

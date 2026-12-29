@@ -1,4 +1,5 @@
-import type { EnvironmentId, ProjectId, ServerSettings } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ServerSettings } from "@lathe/contracts/settings";
 
 export type AutoSettleSettings = Pick<
   ServerSettings,

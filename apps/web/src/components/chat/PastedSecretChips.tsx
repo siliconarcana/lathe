@@ -2,7 +2,7 @@ import {
   pastedSecretNameProblem,
   secretRequestPrivacyNote,
 } from "@lathe/client-runtime/secret-request";
-import type { SecretReference } from "@lathe/contracts";
+import type { SecretReference } from "@lathe/contracts/secretReference";
 import { T, useGT, useMessages } from "gt-react";
 import {
   ChevronDownIcon,

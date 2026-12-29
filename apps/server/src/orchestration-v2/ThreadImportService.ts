@@ -1,18 +1,15 @@
+import { CommandId, EventId, ProjectId, ThreadId, type RunId } from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2AppThread,
+  OrchestrationV2DomainEvent,
+  OrchestrationV2LinkOrigin,
+} from "@lathe/contracts/orchestrationV2";
 import {
-  CommandId,
-  EventId,
   threadMoveMessageId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2LinkOrigin,
   type OrchestratorMcpThreadImportInput,
   type OrchestratorMcpThreadImportResult,
-  type ProviderInteractionMode,
-  ProjectId,
-  type RunId,
-  type RuntimeMode,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestratorMcp";
+import type { ProviderInteractionMode, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import * as KeyedLock from "@lathe/shared/KeyedLock";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";

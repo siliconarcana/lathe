@@ -1,4 +1,4 @@
-import type { DesktopSshEnvironmentTarget } from "@lathe/contracts";
+import type { DesktopSshEnvironmentTarget } from "@lathe/contracts/ipc";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import type * as Digest from "effect/crypto/Digest";
 import * as Deferred from "effect/Deferred";
@@ -11,7 +11,8 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as SshAuth from "./auth.ts";
 import {

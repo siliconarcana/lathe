@@ -1,10 +1,8 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import {
-  type EnvironmentId,
-  type ProxyLedgerSummaryStyle,
-  UsageLimitSourceId,
-  type UsageLimitSourceSnapshot,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { UsageLimitSourceSnapshot } from "@lathe/contracts/providerUsageLimits";
+import type { ProxyLedgerSummaryStyle } from "@lathe/contracts/settings";
+import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import { Fragment, useEffect, useState, useSyncExternalStore } from "react";
 
 import { useClientSettings } from "~/hooks/useSettings";

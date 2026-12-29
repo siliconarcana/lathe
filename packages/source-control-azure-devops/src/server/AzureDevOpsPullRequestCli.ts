@@ -12,7 +12,7 @@ import type {
   PullRequestLabel,
   PullRequestListState,
   PullRequestMergeMethod,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 
 import { sortChecks } from "@lathe/source-control-core/server/pullRequestChecks";
 

@@ -1,10 +1,9 @@
+import type { SecretReference } from "@lathe/contracts/secretReference";
+import { secretSettingsFields, type ServerSettings } from "@lathe/contracts/settings";
 import {
   isSecretReference,
   secretReferencesInSettings,
-  secretSettingsFields,
-  type SecretReference,
-  type ServerSettings,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settingsSecretValue";
 import type * as SecretResolver from "@lathe/secret-provider-core/server/SecretResolver";
 import * as Effect from "effect/Effect";
 

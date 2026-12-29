@@ -4,9 +4,9 @@ import {
   AuthMcpApprovalError,
   AuthMcpClientAccess,
   AuthMcpAuthorizationRequest,
-  isRuntimeModeAbove,
   parseMcpApprovalCode,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import { isRuntimeModeAbove } from "@lathe/contracts/providerPolicy";
 import { managedRuntimeModeCeilingMessage } from "@lathe/client-runtime/contract-labels";
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { isLoopbackHost } from "@lathe/shared/preview";

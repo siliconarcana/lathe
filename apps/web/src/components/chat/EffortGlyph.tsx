@@ -1,4 +1,4 @@
-import type { ProviderOptionDescriptor } from "@lathe/contracts";
+import type { ProviderOptionDescriptor } from "@lathe/contracts/model";
 import { DEFAULT_VARIANT_CHOICE_ID } from "@lathe/shared/model";
 import { ZapIcon } from "lucide-react";
 

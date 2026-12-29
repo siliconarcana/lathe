@@ -5,17 +5,16 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 
-import {
-  VcsRepositoryDetectionError,
-  VcsUnsupportedOperationError,
-  type ReviewBranchCommitsInput,
-  type ReviewBranchCommitsResult,
-  type ReviewDiffFileContentsInput,
-  type ReviewDiffFileContentsResult,
-  type ReviewDiffPreviewError,
-  type ReviewDiffPreviewInput,
-  type ReviewDiffPreviewResult,
-} from "@lathe/contracts";
+import type {
+  ReviewBranchCommitsInput,
+  ReviewBranchCommitsResult,
+  ReviewDiffFileContentsInput,
+  ReviewDiffFileContentsResult,
+  ReviewDiffPreviewError,
+  ReviewDiffPreviewInput,
+  ReviewDiffPreviewResult,
+} from "@lathe/contracts/review";
+import { VcsRepositoryDetectionError, VcsUnsupportedOperationError } from "@lathe/contracts/vcs";
 
 import * as ServerConfig from "../config.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";

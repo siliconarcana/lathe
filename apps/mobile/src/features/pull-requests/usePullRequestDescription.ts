@@ -7,9 +7,9 @@ import {
   type DescriptionDraft,
 } from "@lathe/client-runtime/pull-request-editing";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { PullRequestDetail } from "@lathe/contracts";
+import type { PullRequestDetail } from "@lathe/contracts/pullRequest";
 import { setMarkdownTaskChecked } from "@lathe/shared/markdownTaskEdits";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useMessages, useGT } from "gt-react-native";
 import { useRef, useState } from "react";
 import * as Dialog from "../../components/ui/Dialog";

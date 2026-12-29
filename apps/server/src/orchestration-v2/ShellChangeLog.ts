@@ -1,4 +1,5 @@
-import type { ApplicationStoredEvent, ThreadId } from "@lathe/contracts";
+import type { ApplicationStoredEvent } from "@lathe/contracts/applicationEvent";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 
 import {
   isSubagentTranscriptEvent,

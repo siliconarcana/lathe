@@ -1,11 +1,11 @@
+import type { MessageId } from "@lathe/contracts/baseSchemas";
 import {
   latestProviderTurnForAttempt,
-  type MessageId,
+  withMessageSenderNote,
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
-  withMessageSenderNote,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import type { ProviderAdapterSessionRuntime } from "@lathe/provider-core/server/ProviderAdapter";
 

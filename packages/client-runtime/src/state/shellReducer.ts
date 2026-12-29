@@ -1,10 +1,10 @@
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
 import type {
-  OrchestrationProjectShell,
   OrchestrationV2ShellSnapshot,
   OrchestrationV2ShellStreamItem,
   OrchestrationV2ThreadShell,
   OrchestrationV2ThreadShellPatch,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { sameData } from "./sameData.ts";
 
 export function sameThreadPullRequests(

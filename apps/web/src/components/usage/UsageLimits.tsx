@@ -1,13 +1,13 @@
+import { AuthProvidersManageScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  AuthProvidersManageScope,
-  type EnvironmentId,
   type ProviderConsumeResetCreditOutcome,
   ProviderConsumeResetCreditInput,
-  ServerProvider,
   ServerProviderResetCredits,
   ServerProviderUsageWindow,
-  UsageProviderKind,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerUsageLimits";
+import { ServerProvider } from "@lathe/contracts/server";
+import { UsageProviderKind } from "@lathe/contracts/usage";
 import { useAtomValue } from "@effect/atom-react";
 import { normalizeProviderAccentColor } from "@lathe/client-runtime/state/provider-instance-display";
 import { resetCreditFailureText } from "@lathe/client-runtime/state/usage";

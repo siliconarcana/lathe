@@ -1,4 +1,4 @@
-import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts/chatAttachment";
 import { imageMimeType } from "@lathe/shared/image";
 import type { IncomingSharePayload } from "app-latheplatform";
 

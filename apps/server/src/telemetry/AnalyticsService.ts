@@ -3,16 +3,18 @@ import * as HostProcess from "@lathe/shared/HostProcess";
 import { resolveTelemetryStatus } from "@lathe/shared/otelEnvironment";
 import { hashTelemetryId } from "@lathe/shared/telemetryId";
 import { scrubErrorTag, scrubModelId } from "@lathe/shared/telemetryScrub";
+import type { ClientOs } from "@lathe/contracts/baseSchemas";
 import {
-  type ClientOs,
-  isTelemetryTierBelow,
   sendingTelemetryTier,
-  type ServerSetTelemetryTierInput,
-  type ServerSettingsError,
-  type ServerTelemetryStatus,
   TelemetryLockedError,
+  type ServerSetTelemetryTierInput,
+  type ServerTelemetryStatus,
+} from "@lathe/contracts/server";
+import {
+  isTelemetryTierBelow,
+  type ServerSettingsError,
   type TelemetryTier,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";

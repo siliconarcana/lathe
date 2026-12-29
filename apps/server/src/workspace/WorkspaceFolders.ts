@@ -1,21 +1,20 @@
 import { graphemePrefix } from "@lathe/shared/graphemes";
 
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
+import { PROJECT_TRACKED_FOLDERS_MAX, type ProjectTrackedFolder } from "@lathe/contracts/project";
+import { LATHE_PROJECT_FILE_NAME } from "@lathe/contracts/latheProjectFile";
 import {
-  PROJECT_TRACKED_FOLDERS_MAX,
-  type ProjectId,
-  type ProjectTrackedFolder,
   type TaskFolder,
   type WorkspaceFolder,
-  WorkspaceFoldersError,
   type WorkspaceListFoldersInput,
   type WorkspaceListFoldersResult,
   type WorkspaceScanFoldersInput,
   type WorkspaceScanFoldersResult,
-} from "@lathe/contracts";
+  WorkspaceFoldersError,
+} from "@lathe/contracts/workspaceFolders";
 import { expandHomePath } from "@lathe/provider-core/server/pathExpansion";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { fromLenientJson } from "@lathe/shared/schemaJson";
-import { LATHE_PROJECT_FILE_NAME } from "@lathe/contracts";
 import { parseLatheProjectFile } from "@lathe/shared/latheProjectFile";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";

@@ -4,7 +4,7 @@ import {
   type WaitingQueue,
   type WaitingThread,
 } from "@lathe/client-runtime/state/waiting-on-you";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { environmentThreadShells } from "./threads";
 

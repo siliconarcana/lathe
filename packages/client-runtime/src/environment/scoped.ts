@@ -4,9 +4,8 @@ import {
   ThreadId,
   type EnvironmentId as EnvironmentIdType,
   type ProjectId as ProjectIdType,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@lathe/contracts/environment";
 
 export function scopeProjectRef(
   environmentId: EnvironmentIdType,

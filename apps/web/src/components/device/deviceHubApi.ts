@@ -1,6 +1,6 @@
 import { withDeviceHubQuery } from "@lathe/client-runtime/state/deviceHubAccess";
 import type { DeviceHubAccess } from "@lathe/client-runtime/state/deviceHubAccess";
-import type { DevicePlatform } from "@lathe/contracts";
+import type { DevicePlatform } from "@lathe/contracts/device";
 
 export interface DeviceAxElement {
   readonly id: string;

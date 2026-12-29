@@ -6,14 +6,14 @@ import {
 import { holdLinkedNodeInView, holdScrollTop } from "./holdLinkedNodeInView";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { useAtomCommand } from "~/state/use-atom-command";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import type {
-  EnvironmentId,
   PullRequestActor,
   PullRequestComment,
   PullRequestDetailView,
   PullRequestRef,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import {
   ChevronDownIcon,
   CircleCheckIcon,

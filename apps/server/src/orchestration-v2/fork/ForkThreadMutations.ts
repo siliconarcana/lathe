@@ -4,21 +4,24 @@
  * the result as a plain `thread.metadata-updated`. A delivered snooze reminder also becomes a
  * `system_notice` turn item, which reaches the timeline without starting a run.
  */
+import { type ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import {
   type ForkThreadInternalUpdateCommand,
   type ForkThreadUpdateCommand,
   isSyncedThreadId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2TurnItem,
   SNOOZE_REMINDER_NOTICE_TITLE,
+} from "@lathe/contracts/forkOrchestration";
+import type {
+  OrchestrationV2AppThread,
+  OrchestrationV2TurnItem,
+} from "@lathe/contracts/orchestrationV2";
+import {
   type ThreadDependency,
-  type ThreadId,
-  TurnItemId,
   applyThreadDependenciesRemoved,
   applyThreadDependencyAdded,
   applyThreadDependencySatisfied,
   unsatisfiedThreadDependencies,
-} from "@lathe/contracts";
+} from "@lathe/contracts/threadDependencies";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

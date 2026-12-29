@@ -1,4 +1,4 @@
-import { SourceControlProviderKind } from "@lathe/contracts";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import {
   buildCommitUrl,
   changeRequestUrlBelow,

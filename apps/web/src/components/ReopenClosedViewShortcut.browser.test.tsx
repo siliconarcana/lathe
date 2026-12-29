@@ -1,5 +1,6 @@
-import { EnvironmentId } from "@lathe/contracts";
-import type { ResolvedKeybindingsConfig, ScopedThreadRef } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@lathe/shared/keybindings";
 import {
   createMemoryHistory,
@@ -10,7 +11,8 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import * as Cause from "effect/Cause";
-import { AsyncResult, type Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import type * as Atom from "effect/reactivity/Atom";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { act, render } from "../../test/render";

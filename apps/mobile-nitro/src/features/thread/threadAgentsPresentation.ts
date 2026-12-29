@@ -14,8 +14,8 @@ import { REASONING_EFFORT_OPTION_IDS } from "@lathe/client-runtime/state/thread-
 import {
   orchestrationV2SubagentDisplayStatus,
   type OrchestrationV2Subagent,
-  type ServerProvider,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { copySorted } from "@lathe/shared/Array";
 import { resolveSelectableModel } from "@lathe/shared/model";
 import { msg } from "gt-i18n";

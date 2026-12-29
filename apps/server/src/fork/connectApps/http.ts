@@ -1,16 +1,13 @@
 /** A Connect application can only address its own cases, never arbitrary Lathe thread IDs. */
+import { CommandId, MessageId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ChatImageAttachment } from "@lathe/contracts/chatAttachment";
 import {
-  type ChatImageAttachment,
   CONNECT_CONVERSATION_PATH,
   CONNECT_MAX_IMAGE_BYTES,
   ConnectAppKey,
   ConnectAppRequest,
-  CommandId,
-  MessageId,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/connectApps";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { hostedThreadLink } from "@lathe/shared/threadLinks";
 import * as ByteSize from "effect/ByteSize";
 import * as Effect from "effect/Effect";
@@ -29,7 +26,9 @@ import {
 import { matchesImageSignature } from "../../guest/guestAttachments.ts";
 import { interaction, transcript, answerFor, heldRunFor, reviewKind } from "./conversation.ts";
 import * as Hex from "effect/encoding/Hex";
-import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as HttpIncomingMessage from "effect/http/HttpIncomingMessage";
 import { base64UrlEncode, timingSafeEqualBase64Url } from "../../auth/utils.ts";
 import { ServerConfig } from "../../config.ts";

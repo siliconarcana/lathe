@@ -1,4 +1,4 @@
-import type { OrchestrationV2TurnItem } from "@lathe/contracts";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
 import { parseGrepOutput } from "@lathe/shared/grepOutput";
 import { HTML_RENDER_TOOL_NAME } from "@lathe/shared/htmlRender";

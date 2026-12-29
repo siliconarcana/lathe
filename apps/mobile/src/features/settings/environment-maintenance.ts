@@ -2,9 +2,9 @@ import {
   AuthEnvironmentMaintainScope,
   sessionGrantsScope,
   type AuthSessionState,
-  type ExecutionEnvironmentCapabilities,
-  type ServerProvider,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import type { ExecutionEnvironmentCapabilities } from "@lathe/contracts/environment";
+import type { ServerProvider } from "@lathe/contracts/server";
 import {
   CLI_RELEASES_PAGE_URL,
   cliReleaseChannelOf,

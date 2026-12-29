@@ -1,4 +1,4 @@
-import type { OrchestrationV2ProviderCapabilities } from "@lathe/contracts";
+import type { OrchestrationV2ProviderCapabilities } from "@lathe/contracts/orchestrationV2";
 import { AcpProviderCapabilities } from "@lathe/provider-acp/server/capabilities";
 import type { AcpSessionModeState } from "@lathe/provider-acp/server/sessionConfig";
 import type * as EffectAcpSchema from "effect-acp/compat";

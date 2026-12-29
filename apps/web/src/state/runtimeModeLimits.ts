@@ -1,4 +1,6 @@
-import type { EnvironmentId, ProviderInstanceId, ProviderRuntimeModeLimit } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ProviderRuntimeModeLimit } from "@lathe/contracts/server";
 import { createContext } from "react";
 
 import { useEnvironmentQuery } from "./query";

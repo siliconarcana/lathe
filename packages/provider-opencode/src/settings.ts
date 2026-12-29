@@ -1,12 +1,12 @@
 // Shared with the client settings form; keep schema code browser-safe.
+import { TrimmedString } from "@lathe/contracts/baseSchemas";
+import { CustomModelSetting } from "@lathe/contracts/model";
 import {
-  CustomModelSetting,
   makeBinaryPathSetting,
   makeProviderSettingsSchema,
   secretSetting,
-  SettingsSecretValue,
-  TrimmedString,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
+import { SettingsSecretValue } from "@lathe/contracts/settingsSecretValue";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

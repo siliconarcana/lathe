@@ -1,4 +1,4 @@
-import type { IssueState, IssueTrackerKind } from "@lathe/contracts";
+import type { IssueState, IssueTrackerKind } from "@lathe/contracts/issue";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { CircleCheckIcon, CircleDotIcon, CircleSlashIcon, TicketIcon } from "lucide-react";
 

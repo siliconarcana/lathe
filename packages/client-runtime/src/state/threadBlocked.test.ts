@@ -1,4 +1,5 @@
-import { ThreadId, TurnId, type ThreadDependency } from "@lathe/contracts";
+import { ThreadId, TurnId } from "@lathe/contracts/baseSchemas";
+import type { ThreadDependency } from "@lathe/contracts/threadDependencies";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

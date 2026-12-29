@@ -1,4 +1,5 @@
-import { ProjectId, TaskFolderError, type WorktreeLayoutCommandKind } from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import { TaskFolderError, type WorktreeLayoutCommandKind } from "@lathe/contracts/workspaceFolders";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";

@@ -1,10 +1,10 @@
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
 import {
   IssueTrackerKind,
   issueTrackerBindingScopes,
   type IssueRef,
   type IssueTrackerConnectionList,
-  type RepositoryIdentity,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
 import {
   LINEAR_HOST,
   LINEAR_KIND,

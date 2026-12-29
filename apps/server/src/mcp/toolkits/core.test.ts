@@ -1,36 +1,38 @@
 import { expect, it } from "@effect/vitest";
 import {
-  ChatImageAttachment,
   CommandId,
-  DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   GitRefName,
   MessageId,
   NodeId,
-  OrchestratorMcpThreadReadResult,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   RunId,
   ScheduledTaskId,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ProjectedTurnItem,
-  type OrchestrationV2ThreadShell,
-  type ScheduledTask,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { ChatImageAttachment } from "@lathe/contracts/chatAttachment";
+import type {
+  OrchestrationV2DomainEvent,
+  OrchestrationV2ProjectedTurnItem,
+  OrchestrationV2ThreadShell,
+} from "@lathe/contracts/orchestrationV2";
+import { OrchestratorMcpThreadReadResult } from "@lathe/contracts/orchestratorMcp";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ScheduledTask } from "@lathe/contracts/scheduledTask";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
 import { formatAssistantCitationHref } from "@lathe/shared/assistantCitations";
 import { htmlRenderFromToolItem } from "@lathe/shared/toolOutput";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
-import { FetchHttpClient } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
-import { McpSchema, McpServer } from "effect/ai";
+import * as McpSchema from "effect/ai/McpSchema";
+import * as McpServer from "effect/ai/McpServer";
 
 import * as McpToolkitSupport from "../../../testkit/McpToolkitSupport.ts";
 import {

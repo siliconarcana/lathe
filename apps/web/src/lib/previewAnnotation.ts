@@ -1,4 +1,4 @@
-import type { PreviewAnnotationPayload } from "@lathe/contracts";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
 
 import { dataUrlToFile } from "./imageCompression";
 

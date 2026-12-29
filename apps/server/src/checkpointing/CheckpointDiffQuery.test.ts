@@ -6,14 +6,16 @@ import {
   CheckpointRef,
   CheckpointScopeId,
   NodeId,
-  OrchestrationGetTurnDiffResult,
-  type OrchestrationV2Checkpoint,
-  type OrchestrationV2CheckpointScope,
-  type OrchestrationV2Run,
   ProviderThreadId,
   RunId,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { OrchestrationGetTurnDiffResult } from "@lathe/contracts/checkpointDiff";
+import type {
+  OrchestrationV2Checkpoint,
+  OrchestrationV2CheckpointScope,
+  OrchestrationV2Run,
+} from "@lathe/contracts/orchestrationV2";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

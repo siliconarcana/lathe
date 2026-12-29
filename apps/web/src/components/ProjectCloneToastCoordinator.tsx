@@ -6,12 +6,8 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import {
-  projectCloneDisplayName,
-  type EnvironmentId,
-  type ProjectCloneSnapshot,
-  type ProjectId,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { projectCloneDisplayName, type ProjectCloneSnapshot } from "@lathe/contracts/projectClone";
 import { projectCloneProgressSummary } from "@lathe/client-runtime/contract-labels";
 import { useEffect, useRef } from "react";
 import { getMessages, useLocale, useMessages, msg } from "gt-react";

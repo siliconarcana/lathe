@@ -1,4 +1,7 @@
-import { type DesktopEnvironmentBootstrap, PRIMARY_LOCAL_ENVIRONMENT_ID } from "@lathe/contracts";
+import {
+  type DesktopEnvironmentBootstrap,
+  PRIMARY_LOCAL_ENVIRONMENT_ID,
+} from "@lathe/contracts/ipc";
 import { describe, expect, it } from "vite-plus/test";
 
 import { createDesktopBootstrapsReader } from "./desktopLocal";

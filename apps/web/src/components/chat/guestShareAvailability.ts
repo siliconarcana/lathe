@@ -1,6 +1,6 @@
 import { managedCapabilityDenial } from "@lathe/client-runtime/contract-labels";
-import type { EnvironmentId } from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import * as Atom from "effect/reactivity/Atom";
 
 import { environmentPresentations } from "~/state/presentation";
 import { serverEnvironment } from "~/state/server";

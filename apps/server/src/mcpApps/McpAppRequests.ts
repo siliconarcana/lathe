@@ -1,3 +1,4 @@
+import type { ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import {
   McpAppRequestError,
   type McpAppCallToolInput,
@@ -7,10 +8,8 @@ import {
   type McpAppToolInfo,
   type McpAppToolInfoInput,
   type McpAppUpdateModelContextInput,
-  type OrchestrationV2AppThread,
-  type ThreadId,
-  type TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/mcpApps";
+import type { OrchestrationV2AppThread } from "@lathe/contracts/orchestrationV2";
 import { mcpAppToolCallableByApp, type McpAppReference } from "@lathe/shared/mcpApp";
 import { mcpAppFromToolItem } from "@lathe/shared/toolOutput";
 import * as Context from "effect/Context";

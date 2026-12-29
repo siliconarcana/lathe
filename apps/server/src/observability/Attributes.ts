@@ -1,4 +1,4 @@
-import { ANTIGRAVITY_DEFAULT_MODEL } from "@lathe/contracts";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@lathe/contracts/model";
 import * as Cause from "effect/Cause";
 import * as Exit from "effect/Exit";
 

@@ -1,9 +1,9 @@
+import type { ExecutionEnvironmentPlatformOs } from "@lathe/contracts/environment";
 import {
   chunkTerminalWrite,
   terminalWritePhase,
-  type ExecutionEnvironmentPlatformOs,
   type TerminalWriteInput,
-} from "@lathe/contracts";
+} from "@lathe/contracts/terminal";
 
 export type PendingModifier = "ctrl" | "meta";
 export type HostPlatform = "mac" | "linux" | "windows" | "unknown";

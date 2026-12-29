@@ -1,6 +1,6 @@
 import { graphemePrefix } from "@lathe/shared/graphemes";
 
-import { TextGenerationError } from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

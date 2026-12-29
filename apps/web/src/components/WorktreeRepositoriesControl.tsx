@@ -4,7 +4,7 @@ import {
   type WorktreeRepositoryChoice,
 } from "@lathe/client-runtime/state/thread-repositories";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import { trimAsciiWhitespace } from "@lathe/contracts";
+import { trimAsciiWhitespace } from "@lathe/contracts/baseSchemas";
 import { foldSearchText } from "@lathe/shared/path";
 import { FolderGitIcon } from "lucide-react";
 import { T, useGT, useMessages } from "gt-react";

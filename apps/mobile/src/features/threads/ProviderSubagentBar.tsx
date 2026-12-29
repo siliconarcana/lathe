@@ -2,7 +2,8 @@ import {
   formatProviderSubagentStatus,
   type ProviderSubagentStatus,
 } from "@lathe/client-runtime/state/thread-execution";
-import { isOrchestrationV2WorkActive, type EnvironmentId, type ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { isOrchestrationV2WorkActive } from "@lathe/contracts/orchestrationV2";
 import { useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
 import { View } from "react-native";

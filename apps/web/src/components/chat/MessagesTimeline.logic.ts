@@ -63,25 +63,27 @@ import {
 } from "../../session-logic";
 import { type ChatMessage, type ProposedPlan, type TurnDiffSummary } from "../../types";
 import {
-  SNOOZE_REMINDER_NOTICE_TITLE,
+  type MessageId,
+  type RunAttemptId,
+  type RuntimeRequestId,
+  type ThreadId,
+  type TurnItemId,
+  RunId,
+} from "@lathe/contracts/baseSchemas";
+import { SNOOZE_REMINDER_NOTICE_TITLE } from "@lathe/contracts/forkOrchestration";
+import {
   idleCompactionOf,
   isCompactionCommandMessage,
   isOrchestrationV2WorkActive,
-  type MessageId,
   type OrchestrationV2IdleCompaction,
-  type Readout,
   type OrchestrationV2ThreadReference,
-  type WorktreeSetupSnapshot,
   type OrchestrationV2ProjectedTurnItem,
-  type RunAttemptId,
-  type RuntimeRequestId,
-  RunId,
-  type ThreadId,
-  type TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { Readout } from "@lathe/contracts/readout";
+import type { ToolCallVisibility } from "@lathe/contracts/settings";
+import type { WorktreeSetupSnapshot } from "@lathe/contracts/worktreeSetup";
 import type { ThreadRunSummary } from "@lathe/client-runtime/state/shell";
 import type { ThreadHistoryGapSeam } from "@lathe/client-runtime/state/threads";
-import type { ToolCallVisibility } from "@lathe/contracts/settings";
 import { resolveLatheMcpToolDefinition } from "@lathe/shared/latheMcpToolPresentation";
 import { compactDynamicToolOutput } from "@lathe/shared/toolOutput";
 import { htmlRenderReferencesEqual, type HtmlRenderReference } from "@lathe/shared/htmlRender";

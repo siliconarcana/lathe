@@ -2,6 +2,7 @@ import {
   DEFAULT_THREAD_SWIPES,
   ThreadSwipePreferences,
 } from "@lathe/client-runtime/state/thread-list";
+import { ReviewPromptHistory } from "@lathe/client-runtime/app-store";
 import { HostPressureDismissal } from "@lathe/client-runtime/host-pressure-dismissals";
 import {
   PullRequestListControls,
@@ -9,19 +10,14 @@ import {
 } from "@lathe/client-runtime/pull-request-list";
 import { SavedViewIdentity } from "@lathe/client-runtime/saved-views";
 import { readSearchQueryHistory } from "@lathe/client-runtime/search-query-history";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { IssueInvolvement, IssueListSort, IssueListState } from "@lathe/contracts/issue";
+import { PullRequestMergeMethod } from "@lathe/contracts/pullRequest";
 import {
-  EnvironmentId,
-  IssueInvolvement,
-  IssueListSort,
-  IssueListState,
-  ProjectId,
-  PullRequestMergeMethod,
   SidebarProjectGroupingMode,
-} from "@lathe/contracts";
-import {
+  ToolCallVisibility,
   DEFAULT_REPLY_BRANDING,
   ReplyBranding,
-  ToolCallVisibility,
 } from "@lathe/contracts/settings";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -270,6 +266,7 @@ const Preferences = Schema.Struct({
   threadSearchHistory: Schema.Array(Schema.String),
   pullRequestListFilters: PullRequestListPreferences,
   pullRequestMergeMethod: Schema.NullOr(PullRequestMergeMethod),
+  pullRequestNewestFirst: Schema.Boolean,
   pullRequestSavedViews: Schema.Array(PullRequestSavedView),
   issueSavedViews: Schema.Array(IssueSavedView),
   sidebarThreadGroupTint: Schema.Boolean,
@@ -299,6 +296,9 @@ const Preferences = Schema.Struct({
   workflowQuestionKind: Schema.NullOr(Schema.String),
   /** Dismissed host pressure notices, per environment and pressure kind. */
   hostPressureDismissals: Schema.Array(HostPressureDismissal),
+  /** The store release whose update notice was closed. */
+  dismissedStoreUpdate: Schema.NullOr(Schema.String),
+  reviewPrompt: Schema.NullOr(ReviewPromptHistory),
   /** Per-environment watermark of Lathe Connect devices already noticed on this phone. */
   connectDevicesSeenThrough: Schema.Record(Schema.String, Schema.Number),
   /** apps/mobile's preferred microphone priority list. */
@@ -342,6 +342,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   threadSearchHistory: [],
   pullRequestListFilters: { environmentId: null, controls: {} },
   pullRequestMergeMethod: null,
+  pullRequestNewestFirst: true,
   pullRequestSavedViews: [],
   issueSavedViews: [],
   sidebarThreadGroupTint: false,
@@ -365,6 +366,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   connectOnboardingOptOutAccounts: [],
   workflowQuestionKind: null,
   hostPressureDismissals: [],
+  dismissedStoreUpdate: null,
+  reviewPrompt: null,
   connectDevicesSeenThrough: {},
   microphones: [],
   dictationEnabled: true,
@@ -508,6 +511,10 @@ export function decodePreferences(raw: string | undefined): Preferences {
       record.pullRequestMergeMethod,
       DEFAULT_PREFERENCES.pullRequestMergeMethod,
     ),
+    pullRequestNewestFirst: boolOr(
+      record.pullRequestNewestFirst,
+      DEFAULT_PREFERENCES.pullRequestNewestFirst,
+    ),
     // One unreadable view drops only itself, as apps/mobile's decoder does.
     pullRequestSavedViews:
       Array.isArray(record.pullRequestSavedViews) && record.pullRequestSavedViews.length > 0
@@ -590,6 +597,16 @@ export function decodePreferences(raw: string | undefined): Preferences {
       Array.isArray(record.hostPressureDismissals) && record.hostPressureDismissals.length > 0
         ? record.hostPressureDismissals.filter(cachedSchemaIs(HostPressureDismissal))
         : DEFAULT_PREFERENCES.hostPressureDismissals,
+    dismissedStoreUpdate: nullableFieldOr(
+      Schema.String,
+      record.dismissedStoreUpdate,
+      DEFAULT_PREFERENCES.dismissedStoreUpdate,
+    ),
+    reviewPrompt: nullableFieldOr(
+      ReviewPromptHistory,
+      record.reviewPrompt,
+      DEFAULT_PREFERENCES.reviewPrompt,
+    ),
     connectDevicesSeenThrough:
       typeof record.connectDevicesSeenThrough === "object" &&
       record.connectDevicesSeenThrough !== null &&

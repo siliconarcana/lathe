@@ -1,7 +1,7 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { isWindowsAbsolutePath } from "@lathe/shared/path";
 import { msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";

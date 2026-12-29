@@ -1,4 +1,4 @@
-import type { KeybindingCommand } from "@lathe/contracts";
+import type { KeybindingCommand } from "@lathe/contracts/keybindings";
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import type { BranchToolbarHandle } from "../BranchToolbar";
 import { closeOpenPopups } from "../ui/open-popups";

@@ -1,4 +1,4 @@
-import type { RepositoryIdentity } from "@lathe/contracts";
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
 import { canonicalizeGitCafePullRequestUrl } from "@lathe/source-control-definitions/registry";
 
 import { sourceControlClients, type ChangeRequestTerminology } from "./sourceControlClients.ts";

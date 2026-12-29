@@ -2,7 +2,7 @@ import {
   clerkFrontendApiHostnameFromPublishableKey,
   relayClerkTokenOptions,
 } from "@lathe/shared/relayAuth";
-import type { TelemetryTier } from "@lathe/contracts";
+import type { TelemetryTier } from "@lathe/contracts/settings";
 import { makeConsent } from "@lathe/shared/relayTracing";
 import { normalizeSecureRelayUrl } from "@lathe/shared/relayUrl";
 import * as Schema from "effect/Schema";

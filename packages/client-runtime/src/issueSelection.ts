@@ -1,4 +1,8 @@
-import type { IssueAssigneeCandidate, IssueDetail, IssueLabelCandidate } from "@lathe/contracts";
+import type {
+  IssueAssigneeCandidate,
+  IssueDetail,
+  IssueLabelCandidate,
+} from "@lathe/contracts/issue";
 import { foldSearchText } from "@lathe/shared/path";
 import { foldPullRequestCompletionSearch } from "@lathe/shared/pullRequestComposerTrigger";
 

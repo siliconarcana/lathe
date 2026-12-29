@@ -1,10 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import {
-  NodeId,
-  type OrchestrationV2PendingBackgroundTask,
-  RunId,
-  ThreadId,
-} from "@lathe/contracts";
+import { NodeId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2PendingBackgroundTask } from "@lathe/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 
 import { readoutWakeFromEvent, readoutsWaitForWake } from "./ReadoutRuns.ts";

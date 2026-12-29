@@ -1,5 +1,9 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
-import { AuthSettingsWriteScope, EnvironmentAuthorizationError } from "@lathe/contracts";
+import { AuthSettingsWriteScope, EnvironmentAuthorizationError } from "@lathe/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
+import type { ProjectScript } from "@lathe/contracts/project";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import { readEnvironmentScope } from "../../state/session";
 import {
   isAtomCommandInterrupted,
@@ -7,17 +11,10 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@lathe/client-runtime/state/runtime";
-import {
-  type EnvironmentId,
-  type ProjectId,
-  type ProjectScript,
-  type ResolvedKeybindingsConfig,
-  type ServerSettings,
-} from "@lathe/contracts";
 import { resolveProjectScripts } from "@lathe/shared/projectScripts";
 import { clearProjectSettingsOverrides } from "@lathe/shared/projectSettings";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type M, useMessages, msg } from "gt-react";
 import { useRef, useState } from "react";
 

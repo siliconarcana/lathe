@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { LATHE_SHOWS_UPSTREAM_ISSUES } from "@lathe/shared/forkIssues";
 import { msg } from "gt-react-native";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Platform } from "react-native";
 import {
   NAVIGATION_TAB_LABELS,

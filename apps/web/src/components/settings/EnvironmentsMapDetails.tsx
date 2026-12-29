@@ -1,11 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
 import { connectionStatusTitle } from "@lathe/client-runtime/connection";
 import type { PeerLinkHealth } from "@lathe/client-runtime/state/peerLinks";
-import {
-  AuthMcpClientAccess,
-  type EnvironmentId,
-  resolveEnvironmentMachineKind,
-} from "@lathe/contracts";
+import { AuthMcpClientAccess } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind } from "@lathe/contracts/server";
 import * as DateTime from "effect/DateTime";
 import { T, useGT, useMessages, plural, part, n } from "gt-react";
 import { ArrowRightIcon, ClockAlertIcon, PlusIcon, TriangleAlertIcon, XIcon } from "lucide-react";

@@ -1,6 +1,6 @@
 /** Fork-only: document quotes inside a sent message, which open the quoted file. */
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import type { Citation, DocumentCitation } from "@lathe/contracts";
+import type { Citation, DocumentCitation } from "@lathe/contracts/assistantCitations";
 import { assistantCitationLabel, serializeCitation } from "@lathe/shared/assistantCitations";
 import { ArrowUpRightIcon, FileTextIcon } from "lucide-react";
 import { useState } from "react";

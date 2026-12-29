@@ -1,14 +1,16 @@
 import {
   defaultInstanceIdForDriver,
-  isProviderWorkspaceSnapshotCurrent,
-  isProviderWorkspaceSnapshotPending,
   ProviderDriverKind,
   type ProviderInstanceId,
+} from "@lathe/contracts/providerInstance";
+import type { SecretReference } from "@lathe/contracts/secretReference";
+import {
+  isProviderWorkspaceSnapshotCurrent,
+  isProviderWorkspaceSnapshotPending,
   type ProviderRuntimeModeLimit,
-  type SecretReference,
   type ServerProvider,
   type ServerProviderUpdateState,
-} from "@lathe/contracts";
+} from "@lathe/contracts/server";
 import type { ProviderDriverError } from "./Errors.ts";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";

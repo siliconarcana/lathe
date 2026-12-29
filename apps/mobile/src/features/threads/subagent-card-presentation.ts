@@ -1,5 +1,5 @@
 import { isActiveSubagentStatus } from "@lathe/client-runtime/state/subagentRuntime";
-import type { OrchestrationV2Subagent } from "@lathe/contracts";
+import type { OrchestrationV2Subagent } from "@lathe/contracts/orchestrationV2";
 import { formatDuration, formatLiveDuration } from "@lathe/shared/orchestrationTimingCopy";
 import * as DateTime from "effect/DateTime";
 

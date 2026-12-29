@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import { AuthOrchestrationOperateScope, type ScopedThreadRef } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import type { ChildThreadApproval } from "@lathe/client-runtime/state/thread-requests";
 import {
   isAtomCommandInterrupted,

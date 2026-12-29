@@ -1,4 +1,5 @@
-import type { ComposerContextRecord, EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ComposerContextRecord } from "@lathe/contracts/composerContext";
 import {
   composerChipSizeSuffix,
   contextChipIcon,

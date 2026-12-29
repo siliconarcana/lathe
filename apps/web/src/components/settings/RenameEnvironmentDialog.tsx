@@ -1,9 +1,7 @@
-import {
-  AuthSettingsWriteScope,
-  ENVIRONMENT_NAME_MAX_LENGTH,
-  type EnvironmentId,
-  type ServerConfig,
-} from "@lathe/contracts";
+import { AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { ENVIRONMENT_NAME_MAX_LENGTH } from "@lathe/contracts/environment";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { useRef, useState } from "react";
 import { T, useGT } from "gt-react";
 

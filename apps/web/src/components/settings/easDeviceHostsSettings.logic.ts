@@ -1,7 +1,7 @@
 import {
   EasDeviceHostConfig,
   type EasDeviceHostConfig as EasDeviceHostConfigType,
-} from "@lathe/contracts";
+} from "@lathe/contracts/device";
 import * as Schema from "effect/Schema";
 import { mSource, msg, plural, part } from "gt-react";
 

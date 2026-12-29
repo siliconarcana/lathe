@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { RelayManagedEndpoint } from "@lathe/contracts/relay";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";

@@ -1,14 +1,15 @@
-import type {
-  ChatAttachment,
-  ModelSelection,
-  OrchestrationV2ThreadProjection,
-  ThreadTokenUsageSnapshot,
-  OrchestrationV2ContextHandoff,
-  OrchestrationV2HistoricalMessage,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2TurnItem,
-} from "@lathe/contracts";
-import { isCompactionCommandMessage, withMessageSenderNote } from "@lathe/contracts";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import {
+  type OrchestrationV2ThreadProjection,
+  type OrchestrationV2ContextHandoff,
+  type OrchestrationV2HistoricalMessage,
+  type OrchestrationV2ProviderThread,
+  type OrchestrationV2TurnItem,
+  isCompactionCommandMessage,
+  withMessageSenderNote,
+} from "@lathe/contracts/orchestrationV2";
+import type { ThreadTokenUsageSnapshot } from "@lathe/contracts/providerRuntime";
 
 import * as Config from "effect/Config";
 

@@ -1,4 +1,4 @@
-import { type RemoteOpenTarget } from "@lathe/contracts";
+import type { RemoteOpenTarget } from "@lathe/contracts/editor";
 import { isLocalLoopbackHost, isTailnetHost } from "@lathe/shared/hostClassification";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as NetService from "@lathe/shared/Net";

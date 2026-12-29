@@ -26,15 +26,13 @@ import {
   type WorkflowRunNode,
   type WorkflowRunTone,
 } from "@lathe/client-runtime/workflows";
-import {
-  EnvironmentId,
-  ThreadId,
-  type ScopedThreadRef,
-  type WorkflowRunDetail,
-} from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { WorkflowRunDetail } from "@lathe/contracts/workflow";
 import { themeColorWithAlpha } from "@lathe/shared/mobileTheme";
 import * as Cause from "effect/Cause";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import type { ReactNode } from "react";
 import { Text, View } from "nitro-ui-renderer";

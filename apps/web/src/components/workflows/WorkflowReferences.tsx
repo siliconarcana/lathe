@@ -3,7 +3,8 @@ import {
   workflowReferenceLabel,
   workflowReferencePullRequest,
 } from "@lathe/client-runtime/workflows";
-import type { EnvironmentId, WorkflowRunReference, WorkflowRunSubject } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { WorkflowRunReference, WorkflowRunSubject } from "@lathe/contracts/workflow";
 import { useNavigate } from "@tanstack/react-router";
 import { T } from "gt-react";
 import { CircleCheckIcon, CircleDotIcon, ExternalLinkIcon, LinkIcon } from "lucide-react";

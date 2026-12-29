@@ -1,4 +1,5 @@
-import type { EnvironmentId, PullRequestRef, PullRequestStackMembership } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestRef, PullRequestStackMembership } from "@lathe/contracts/pullRequest";
 import { T, useGT, Var } from "gt-react";
 import { useState } from "react";
 import { usePullRequestStack } from "~/state/usePullRequestStack";

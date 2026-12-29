@@ -1,4 +1,4 @@
-import { ORCHESTRATION_V2_WS_METHODS } from "@lathe/contracts";
+import { ORCHESTRATION_V2_WS_METHODS } from "@lathe/contracts/orchestrationV2";
 import { createOrchestrationEnvironmentAtoms } from "@lathe/client-runtime/state/orchestration";
 import { createEnvironmentRpcCommand } from "@lathe/client-runtime/state/runtime";
 

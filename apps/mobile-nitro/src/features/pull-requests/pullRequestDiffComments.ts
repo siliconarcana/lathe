@@ -3,7 +3,7 @@ import type {
   PullRequestDiffSide,
   PullRequestReviewPosition,
   PullRequestReviewThread,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { msg, plural, part } from "gt-i18n";
 
 import type { MessageResolver } from "../../i18n/messages.ts";

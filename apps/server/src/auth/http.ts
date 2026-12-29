@@ -4,25 +4,30 @@ import {
   AuthAccessWriteScope,
   AuthStandardClientScopes,
   AuthGrantScope,
+  mcpClientScopes,
+  type AuthEnvironmentScope,
+} from "@lathe/contracts/auth";
+import type { DpopFailureReason } from "@lathe/contracts/baseSchemas";
+import {
+  EnvironmentHttpForbiddenError,
+  EnvironmentScopeRequiredError,
+} from "@lathe/contracts/environmentConnectHttp";
+import {
   EnvironmentAuthInvalidError,
-  type EnvironmentAuthCredentialFailureReason,
-  type EnvironmentAuthInvalidReason,
   EnvironmentConnectApprovalPendingError,
   EnvironmentHttpApi,
-  EnvironmentHttpForbiddenError,
   EnvironmentInternalError,
-  type EnvironmentInternalErrorReason,
   EnvironmentOperationForbiddenError,
   EnvironmentRequestInvalidError,
-  type EnvironmentRequestInvalidReason,
   EnvironmentResourceNotFoundError,
-  type EnvironmentResourceNotFoundReason,
-  EnvironmentScopeRequiredError,
   EnvironmentAuthenticatedAuth,
   EnvironmentAuthenticatedPrincipal,
-  mcpClientScopes,
-} from "@lathe/contracts";
-import type { AuthEnvironmentScope, DpopFailureReason } from "@lathe/contracts";
+  type EnvironmentAuthCredentialFailureReason,
+  type EnvironmentAuthInvalidReason,
+  type EnvironmentInternalErrorReason,
+  type EnvironmentRequestInvalidReason,
+  type EnvironmentResourceNotFoundReason,
+} from "@lathe/contracts/environmentHttp";
 import { parseOAuthScope } from "@lathe/shared/oauthScope";
 import { causeErrorTag } from "@lathe/shared/observability";
 import * as Cause from "effect/Cause";
@@ -34,7 +39,8 @@ import * as Schema from "effect/Schema";
 import * as Layer from "effect/Layer";
 import * as Cookies from "effect/http/Cookies";
 import * as HttpEffect from "effect/http/HttpEffect";
-import { HttpServerRequest, HttpServerResponse } from "effect/http";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 
 import * as EnvironmentAuth from "./EnvironmentAuth.ts";

@@ -8,7 +8,8 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as SqlClient from "effect/sql/SqlClient";
-import { IssueTrackerKind, type ProjectId } from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
+import { IssueTrackerKind } from "@lathe/contracts/issue";
 import {
   IssueTrackerError,
   type StandaloneIssueTrackerApi,

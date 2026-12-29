@@ -8,7 +8,8 @@ import {
   type ThreadGroupHeadingAction,
   type ThreadListGroupHeading,
 } from "@lathe/client-runtime/state/thread-list";
-import { AuthOrchestrationOperateScope, type ThreadGroup } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
 import * as Cause from "effect/Cause";
 import { getMessages, type M, msg, part, plural } from "gt-react-native";
 

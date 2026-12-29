@@ -3,7 +3,7 @@
  * The first test runner whose output a line matches takes over for the rest of the run; until one
  * does, the latest line is the detail. Lines arrive with terminal escapes already removed.
  */
-import type { ReadoutBars, ReadoutProgress, ReadoutStat } from "@lathe/contracts";
+import type { ReadoutBars, ReadoutProgress, ReadoutStat } from "@lathe/contracts/readout";
 
 export interface ReadoutReporterFields {
   readonly detail?: string;

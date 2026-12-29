@@ -1,4 +1,4 @@
-import { WS_METHODS } from "@lathe/contracts";
+import { WS_METHODS } from "@lathe/contracts/rpc";
 import { msg } from "gt-i18n";
 import { translatableDetail } from "../errors/translatable.ts";
 import { withRelayClientTracing } from "@lathe/shared/relayTracing";

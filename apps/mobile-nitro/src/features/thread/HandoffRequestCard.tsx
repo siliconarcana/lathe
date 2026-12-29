@@ -17,15 +17,11 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import {
-  AuthAccessWriteScope,
-  type AuthMcpClientAccess,
-  type EnvironmentId,
-  type OrchestrationV2ProjectedTurnItem,
-  type ProjectId,
-} from "@lathe/contracts";
+import { AuthAccessWriteScope, type AuthMcpClientAccess } from "@lathe/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ProjectedTurnItem } from "@lathe/contracts/orchestrationV2";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Result from "effect/Result";
 import { msg } from "gt-i18n";
 import { useRef, useState } from "react";

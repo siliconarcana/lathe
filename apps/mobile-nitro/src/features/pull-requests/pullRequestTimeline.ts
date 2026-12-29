@@ -4,7 +4,7 @@ import {
   type PullRequestComment,
   type PullRequestCommit,
   type PullRequestConversationThread,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { orderByTime } from "@lathe/client-runtime/time-order";
 
 export type ActivityEvent =

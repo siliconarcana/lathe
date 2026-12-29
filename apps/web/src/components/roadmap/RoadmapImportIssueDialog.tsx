@@ -3,8 +3,13 @@
  * home reads the issue with the gh login its repository routes to, then keeps
  * the items in sync.
  */
-import type { EnvironmentId, RoadmapArea, RoadmapItemId, RoadmapWorkItem } from "@lathe/contracts";
-import { isRoadmapError } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import {
+  type RoadmapArea,
+  type RoadmapItemId,
+  type RoadmapWorkItem,
+  isRoadmapError,
+} from "@lathe/contracts/roadmap";
 import { buildTree } from "@lathe/client-runtime/roadmap/tree";
 import {
   isAtomCommandInterrupted,

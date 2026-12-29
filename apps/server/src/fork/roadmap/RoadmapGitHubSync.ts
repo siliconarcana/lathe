@@ -4,8 +4,8 @@
  * here at once. Like `PullRequestSyncReactor`: a sweep a minute, closed issues every fifteen
  * minutes, a per-account pause while GitHub's rate limit holds, and targeted sweeps after edits.
  */
+import { CommandId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
   type RoadmapArea,
   type RoadmapCommand,
   RoadmapError,
@@ -17,7 +17,7 @@ import {
   type RoadmapItemType,
   type RoadmapWorkItem,
   ROADMAP_NO_LOCAL_CHANGES,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { parseGitHubIssueUrl } from "@lathe/shared/changeRequestUrl";
 import { makeDrainableWorker } from "@lathe/shared/DrainableWorker";
 import * as GitHubIssueApi from "@lathe/source-control-github/server/GitHubIssueApi";

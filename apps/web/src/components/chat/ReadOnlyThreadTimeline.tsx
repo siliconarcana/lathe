@@ -5,11 +5,11 @@ import {
   deriveThreadStructureRuntime,
 } from "@lathe/client-runtime/state/thread-execution";
 import { createQuestionHistoryProjector } from "@lathe/client-runtime/state/thread-requests";
-import {
-  EnvironmentId,
-  type OrchestrationV2ProjectedTurnItem,
-  type OrchestrationV2ThreadProjection,
-} from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2ProjectedTurnItem,
+  OrchestrationV2ThreadProjection,
+} from "@lathe/contracts/orchestrationV2";
 import { useRef, useState, type ReactNode } from "react";
 
 import { useIncrementalTimelineEntries } from "~/hooks/useIncrementalTimelineEntries";

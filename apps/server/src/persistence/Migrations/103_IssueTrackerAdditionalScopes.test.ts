@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import { IssueTrackerKind, ProjectId } from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import { IssueTrackerKind } from "@lathe/contracts/issue";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";

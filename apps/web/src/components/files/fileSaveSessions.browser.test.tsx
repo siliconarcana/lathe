@@ -1,13 +1,10 @@
 import { render, fakeTimers } from "../../../test/render";
-import {
-  AuthFilesystemWriteScope,
-  type AuthSessionState,
-  EnvironmentId,
-  ProjectWriteFileError,
-} from "@lathe/contracts";
+import { AuthFilesystemWriteScope, type AuthSessionState } from "@lathe/contracts/auth";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { ProjectWriteFileError } from "@lathe/contracts/project";
 import { fileContentRevision } from "@lathe/shared/fileContentRevision";
-import { Cause } from "effect";
-import { AsyncResult } from "effect/reactivity";
+import * as Cause from "effect/Cause";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 

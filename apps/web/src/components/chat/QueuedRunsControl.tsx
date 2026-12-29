@@ -15,15 +15,10 @@ import {
   replaceComposerContextReferences,
 } from "@lathe/shared/composerContextReferences";
 import { composerFileLinksToPlainText } from "@lathe/shared/composerInlineTokens";
-import {
-  parseGoalCommand,
-  type ChatAttachment as ContractChatAttachment,
-  type EnvironmentId,
-  type KeybindingShortcut,
-  type MessageId,
-  type RunId,
-  type ThreadId,
-} from "@lathe/contracts";
+import type { EnvironmentId, MessageId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment as ContractChatAttachment } from "@lathe/contracts/chatAttachment";
+import type { KeybindingShortcut } from "@lathe/contracts/keybindings";
+import { parseGoalCommand } from "@lathe/contracts/orchestrationV2";
 import { resolveUserMessagePresentation } from "@lathe/client-runtime/user-message";
 import { Link } from "@tanstack/react-router";
 import {

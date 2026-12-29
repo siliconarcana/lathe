@@ -1,10 +1,7 @@
-import {
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  ServerConfig,
-  type ServerConfig as ServerConfigType,
-  WS_METHODS,
-} from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { WS_METHODS } from "@lathe/contracts/rpc";
+import { ServerConfig, type ServerConfig as ServerConfigType } from "@lathe/contracts/server";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import { DEFAULT_SOCKET_ACK_WINDOW } from "@lathe/shared/socketFrameParts";
 import { describe, expect, it } from "@effect/vitest";
 import * as Clock from "effect/Clock";

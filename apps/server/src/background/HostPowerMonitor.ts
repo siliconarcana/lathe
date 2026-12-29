@@ -1,4 +1,4 @@
-import type { HostPowerSnapshot } from "@lathe/contracts";
+import type { HostPowerSnapshot } from "@lathe/contracts/background";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

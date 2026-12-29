@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 import { formatInlineContextReference } from "@lathe/client-runtime/composer-editor/inline-context-references";
 import { threadContextRecord } from "@lathe/shared/composerContextReferences";

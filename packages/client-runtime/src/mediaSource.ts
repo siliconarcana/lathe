@@ -1,4 +1,5 @@
-import type { AssetResource, ThreadId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   audioMimeTypeFromExtension,
   mediaMimeType,

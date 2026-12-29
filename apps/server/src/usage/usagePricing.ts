@@ -1,9 +1,5 @@
-import type {
-  UsageCategoryCost,
-  UsageCostSource,
-  UsageModelPriceOverride,
-  UsageTokenTotals,
-} from "@lathe/contracts";
+import type { UsageModelPriceOverride } from "@lathe/contracts/settings";
+import type { UsageCategoryCost, UsageCostSource, UsageTokenTotals } from "@lathe/contracts/usage";
 
 import type { UsageRecord, UsageSpeed } from "@lathe/provider-core/server/usage";
 

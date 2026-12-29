@@ -1,10 +1,10 @@
+import type { AssetResource } from "@lathe/contracts/assets";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import type {
-  AssetResource,
   OrchestrationV2FileSearchResult,
   OrchestrationV2ThreadReference,
   OrchestrationV2TurnItem,
-} from "@lathe/contracts";
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { commandItemOutput } from "@lathe/shared/commandOutput";
 import { MCP_APP_OUTPUT_KEY } from "@lathe/shared/mcpApp";
 import { viewedImagePreviewPath } from "@lathe/shared/mediaPreview";

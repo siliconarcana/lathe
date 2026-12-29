@@ -1,11 +1,11 @@
+import { TrimmedNonEmptyString } from "@lathe/contracts/baseSchemas";
 import {
-  McpCapabilityUnavailableError,
-  OrchestratorMcpFailure,
   THREAD_DOCUMENT_COMMENT_MAX_BODY_LENGTH,
   ThreadDocumentCommentId,
   ThreadDocumentCommentStatus,
-  TrimmedNonEmptyString,
-} from "@lathe/contracts";
+} from "@lathe/contracts/forkOrchestration";
+import { OrchestratorMcpFailure } from "@lathe/contracts/orchestratorMcp";
+import { McpCapabilityUnavailableError } from "@lathe/contracts/previewAutomation";
 import * as Schema from "effect/Schema";
 import * as McpSchema from "effect/ai/McpSchema";
 import * as Tool from "effect/ai/Tool";

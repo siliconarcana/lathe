@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import { type EnvironmentId, ThreadId } from "@lathe/contracts";
+import { type EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 
 import {
   useSidebarPendingFileDropStore,

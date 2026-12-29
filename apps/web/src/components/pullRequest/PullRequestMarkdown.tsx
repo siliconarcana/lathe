@@ -4,13 +4,9 @@ import { useAtomValue } from "@effect/atom-react";
 import { markdownImageSourceFragment } from "@lathe/client-runtime/markdown-images";
 import { makePullRequestMediaKindAtom } from "@lathe/client-runtime/pull-request-markdown";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
-import {
-  SOURCE_CONTROL_MEDIA_ASSET,
-  type AssetResource,
-  type EnvironmentId,
-  type ProjectId,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import { SOURCE_CONTROL_MEDIA_ASSET, type AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type { MarkdownExtensions } from "~/markdown/wordsHast";
 

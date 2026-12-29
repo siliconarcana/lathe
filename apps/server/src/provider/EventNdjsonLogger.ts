@@ -4,7 +4,7 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
-import type { ThreadId } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 import type * as ProviderEventLoggers from "@lathe/provider-core/server/ProviderEventLoggers";
 import { makeAsyncRotatingFileSink, rotationSidecarBase } from "@lathe/shared/logging";
 import { errorTag } from "@lathe/shared/observability";

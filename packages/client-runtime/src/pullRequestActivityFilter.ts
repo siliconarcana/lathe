@@ -3,9 +3,9 @@ import {
   type PullRequestActivity,
   type PullRequestActor,
   type PullRequestComment,
-  type SourceControlProviderKind,
   type PullRequestConversationThread,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
+import type { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 
 export interface ActivityFilter {
   readonly kind: "all" | "comments" | "commits";

@@ -2,7 +2,7 @@ import {
   type LinkedThreadOpen,
   resolveLinkedThreadOpen,
 } from "@lathe/client-runtime/linked-thread";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 
 import { useConnectedEnvironmentIds, useEnvironmentLabel } from "../../state/environments";
 import { useLinkedEnvironments } from "../../state/peerLinks";

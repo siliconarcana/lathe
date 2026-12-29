@@ -1,4 +1,5 @@
-import type { EnvironmentId, OrchestrationV2ThreadTranscript } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ThreadTranscript } from "@lathe/contracts/orchestrationV2";
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
 import { toKindScopedComposerContextId } from "@lathe/shared/composerContextReferences";
 import { threadTranscriptHeader } from "@lathe/shared/threadTranscript";

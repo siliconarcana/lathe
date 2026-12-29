@@ -1,12 +1,11 @@
+import type { McpServerConfig } from "@lathe/contracts/agentTools";
+import { AuthProvidersManageScope, AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
 import {
-  AuthProvidersManageScope,
-  AuthSettingsWriteScope,
   DEFAULT_SERVER_SETTINGS,
-  ProjectId,
   requiredScopesForServerSettingsPatch,
   ServerSettings,
-  type McpServerConfig,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
 import { applyThreadToolOverrides } from "./agentTools.ts";

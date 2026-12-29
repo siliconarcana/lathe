@@ -1,4 +1,5 @@
-import { EnvironmentId, ProjectId, type PullRequestReviewThread } from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestReviewThread } from "@lathe/contracts/pullRequest";
 import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 

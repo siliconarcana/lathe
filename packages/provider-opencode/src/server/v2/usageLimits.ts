@@ -1,4 +1,4 @@
-import type { ServerProviderUsageWindow } from "@lathe/contracts";
+import type { ServerProviderUsageWindow } from "@lathe/contracts/providerUsageLimits";
 import {
   clampPercent,
   makeUnavailableUsageLimits,

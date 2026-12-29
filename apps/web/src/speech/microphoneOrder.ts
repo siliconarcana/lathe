@@ -1,4 +1,4 @@
-import type { ClientSettings, VoiceMicrophoneEntry } from "@lathe/contracts";
+import type { ClientSettings, VoiceMicrophoneEntry } from "@lathe/contracts/settings";
 
 import type { BrowserMicrophone } from "./browserMicrophones";
 

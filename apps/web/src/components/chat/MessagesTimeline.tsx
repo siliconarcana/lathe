@@ -26,18 +26,18 @@ import { MarkdownFindContext } from "./markdownFindContext";
 import { ChatCanvasTimelineContext } from "./ChatCanvasContext";
 import { WorkLogBlock, WorkLogRow } from "./WorkLog";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
-import type { WorktreeSetupSnapshot } from "@lathe/contracts";
-import { deriveTimelineMinimapItems } from "./timelineMinimapItems";
+import type { AssistantCitation, Citation } from "@lathe/contracts/assistantCitations";
 import {
-  type AssistantCitation,
-  type Citation,
   type EnvironmentId,
   MessageId,
-  type OrchestrationV2TurnItem,
   type RunAttemptId,
   type RunId,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
+import type { TimestampFormat } from "@lathe/contracts/settings";
+import type { WorktreeSetupSnapshot } from "@lathe/contracts/worktreeSetup";
+import { deriveTimelineMinimapItems } from "./timelineMinimapItems";
 import { parseScopedThreadKey } from "@lathe/client-runtime/environment";
 import {
   expandRunFold,
@@ -137,7 +137,6 @@ import { WorktreeSetupCard } from "./WorktreeSetupCard";
 import { useOpenPrLink } from "~/lib/openPullRequestLink";
 import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { cn } from "~/lib/utils";
-import { type TimestampFormat } from "@lathe/contracts/settings";
 import { resolveChatEventTimestampOptions } from "../../chatEventTimestamps";
 import { ChatEventTimestamp } from "./ChatEventTimestamp";
 import { formatChatTimestampTooltip, formatDayAwareTimestamp } from "../../timestampFormat";

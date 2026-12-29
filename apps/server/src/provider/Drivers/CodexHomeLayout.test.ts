@@ -6,7 +6,7 @@ import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
 import * as Schema from "effect/Schema";
 
-import { CodexSettings } from "@lathe/contracts";
+import { CodexSettings } from "@lathe/contracts/settings";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import {
   CodexShadowHomeEntryConflictError,

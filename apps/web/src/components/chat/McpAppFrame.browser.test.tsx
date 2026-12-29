@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {

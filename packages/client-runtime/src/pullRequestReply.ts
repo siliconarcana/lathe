@@ -1,4 +1,4 @@
-import type { PullRequestState } from "@lathe/contracts";
+import type { PullRequestState } from "@lathe/contracts/pullRequest";
 
 interface ObservedPullRequest {
   readonly state: PullRequestState;

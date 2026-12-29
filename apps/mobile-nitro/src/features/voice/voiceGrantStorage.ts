@@ -1,4 +1,4 @@
-import { VoiceTranscriptionDestination } from "@lathe/contracts";
+import { VoiceTranscriptionDestination } from "@lathe/contracts/settings";
 import * as Schema from "effect/Schema";
 
 import { lathePlatform } from "../../platform/native.ts";

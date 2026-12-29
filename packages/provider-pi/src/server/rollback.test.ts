@@ -5,8 +5,8 @@ import {
   ProviderSessionId,
   ProviderTurnId,
   ThreadId,
-  type OrchestrationV2ProviderTurn,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ProviderTurn } from "@lathe/contracts/orchestrationV2";
 import * as AdapterHarness from "@lathe/provider-testing/adapterHarness";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

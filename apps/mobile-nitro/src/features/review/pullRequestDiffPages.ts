@@ -1,5 +1,5 @@
 import { orderDiffFilesForReview } from "@lathe/client-runtime/diff-file-order";
-import type { PullRequestDiffResult } from "@lathe/contracts";
+import type { PullRequestDiffResult } from "@lathe/contracts/pullRequest";
 
 import { msg } from "gt-i18n";
 

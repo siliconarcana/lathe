@@ -9,7 +9,7 @@ import {
   type ShownOrder,
 } from "@lathe/client-runtime/state/thread-search";
 import type { EnvironmentProject, EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import type { EnvironmentId, ProjectId } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import { canLeadThreadList } from "@lathe/client-runtime/state/thread-list";
 import { foldSearchQuery, rankMessageMatches } from "@lathe/shared/paletteSearch";
 import { useMemo, useState } from "react";

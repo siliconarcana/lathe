@@ -1,15 +1,15 @@
 import {
   AuthFilesystemReadScope,
-  type FilesystemBrowseEntry,
-  WS_METHODS,
   sessionGrantsScope,
   type SessionGrantInput,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import type { FilesystemBrowseEntry } from "@lathe/contracts/filesystem";
+import { WS_METHODS } from "@lathe/contracts/rpc";
 import { request } from "../rpc/client.ts";
 import { foldSearchText } from "@lathe/shared/path";
 import { scoreQueryMatch } from "@lathe/shared/searchRanking";
 import { graphemeCutIndex } from "@lathe/shared/String";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";

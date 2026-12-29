@@ -1,16 +1,15 @@
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  PULL_REQUEST_LIST_PROJECT_LIMIT,
-  ProjectId,
   PullRequestInvolvement,
   PullRequestListFilters,
   PullRequestListState,
   resolvePullRequestAuthorFilter,
-  type PullRequestFilterOptionsInput,
-  type PullRequestListInput,
   type PullRequestListEntry,
   type PullRequestListResult,
-} from "@lathe/contracts";
+  PULL_REQUEST_LIST_PROJECT_LIMIT,
+  type PullRequestFilterOptionsInput,
+  type PullRequestListInput,
+} from "@lathe/contracts/pullRequest";
 import { foldPullRequestCompletionSearch } from "@lathe/shared/pullRequestComposerTrigger";
 import * as Schema from "effect/Schema";
 

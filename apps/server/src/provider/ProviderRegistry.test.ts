@@ -23,21 +23,23 @@ import * as Scope from "effect/Scope";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
-  EnvironmentId,
-  ClaudeSettings,
-  CodexSettings,
-  DEFAULT_SERVER_SETTINGS,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ServerSettings,
   ServerProvider,
   type ServerProviderSlashCommand,
   type ServerProviderUpdateState,
+} from "@lathe/contracts/server";
+import {
+  ClaudeSettings,
+  CodexSettings,
+  DEFAULT_SERVER_SETTINGS,
+  ServerSettings,
   type ServerSettings as ContractServerSettings,
-} from "@lathe/contracts";
-import { HttpClient, HttpClientResponse } from "effect/http";
-import { ChildProcessSpawner } from "effect/process";
+} from "@lathe/contracts/settings";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { WindowsShellEnvironment } from "@lathe/shared/shell";
 import { deepMerge } from "@lathe/shared/Struct";

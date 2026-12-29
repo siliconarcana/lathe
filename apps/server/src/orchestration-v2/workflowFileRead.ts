@@ -3,7 +3,7 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
-import { OrchestrationWorkflowFileError } from "@lathe/contracts";
+import { OrchestrationWorkflowFileError } from "@lathe/contracts/orchestrationV2";
 import * as Effect from "effect/Effect";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { routineSpan } from "@lathe/shared/observability";

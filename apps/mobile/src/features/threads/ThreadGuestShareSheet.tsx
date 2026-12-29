@@ -6,7 +6,8 @@ import {
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
 import { threadErrorText } from "@lathe/client-runtime/state/threads";
-import type { EnvironmentId, ThreadGuestShare, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ThreadGuestShare } from "@lathe/contracts/guestShare";
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import * as DateTime from "effect/DateTime";
 import { useMemo, useState } from "react";

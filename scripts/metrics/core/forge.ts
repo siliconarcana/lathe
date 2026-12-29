@@ -8,7 +8,11 @@ import * as NodeNet from "node:net";
 
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as HostProcess from "@lathe/shared/HostProcess";
-import type { PullRequestListInput, PullRequestListResult, PullRequestRef } from "@lathe/contracts";
+import type {
+  PullRequestListInput,
+  PullRequestListResult,
+  PullRequestRef,
+} from "@lathe/contracts/pullRequest";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as Duration from "effect/Duration";
@@ -18,7 +22,9 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import { HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
+import * as HttpServer from "effect/http/HttpServer";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
 import { run, ScenarioError } from "../../scenarios/shell.ts";
 

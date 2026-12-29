@@ -1,16 +1,18 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
-  COMPOSER_CONTEXT_MAX_RECORDS,
   ForwardCompatibleArray,
-  type ComposerContextRecord,
   EnvironmentId,
-  ModelSelection,
-  OrchestrationMessageContext,
   ProjectId,
-  type RunId,
-  RuntimeMode,
   ThreadId,
-} from "@lathe/contracts";
+  type RunId,
+} from "@lathe/contracts/baseSchemas";
+import {
+  COMPOSER_CONTEXT_MAX_RECORDS,
+  OrchestrationMessageContext,
+  type ComposerContextRecord,
+} from "@lathe/contracts/composerContext";
+import { ModelSelection } from "@lathe/contracts/modelSelection";
+import { RuntimeMode } from "@lathe/contracts/providerPolicy";
 import {
   mergeSavedDraftAttachments,
   readSavedDrafts,
@@ -21,7 +23,7 @@ import {
   replaceComposerContextReferences,
 } from "@lathe/shared/composerContextReferences";
 import * as Option from "effect/Option";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import * as Schema from "effect/Schema";
 
 import { lathePlatform } from "../platform/native.ts";

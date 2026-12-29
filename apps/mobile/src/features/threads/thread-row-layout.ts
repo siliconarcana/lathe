@@ -6,7 +6,7 @@ import {
   withoutSidebarRowItem,
 } from "@lathe/client-runtime/thread-row-layout";
 import { DEFAULT_THREAD_SWIPES } from "@lathe/client-runtime/state/thread-list";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Platform } from "react-native";
 import { useDeviceType } from "../../native/native-layout-metrics";
 import { useMemo } from "react";

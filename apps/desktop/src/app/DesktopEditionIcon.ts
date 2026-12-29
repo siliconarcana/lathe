@@ -8,7 +8,11 @@ import type * as Path from "effect/Path";
 import * as Ref from "effect/Ref";
 import * as Semaphore from "effect/Semaphore";
 
-import { type ClientSettings, DEFAULT_CLIENT_SETTINGS, type Edition } from "@lathe/contracts";
+import {
+  type ClientSettings,
+  DEFAULT_CLIENT_SETTINGS,
+  type Edition,
+} from "@lathe/contracts/settings";
 
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";

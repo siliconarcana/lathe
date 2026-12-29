@@ -1,4 +1,4 @@
-import type { PreviewViewportSetting } from "@lathe/contracts";
+import type { PreviewViewportSetting } from "@lathe/contracts/preview";
 
 export async function commitViewportAndAspectRatio(
   setting: PreviewViewportSetting,

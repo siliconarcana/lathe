@@ -1,4 +1,4 @@
-import type { ProjectIconColor } from "@lathe/contracts";
+import type { ProjectIconColor } from "@lathe/contracts/project";
 import { projectIconColorClassName } from "../projectIconColors";
 import { cn } from "~/lib/utils";
 

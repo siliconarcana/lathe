@@ -3,7 +3,7 @@ import type {
   DesktopAppStageLabel,
   DesktopRuntimeArch,
   DesktopRuntimeInfo,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
 import { FORK_IDENTITY, forkDesktopIds } from "@lathe/shared/forkIdentity";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";

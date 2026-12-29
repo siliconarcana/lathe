@@ -2,14 +2,16 @@ import { graphemePrefixByCodePoints } from "@lathe/shared/graphemes";
 
 import {
   type CommandId,
-  type ProviderUserInputAnswers,
   type RuntimeRequestId,
-  ThreadId,
-  type OrchestrationV2ThreadProjection,
   type RunId,
-  OrchestratorMcpFailure,
-  type OrchestrationV2Command,
-} from "@lathe/contracts";
+  ThreadId,
+} from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2ThreadProjection,
+  OrchestrationV2Command,
+} from "@lathe/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@lathe/contracts/orchestratorMcp";
+import type { ProviderUserInputAnswers } from "@lathe/contracts/providerPolicy";
 import { INDEFINITE_SNOOZE_UNTIL } from "@lathe/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

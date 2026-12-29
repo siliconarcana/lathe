@@ -1,4 +1,5 @@
-import { SecretProviderId, SecretProviderKind } from "@lathe/contracts";
+import { SecretProviderId } from "@lathe/contracts/secretReference";
+import { SecretProviderKind } from "@lathe/contracts/settings";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 

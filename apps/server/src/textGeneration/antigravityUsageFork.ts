@@ -3,7 +3,7 @@
  * when it finishes, so the usage scan never sees the call. The ACP prompt
  * response carries the turn's usage instead.
  */
-import type { UsageTokenTotals } from "@lathe/contracts";
+import type { UsageTokenTotals } from "@lathe/contracts/usage";
 import { totalsFromInclusiveInput } from "@lathe/provider-core/server/textGenerationUsageFork";
 import { tokenCount, totalTokens } from "@lathe/provider-core/server/usage";
 import type * as EffectAcpSchema from "effect-acp/compat";

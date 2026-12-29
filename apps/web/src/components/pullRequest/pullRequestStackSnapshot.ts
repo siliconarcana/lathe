@@ -1,4 +1,4 @@
-import type { PullRequestStack } from "@lathe/contracts";
+import type { PullRequestStack } from "@lathe/contracts/pullRequest";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "~/i18n/messages";

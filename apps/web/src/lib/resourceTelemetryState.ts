@@ -1,10 +1,9 @@
-import { AuthDiagnosticsReadScope } from "@lathe/contracts";
-import { AuthEnvironmentMaintainScope } from "@lathe/contracts";
+import { AuthDiagnosticsReadScope, AuthEnvironmentMaintainScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   ResourceTelemetryHistoryInput,
   ResourceTelemetrySnapshot,
-} from "@lathe/contracts";
+} from "@lathe/contracts/resourceTelemetry";
 import * as Cause from "effect/Cause";
 import { msg, useMessages } from "gt-react";
 

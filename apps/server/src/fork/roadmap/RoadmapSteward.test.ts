@@ -1,17 +1,13 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, describe, it } from "@effect/vitest";
-import {
-  CommandId,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  type ModelSelection,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ThreadProjection,
-  type RoadmapCommand,
-  RoadmapItemId,
-  type ServerSettings,
-  ThreadId,
-} from "@lathe/contracts";
+import { CommandId, EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type {
+  OrchestrationV2DomainEvent,
+  OrchestrationV2ThreadProjection,
+} from "@lathe/contracts/orchestrationV2";
+import { type RoadmapCommand, RoadmapItemId } from "@lathe/contracts/roadmap";
+import { DEFAULT_SERVER_SETTINGS, type ServerSettings } from "@lathe/contracts/settings";
 import * as IdAllocator from "@lathe/provider-core/server/IdAllocator";
 import type { DeepPartial } from "@lathe/shared/Struct";
 import * as Deferred from "effect/Deferred";
@@ -19,7 +15,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
-import { TestClock } from "effect/testing";
+import * as TestClock from "effect/testing/TestClock";
 
 import * as ServerEnvironment from "../../environment/ServerEnvironment.ts";
 import {

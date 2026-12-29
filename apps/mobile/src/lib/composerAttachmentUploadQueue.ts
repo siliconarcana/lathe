@@ -1,4 +1,5 @@
-import { EnvironmentId, type ServerConfig } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { clampFileAttachmentUploadBytes } from "@lathe/client-runtime/state/attachments";
 import type { AttachmentUploadStatus } from "@lathe/client-runtime/state/attachment-uploads";
 import { mSource, msg } from "gt-react-native";

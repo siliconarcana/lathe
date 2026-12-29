@@ -1,4 +1,5 @@
-import type { ScopedThreadRef, ThreadDocumentCommentMutation } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ThreadDocumentCommentMutation } from "@lathe/contracts/forkOrchestration";
 
 import { documentCommentsEnvironment } from "~/state/documentComments";
 import { useAtomCommand } from "~/state/use-atom-command";

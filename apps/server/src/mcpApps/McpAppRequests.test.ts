@@ -1,15 +1,14 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import {
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderSessionId,
   ProviderThreadId,
   ThreadId,
   TurnItemId,
-  type McpAppRequestError,
-  type OrchestrationV2AppThread,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { McpAppRequestError } from "@lathe/contracts/mcpApps";
+import type { OrchestrationV2AppThread } from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import { assert, describe, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";

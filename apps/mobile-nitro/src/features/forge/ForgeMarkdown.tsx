@@ -11,7 +11,7 @@ import {
   resolveChangeRequestMediaUrl,
   resolveRelativeArtifactLink,
 } from "@lathe/client-runtime/pull-request-references";
-import type { EnvironmentId, ProjectId } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import { normalizeMarkdownLinkDestination } from "@lathe/shared/markdownLinks";
 import { msg } from "gt-i18n";
 import {

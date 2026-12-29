@@ -1,4 +1,5 @@
-import { EnvironmentId, ProviderInstanceId, RunId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { describe, expect, it } from "vite-plus/test";
 
 import { threadsThatWentIdle } from "./idleThreadPages.ts";

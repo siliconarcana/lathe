@@ -1,4 +1,6 @@
-import { linkOriginIsFenced, ProjectId, type ProjectScript, ThreadId } from "@lathe/contracts";
+import { ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { linkOriginIsFenced } from "@lathe/contracts/orchestrationV2";
+import type { ProjectScript } from "@lathe/contracts/project";
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
 import {
   projectScriptRuntimeEnv,
@@ -253,7 +255,11 @@ function wrapCommandForCompletion(
         // Parse the script at run time: a syntax error or a throw would otherwise drop the sentinel.
         // Only the script itself sees its `$?`: record it at the end of its last block, inside a named block's braces.
         // A native success leaves `$LASTEXITCODE` at 0 through a later cmdlet failure, so a zero code defers to `$?`.
-        "try { $__lathea = [scriptblock]::Create($__lathes).Ast; $__lathee = @($__lathea.EndBlock, $__lathea.ProcessBlock, $__lathea.BeginBlock) | Where-Object { $_ } | Select-Object -First 1; if ($__lathee) { $__lathes = $__lathes.Insert($__lathee.Extent.EndOffset - [int](-not $__lathee.Unnamed), [char]13 + '$global:__latheok = $?' + [char]13) }; & ([scriptblock]::Create($__lathes)); $__lathec = if ($LASTEXITCODE) { $LASTEXITCODE } elseif ($false -eq $__latheok) { 1 } else { 0 } } catch { $_ | Out-Host; $__lathec = 1 }",
+        // `exit` ends this shell, so a script with one that fits a Windows command line runs in a child.
+        "try { $__lathea = [scriptblock]::Create($__lathes).Ast; $__lathee = @($__lathea.EndBlock, $__lathea.ProcessBlock, $__lathea.BeginBlock) | Where-Object { $_ } | Select-Object -First 1; if ($__lathee) { $__lathes = $__lathes.Insert($__lathee.Extent.EndOffset - [int](-not $__lathee.Unnamed), [char]13 + '$global:__latheok = $?' + [char]13) };\r" +
+          // On macOS the terminal holds a line over 1,023 bytes until the shell reads raw. PowerShell then
+          // waits for a cursor reply and garbles the line when no viewer sends one, so keep each line shorter.
+          "$__latheq = $__lathes -replace '[''\\u2018-\\u201b]', '$0$0'; if ($__latheq.Length -lt 10000 -and $__lathea.Find({ $args[0] -is [System.Management.Automation.Language.ExitStatementAst] }, $true)) { & (Get-Process -Id $PID).Path -EncodedCommand ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes('$global:LASTEXITCODE = $null; try { & ([scriptblock]::Create(''' + $__latheq + ''')) } catch { $_ | Out-Host; exit 1 }; exit $(if ($LASTEXITCODE) { $LASTEXITCODE } elseif ($false -eq $global:__latheok) { 1 } else { 0 })'))) } else { & ([scriptblock]::Create($__lathes)) }; $__lathec = if ($LASTEXITCODE) { $LASTEXITCODE } elseif ($false -eq $__latheok) { 1 } else { 0 } } catch { $_ | Out-Host; $__lathec = 1 }",
         `Write-Host "${sentinel}$__lathec"`,
       ].join("; ");
     }

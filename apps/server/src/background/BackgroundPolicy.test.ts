@@ -1,10 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  AuthSessionId,
-  RpcClientId,
-  type HostPowerSnapshot,
-  type ClientActivityReportInput,
-} from "@lathe/contracts";
+import type { HostPowerSnapshot, ClientActivityReportInput } from "@lathe/contracts/background";
+import { AuthSessionId, RpcClientId } from "@lathe/contracts/baseSchemas";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

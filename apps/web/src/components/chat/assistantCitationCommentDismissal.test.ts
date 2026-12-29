@@ -1,9 +1,5 @@
-import {
-  ASSISTANT_CITATION_MAX_COMMENT_LENGTH,
-  EnvironmentId,
-  MessageId,
-  ThreadId,
-} from "@lathe/contracts";
+import { ASSISTANT_CITATION_MAX_COMMENT_LENGTH } from "@lathe/contracts/assistantCitations";
+import { EnvironmentId, MessageId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { serializeAssistantCitation, withCitationComment } from "@lathe/shared/assistantCitations";
 import { describe, expect, it } from "vite-plus/test";
 

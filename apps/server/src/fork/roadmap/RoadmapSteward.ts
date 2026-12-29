@@ -4,13 +4,9 @@
  * submits ticks and notes through `RoadmapService.submit`. It never blocks or fails a turn: it runs
  * on a worker after the turn, and failures and planner refusals are logged and dropped.
  */
-import type {
-  OrchestrationV2DomainEvent,
-  RoadmapActor,
-  RoadmapLinkSnapshot,
-  RoadmapWorkItem,
-  ThreadId,
-} from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2DomainEvent } from "@lathe/contracts/orchestrationV2";
+import type { RoadmapActor, RoadmapLinkSnapshot, RoadmapWorkItem } from "@lathe/contracts/roadmap";
 import { makeDrainableWorker } from "@lathe/shared/DrainableWorker";
 import { effectiveArea } from "@lathe/shared/roadmap";
 import { resolveRoadmapStewardModelSelection } from "@lathe/shared/serverSettings";

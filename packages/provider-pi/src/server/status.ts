@@ -1,10 +1,7 @@
 import { resolveProviderProbeTimeoutMs } from "@lathe/provider-core/server/snapshotProbe";
-import {
-  ProviderDriverKind,
-  type CustomModelSetting,
-  type ServerProvider,
-  type ServerProviderModel,
-} from "@lathe/contracts";
+import type { CustomModelSetting } from "@lathe/contracts/model";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProvider, ServerProviderModel } from "@lathe/contracts/server";
 import type { PiSettings } from "../settings.ts";
 import { causeErrorTag } from "@lathe/shared/observability";
 import { resolveSpawnCommand } from "@lathe/shared/shell";

@@ -17,12 +17,13 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { RelayHostRequest } from "@lathe/contracts/relay";
 import { useAtomValue } from "@effect/atom-react";
 import { LatheClerk } from "app-latheclerk";
 import * as Effect from "effect/Effect";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import type { ViewController } from "nitro-ui-renderer";
 
 import {

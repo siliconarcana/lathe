@@ -1,5 +1,5 @@
 import { getFiletypeFromFileName } from "@pierre/diffs";
-import type { ProjectContentMatch } from "@lathe/contracts";
+import type { ProjectContentMatch } from "@lathe/contracts/project";
 import { splitMatchedLine } from "@lathe/client-runtime/project-content-search";
 import { memo, Suspense, use, type CSSProperties } from "react";
 

@@ -1,5 +1,5 @@
 import { deadlineAfter } from "@lathe/client-runtime/clock";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { useState } from "react";
 
 import { useDeadlinePassed } from "./useDeadline";

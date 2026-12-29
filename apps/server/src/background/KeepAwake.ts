@@ -11,7 +11,7 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import type { OrchestrationV2DomainEvent } from "@lathe/contracts";
+import type { OrchestrationV2DomainEvent } from "@lathe/contracts/orchestrationV2";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 

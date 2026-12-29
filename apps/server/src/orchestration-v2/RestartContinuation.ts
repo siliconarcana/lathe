@@ -1,13 +1,10 @@
 import { runRanAfter } from "@lathe/shared/orchestrationV2ThreadError";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
+import { CommandId, MessageId, type RunId, type ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
   isOrchestrationV2WorkActive,
-  MessageId,
   type OrchestrationV2Run,
-  type RunId,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import type {

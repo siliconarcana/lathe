@@ -1,11 +1,11 @@
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
 import {
   MAX_SCRIPT_ID_LENGTH,
   SCRIPT_RUN_COMMAND_PATTERN,
   type KeybindingCommand,
-  type ProjectId,
-  type ProjectScript,
-  type ServerSettings,
-} from "@lathe/contracts";
+} from "@lathe/contracts/keybindings";
+import type { ProjectScript } from "@lathe/contracts/project";
+import type { ServerSettings } from "@lathe/contracts/settings";
 import { resolveProjectScripts } from "@lathe/shared/projectScripts";
 import * as Schema from "effect/Schema";
 const isScriptRunCommand = Schema.is(SCRIPT_RUN_COMMAND_PATTERN);

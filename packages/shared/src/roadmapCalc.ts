@@ -11,7 +11,7 @@ import type {
   RoadmapSprint,
   RoadmapUnit,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 

@@ -8,14 +8,16 @@ import {
   CommandId,
   EventId,
   MessageId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2TurnItem,
   type ProjectId,
-  isSyncedThreadId,
   ThreadId,
   TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { isSyncedThreadId } from "@lathe/contracts/forkOrchestration";
+import type {
+  OrchestrationV2AppThread,
+  OrchestrationV2DomainEvent,
+  OrchestrationV2TurnItem,
+} from "@lathe/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";

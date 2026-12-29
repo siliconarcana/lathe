@@ -1,13 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
-import {
-  AuthPreviewOperateScope,
-  AuthTerminalOperateScope,
-  type DiscoveredLocalServer,
-  type EnvironmentId,
-  type ThreadId,
-} from "@lathe/contracts";
+import { AuthPreviewOperateScope, AuthTerminalOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { DiscoveredLocalServer } from "@lathe/contracts/preview";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

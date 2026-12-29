@@ -1,5 +1,6 @@
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import { AuthFilesystemReadScope, type EnvironmentId } from "@lathe/contracts";
+import { AuthFilesystemReadScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { useGT } from "gt-react";
 
 import { resolveAssetUrl } from "~/assets/assetUrls";

@@ -1,4 +1,4 @@
-import type { ThreadDocumentComment } from "@lathe/contracts";
+import type { ThreadDocumentComment } from "@lathe/contracts/forkOrchestration";
 
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 

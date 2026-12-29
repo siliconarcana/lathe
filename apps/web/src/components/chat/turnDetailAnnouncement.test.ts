@@ -1,4 +1,5 @@
-import { MessageId, RunId, type ScreenReaderAnnouncements } from "@lathe/contracts";
+import { MessageId, RunId } from "@lathe/contracts/baseSchemas";
+import type { ScreenReaderAnnouncements } from "@lathe/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { TimelineEntry, WorkLogEntry } from "../../session-logic";

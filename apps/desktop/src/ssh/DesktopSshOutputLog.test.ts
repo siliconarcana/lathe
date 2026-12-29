@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import type { DesktopSshOutputBatch } from "@lathe/contracts";
+import type { DesktopSshOutputBatch } from "@lathe/contracts/ipc";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 

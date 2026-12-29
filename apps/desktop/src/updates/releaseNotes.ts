@@ -1,4 +1,4 @@
-import type { DesktopUpdateChannel, DesktopUpdateReleaseNote } from "@lathe/contracts";
+import type { DesktopUpdateChannel, DesktopUpdateReleaseNote } from "@lathe/contracts/ipc";
 
 import { desktopUpdateChannelOf } from "@lathe/shared/cliRelease";
 

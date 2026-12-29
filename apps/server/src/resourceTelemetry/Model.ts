@@ -1,3 +1,4 @@
+import { ThreadId } from "@lathe/contracts/baseSchemas";
 import type {
   HostPressureAgent,
   DesktopElectronProcessMetric,
@@ -8,8 +9,7 @@ import type {
   ResourceTelemetryAggregate,
   ResourceTelemetryProcess,
   ResourceTelemetryProcessCategory,
-} from "@lathe/contracts";
-import { ThreadId } from "@lathe/contracts";
+} from "@lathe/contracts/resourceTelemetry";
 import type { AgentProcess } from "@lathe/shared/AgentScope";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";

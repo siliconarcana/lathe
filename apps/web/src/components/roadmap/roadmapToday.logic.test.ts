@@ -3,15 +3,13 @@ import type {
   RoadmapTodayCapacity,
   RoadmapTodaySection,
 } from "@lathe/client-runtime/roadmap/today";
+import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  ProjectId,
   RoadmapError,
   RoadmapItemId,
-  ThreadId,
   type RoadmapThreadRef,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

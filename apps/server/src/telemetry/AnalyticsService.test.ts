@@ -15,11 +15,9 @@ import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as HostProcess from "@lathe/shared/HostProcess";
 
-import {
-  sendingTelemetryTier,
-  type ManagedPolicyDocument,
-  type ServerSettings as Settings,
-} from "@lathe/contracts";
+import type { ManagedPolicyDocument } from "@lathe/contracts/managedPolicy";
+import { sendingTelemetryTier } from "@lathe/contracts/server";
+import type { ServerSettings as Settings } from "@lathe/contracts/settings";
 
 import * as ServerConfig from "../config.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";

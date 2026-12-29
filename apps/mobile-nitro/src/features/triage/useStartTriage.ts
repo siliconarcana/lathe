@@ -4,7 +4,8 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@lathe/client-runtime/state/runtime";
-import type { AuthClientPresentationMetadata, EnvironmentId } from "@lathe/contracts";
+import type { AuthClientPresentationMetadata } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { msg } from "gt-i18n";
 import { Platform } from "nitro-ui-core";
 

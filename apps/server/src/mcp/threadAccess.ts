@@ -2,20 +2,21 @@ import type {
   ProjectionRecordField,
   ProjectionRecordFilter,
 } from "../orchestration-v2/ProjectionStore.ts";
+import { CommandId, EnvironmentId, ThreadId, type ProjectId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
-  EnvironmentId,
   isProviderNativeSubagentThread,
-  isRuntimeModeAbove,
+  type OrchestrationV2ThreadShell,
+} from "@lathe/contracts/orchestrationV2";
+import {
   OrchestratorMcpFailure,
   orchestratorMcpReadOnlySubagentSend,
-  type ProjectId,
-  type ProviderInstanceId,
+} from "@lathe/contracts/orchestratorMcp";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import {
+  isRuntimeModeAbove,
   type ProviderInteractionMode,
   type RuntimeMode,
-  ThreadId,
-  type OrchestrationV2ThreadShell,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerPolicy";
 import {
   hasThreadLinks,
   parseThreadLinkHref,

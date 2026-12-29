@@ -1,11 +1,9 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import { ThreadDetailsControl } from "./chat/ThreadDetailsControl";
-import {
-  AuthSettingsWriteScope,
-  type EnvironmentId,
-  type ProjectScript,
-  type LatheProjectFileScript,
-} from "@lathe/contracts";
+import { AuthSettingsWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProjectScript } from "@lathe/contracts/project";
+import type { LatheProjectFileScript } from "@lathe/contracts/latheProjectFile";
 import { useAtomValue } from "@effect/atom-react";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@lathe/shared/keybindings";
 import {

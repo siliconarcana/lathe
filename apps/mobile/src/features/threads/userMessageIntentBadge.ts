@@ -1,5 +1,5 @@
 import type { resolveUserMessageDelivery } from "@lathe/client-runtime/user-message";
-import type { OrchestrationV2UserMessageInputIntent } from "@lathe/contracts";
+import type { OrchestrationV2UserMessageInputIntent } from "@lathe/contracts/orchestrationV2";
 import { mSource, msg } from "gt-react-native";
 
 import type { MessageResolver } from "../../i18n/messages";

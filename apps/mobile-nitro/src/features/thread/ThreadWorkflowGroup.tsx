@@ -8,8 +8,9 @@ import {
   type SubagentWorkflowGroup,
 } from "@lathe/client-runtime/state/subagentRuntime";
 import type { ThreadSubagentOverviewRow } from "@lathe/client-runtime/state/thread-subagents";
-import { ThreadId, type EnvironmentId, type OrchestrationV2Subagent } from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import { ThreadId, type EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2Subagent } from "@lathe/contracts/orchestrationV2";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { useState, type ReactNode } from "react";
 import { ScrollView, ScrollViewContent, Text, View } from "nitro-ui-renderer";

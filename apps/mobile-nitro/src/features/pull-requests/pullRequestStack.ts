@@ -5,8 +5,9 @@ import {
 } from "@lathe/client-runtime/pull-request-stack";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { threadPullRequestLinkMode } from "@lathe/client-runtime/thread-pull-request-compatibility";
-import type { PullRequestDetail, PullRequestStack } from "@lathe/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import type { PullRequestDetail, PullRequestStack } from "@lathe/contracts/pullRequest";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, select } from "gt-i18n";
 import { useCallback, useMemo, useRef } from "react";
 

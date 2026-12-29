@@ -1,15 +1,14 @@
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ExecutionEnvironmentDescriptor } from "@lathe/contracts/environment";
 import {
   ORCHESTRATION_V2_WS_METHODS,
-  type EnvironmentId,
-  type ExecutionEnvironmentDescriptor,
   type OrchestrationV2ShellSnapshot,
   type OrchestrationV2ShellStreamItem,
   type OrchestrationV2ThreadShell,
-  type ThreadId,
-  type ThreadPullRequestLink,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Clock from "effect/Clock";

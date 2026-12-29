@@ -1,9 +1,7 @@
 import type { InlineSkill } from "@lathe/shared/inlineSkills";
-import type {
-  OrchestrationV2SearchThreadResult,
-  ProviderInstanceId,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { OrchestrationV2SearchThreadResult } from "@lathe/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import { noneSelectedLabel } from "@lathe/client-runtime/work-log/user-input";
 import { useMessages } from "gt-react";

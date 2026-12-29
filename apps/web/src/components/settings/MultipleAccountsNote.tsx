@@ -1,13 +1,12 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, ProviderDriverKind } from "@lathe/contracts";
-import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
+import { MULTIPLE_ACCOUNTS_FAQ_URL } from "@lathe/client-runtime/new-provider";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { T, Var } from "gt-react";
 import { InfoIcon } from "lucide-react";
 
 import { providersIgnoringCheckedAtAtom } from "../../state/server";
 import { Alert, AlertDescription } from "../ui/alert";
-
-const MULTIPLE_ACCOUNTS_FAQ_URL = `${FORK_IDENTITY.repositoryUrl}/blob/main/docs/user/faq.md#can-i-add-a-bunch-of-accounts-for-one-provider`;
 
 const PROVIDER_NAMES = new Map<string, string>([
   ["codex", "Codex"],

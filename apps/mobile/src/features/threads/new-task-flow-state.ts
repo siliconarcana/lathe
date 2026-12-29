@@ -1,7 +1,7 @@
 import type { EnvironmentConnectionPhase } from "@lathe/client-runtime/connection";
 import type { EnvironmentShellStatus } from "@lathe/client-runtime/state/shell";
-import type { EnvironmentId, ProjectId } from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import * as Atom from "effect/reactivity/Atom";
 
 import type { WorkspaceSelections } from "../../persistence/mobile-preferences";
 import { scopedProjectKey } from "../../lib/scopedEntities";

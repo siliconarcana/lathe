@@ -1,12 +1,11 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
+import { GitCommandError } from "@lathe/contracts/git";
 import {
   DEFAULT_SERVER_SETTINGS,
-  GitCommandError,
   type ServerSettings,
   type ServerSettingsPatch,
-  VcsProcessExitError,
-  VcsProcessSpawnError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
+import { VcsProcessExitError, VcsProcessSpawnError } from "@lathe/contracts/vcs";
 import { applyServerSettingsPatch } from "@lathe/shared/serverSettings";
 import * as SourceControlHost from "@lathe/source-control-core/server/SourceControlHost";
 import * as Context from "effect/Context";

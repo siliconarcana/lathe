@@ -4,7 +4,6 @@ import {
   CheckpointScopeId,
   CommandId,
   MessageId,
-  ProviderInstanceId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
@@ -12,8 +11,9 @@ import {
   RunId,
   ThreadId,
   TurnItemId,
-  VcsProcessExitError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { VcsProcessExitError } from "@lathe/contracts/vcs";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

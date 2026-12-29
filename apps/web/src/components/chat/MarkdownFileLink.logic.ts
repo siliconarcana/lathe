@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { splitFilePathPosition } from "@lathe/shared/fileLinks";
 import { type M, msg } from "gt-react";
 

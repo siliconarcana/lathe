@@ -5,9 +5,10 @@ import {
   type EnvironmentPresentation as BaseEnvironmentPresentation,
 } from "@lathe/client-runtime/connection";
 import { Discovery } from "@lathe/client-runtime/relay";
-import { resolveEnvironmentMachineKind, type EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind } from "@lathe/contracts/server";
 import * as Option from "effect/Option";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useState } from "react";
 
 import { environmentCatalog } from "../connection/catalog";

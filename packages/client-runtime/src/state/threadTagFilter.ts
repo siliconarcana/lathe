@@ -1,10 +1,9 @@
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import {
-  type EnvironmentId,
   isListedThreadLineage,
   type OrchestrationV2ThreadShell,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 
 import { threadKey } from "./entities.ts";
 

@@ -6,11 +6,11 @@ import {
   DesktopSnapShotShortcutAvailability,
   DesktopSnapShotState,
   DesktopSnapShotSetupAction,
-  SnapShotShortcut,
   DesktopCaptureConfigRequest,
   DesktopCaptureConfigPreview,
   DesktopCaptureConfigApplied,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
+import { SnapShotShortcut } from "@lathe/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

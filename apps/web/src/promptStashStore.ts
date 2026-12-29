@@ -1,4 +1,5 @@
-import { ComposerContextRecord, EnvironmentId, ForwardCompatibleArray } from "@lathe/contracts";
+import { EnvironmentId, ForwardCompatibleArray } from "@lathe/contracts/baseSchemas";
+import { ComposerContextRecord } from "@lathe/contracts/composerContext";
 import {
   collectComposerContextReferences,
   toKindScopedComposerContextId,

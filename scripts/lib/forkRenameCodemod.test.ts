@@ -12,6 +12,47 @@ const rename = (path: string, text: string) => renameForkText(path, text).text;
 describe("renameForkText", () => {
   it.each<readonly [string, string, string]>([
     [
+      "docs/user/updating.md",
+      "systemctl --user stop t3code.service",
+      "systemctl --user stop t3code-fork.service",
+    ],
+    [
+      "docs/user/updating.md",
+      "~/Library/LaunchAgents/com.t3tools.t3code.service.plist",
+      "~/Library/LaunchAgents/us.ainslies.t3code.service.plist",
+    ],
+    ["docs/user/updating.md", "$HOME\\t3-backup", "$HOME\\lathe-backup"],
+    [
+      "scripts/build-desktop-artifact.ts",
+      "const expectedName = `t3-${appVersion}-linux-${options.arch}.tar.gz`;",
+      "const expectedName = `lathe-${appVersion}-linux-${options.arch}.tar.gz`;",
+    ],
+    [
+      "packages/client-runtime/src/appStore.ts",
+      "https://play.google.com/store/apps/details?id=com.t3tools.t3code",
+      "https://play.google.com/store/apps/details?id=us.ainslies.lathe",
+    ],
+    [
+      "packages/client-runtime/src/newProvider.ts",
+      "https://github.com/pingdotgg/t3code/blob/main/docs/user/faq.md#can-i-add-a-bunch-of-accounts-for-one-provider",
+      "https://github.com/siliconarcana/lathe/blob/main/docs/user/faq.md#can-i-add-a-bunch-of-accounts-for-one-provider",
+    ],
+    [
+      "packages/client-runtime/src/state/server.ts",
+      "/pingdotgg/t3code/blob/main/docs/",
+      "/siliconarcana/lathe/blob/main/docs/",
+    ],
+    [
+      "packages/contracts/src/server.ts",
+      "https://github.com/pingdotgg/t3code/blob/main/docs/user/updating.md#${section}",
+      "https://github.com/siliconarcana/lathe/blob/main/docs/user/updating.md#${section}",
+    ],
+    [
+      "packages/client-runtime/src/state/server.test.ts",
+      "https://github.com/pingdotgg/t3code/blob/main/docs/../../evil",
+      "https://github.com/siliconarcana/lathe/blob/main/docs/../../evil",
+    ],
+    [
       "packages/provider-cursor/src/server/adapter.ts",
       "See https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-grok.md, then restart.",
       "See https://github.com/siliconarcana/lathe/blob/main/docs/user/providers-grok.md, then restart.",

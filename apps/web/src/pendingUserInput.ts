@@ -1,11 +1,11 @@
 import type {
   PreviewAnnotationContextRecord,
-  PreviewAnnotationPayload,
   ReviewCommentContextRecord,
   TerminalContextRecord,
   ThreadContextRecord,
-  UserInputQuestion,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
+import type { UserInputQuestion } from "@lathe/contracts/providerRuntime";
 import {
   projectComposerContextForProvider,
   replaceComposerContextReferences,

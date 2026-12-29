@@ -1,13 +1,10 @@
-import type { SnapShotSource } from "@lathe/contracts";
+import type { AssetCreateUrlResult, AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { SnapShotSource } from "@lathe/contracts/chatAttachment";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 
 import type { ComposerFileAttachment } from "../../composerDraftStore";
 import { type ChatFileAttachment, type ChatImageAttachment, isVideoAttachment } from "../../types";
-import type {
-  AssetCreateUrlResult,
-  AssetResource,
-  EnvironmentId,
-  ScopedThreadRef,
-} from "@lathe/contracts";
 import { imageMimeType } from "@lathe/shared/image";
 import { videoMimeType } from "@lathe/shared/video";
 import { getMessages, msg } from "gt-react";

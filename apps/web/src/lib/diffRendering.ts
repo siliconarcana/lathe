@@ -8,7 +8,7 @@ import {
   resolveTheme,
 } from "@pierre/diffs";
 import type { FileDiffMetadata } from "@pierre/diffs/types";
-import type { SyntaxTheme } from "@lathe/contracts";
+import type { SyntaxTheme } from "@lathe/contracts/settings";
 import type { ThemeSyntax } from "@lathe/shared/themePalettes";
 import { type M, mSource, msg } from "gt-react";
 

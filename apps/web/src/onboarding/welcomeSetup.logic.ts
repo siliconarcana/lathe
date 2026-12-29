@@ -1,15 +1,17 @@
-import {
-  isProviderAvailable,
-  type ProviderAuthInteraction,
-  type ProviderAuthState,
-  type ProviderInstallState,
-  type ProviderInstanceConfig,
-  type ServerProvider,
-  type ServerSettings,
-} from "@lathe/contracts";
+import type { ProviderInstanceConfig } from "@lathe/contracts/providerInstance";
+import type {
+  ProviderAuthInteraction,
+  ProviderAuthState,
+  ProviderInstallState,
+} from "@lathe/contracts/providerSetup";
+import { isProviderAvailable, type ServerProvider } from "@lathe/contracts/server";
+import type { ServerSettings } from "@lathe/contracts/settings";
 
-import { readCodexSetupMode } from "../components/settings/CodexSetupSection.logic";
-import { isBrokenVersion, turnedOnInstance, welcomeAgentState } from "./welcomePage.logic";
+import {
+  readCodexSetupMode,
+  withProviderEnabled,
+} from "@lathe/client-runtime/provider-instance-settings";
+import { isBrokenVersion, welcomeAgentState } from "./welcomePage.logic";
 
 type ComputerSettings = Pick<ServerSettings, "providerInstances" | "projectSettingsOverrides">;
 
@@ -85,7 +87,7 @@ export function setUpInstance(
   instance: ProviderInstanceConfig,
   setupModeLocked: boolean,
 ): ProviderInstanceConfig {
-  const on = turnedOnInstance(instance);
+  const on = withProviderEnabled(instance, true);
   if (setupModeLocked || readCodexSetupMode(on.config) !== "managed") return on;
   const config = typeof on.config === "object" && on.config !== null ? on.config : {};
   return { ...on, config: { ...config, setupMode: "existing" } };

@@ -2,7 +2,7 @@
 
 import * as NodeChildProcess from "node:child_process";
 
-import type { SnapShotModifier } from "@lathe/contracts";
+import type { SnapShotModifier } from "@lathe/contracts/settings";
 
 import { JXA_STDIN_ARGS, sendJxaScript } from "../electron/MacJxa.ts";
 import pollerScript from "./modifierPair.jxa.js?raw";

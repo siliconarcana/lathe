@@ -1,4 +1,4 @@
-import type { ServerProviderSkill } from "@lathe/contracts";
+import type { ServerProviderSkill } from "@lathe/contracts/server";
 import { SKILL_MENTION_PATTERN } from "./composerInlineTokens.ts";
 
 export type InlineSkill = Pick<ServerProviderSkill, "name" | "displayName">;

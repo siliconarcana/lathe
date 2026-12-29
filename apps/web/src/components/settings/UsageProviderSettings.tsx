@@ -1,10 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import type {
-  EnvironmentId,
-  UnifiedSettings,
-  UsageLimitSourceConfig,
-  UsageLimitSourceSnapshot,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { UsageLimitSourceSnapshot } from "@lathe/contracts/providerUsageLimits";
+import type { UnifiedSettings, UsageLimitSourceConfig } from "@lathe/contracts/settings";
 import { T, useGT, Var } from "gt-react";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";

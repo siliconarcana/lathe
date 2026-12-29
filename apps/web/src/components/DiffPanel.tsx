@@ -9,12 +9,10 @@ import {
 import { safeErrorLogAttributes } from "@lathe/client-runtime/errors";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import type { EnvironmentThreadStructure } from "@lathe/client-runtime/state/shell";
-import {
-  CHECKPOINT_DIFF_TRUNCATED_MARKER,
-  type ReviewBranchCommitsResult,
-  type ScopedThreadRef,
-  type RunId,
-} from "@lathe/contracts";
+import type { RunId } from "@lathe/contracts/baseSchemas";
+import { CHECKPOINT_DIFF_TRUNCATED_MARKER } from "@lathe/contracts/checkpointDiff";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ReviewBranchCommitsResult } from "@lathe/contracts/review";
 import {
   ArrowRightIcon,
   CheckIcon,

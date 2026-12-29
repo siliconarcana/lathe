@@ -4,10 +4,12 @@
  * this environment. Calls go one way, from here to the home; the home never
  * connects out.
  */
+import { EnvironmentScopeRequiredError } from "@lathe/contracts/environmentConnectHttp";
 import {
   EnvironmentAuthInvalidError,
   EnvironmentRequestInvalidError,
-  EnvironmentScopeRequiredError,
+} from "@lathe/contracts/environmentHttp";
+import {
   isRoadmapError,
   type RoadmapActor,
   type RoadmapCommand,
@@ -20,7 +22,7 @@ import {
   type RoadmapLinkSnapshot,
   type RoadmapThreadContext,
   type RoadmapThreadRef,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";

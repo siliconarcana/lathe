@@ -1,5 +1,5 @@
-import type { AssetResource } from "@lathe/contracts";
 import {
+  type AssetResource,
   AssetAttachmentNotFoundError,
   AssetSourceControlMediaUrlValidationError,
   AssetPreviewTypeValidationError,
@@ -14,11 +14,10 @@ import {
   AssetWorkspaceResolutionError,
   AssetWorkspaceRootNormalizationError,
   SOURCE_CONTROL_MEDIA_ASSET,
-  ThreadId,
   NativeAppIconReference,
-  TurnItemId,
-  EnvironmentThemeId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/assets";
+import { ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import { EnvironmentThemeId } from "@lathe/contracts/server";
 import {
   hostPreviewMimeTypeFromExtension,
   isWorkspaceAudioPreviewPath,

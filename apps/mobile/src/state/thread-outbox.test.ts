@@ -2,18 +2,18 @@ import { describe, expect, it } from "@effect/vitest";
 import { EnvironmentNotRegisteredError } from "@lathe/client-runtime/connection";
 import { isTransportConnectionErrorMessage } from "@lathe/client-runtime/errors";
 import { EnvironmentRpcUnavailableError } from "@lathe/client-runtime/rpc";
+import { EnvironmentAuthorizationError } from "@lathe/contracts/auth";
 import {
   CommandId,
-  EnvironmentAuthorizationError,
   EnvironmentId,
   MessageId,
-  OrchestrationDispatchCommandError,
   ProjectId,
-  ProviderInstanceId,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { OrchestrationDispatchCommandError } from "@lathe/contracts/orchestrationDispatch";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { mSource } from "gt-react-native";
-import { AtomRegistry } from "effect/reactivity";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as RpcClientError from "effect/rpc/RpcClientError";
 import * as Socket from "effect/socket/Socket";
 import { onTestFinished, vi } from "vite-plus/test";

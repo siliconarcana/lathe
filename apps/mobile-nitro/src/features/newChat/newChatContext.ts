@@ -7,8 +7,10 @@ import {
   type WorktreeRepositoryChoice,
   worktreeRepositoryChoices,
 } from "@lathe/client-runtime/state/thread-repositories";
-import { AuthFilesystemReadScope, type EnvironmentId } from "@lathe/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+import { AuthFilesystemReadScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useMemo } from "react";
 
 import { useMessages } from "../../i18n/messages.ts";

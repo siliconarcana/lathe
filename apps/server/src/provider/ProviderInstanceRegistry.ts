@@ -1,18 +1,20 @@
+import { PROVIDER_DISPLAY_NAMES } from "@lathe/contracts/model";
 import {
-  PROVIDER_DISPLAY_NAMES,
-  providerInstanceConfigEnabledFlag,
   ProviderInstanceId,
   type ProviderInstanceConfig,
   type ProviderInstanceConfigMap,
   type ProviderInstanceEnvironment,
   type ProviderDriverKind,
   type ResolvedProviderInstanceEnvironment,
-  type SecretReference,
+} from "@lathe/contracts/providerInstance";
+import type { SecretReference } from "@lathe/contracts/secretReference";
+import type { ServerProvider } from "@lathe/contracts/server";
+import { providerInstanceConfigEnabledFlag } from "@lathe/contracts/settings";
+import {
   secretReferencesInSettings,
-  type ServerProvider,
-  type SettingsSecretSlot,
   withSettingsSecrets,
-} from "@lathe/contracts";
+  type SettingsSecretSlot,
+} from "@lathe/contracts/settingsSecretValue";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

@@ -1,4 +1,4 @@
-import type { OrchestrationV2MessageMediaSizes } from "@lathe/contracts";
+import type { OrchestrationV2MessageMediaSizes } from "@lathe/contracts/orchestrationV2";
 import {
   classifyMarkdownImageSource,
   markdownImageSizeKey,

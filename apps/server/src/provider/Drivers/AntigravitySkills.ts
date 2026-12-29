@@ -1,4 +1,4 @@
-import type { ServerProviderSkill } from "@lathe/contracts";
+import type { ServerProviderSkill } from "@lathe/contracts/server";
 import { compareEntryNames, resolveEntryType } from "@lathe/shared/directoryEntries";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

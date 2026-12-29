@@ -3,7 +3,7 @@ import {
   resolveNewThreadProject,
 } from "@lathe/client-runtime/state/new-thread-project";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import { AuthOrchestrationOperateScope } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
 
 import { appAtomRegistry } from "./atom-registry";
 import { connectedEnvironmentIdsAtom } from "./presentation";

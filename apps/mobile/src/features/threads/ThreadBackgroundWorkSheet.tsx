@@ -9,7 +9,8 @@ import {
 } from "@lathe/client-runtime/state/thread-subagents";
 import { pullRequestAuthorPriority } from "@lathe/client-runtime/thread-pull-requests";
 import { commandDisplayText } from "@lathe/client-runtime/work-log/command-label";
-import type { EnvironmentId, ThreadId, ThreadPullRequestLink } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import {
   isPullRequestWatchTask,
   pullRequestWatchTaskId,

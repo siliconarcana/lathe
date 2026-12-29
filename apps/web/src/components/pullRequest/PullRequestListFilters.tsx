@@ -1,16 +1,15 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Spinner } from "~/components/ui/spinner";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
-  ProjectId,
   PullRequestActor,
   PullRequestFilterOptionsInput,
   PullRequestInvolvement,
   PullRequestLabel,
   PullRequestListFilters,
   PullRequestListState,
-  SourceControlProviderKind,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
+import type { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import {
   CircleCheckIcon,
   CircleDashedIcon,

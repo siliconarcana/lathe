@@ -2,12 +2,10 @@ import {
   getPromptControlledTraits,
   getTraitSelectChange,
 } from "@lathe/client-runtime/model-traits";
-import {
-  ProviderInstanceId,
-  type ManagedPolicySummary,
-  type ProviderOptionDescriptor,
-  type RuntimeMode,
-} from "@lathe/contracts";
+import type { ManagedPolicySummary } from "@lathe/contracts/managedPolicy";
+import type { ProviderOptionDescriptor } from "@lathe/contracts/model";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

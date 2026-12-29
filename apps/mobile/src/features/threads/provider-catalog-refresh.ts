@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
 import type { AtomCommandResult } from "@lathe/client-runtime/state/runtime";
 import {

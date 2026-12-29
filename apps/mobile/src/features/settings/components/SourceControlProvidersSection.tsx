@@ -11,7 +11,8 @@ import {
   type SourceControlHostCredentials,
   type SourceControlHostSettings,
 } from "@lathe/client-runtime/source-control-clients";
-import type { EnvironmentId, SettingsSecretValue } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { SettingsSecretValue } from "@lathe/contracts/settingsSecretValue";
 import * as Option from "effect/Option";
 import { useNavigation } from "@react-navigation/native";
 import { type M, msg, useGT, useMessages } from "gt-react-native";

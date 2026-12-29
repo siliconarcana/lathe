@@ -1,4 +1,6 @@
-import type { ModelSelection, ProjectId, ServerProvider } from "@lathe/contracts";
+import type { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ServerProvider } from "@lathe/contracts/server";
 import type { UnifiedSettings } from "@lathe/contracts/settings";
 import { mSource, msg } from "gt-react";
 

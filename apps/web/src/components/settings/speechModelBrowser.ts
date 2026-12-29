@@ -1,4 +1,4 @@
-import type { EnvironmentSpeechModel, SpeechBenchmarkTier } from "@lathe/contracts";
+import type { EnvironmentSpeechModel, SpeechBenchmarkTier } from "@lathe/contracts/speech";
 import { speechModelMatchesSearch } from "@lathe/client-runtime/speech-model-search";
 import { recommendSpeechModels } from "@lathe/shared/speech";
 

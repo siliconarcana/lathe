@@ -1,12 +1,11 @@
+import { ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import {
   OrchestrationV2TurnItemJson,
-  type OrchestrationV2ProjectedTurnItem,
   OrchestrationV2SearchThreadInput,
+  type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2SearchThreadResult,
   type OrchestrationV2TurnItem,
-  ThreadId,
-  TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import {
   countThreadSearchOccurrences,
   findThreadSearchOccurrences,

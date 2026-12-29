@@ -1,9 +1,5 @@
-import type {
-  CodexMcpToolApproval,
-  EnvironmentId,
-  ProjectId,
-  ServerSettings,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { CodexMcpToolApproval, ServerSettings } from "@lathe/contracts/settings";
 import { msg } from "gt-i18n";
 import type { ProjectGroup } from "./projectGrouping.ts";
 import type { EnvironmentConnectionPhase } from "../connection/presentation.ts";

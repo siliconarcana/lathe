@@ -1,8 +1,8 @@
-import {
-  type SourceControlDiscoveryResult,
-  type VcsDiscoveryItem,
-  type VcsDriverKind,
-} from "@lathe/contracts";
+import type {
+  SourceControlDiscoveryResult,
+  VcsDiscoveryItem,
+} from "@lathe/contracts/sourceControl";
+import type { VcsDriverKind } from "@lathe/contracts/vcs";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

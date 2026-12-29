@@ -1,10 +1,8 @@
-import type {
-  ContextMenuItem,
-  KeybindingCommand,
-  RoadmapItemType,
-  ThreadGroup,
-  ThreadHighlightPalette,
-} from "@lathe/contracts";
+import type { ContextMenuItem } from "@lathe/contracts/ipc";
+import type { KeybindingCommand } from "@lathe/contracts/keybindings";
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
+import type { RoadmapItemType } from "@lathe/contracts/roadmap";
+import type { ThreadHighlightPalette } from "@lathe/contracts/settings";
 import type { SnoozePreset } from "@lathe/client-runtime/state/thread-settled";
 import { mSource, msg } from "gt-react";
 

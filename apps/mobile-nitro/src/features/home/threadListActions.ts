@@ -12,9 +12,9 @@ import {
 import { canSnooze, resolveCustomSnooze } from "@lathe/client-runtime/state/thread-settled";
 import { pinOrderKeyBetween } from "@lathe/client-runtime/state/thread-sort";
 import * as ThreadUndo from "@lathe/client-runtime/state/thread-undo";
-import { AuthOrchestrationOperateScope } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, part, plural } from "gt-i18n";
 
 import { m } from "../../i18n/messages.ts";

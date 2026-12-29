@@ -1,5 +1,5 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
-import type { ThreadTitleRegenerationOutcome } from "@lathe/contracts";
+import type { ThreadTitleRegenerationOutcome } from "@lathe/contracts/threadTitle";
 import {
   type AtomCommandResult,
   isAtomCommandInterrupted,

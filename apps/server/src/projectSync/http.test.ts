@@ -1,7 +1,8 @@
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { AuthSessionId, EnvironmentAuthenticatedPrincipal } from "@lathe/contracts";
+import { AuthSessionId } from "@lathe/contracts/baseSchemas";
+import { EnvironmentAuthenticatedPrincipal } from "@lathe/contracts/environmentHttp";
 import { executeProjectSyncRequest } from "./http.ts";
 import { ProjectSyncService } from "./Service.ts";
 

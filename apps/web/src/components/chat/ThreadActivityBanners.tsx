@@ -1,11 +1,10 @@
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   OrchestrationV2PendingBackgroundTask,
   OrchestrationV2ProviderGoal,
   OrchestrationV2ProviderSession,
-  ProviderDriverKind,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import type { EnvironmentThreadShell, ThreadStructure } from "@lathe/client-runtime/state/shell";
 import {
   sideThreadOpenIntentOf,

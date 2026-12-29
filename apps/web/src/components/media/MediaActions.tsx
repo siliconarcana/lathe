@@ -8,16 +8,15 @@ import { mediaReferenceFileName, type MediaReference } from "@lathe/client-runti
 import { resolveAssetUrl } from "@lathe/client-runtime/state/assets";
 import { previewFileMimeType } from "@lathe/client-runtime/state/attachments";
 import { settlePromise, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
+import type { AssetResource } from "@lathe/contracts/assets";
 import {
   AuthFilesystemReadScope,
-  type AssetResource,
-  type ContextMenuItem,
-  type EnvironmentId,
   sessionGrantsScope,
   type SessionGrantInput,
-  type ContextMenuSource,
-} from "@lathe/contracts";
-import { AsyncResult } from "effect/reactivity";
+} from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ContextMenuItem, ContextMenuSource } from "@lathe/contracts/ipc";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useMessages, msg } from "gt-react";
 import { useRef, useState, type ReactElement } from "react";
 

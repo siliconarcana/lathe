@@ -1,13 +1,10 @@
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/models";
 import { threadCanChangeProject } from "@lathe/client-runtime/state/peerLinks";
-import type {
-  EnvironmentId,
-  ProjectId,
-  ScopedThreadRef,
-  ThreadWorkspaceDestination,
-} from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ThreadWorkspaceDestination } from "@lathe/contracts/rpc";
+import * as Atom from "effect/reactivity/Atom";
 
 import {
   dispatchCommandPalette,

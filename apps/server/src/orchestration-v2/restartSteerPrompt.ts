@@ -2,7 +2,7 @@ import {
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2RunAttempt,
   withMessageSenderNote,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import type { ProviderAdapterSessionRuntime } from "@lathe/provider-core/server/ProviderAdapter";
 import { projectComposerContextForProvider } from "@lathe/shared/composerContextReferences";
 import * as Effect from "effect/Effect";

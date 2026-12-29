@@ -1,4 +1,5 @@
-import { EnvironmentId, type ExecutionEnvironmentDescriptor } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ExecutionEnvironmentDescriptor } from "@lathe/contracts/environment";
 import {
   RelayAccessTokenType,
   RelayMobileClientId,

@@ -1,5 +1,6 @@
 import { expect, it } from "@effect/vitest";
-import { MessageId, type OrchestrationV2ThreadProjection, RunId } from "@lathe/contracts";
+import { MessageId, RunId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ThreadProjection } from "@lathe/contracts/orchestrationV2";
 
 import { normalizeAnswerKeys, queueEntry } from "./handlers.ts";
 

@@ -1,4 +1,5 @@
-import type { ModelSelection, ProviderDriverKind } from "@lathe/contracts";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { useGT, useMessages } from "gt-react-native";
 import {
   buildTraitsTriggerDisplay,

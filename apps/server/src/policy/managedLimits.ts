@@ -4,11 +4,8 @@
  *
  * @module managedLimits
  */
-import type {
-  ManagedPolicyClient,
-  ManagedPolicyDocument,
-  ServerAuthPolicy,
-} from "@lathe/contracts";
+import type { ServerAuthPolicy } from "@lathe/contracts/auth";
+import type { ManagedPolicyClient, ManagedPolicyDocument } from "@lathe/contracts/managedPolicy";
 import {
   disableTailscaleServe,
   disableTailscaleServeTcp,

@@ -3,12 +3,8 @@ import type { ThreadStructure } from "@lathe/client-runtime/state/shell";
 import type { CommandOutputView } from "@lathe/client-runtime/state/command-output";
 import { commandDisplayText } from "@lathe/client-runtime/work-log/command-label";
 import { formatSubagentDisplayTitle } from "@lathe/client-runtime/state/subagent-display";
-import {
-  type EnvironmentId,
-  type OrchestrationV2PendingBackgroundTask,
-  type ThreadId,
-  type TurnItemId,
-} from "@lathe/contracts";
+import type { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2PendingBackgroundTask } from "@lathe/contracts/orchestrationV2";
 import {
   backgroundWorkHoldsCompletion,
   isPullRequestWatchTask,

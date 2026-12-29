@@ -1,4 +1,6 @@
-import type { RunId, ScopedThreadRef, ThreadLinkedPullRequest } from "@lathe/contracts";
+import type { RunId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ThreadLinkedPullRequest } from "@lathe/contracts/threadPullRequest";
 import { scopedThreadKey, scopeThreadRef } from "@lathe/client-runtime/environment";
 import { sideThreadComposer, sideThreadKindOf } from "@lathe/client-runtime/side-thread";
 import { useEffect, useRef } from "react";

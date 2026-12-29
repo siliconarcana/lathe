@@ -1,12 +1,9 @@
+import { CommandId, EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
-  EnvironmentId,
   OrchestrationV2ThreadShellJson,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
   type OrchestrationV2ShellSnapshot,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

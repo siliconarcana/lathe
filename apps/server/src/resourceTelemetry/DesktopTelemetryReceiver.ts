@@ -4,17 +4,17 @@ import * as NodeNet from "node:net";
 import * as NodeTls from "node:tls";
 
 import * as NodeStream from "@effect/platform-node/NodeStream";
+import type { DesktopUpdateChannel } from "@lathe/contracts/ipc";
 import {
   DesktopHostTelemetryMessage,
+  DesktopTelemetryControlMessage,
   type DesktopHostTelemetryMessage as DesktopHostTelemetryMessageValue,
   type DesktopHostTelemetrySnapshot,
   type DesktopShellEnvironmentSnapshot,
-  DesktopTelemetryControlMessage,
-  type DesktopUpdateChannel,
   type DesktopRendererGoneReport,
   type DesktopUpdateStatusReport,
   type ResourceTelemetrySourceStatus,
-} from "@lathe/contracts";
+} from "@lathe/contracts/resourceTelemetry";
 import { resolveServerBackgroundActivitySettings } from "@lathe/shared/backgroundActivitySettings";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { applyShellEnvironment } from "@lathe/shared/shell";

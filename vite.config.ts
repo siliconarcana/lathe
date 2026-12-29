@@ -60,6 +60,11 @@ const RESTRICTED_IMPORT_PATHS = [
       "Import from an explicit @lathe/client-runtime/* subpath. The package has no root export.",
   },
   {
+    name: "@lathe/contracts",
+    message:
+      "Import from an explicit @lathe/contracts/* subpath. The package has no root export: a barrel loads every schema.",
+  },
+  {
     name: "@pierre/diffs/react",
     importNames: ["CodeView"],
     message: "Use StyledDiffCodeView so web diff surfaces share styling and virtualized geometry.",
@@ -223,7 +228,7 @@ const EFFECT_RULES = {
   "effecttsgo/prefer-effect-number": "off",
   "effecttsgo/prefer-effect-record": "off",
   "effecttsgo/prefer-effect-string": "off",
-  "effecttsgo/prefer-namespace-import": "off",
+  "effecttsgo/prefer-namespace-import": "error",
   "effecttsgo/prefer-schema-over-json": "off",
   "effecttsgo/prefer-schema-tagged-error": "error",
   "effecttsgo/prefer-schema-type-property": "error",
@@ -761,26 +766,6 @@ export default defineConfig({
         },
       },
       {
-        // The Worker evaluates everything it imports at startup, under Cloudflare's CPU limit.
-        files: ["infra/relay/src/**"],
-        rules: {
-          "eslint/no-restricted-imports": [
-            "error",
-            {
-              paths: [
-                ...RESTRICTED_IMPORT_PATHS,
-                RESTRICTED_PULL_REQUEST_GLYPH_IMPORTS,
-                {
-                  name: "@lathe/contracts",
-                  message:
-                    "The full contracts package slows Worker startup; import a subpath such as @lathe/contracts/relay.",
-                },
-              ],
-            },
-          ],
-        },
-      },
-      {
         files: ["apps/server/src/**", "packages/source-control-*/src/server/**"],
         rules: {
           "eslint/no-restricted-imports": [
@@ -797,6 +782,11 @@ export default defineConfig({
                   ],
                   message:
                     "A forge's client entry is UI-only; the server reads its `shared/definition`.",
+                },
+                {
+                  group: ["@lathe/shared/*Copy"],
+                  message:
+                    "The server stays English without gt-i18n; import the non-Copy sibling from @lathe/shared.",
                 },
               ],
             },

@@ -1,4 +1,4 @@
-import type { DesktopAppBranding } from "@lathe/contracts";
+import type { DesktopAppBranding } from "@lathe/contracts/ipc";
 import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
 import {
   formatAppDisplayName,

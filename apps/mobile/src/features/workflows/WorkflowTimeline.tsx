@@ -11,7 +11,7 @@ import {
   type WorkflowFeedRow,
   type WorkflowRunNode,
 } from "@lathe/client-runtime/workflows";
-import type { WorkflowQuestion } from "@lathe/contracts";
+import type { WorkflowQuestion } from "@lathe/contracts/workflow";
 import { useGT, useMessages, plural, part as gtPart } from "gt-react-native";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";

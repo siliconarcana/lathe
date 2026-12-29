@@ -1,4 +1,4 @@
-import { DesktopCopyFileInputSchema, DesktopCopyFileResultSchema } from "@lathe/contracts";
+import { DesktopCopyFileInputSchema, DesktopCopyFileResultSchema } from "@lathe/contracts/ipc";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Clock from "effect/Clock";
 import * as Deferred from "effect/Deferred";

@@ -31,7 +31,7 @@ import {
   localSnoozeTime,
   type CustomSnoozeInput,
 } from "@lathe/client-runtime/state/thread-settled";
-import { SNOOZE_REMINDER_MAX_CHARS } from "@lathe/contracts";
+import { SNOOZE_REMINDER_MAX_CHARS } from "@lathe/contracts/forkOrchestration";
 import { msg, useGT, useMessages } from "gt-react-native";
 import { useState, type ReactNode } from "react";
 import { StandaloneStack } from "../layout/nested-stacks";

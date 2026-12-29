@@ -1,4 +1,5 @@
-import { AuthOrchestrationOperateScope, type ProviderInstanceId } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { createModelSelection, pickModelSelection } from "@lathe/shared/model";
 import {
   DEFAULT_HOST_PRESSURE_DIAGNOSIS_PROMPT,
@@ -68,7 +69,11 @@ export function HostPressureDiagnosisSettings() {
     activeSelection?.instanceId,
     activeSelection?.model,
   );
-  const baseModelDisabledReason = useScopedModelDisabledReason(settings, entries);
+  const baseModelDisabledReason = useScopedModelDisabledReason(
+    "hostPressureDiagnosisModelSelection",
+    settings,
+    entries,
+  );
   const diagnosisModelDisabledReason = (
     instanceId: ProviderInstanceId,
     model: string,

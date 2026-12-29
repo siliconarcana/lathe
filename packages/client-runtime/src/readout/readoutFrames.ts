@@ -1,4 +1,4 @@
-import type { Readout, ReadoutFrame } from "@lathe/contracts";
+import type { Readout, ReadoutFrame } from "@lathe/contracts/readout";
 
 const byStart = (left: Readout, right: Readout) => left.startedAt.localeCompare(right.startedAt);
 

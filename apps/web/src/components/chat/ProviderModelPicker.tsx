@@ -1,10 +1,7 @@
-import {
-  ANTIGRAVITY_DEFAULT_MODEL,
-  type ProviderInstanceId,
-  type EnvironmentId,
-  type ProviderDriverKind,
-  type ResolvedKeybindingsConfig,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@lathe/contracts/model";
+import type { ProviderInstanceId, ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { RegistryContext } from "@effect/atom-react";
 import { T, useGT, plural, part } from "gt-react";
 import {

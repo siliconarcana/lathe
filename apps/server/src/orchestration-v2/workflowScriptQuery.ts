@@ -1,4 +1,4 @@
-import { OrchestrationGetWorkflowScriptError } from "@lathe/contracts";
+import { OrchestrationGetWorkflowScriptError } from "@lathe/contracts/orchestrationV2";
 import * as Effect from "effect/Effect";
 import { readContainedWorkflowFile } from "./workflowFileRead.ts";
 

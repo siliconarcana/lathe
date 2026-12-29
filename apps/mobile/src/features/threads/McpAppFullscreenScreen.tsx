@@ -1,5 +1,5 @@
 import { useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
 import { turnItemDetailRevision } from "@lathe/client-runtime/work-log/item-detail";
 import { mcpAppFromToolItem } from "@lathe/shared/toolOutput";

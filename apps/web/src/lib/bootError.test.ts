@@ -1,4 +1,4 @@
-import type { DesktopBridge, DesktopCliCommandState } from "@lathe/contracts";
+import type { DesktopBridge, DesktopCliCommandState } from "@lathe/contracts/ipc";
 import { describe, expect, it } from "vite-plus/test";
 
 import { type BootErrorEnvironment, buildErrorReport, resolveTriageCommand } from "./bootError";

@@ -1,19 +1,19 @@
 // oxlint-disable effecttsgo/global-date -- UI snooze presets use local calendar boundaries and Intl labels.
-import {
-  type ExecutionEnvironmentCapabilities,
-  isSyncedThreadId,
-  type ThreadDependency,
-  type ThreadDependencyHolder,
-  type ThreadId,
-  threadDependencyWouldCycle,
-  unsatisfiedThreadDependencies,
-} from "@lathe/contracts";
-import * as DateTime from "effect/DateTime";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ExecutionEnvironmentCapabilities } from "@lathe/contracts/environment";
+import { isSyncedThreadId } from "@lathe/contracts/forkOrchestration";
 import {
   DEFAULT_SNOOZE_PRESETS,
   INDEFINITE_SNOOZE_UNTIL,
   type SnoozePresetSetting,
 } from "@lathe/contracts/settings";
+import {
+  type ThreadDependency,
+  type ThreadDependencyHolder,
+  threadDependencyWouldCycle,
+  unsatisfiedThreadDependencies,
+} from "@lathe/contracts/threadDependencies";
+import * as DateTime from "effect/DateTime";
 
 import {
   threadRuntimeIsActive,

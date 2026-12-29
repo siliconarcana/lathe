@@ -1,8 +1,9 @@
-import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import { buildPairingAppLink } from "@lathe/shared/remote";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import { AsyncResult, type Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import type * as Atom from "effect/reactivity/Atom";
 import { expect, it, vi } from "vite-plus/test";
 
 import { act, render, stubGlobal } from "../../../test/render";

@@ -1,5 +1,5 @@
 import type { PreparedConnection } from "@lathe/client-runtime/connection";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { isLoopbackHost } from "@lathe/shared/preview";
 
 import { appAtomRegistry } from "../../rpc/atomRegistry";

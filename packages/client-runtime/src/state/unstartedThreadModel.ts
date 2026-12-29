@@ -1,4 +1,5 @@
-import type { ModelSelection, ServerProvider } from "@lathe/contracts";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ServerProvider } from "@lathe/contracts/server";
 
 import type { EnvironmentThreadShell } from "./models.ts";
 import { isProviderCheckPending } from "./providerInstanceDisplay.ts";

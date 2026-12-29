@@ -1,4 +1,4 @@
-import { SourceControlProviderKind } from "@lathe/contracts";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { describe, expect, it } from "vite-plus/test";
 
 import { appSignInTargetForRemote, sourceControlClients } from "./sourceControlClients.ts";

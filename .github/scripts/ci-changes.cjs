@@ -89,6 +89,7 @@ const DESKTOP_LAUNCH = [
 const OWN_TEST_JOB = new Set(["lathe", "@lathe/web", "@lathe/monorepo"]);
 // Packages whose `test` task lives in vite.config.ts (for Vite+ caching) rather than package.json scripts.
 const VITE_TASK_TEST_PACKAGES = new Set([
+  "@lathe/client-runtime",
   "@lathe/contracts",
   "@lathe/desktop",
   "@lathe/evals",

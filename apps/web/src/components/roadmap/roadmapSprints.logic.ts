@@ -2,8 +2,8 @@
  * Fork: roadmap. Pure rules behind the Sprints dialog and the sprint selects
  * on the card and in the editor.
  */
+import type { CommandId } from "@lathe/contracts/baseSchemas";
 import type {
-  CommandId,
   IsoDate,
   RoadmapArea,
   RoadmapCommand,
@@ -11,7 +11,7 @@ import type {
   RoadmapSprintId,
   RoadmapSprintPatch,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { addDays } from "@lathe/shared/roadmapCalc";
 
 import { formatRoadmapDate } from "./roadmapPage.logic";

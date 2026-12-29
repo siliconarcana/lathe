@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
-import { SecretProviderId, SecretProviderKind } from "@lathe/contracts";
+import { SecretProviderId } from "@lathe/contracts/secretReference";
+import { SecretProviderKind } from "@lathe/contracts/settings";
 import { expect } from "e2e";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

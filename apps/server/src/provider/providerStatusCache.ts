@@ -1,8 +1,8 @@
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
-  type ProviderInstanceId,
   type ServerProvider,
   ServerProvider as ServerProviderSchema,
-} from "@lathe/contracts";
+} from "@lathe/contracts/server";
 import { causeErrorTag } from "@lathe/shared/observability";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

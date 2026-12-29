@@ -1,4 +1,4 @@
-import type { PullRequestChangeBreakdown } from "@lathe/contracts";
+import type { PullRequestChangeBreakdown } from "@lathe/contracts/pullRequest";
 import { summarizeChangedFiles } from "@lathe/shared/changedFileKind";
 import type { ProviderFileStats } from "@lathe/source-control-core/server/PullRequestProvider";
 

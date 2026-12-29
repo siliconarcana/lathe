@@ -2,7 +2,7 @@
  * Fork: the tunnel's forward rides the target's owned master (`ssh -O forward`), so a
  * connect signs in once. The handle ends with the master and `kill` cancels only the forward.
  */
-import type { DesktopSshEnvironmentTarget } from "@lathe/contracts";
+import type { DesktopSshEnvironmentTarget } from "@lathe/contracts/ipc";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Scope from "effect/Scope";
@@ -10,7 +10,7 @@ import type * as FileSystem from "effect/FileSystem";
 import type * as Path from "effect/Path";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
-import { ChildProcessSpawner } from "effect/process";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { runSshCommand } from "../command.ts";
 import { SshOutputObserver } from "../output.ts";

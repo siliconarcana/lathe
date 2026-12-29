@@ -5,14 +5,13 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import {
-  type CodexSettings,
-  DEFAULT_TEXT_GENERATION_REASONING_EFFORT,
-  type ServerProvider,
-  TextGenerationError,
-} from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
+import { DEFAULT_TEXT_GENERATION_REASONING_EFFORT } from "@lathe/contracts/model";
+import type { ServerProvider } from "@lathe/contracts/server";
+import type { CodexSettings } from "@lathe/contracts/settings";
 import { resolveSpawnCommand } from "@lathe/shared/shell";
 import { compareSemverVersions, parseSemver } from "@lathe/shared/semver";
 
@@ -103,7 +102,7 @@ export const makeCodexTextGeneration = Effect.fn("makeCodexTextGeneration")(func
   }),
   resolveRuntime?: Effect.Effect<
     import("../provider/CodexManagedRuntime.ts").CodexEffectiveRuntime,
-    import("@lathe/contracts").ProviderSetupError,
+    import("@lathe/contracts/providerSetup").ProviderSetupError,
     Scope.Scope
   >,
 ) {

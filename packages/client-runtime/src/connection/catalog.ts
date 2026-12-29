@@ -1,4 +1,5 @@
-import { DesktopSshEnvironmentTargetSchema, EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { DesktopSshEnvironmentTargetSchema } from "@lathe/contracts/ipc";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

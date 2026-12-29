@@ -1,4 +1,4 @@
-import { WS_METHODS } from "@lathe/contracts";
+import { WS_METHODS } from "@lathe/contracts/rpc";
 import {
   createEnvironmentRpcCommand,
   createEnvironmentRpcQueryAtomFamily,

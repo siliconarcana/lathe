@@ -1,7 +1,7 @@
 import { DownloadIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useSyncExternalStore } from "react";
-import type { RelayClientInstallProgressStage } from "@lathe/contracts";
+import type { RelayClientInstallProgressStage } from "@lathe/contracts/relayClient";
 
 import {
   completeRelayClientInstallDialogClose,

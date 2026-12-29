@@ -2,17 +2,21 @@ import {
   AuthRelayReadScope,
   AuthRelayConfigureScope,
   AuthRelayWriteScope,
-  EnvironmentCloudEndpointUnavailableError,
-  EnvironmentHttpApi,
+} from "@lathe/contracts/auth";
+import {
   EnvironmentHttpBadRequestError,
   EnvironmentHttpConflictError,
   EnvironmentHttpForbiddenError,
   EnvironmentHttpInternalServerError,
   EnvironmentHttpUnauthorizedError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environmentConnectHttp";
+import {
+  EnvironmentCloudEndpointUnavailableError,
+  EnvironmentHttpApi,
+} from "@lathe/contracts/environmentHttp";
 import * as Effect from "effect/Effect";
 import * as HttpEffect from "effect/http/HttpEffect";
-import { HttpServerResponse } from "effect/http";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 
 import { requireEnvironmentScope } from "../auth/http.ts";

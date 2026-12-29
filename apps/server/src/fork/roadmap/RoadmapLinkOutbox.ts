@@ -11,7 +11,7 @@ import {
   RoadmapCommand as RoadmapCommandSchema,
   type RoadmapDispatchResult,
   RoadmapError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

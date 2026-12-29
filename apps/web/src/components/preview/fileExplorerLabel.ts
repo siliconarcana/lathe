@@ -1,4 +1,5 @@
-import type { ExecutionEnvironmentPlatformOs, FileManagerRevealKind } from "@lathe/contracts";
+import type { FileManagerRevealKind } from "@lathe/contracts/editor";
+import type { ExecutionEnvironmentPlatformOs } from "@lathe/contracts/environment";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "~/i18n/messages";

@@ -4,7 +4,7 @@ import {
 } from "@lathe/client-runtime/state/new-thread-project";
 import { isScratchProject } from "@lathe/client-runtime/state/projects";
 import type { EnvironmentProject, EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 
 import { environmentCatalog } from "./environments.ts";
 import { readPreferences } from "./preferences.ts";

@@ -10,8 +10,8 @@ import {
   pullRequestConversationThreads,
   type PullRequestActivity,
   type PullRequestComment,
-  type SourceControlProviderKind,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
+import type { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { StackActions, type NavigationProp } from "@react-navigation/native";
 import { msg, T, useGT, useMessages, Var } from "gt-react-native";
 import { useMemo, useState, type ComponentProps, type ReactNode } from "react";

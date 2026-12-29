@@ -1,4 +1,4 @@
-import type { ServerProviderUsageWindow } from "@lathe/contracts";
+import type { ServerProviderUsageWindow } from "@lathe/contracts/providerUsageLimits";
 import type { CursorSettings } from "../settings.ts";
 import { CURSOR_USAGE_WINDOWS } from "@lathe/shared/usageLimits";
 import * as DateTime from "effect/DateTime";

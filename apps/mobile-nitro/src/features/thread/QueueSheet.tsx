@@ -9,13 +9,8 @@ import {
   resolveUserMessagePresentation,
   withoutVoiceReferences,
 } from "@lathe/client-runtime/user-message";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type RunId,
-  type ScheduledTaskId,
-  type ThreadId,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId, RunId, ScheduledTaskId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { assistantCitationsToPlainText } from "@lathe/shared/assistantCitations";
 import {
   isAttachmentOnlyBootstrapPrompt,
@@ -30,7 +25,7 @@ import {
 import { markdownMathRanges } from "@lathe/shared/markdownMath";
 import { LatheUIKit } from "app-latheuikit";
 import * as Cause from "effect/Cause";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, plural, part } from "gt-i18n";
 import { useEffect, useRef, useState } from "react";
 import { renderRoot, Text, View, ViewController } from "nitro-ui-renderer";

@@ -1,9 +1,9 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
   LATHE_PROJECT_FILE_NAME,
-  type EnvironmentId,
   type LatheProjectFile,
   type LatheProjectFileScript,
-} from "@lathe/contracts";
+} from "@lathe/contracts/latheProjectFile";
 import { parseLatheProjectFile } from "@lathe/shared/latheProjectFile";
 
 import { useProjectFileQuery } from "~/components/files/projectFilesQueryState";

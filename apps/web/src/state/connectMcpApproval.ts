@@ -3,7 +3,7 @@ import {
   createConnectMcpApprovalCommand,
 } from "@lathe/client-runtime/state/connectMcpApproval";
 import { runAtomCommand, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import * as Result from "effect/Result";
 
 import { connectionAtomRuntime } from "../connection/runtime";

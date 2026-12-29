@@ -1,4 +1,4 @@
-import type { PreviewViewportSetting, PreviewViewportSize } from "@lathe/contracts";
+import type { PreviewViewportSetting, PreviewViewportSize } from "@lathe/contracts/preview";
 import {
   useEffect,
   useLayoutEffect,

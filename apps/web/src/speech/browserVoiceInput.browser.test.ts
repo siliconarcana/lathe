@@ -1,10 +1,10 @@
 import { BearerConnectionTarget } from "@lathe/client-runtime/connection";
 import { VoiceInputController } from "@lathe/client-runtime/voice-input";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
   DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
-  EnvironmentId,
   type EnvironmentSpeechStatus,
-} from "@lathe/contracts";
+} from "@lathe/contracts/speech";
 import { decodeSpeechPcmRequest } from "@lathe/shared/speech";
 import { expect, it, vi } from "vite-plus/test";
 

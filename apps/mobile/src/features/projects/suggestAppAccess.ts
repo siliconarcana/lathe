@@ -1,8 +1,8 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   SourceControlAppAccess,
   SourceControlAppAccessInput,
-} from "@lathe/contracts";
+} from "@lathe/contracts/sourceControl";
 import { appSignInTargetForRemote } from "@lathe/client-runtime/source-control-clients";
 import type { AtomCommandResult } from "@lathe/client-runtime/state/runtime";
 import { getMessages, msg } from "gt-react-native";

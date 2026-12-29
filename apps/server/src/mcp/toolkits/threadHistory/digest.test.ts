@@ -1,10 +1,9 @@
-import {
-  ProviderThreadId,
-  ThreadId,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2Run,
-  type ThreadDocumentComment,
-} from "@lathe/contracts";
+import { ProviderThreadId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ThreadDocumentComment } from "@lathe/contracts/forkOrchestration";
+import type {
+  OrchestrationV2ProviderThread,
+  OrchestrationV2Run,
+} from "@lathe/contracts/orchestrationV2";
 import { describe, expect, it } from "@effect/vitest";
 
 import { buildThreadDigest, DIGEST_LIMITS } from "./digest.ts";

@@ -1,4 +1,5 @@
-import type { PullRequestSummary, ThreadPullRequestLink } from "@lathe/contracts";
+import type { PullRequestSummary } from "@lathe/contracts/pullRequest";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import { graphemeCutIndex } from "@lathe/shared/String";
 import {
   makeThreadPullRequests,

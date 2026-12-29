@@ -1,11 +1,13 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ReadoutError, type ReadoutUpdate, ThreadId } from "@lathe/contracts";
+import { ThreadId } from "@lathe/contracts/baseSchemas";
+import { ReadoutError, type ReadoutUpdate } from "@lathe/contracts/readout";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Mac from "effect/crypto/Mac";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { HttpRouter, HttpServer } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServer from "effect/http/HttpServer";
 
 import * as PayloadSigner from "../../auth/PayloadSigner.ts";
 import * as ReadoutFeed from "./ReadoutFeed.ts";

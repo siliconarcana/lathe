@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { ProviderInstanceId, type ModelCapabilities } from "@lathe/contracts";
+import type { ModelCapabilities } from "@lathe/contracts/model";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 
 import {
   applyClaudePromptEffortPrefix,

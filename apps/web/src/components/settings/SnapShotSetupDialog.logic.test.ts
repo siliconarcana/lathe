@@ -1,4 +1,5 @@
-import { DEFAULT_CLIENT_SETTINGS, type DesktopSnapShotState } from "@lathe/contracts";
+import type { DesktopSnapShotState } from "@lathe/contracts/ipc";
+import { DEFAULT_CLIENT_SETTINGS } from "@lathe/contracts/settings";
 import { expect, it } from "vite-plus/test";
 import {
   captureSetupInitialStep,

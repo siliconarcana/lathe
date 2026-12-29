@@ -1,4 +1,5 @@
-import type { AssetResource, EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { useMemo } from "react";
 
 import { useImageAssetUrlState, useRefreshAssetUrl } from "../../state/assets";

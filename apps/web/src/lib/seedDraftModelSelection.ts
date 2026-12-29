@@ -1,4 +1,4 @@
-import type { ScopedProjectRef } from "@lathe/contracts";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
 import { resolveProjectSettings } from "@lathe/shared/projectSettings";
 import { resolveNewThreadModelSelection } from "@lathe/shared/usageLimits";
 

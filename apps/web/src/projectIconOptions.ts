@@ -1,5 +1,5 @@
 import { searchIconNames } from "@lathe/client-runtime/icon-search";
-import { ProjectMonogramText } from "@lathe/contracts";
+import { ProjectMonogramText } from "@lathe/contracts/project";
 import { countProjectMonogramGraphemes } from "@lathe/shared/projectMonogram";
 import * as Schema from "effect/Schema";
 import { msg, type Msg } from "gt-react";

@@ -1,4 +1,5 @@
-import type { ProviderDriverKind, ThreadId } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { causeErrorTag } from "@lathe/shared/observability";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";

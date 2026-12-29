@@ -1,10 +1,9 @@
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
-  ProjectId,
   PullRequestDetailView,
   PullRequestRef,
   PullRequestReferenceCandidate,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import {
   debouncedPullRequestCompletionSearch,
   detectPullRequestComposerTrigger,

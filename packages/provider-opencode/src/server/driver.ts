@@ -1,9 +1,7 @@
 import { resolveProviderProbeTimeoutMs } from "@lathe/provider-core/server/snapshotProbe";
-import {
-  ProviderDriverKind,
-  settingsSecretLiteral,
-  type ServerProviderModel,
-} from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProviderModel } from "@lathe/contracts/server";
+import { settingsSecretLiteral } from "@lathe/contracts/settingsSecretValue";
 import { OpenCodeSettings } from "../settings.ts";
 import * as Cause from "effect/Cause";
 import * as Digest from "effect/crypto/Digest";

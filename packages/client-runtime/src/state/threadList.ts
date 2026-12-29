@@ -1,4 +1,4 @@
-import { ProjectId, type EnvironmentId, type ThreadId } from "@lathe/contracts";
+import { ProjectId, type EnvironmentId, type ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   foldSearchQuery,
   isMessageWordMatch,

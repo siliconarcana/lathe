@@ -1,4 +1,5 @@
-import type { GitHubAccountRule, SourceControlDiscoveryResult } from "@lathe/contracts";
+import type { GitHubAccountRule } from "@lathe/contracts/settings";
+import type { SourceControlDiscoveryResult } from "@lathe/contracts/sourceControl";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 

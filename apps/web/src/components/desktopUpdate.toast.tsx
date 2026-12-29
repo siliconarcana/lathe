@@ -1,4 +1,4 @@
-import type { DesktopBridge, DesktopUpdateState } from "@lathe/contracts";
+import type { DesktopBridge, DesktopUpdateState } from "@lathe/contracts/ipc";
 import { type M, getMessages, msg, T } from "gt-react";
 import { ArrowRightIcon } from "lucide-react";
 

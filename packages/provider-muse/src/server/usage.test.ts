@@ -1,6 +1,6 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { totalTokens } from "@lathe/provider-core/server/usage";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { SpawnExecutableResolution } from "@lathe/shared/shell";

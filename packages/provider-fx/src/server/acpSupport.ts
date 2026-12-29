@@ -1,5 +1,5 @@
 import type * as EffectAcpSchema from "effect-acp/compat";
-import type { ModelSelection } from "@lathe/contracts";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import type { FxSettings } from "../settings.ts";
 import { getModelSelectionStringOptionValue } from "@lathe/shared/model";
 import * as Effect from "effect/Effect";

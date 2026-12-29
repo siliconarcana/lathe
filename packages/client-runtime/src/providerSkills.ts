@@ -1,15 +1,15 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ProjectReadFileResult } from "@lathe/contracts/project";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import {
-  type EnvironmentId,
-  type ProjectReadFileResult,
   isProviderWorkspaceSnapshotCurrent,
   isProviderWorkspaceSnapshotPending,
   PROVIDER_WORKSPACE_SNAPSHOT_TTL_MS,
-  type ProviderInstanceId,
   type ServerProvider,
   type ServerProviderSkill,
   type ServerProviderSlashCommand,
-} from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+} from "@lathe/contracts/server";
+import * as Atom from "effect/reactivity/Atom";
 
 import { deadlineStore } from "./clock.ts";
 import { maskMarkdownFrontmatter } from "@lathe/shared/markdownFrontmatter";

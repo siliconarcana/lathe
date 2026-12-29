@@ -1,5 +1,5 @@
 import type { ElementType } from "react";
-import type { SourceControlProviderInfo } from "@lathe/contracts";
+import type { SourceControlProviderInfo } from "@lathe/contracts/sourceControl";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import type {
   ChangeRequestTerminology,

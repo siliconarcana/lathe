@@ -1,7 +1,8 @@
 import type * as NodeWorkerThreads from "node:worker_threads";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { DEFAULT_SERVER_SETTINGS, ProviderInstanceId } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as Context from "effect/Context";

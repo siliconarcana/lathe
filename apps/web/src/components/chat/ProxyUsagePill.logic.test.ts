@@ -1,4 +1,5 @@
-import { UsageLimitSourceId, type UsageLimitSourceSnapshot } from "@lathe/contracts";
+import type { UsageLimitSourceSnapshot } from "@lathe/contracts/providerUsageLimits";
+import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

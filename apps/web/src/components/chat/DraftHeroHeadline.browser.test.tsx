@@ -1,5 +1,6 @@
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
-import { ProjectId, WS_METHODS } from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import { WS_METHODS } from "@lathe/contracts/rpc";
 import type * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import { expect, it, vi } from "vite-plus/test";

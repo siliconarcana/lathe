@@ -4,7 +4,8 @@
  *
  * @module usage/gatewayRoutedInstances
  */
-import type { ProviderInstanceId, ServerSettings } from "@lathe/contracts";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerSettings } from "@lathe/contracts/settings";
 
 import { deriveProviderInstanceConfigMap } from "../provider/ProviderInstanceRegistryHydration.ts";
 

@@ -12,8 +12,8 @@ import type {
   PullRequestMergeability,
   PullRequestReviewThread,
   PullRequestViewerPermissions,
-} from "@lathe/contracts";
-import { SourceControlProviderKind } from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import {
   PullRequestProviderError,
   type ProviderChangeRequest,

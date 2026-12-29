@@ -1,12 +1,10 @@
 import { assert, describe, it } from "@effect/vitest";
+import { CommandId, EnvironmentId, EventId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
-  EnvironmentId,
-  EventId,
   RoadmapItemId,
   type RoadmapStoredEvent,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 
 import {
   assistantMessage,

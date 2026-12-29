@@ -1,5 +1,7 @@
 import { scopedThreadKey, scopeThreadRef } from "@lathe/client-runtime/environment";
-import type { DevicePlatform, ScopedThreadRef, ThreadId } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { DevicePlatform } from "@lathe/contracts/device";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { create } from "zustand";
 
 export interface PreviewMiniPlayerPosition {

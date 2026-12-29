@@ -1,4 +1,5 @@
-import { EnvironmentId, type ServerConfig, ThreadId, TurnItemId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import type { ServerConfig } from "@lathe/contracts/server";
 import type { RelayEnvironmentStatusResponse } from "@lathe/contracts/relay";
 import * as Option from "effect/Option";
 import { describe, expect, it } from "vite-plus/test";

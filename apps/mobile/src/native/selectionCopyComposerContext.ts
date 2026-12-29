@@ -1,4 +1,4 @@
-import type { ComposerContextClipboardFragment } from "@lathe/contracts";
+import type { ComposerContextClipboardFragment } from "@lathe/contracts/composerContextClipboard";
 import {
   formatComposerContextReference,
   replaceComposerContextReferences,

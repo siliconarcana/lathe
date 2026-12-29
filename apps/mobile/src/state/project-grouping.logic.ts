@@ -1,5 +1,5 @@
 import type { ProjectGroupingSettings } from "@lathe/client-runtime/state/project-grouping";
-import type { SidebarProjectGroupingMode } from "@lathe/contracts";
+import type { SidebarProjectGroupingMode } from "@lathe/contracts/settings";
 
 import type { Preferences } from "../persistence/mobile-preferences";
 

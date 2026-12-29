@@ -1,10 +1,9 @@
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
 import {
   isListedThreadLineage,
-  type EnvironmentId,
-  type OrchestrationProjectShell,
   type OrchestrationV2ThreadShell,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import {
   presentThreadShell,
   type EnvironmentThreadShell,

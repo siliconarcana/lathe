@@ -2,11 +2,13 @@ import {
   DEFAULT_BROWSER_PROFILE_ID,
   resolveBrowserProfiles,
   type BrowserProfile,
-  type DesktopPreviewTabDefaults,
-  type PreviewAppearancePreference,
-  type PreviewViewportSetting,
-  type PreviewZoomFactor,
-} from "@lathe/contracts";
+} from "@lathe/contracts/browserProfile";
+import type { DesktopPreviewTabDefaults } from "@lathe/contracts/ipc";
+import type {
+  PreviewAppearancePreference,
+  PreviewViewportSetting,
+  PreviewZoomFactor,
+} from "@lathe/contracts/preview";
 
 import {
   ensureClientSettingsHydrated,

@@ -1,4 +1,4 @@
-import { ClientSettingsSchema, type ClientSettings } from "@lathe/contracts";
+import { ClientSettingsSchema, type ClientSettings } from "@lathe/contracts/settings";
 import { decodeClientSettingsJson } from "@lathe/shared/clientSettingsFile";
 import { fromLenientJson } from "@lathe/shared/schemaJson";
 import { resolveSymlinkTarget } from "@lathe/shared/symlink";

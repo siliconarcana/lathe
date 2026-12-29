@@ -4,15 +4,17 @@ import {
   threadPullRequestKeysEqual,
   visibleThreadPullRequests,
 } from "../sourceControl/threadPullRequests.ts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import { threadIssueKeyOf } from "@lathe/contracts/issue";
+import type {
+  OrchestrationV2AppThread,
+  OrchestrationV2DomainEvent,
+} from "@lathe/contracts/orchestrationV2";
 import {
   PullRequestLinkedThreadsResult,
   PullRequestOperationError,
-  threadIssueKeyOf,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2DomainEvent,
-  type ThreadId,
-  type ThreadPullRequestKey,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
+import type { ThreadPullRequestKey } from "@lathe/contracts/threadPullRequest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";

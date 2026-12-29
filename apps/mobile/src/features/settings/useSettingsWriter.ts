@@ -1,5 +1,6 @@
 import { useGT } from "gt-react-native";
-import type { EnvironmentId, ServerSettings, ServerSettingsPatch } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ServerSettingsPatch, ServerSettings } from "@lathe/contracts/settings";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

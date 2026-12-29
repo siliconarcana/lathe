@@ -1,4 +1,4 @@
-import type { PullRequestAction, PullRequestDetail } from "@lathe/contracts";
+import type { PullRequestAction, PullRequestDetail } from "@lathe/contracts/pullRequest";
 
 export type PullRequestActionSubject = Pick<
   PullRequestDetail,

@@ -1,11 +1,7 @@
 import { resolveProviderProbeTimeoutMs } from "@lathe/provider-core/server/snapshotProbe";
 import type { SDKModel, SDKUser } from "@cursor/sdk";
-import type {
-  ModelCapabilities,
-  ProviderOptionDescriptor,
-  ServerProviderAuth,
-  ServerProviderModel,
-} from "@lathe/contracts";
+import type { ModelCapabilities, ProviderOptionDescriptor } from "@lathe/contracts/model";
+import type { ServerProviderAuth, ServerProviderModel } from "@lathe/contracts/server";
 import type { CursorSettings } from "../settings.ts";
 import { createModelCapabilities } from "@lathe/shared/model";
 import * as DateTime from "effect/DateTime";

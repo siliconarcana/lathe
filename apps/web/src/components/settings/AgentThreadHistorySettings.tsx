@@ -2,7 +2,7 @@ import {
   AGENT_THREAD_HISTORY_RECENT_TURNS_MAX,
   type AgentThreadHistoryAccess,
   DEFAULT_SERVER_SETTINGS,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";

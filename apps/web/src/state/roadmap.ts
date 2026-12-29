@@ -1,11 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  DEFAULT_SERVER_SETTINGS,
-  type EnvironmentId,
-  type RoadmapArea,
-  type RoadmapAreaSettingsPatch,
-  type RoadmapAreasSettings,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type {
+  RoadmapArea,
+  RoadmapAreaSettingsPatch,
+  RoadmapAreasSettings,
+} from "@lathe/contracts/roadmap";
+import { DEFAULT_SERVER_SETTINGS } from "@lathe/contracts/settings";
 import { createRoadmapEnvironmentAtoms } from "@lathe/client-runtime/state/roadmap";
 
 import { connectionAtomRuntime } from "../connection/runtime";

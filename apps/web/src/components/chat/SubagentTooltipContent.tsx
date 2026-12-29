@@ -1,12 +1,11 @@
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
 import type {
   OrchestrationV2ThreadShell,
   OrchestrationV2TurnItemStatus,
-  OrchestrationProjectShell,
-  ServerProvider,
-  ProviderDriverKind,
-  ProviderInstanceId,
   OrchestrationV2Subagent,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import {
   resolveSubagentMetadata,
   subagentCardPreview,

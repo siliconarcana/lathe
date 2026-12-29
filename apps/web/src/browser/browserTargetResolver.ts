@@ -1,8 +1,8 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
   BrowserNavigationTarget,
-  EnvironmentId,
   PreviewUrlResolution,
-} from "@lathe/contracts";
+} from "@lathe/contracts/previewAutomation";
 import { isLoopbackHost, normalizePreviewUrl } from "@lathe/shared/preview";
 import {
   isLocalLoopbackHost,

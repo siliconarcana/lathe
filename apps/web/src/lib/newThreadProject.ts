@@ -5,7 +5,8 @@ import {
 } from "@lathe/client-runtime/state/new-thread-project";
 import { selectProjectGroupingSettings } from "@lathe/client-runtime/state/project-grouping";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import { AuthOrchestrationOperateScope, type ScopedProjectRef } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
 
 import { getClientSettings } from "../hooks/useSettings";
 import { appAtomRegistry } from "../rpc/atomRegistry";

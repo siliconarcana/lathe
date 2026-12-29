@@ -1,10 +1,6 @@
-import {
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type VcsRef,
-  type ProjectId,
-  type WorktreeSubmodules,
-} from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentMachineKind, WorktreeSubmodules } from "@lathe/contracts/environment";
+import type { VcsRef } from "@lathe/contracts/git";
 import { gitCommandErrorDetail, thrownErrorMessage } from "@lathe/client-runtime/errors";
 import type { ThreadStructureRuntime } from "@lathe/client-runtime/state/shell";
 import * as Schema from "effect/Schema";

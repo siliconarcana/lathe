@@ -1,9 +1,6 @@
-import {
-  type OrchestrationV2ProviderCapabilities,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-  TextGenerationError,
-} from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
+import type { OrchestrationV2ProviderCapabilities } from "@lathe/contracts/orchestrationV2";
+import type { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as Cache from "effect/Cache";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

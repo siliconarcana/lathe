@@ -1,4 +1,4 @@
-import { EnvironmentId, ProjectId } from "@lathe/contracts";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 import { pullRequestFilterProjects } from "@lathe/client-runtime/pull-request-project-filter";
 

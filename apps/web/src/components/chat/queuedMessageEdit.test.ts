@@ -1,10 +1,5 @@
-import {
-  EnvironmentId,
-  MessageId,
-  ProviderInstanceId,
-  ThreadId,
-  TurnItemId,
-} from "@lathe/contracts";
+import { EnvironmentId, MessageId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { scopeThreadRef } from "@lathe/client-runtime/environment";
 import {
   environmentContextRecord,

@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { Edition } from "@lathe/contracts";
+import type { Edition } from "@lathe/contracts/settings";
 import { useId } from "react";
 
 import { isMacDesktop } from "../env";

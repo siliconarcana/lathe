@@ -1,13 +1,16 @@
 import type {
   EnvironmentCloudLinkStateResult,
   EnvironmentConnectReachability,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environmentHttp";
 import type { Discovery } from "@lathe/client-runtime/relay";
 import type { RelayManagedEndpoint } from "@lathe/contracts/relay";
 
 import { mSource, msg } from "gt-react";
 
-import { isManagedTunnelActive, latheConnectMcpUrl } from "~/cloud/latheConnectState";
+import {
+  isManagedTunnelActive,
+  latheConnectMcpUrl,
+} from "@lathe/client-runtime/lathe-connect-state";
 import type { MessageResolver } from "~/i18n/messages";
 
 type Unreachable = Extract<EnvironmentConnectReachability, { readonly status: "unreachable" }>;

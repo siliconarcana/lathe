@@ -1,16 +1,13 @@
 import { describe, expect, it } from "@effect/vitest";
-import type {
-  ApplicationStoredEvent,
-  OrchestrationV2ShellSnapshot,
-  OrchestrationV2ShellStreamItem,
-  OrchestrationV2ThreadShell,
-} from "@lathe/contracts";
+import type { ApplicationStoredEvent } from "@lathe/contracts/applicationEvent";
+import { ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
+  type OrchestrationV2ShellSnapshot,
+  type OrchestrationV2ShellStreamItem,
+  type OrchestrationV2ThreadShell,
   OrchestrationV2ShellStreamItem as ShellStreamItemSchema,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import type * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

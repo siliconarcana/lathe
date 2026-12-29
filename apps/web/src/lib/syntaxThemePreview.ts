@@ -1,4 +1,4 @@
-import type { SyntaxTheme } from "@lathe/contracts";
+import type { SyntaxTheme } from "@lathe/contracts/settings";
 
 import { createPreviewStore } from "./previewStore";
 

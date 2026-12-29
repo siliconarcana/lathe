@@ -4,7 +4,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import type { ServerInstallation } from "@lathe/contracts";
+import type { ServerInstallation } from "@lathe/contracts/environment";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { resolveCommandPath } from "@lathe/shared/shell";
 import { FORK_IDENTITY, forkPackageSpec } from "@lathe/shared/forkIdentity";

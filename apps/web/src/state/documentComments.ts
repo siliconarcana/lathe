@@ -1,4 +1,5 @@
-import type { ScopedThreadRef, ThreadDocumentComment } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ThreadDocumentComment } from "@lathe/contracts/forkOrchestration";
 import { createDocumentCommentEnvironmentAtoms } from "@lathe/client-runtime/state/document-comments";
 
 import { connectionAtomRuntime } from "../connection/runtime";

@@ -1,4 +1,5 @@
-import { type EnvironmentId, sessionGrantsScope } from "@lathe/contracts";
+import { sessionGrantsScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
   AUTH_SCOPE_OPTIONS,
   sessionPermissionsUnavailableMessage,

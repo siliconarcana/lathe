@@ -11,29 +11,28 @@ import {
 import type { ComposerDispatchMode } from "@lathe/client-runtime/state/composer-dispatch";
 import type { ThreadStructure } from "@lathe/client-runtime/state/shell";
 import { deriveThreadQueueWorkflowState } from "@lathe/client-runtime/state/thread-workflows";
+import type { EnvironmentId, MessageId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   type ChatAttachment,
-  type ComposerContextRecord,
-  type EnvironmentContextRecord,
-  type ResponseContextRecord,
-  type EnvironmentId,
-  type MessageId,
-  type ModelSelection,
-  type OrchestrationMessageContext,
-  type PreviewAnnotationPayload,
-  type RunId,
-  type ScopedThreadRef,
-  type ThreadContextRecord,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/chatAttachment";
+import type {
+  ComposerContextRecord,
+  EnvironmentContextRecord,
+  ResponseContextRecord,
+  OrchestrationMessageContext,
+  ThreadContextRecord,
+} from "@lathe/contracts/composerContext";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
 import {
   restoreAttachmentOnlyBootstrapPrompt,
   stripAttachmentOnlyBootstrapPrompt,
 } from "@lathe/shared/composerContextReferences";
 import { restoreTrailingTokenSpace } from "@lathe/shared/composerInlineTokens";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useEffect, type RefObject } from "react";
 import { useAssetUrls } from "../../assets/assetUrls";
 import {

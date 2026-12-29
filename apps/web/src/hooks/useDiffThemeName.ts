@@ -1,4 +1,4 @@
-import type { ClientSettings } from "@lathe/contracts";
+import type { ClientSettings } from "@lathe/contracts/settings";
 import { useSyncExternalStore } from "react";
 
 import { resolveDiffThemeName } from "../lib/diffRendering";

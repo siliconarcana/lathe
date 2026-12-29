@@ -1,5 +1,5 @@
 import type { VoiceInputState } from "@lathe/client-runtime/voice-input";
-import type { ResolvedKeybindingsConfig } from "@lathe/contracts";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
 import { useEffect, useRef, type RefObject } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";

@@ -6,7 +6,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import { VcsDriverKind, type VcsDriverKind as VcsDriverKindType } from "@lathe/contracts";
+import { VcsDriverKind, type VcsDriverKind as VcsDriverKindType } from "@lathe/contracts/vcs";
 import { fromLenientJson } from "@lathe/shared/schemaJson";
 
 const ProjectVcsConfig = Schema.Struct({

@@ -1,4 +1,5 @@
-import type { ClaudeSettings, ProviderRuntimeModeLimitReason } from "@lathe/contracts";
+import type { ProviderRuntimeModeLimitReason } from "@lathe/contracts/server";
+import type { ClaudeSettings } from "@lathe/contracts/settings";
 import { fromLenientJson } from "@lathe/shared/schemaJson";
 import { resolveSettings as resolveClaudeSettings } from "@anthropic-ai/claude-agent-sdk";
 import * as Effect from "effect/Effect";

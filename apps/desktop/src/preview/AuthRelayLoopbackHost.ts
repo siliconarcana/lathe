@@ -5,7 +5,7 @@ import type {
   DesktopPreviewAuthRelayCallback,
   DesktopPreviewHostAuthRelayInput,
   DesktopPreviewHostAuthRelayResult,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

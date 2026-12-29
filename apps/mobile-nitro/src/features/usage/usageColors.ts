@@ -1,4 +1,4 @@
-import type { UsageProviderKind } from "@lathe/contracts";
+import type { UsageProviderKind } from "@lathe/contracts/usage";
 
 import { useTheme } from "../../ui/theme.ts";
 

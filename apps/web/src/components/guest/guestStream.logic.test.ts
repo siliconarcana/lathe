@@ -1,17 +1,16 @@
 import {
-  ChatAttachmentId,
   EventId,
   GuestMessageId,
   GuestShareId,
   MessageId,
-  ProviderDriverKind,
   RunId,
   TurnItemId,
-  type GuestShareView,
-  type GuestStreamEvent,
-  type OrchestrationV2TurnItem,
-  type ThreadGuestMessage,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import { ChatAttachmentId } from "@lathe/contracts/chatAttachment";
+import type { ThreadGuestMessage } from "@lathe/contracts/guestShare";
+import type { GuestShareView, GuestStreamEvent } from "@lathe/contracts/guestStream";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

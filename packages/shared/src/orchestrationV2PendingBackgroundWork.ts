@@ -1,13 +1,13 @@
-import type {
-  OrchestrationV2PendingBackgroundTask,
-  OrchestrationV2ProviderThread,
-  OrchestrationV2Run,
-  OrchestrationV2ThreadShell,
-  OrchestrationV2TurnItem,
-  ThreadId,
-  ThreadPullRequestLink,
-} from "@lathe/contracts";
-import { isOrchestrationV2WorkActive, RunId } from "@lathe/contracts";
+import { type ThreadId, RunId } from "@lathe/contracts/baseSchemas";
+import {
+  type OrchestrationV2PendingBackgroundTask,
+  type OrchestrationV2ProviderThread,
+  type OrchestrationV2Run,
+  type OrchestrationV2ThreadShell,
+  type OrchestrationV2TurnItem,
+  isOrchestrationV2WorkActive,
+} from "@lathe/contracts/orchestrationV2";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import * as Predicate from "effect/Predicate";
 
 import { resolveLatheMcpToolId } from "./latheMcpToolPresentation.ts";

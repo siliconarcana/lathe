@@ -1,7 +1,5 @@
-import {
-  OrchestrationDispatchCommandError,
-  OrchestrationV2ThreadLaunchError,
-} from "@lathe/contracts";
+import { OrchestrationDispatchCommandError } from "@lathe/contracts/orchestrationDispatch";
+import { OrchestrationV2ThreadLaunchError } from "@lathe/contracts/orchestrationV2";
 import * as Schema from "effect/Schema";
 
 const isOrchestrationDispatchCommandError = Schema.is(OrchestrationDispatchCommandError);

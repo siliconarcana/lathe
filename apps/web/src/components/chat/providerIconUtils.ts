@@ -1,4 +1,4 @@
-import type { ProviderDriverKind } from "@lathe/contracts";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { resolveModelShortName } from "@lathe/client-runtime/provider-clients";
 
 export type ModelEsque = {

@@ -2,7 +2,7 @@ import { trimOptionalString } from "@lathe/source-control-core/server/pullReques
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { GitRefName, PositiveInt, TrimmedNonEmptyString } from "@lathe/contracts";
+import { GitRefName, PositiveInt, TrimmedNonEmptyString } from "@lathe/contracts/baseSchemas";
 
 export interface NormalizedBitbucketPullRequestRecord {
   readonly number: number;

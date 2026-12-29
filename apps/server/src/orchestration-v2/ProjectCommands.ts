@@ -1,17 +1,14 @@
 import { graphemeSegmenter } from "@lathe/shared/graphemes";
 
-import {
-  type CommandId,
-  type EventId,
-  MAX_SCRIPT_ID_LENGTH,
-  type ModelSelection,
-  type ProjectIconOverride,
-  ProjectId,
-  type ProjectScript,
-  type ProjectTrackedFolder,
-  SCRIPT_RUN_COMMAND_PATTERN,
-  type ThreadEnvMode,
-} from "@lathe/contracts";
+import { type CommandId, type EventId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ThreadEnvMode } from "@lathe/contracts/environment";
+import { MAX_SCRIPT_ID_LENGTH, SCRIPT_RUN_COMMAND_PATTERN } from "@lathe/contracts/keybindings";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type {
+  ProjectIconOverride,
+  ProjectScript,
+  ProjectTrackedFolder,
+} from "@lathe/contracts/project";
 import { countProjectMonogramGraphemes } from "@lathe/shared/projectMonogram";
 import * as DateTime from "effect/DateTime";
 import * as Result from "effect/Result";

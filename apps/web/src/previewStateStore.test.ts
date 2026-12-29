@@ -1,10 +1,6 @@
 import { scopedThreadKey, scopeThreadRef } from "@lathe/client-runtime/environment";
-import {
-  type EnvironmentId,
-  type PreviewEvent,
-  type PreviewSessionSnapshot,
-  ThreadId,
-} from "@lathe/contracts";
+import { type EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { PreviewEvent, PreviewSessionSnapshot } from "@lathe/contracts/preview";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import {

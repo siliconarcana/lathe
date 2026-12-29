@@ -1,4 +1,4 @@
-import type { ProviderDriverKind } from "@lathe/contracts";
+import type { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { T } from "gt-react";
 
 /** What turning on usage access lets Lathe read for this agent. Keep in step with its usage reader. */

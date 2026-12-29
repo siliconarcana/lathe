@@ -1,9 +1,9 @@
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import {
   isCompactionCommandMessage,
-  type ModelSelection,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { modelSelectionsEqual } from "@lathe/shared/model";
 import { runRanAfter } from "@lathe/shared/orchestrationV2ThreadError";
 

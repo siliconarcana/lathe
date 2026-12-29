@@ -1,4 +1,5 @@
-import type { EnvironmentId, GitLanguagesInput } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { GitLanguagesInput } from "@lathe/contracts/git";
 import * as Schema from "effect/Schema";
 import { useGT } from "gt-react";
 import { ChevronDownIcon, CodeXmlIcon } from "lucide-react";

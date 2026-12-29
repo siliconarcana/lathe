@@ -1,4 +1,4 @@
-import { CommandId } from "@lathe/contracts";
+import { CommandId } from "@lathe/contracts/baseSchemas";
 import { randomUuidV4 } from "@lathe/provider-core/server/randomUuid";
 import * as KeyedLock from "@lathe/shared/KeyedLock";
 import * as DateTime from "effect/DateTime";

@@ -1,12 +1,9 @@
+import { MessageId, ProjectId, ThreadId, EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
   ComposerContextId,
-  MessageId,
-  ProjectId,
-  ThreadId,
-  EnvironmentId,
-  type AgentThreadHistoryAccess,
   type OrchestrationMessageContext,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
+import type { AgentThreadHistoryAccess } from "@lathe/contracts/settings";
 import { describe, expect, it } from "@effect/vitest";
 
 import { canReadThread, canSearchThreads, collectReferencedThreadIds } from "./scope.ts";

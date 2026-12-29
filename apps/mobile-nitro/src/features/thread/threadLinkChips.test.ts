@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { themeColorContrastRatio } from "@lathe/shared/mobileTheme";
 import { describe, expect, it } from "vite-plus/test";
 import {

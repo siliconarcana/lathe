@@ -4,7 +4,8 @@ import {
   readoutCommandActivity,
   shownReadoutActivity,
 } from "@lathe/client-runtime/readout/activity";
-import type { EnvironmentId, Readout, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { Readout } from "@lathe/contracts/readout";
 import { arrangeReadouts } from "@lathe/shared/readout";
 import {
   readoutPillNumbers,

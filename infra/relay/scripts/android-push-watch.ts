@@ -2,13 +2,12 @@
 import * as NodeFSP from "node:fs/promises";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeWS from "@effect/platform-node/NodeWS";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
 import {
   ORCHESTRATION_V2_WS_METHODS,
-  WS_METHODS,
-  WsRpcGroup,
-  type OrchestrationProjectShell,
   type OrchestrationV2ThreadShell,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import { WS_METHODS, WsRpcGroup } from "@lathe/contracts/rpc";
 import type { RelayAgentActivityState } from "@lathe/contracts/relay";
 import { projectThreadAwarenessV2 } from "@lathe/shared/agentAwareness";
 import * as Cause from "effect/Cause";

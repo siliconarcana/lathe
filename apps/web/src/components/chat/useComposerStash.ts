@@ -2,13 +2,10 @@ import { useMessages, msg, plural, part } from "gt-react";
 
 import { pastedSecretReferenceFiles } from "@lathe/client-runtime/secret-request";
 import type { ChatComposerProps } from "./ChatComposer";
-import {
-  type ComposerContextRecord,
-  type EnvironmentId,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-  type PreviewAnnotationPayload,
-  type ThreadContextRecord,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts/chatAttachment";
+import type { ComposerContextRecord, ThreadContextRecord } from "@lathe/contracts/composerContext";
+import type { PreviewAnnotationPayload } from "@lathe/contracts/ipc";
 import {
   type ComposerFileAttachment,
   type ComposerThreadDraftState,

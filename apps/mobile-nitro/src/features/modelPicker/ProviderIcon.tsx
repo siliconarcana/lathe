@@ -4,7 +4,7 @@ import {
   providerInstanceInitials,
   providerInstanceTabMetrics,
 } from "@lathe/client-runtime/state/provider-instance-display";
-import { resolveOfficialAcpRegistryIconUrl } from "@lathe/contracts";
+import { resolveOfficialAcpRegistryIconUrl } from "@lathe/contracts/acpRegistry";
 import { memo } from "react";
 import { Image, type ImageStyleProps, Text, View } from "nitro-ui-renderer";
 

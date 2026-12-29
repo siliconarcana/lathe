@@ -19,8 +19,8 @@ import type {
   IssueLinkedPullRequest,
   IssueState,
   IssueTemplate,
-  PullRequestState,
-} from "@lathe/contracts";
+} from "@lathe/contracts/issue";
+import type { PullRequestState } from "@lathe/contracts/pullRequest";
 import { decodeJsonResult } from "@lathe/shared/schemaJson";
 import type { TrackerIssueSummary } from "@lathe/source-control-core/server/IssueTracker";
 

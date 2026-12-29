@@ -1,4 +1,4 @@
-import { SecretProviderKind } from "@lathe/contracts";
+import { SecretProviderKind } from "@lathe/contracts/settings";
 import { defineSecretProvider } from "@lathe/secret-provider-core/shared/definition";
 import * as Schema from "effect/Schema";
 

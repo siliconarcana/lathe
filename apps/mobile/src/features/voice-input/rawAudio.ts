@@ -3,7 +3,7 @@ import {
   fileAttachmentTooLargeMessage,
 } from "@lathe/client-runtime/state/attachments";
 import { VoiceTranscriptionError } from "@lathe/client-runtime/voice-input";
-import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@lathe/contracts/chatAttachment";
 import { encodeSpeechWav, m4aRecordingName, type SelectableAudioModel } from "@lathe/shared/speech";
 import { translatableMessage } from "@lathe/client-runtime/errors";
 import { getMessages, msg } from "gt-react-native";

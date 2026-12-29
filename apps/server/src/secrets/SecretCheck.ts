@@ -1,4 +1,5 @@
-import type { SecretReference, SecretSourceCheckResult } from "@lathe/contracts";
+import type { SecretReference } from "@lathe/contracts/secretReference";
+import type { SecretSourceCheckResult } from "@lathe/contracts/settingsSecretValue";
 import * as SecretResolver from "@lathe/secret-provider-core/server/SecretResolver";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

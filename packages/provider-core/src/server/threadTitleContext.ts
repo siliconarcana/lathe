@@ -1,9 +1,9 @@
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
 import {
-  type ChatAttachment,
   isCompactionCommandMessage,
   type OrchestrationV2Actor,
   type OrchestrationV2CreationSource,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { assistantCitationsToPlainText } from "@lathe/shared/assistantCitations";
 import { isAttachmentOnlyBootstrapPrompt } from "@lathe/shared/composerContextReferences";
 import { voiceMessageDuration } from "@lathe/shared/speech";

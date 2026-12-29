@@ -9,25 +9,24 @@ import {
   shouldRetryThreadOutboxDelivery,
   threadOutboxRetryDelayMs,
 } from "@lathe/client-runtime/state/thread-outbox";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
 import {
-  AuthOrchestrationOperateScope,
-  type ChatAttachment,
   CommandId,
   EnvironmentId,
   MessageId,
-  ModelSelection,
-  OrchestrationMessageContext,
   ProjectId,
-  ProviderInteractionMode,
-  RuntimeMode,
   ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
+import { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
+import { ModelSelection } from "@lathe/contracts/modelSelection";
+import { ProviderInteractionMode, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { restoreAttachmentOnlyBootstrapPrompt } from "@lathe/shared/composerContextReferences";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 
 import { connectionAtomRuntime } from "../connection/runtime.ts";

@@ -1,8 +1,8 @@
+import type { GitHubAccountRules } from "@lathe/contracts/settings";
 import {
   SourceControlProviderKind,
-  type GitHubAccountRules,
   type SourceControlDiscoveryResult,
-} from "@lathe/contracts";
+} from "@lathe/contracts/sourceControl";
 import * as Option from "effect/Option";
 import { StrictMode, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";

@@ -1,4 +1,4 @@
-import { isCompactionCommandMessage, isDelegatedAppThread } from "@lathe/contracts";
+import { isCompactionCommandMessage, isDelegatedAppThread } from "@lathe/contracts/orchestrationV2";
 import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@lathe/shared/composerContextReferences";
 import { causeErrorTag } from "@lathe/shared/observability";
 import * as Effect from "effect/Effect";

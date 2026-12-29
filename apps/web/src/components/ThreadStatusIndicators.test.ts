@@ -1,5 +1,6 @@
-import { SourceControlProviderKind } from "@lathe/contracts";
-import { ProjectId, type VcsStatusResult } from "@lathe/contracts";
+import { ProjectId } from "@lathe/contracts/baseSchemas";
+import type { VcsStatusResult } from "@lathe/contracts/git";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { describe, expect, it } from "@effect/vitest";
 
 import {

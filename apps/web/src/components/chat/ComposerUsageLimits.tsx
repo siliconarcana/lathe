@@ -1,4 +1,5 @@
-import type { EnvironmentId, UsageLimitsReport } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { UsageLimitsReport } from "@lathe/contracts/providerUsageLimits";
 import type { TimestampFormat } from "@lathe/contracts/settings";
 import { limitsNotice } from "@lathe/shared/usageLimitsCopy";
 import { mSource, msg, T, useGT, useMessages, plural, part } from "gt-react";

@@ -1,5 +1,6 @@
 import { expect, it } from "@effect/vitest";
-import { EnvironmentId, type DesktopSshEnvironmentTarget } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { DesktopSshEnvironmentTarget } from "@lathe/contracts/ipc";
 import * as Layer from "effect/Layer";
 import * as Effect from "effect/Effect";
 import { makeFakePlatform } from "../../testkit/FakePlatform.ts";

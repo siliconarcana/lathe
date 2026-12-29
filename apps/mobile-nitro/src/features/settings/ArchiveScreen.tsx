@@ -16,7 +16,8 @@ import {
   makeArchivedThreadsEnvironmentKey,
 } from "@lathe/client-runtime/state/threads";
 import { threadSearchSubject } from "@lathe/client-runtime/state/thread-search";
-import { AuthOrchestrationOperateScope, type EnvironmentId } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
   foldSearchQuery,
   projectSearchPathTerm,
@@ -25,7 +26,7 @@ import {
 } from "@lathe/shared/paletteSearch";
 import * as Arr from "effect/Array";
 import * as Order from "effect/Order";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { Fragment, useEffect, useState } from "react";
 import { msg } from "gt-i18n";
 import { Platform } from "nitro-ui-core";

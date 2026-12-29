@@ -1,5 +1,5 @@
 import { usesChatGptSharing } from "@lathe/shared/usageLimits";
-import type { ServerProvider } from "@lathe/contracts";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { T, useGT } from "gt-react";
 import { useId } from "react";
 import { OpenAI } from "../Icons";

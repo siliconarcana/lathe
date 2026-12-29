@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import { OrchestrationV2AppThreadJson } from "@lathe/contracts";
+import { OrchestrationV2AppThreadJson } from "@lathe/contracts/orchestrationV2";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

@@ -13,21 +13,20 @@ import {
 } from "@lathe/client-runtime/state/thread-subagents";
 import type { SubagentWorkflowGroup } from "@lathe/client-runtime/state/subagentRuntime";
 import { threadFamilyRead } from "@lathe/client-runtime/state/threads";
+import type { EnvironmentId, ProjectId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@lathe/contracts/orchestrationProject";
 import {
   isOrchestrationV2WorkActive,
-  type EnvironmentId,
-  type OrchestrationProjectShell,
   type OrchestrationV2Subagent,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2ThreadShell,
-  type ProjectId,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { deriveSubagentElapsedMs } from "@lathe/shared/orchestrationTiming";
 import { formatDuration, formatLiveDuration } from "@lathe/shared/orchestrationTimingCopy";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import * as DateTime from "effect/DateTime";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import * as Haptics from "expo-haptics";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react-native";
 import { use, useState } from "react";

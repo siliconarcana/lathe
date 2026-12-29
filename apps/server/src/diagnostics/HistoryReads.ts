@@ -1,9 +1,8 @@
+import type { ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
 import type {
   OrchestrationV2ProjectedTurnItem,
   OrchestrationV2TurnItem,
-  ThreadId,
-  TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 import { makeAsyncRotatingFileSink } from "@lathe/shared/logging";
 import * as NodeSqliteClient from "@lathe/shared/nodeSqliteClient";
 import * as Clock from "effect/Clock";

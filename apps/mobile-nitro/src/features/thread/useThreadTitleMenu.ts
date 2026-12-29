@@ -5,7 +5,8 @@ import {
   threadTitleActions,
   threadTitleDeadline,
 } from "@lathe/client-runtime/state/thread-list";
-import { AuthOrchestrationOperateScope, type EnvironmentId } from "@lathe/contracts";
+import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { msg } from "gt-i18n";
 import { useMessages } from "../../i18n/messages.ts";
 import { appAtomRegistry } from "../../state/registry.ts";

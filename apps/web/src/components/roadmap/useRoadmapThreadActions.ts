@@ -6,17 +6,19 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
   CommandId,
-  RoadmapItemId,
-  isRoadmapError,
   type EnvironmentId,
   type ProjectId,
+  type ThreadId,
+} from "@lathe/contracts/baseSchemas";
+import {
+  RoadmapItemId,
+  isRoadmapError,
   type RoadmapCommand,
   type RoadmapItemPatch,
   type RoadmapItemType,
   type RoadmapThreadRef,
   type RoadmapWorkItem,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { scopeProjectRef, scopeThreadRef } from "@lathe/client-runtime/environment";
 import { attachedItemFor } from "@lathe/client-runtime/roadmap/tree";
 import {
@@ -27,7 +29,8 @@ import {
 } from "@lathe/client-runtime/state/runtime";
 import { useRouter } from "@tanstack/react-router";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useEffect, useRef } from "react";
 
 import { openRoadmapAttachPicker } from "../../commandPaletteBus";

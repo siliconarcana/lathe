@@ -1,6 +1,6 @@
 import type { EnvironmentConnectionPhase } from "@lathe/client-runtime/connection";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/models";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { act, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";

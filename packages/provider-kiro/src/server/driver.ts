@@ -1,4 +1,5 @@
-import { ProviderDriverKind, TextGenerationError } from "@lathe/contracts";
+import { TextGenerationError } from "@lathe/contracts/git";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { KiroSettings } from "../settings.ts";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import * as Effect from "effect/Effect";

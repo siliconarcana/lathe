@@ -1,15 +1,10 @@
 import type { ThreadStructure } from "@lathe/client-runtime/state/shell";
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
-import {
-  EnvironmentId,
-  ChatAttachmentId,
-  ComposerContextId,
-  MessageId,
-  ProviderInstanceId,
-  RunId,
-  ThreadId,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import { EnvironmentId, MessageId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ChatAttachmentId } from "@lathe/contracts/chatAttachment";
+import { ComposerContextId } from "@lathe/contracts/composerContext";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { useImperativeHandle, useLayoutEffect, useRef, type RefObject } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import {

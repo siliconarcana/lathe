@@ -4,13 +4,9 @@
  * upstream's strict importer decodes; `importForkFields` then lands fork `projection_threads`
  * columns as one `thread.metadata-updated` per thread. Both touch only the v2 copy, idempotently.
  */
-import {
-  EnvironmentId,
-  EventId,
-  OrchestrationV2AppThreadJson,
-  ThreadDependency,
-  ThreadId,
-} from "@lathe/contracts";
+import { EnvironmentId, EventId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { OrchestrationV2AppThreadJson } from "@lathe/contracts/orchestrationV2";
+import { ThreadDependency } from "@lathe/contracts/threadDependencies";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

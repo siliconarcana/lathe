@@ -4,7 +4,7 @@ import {
   pastedSecretsInEdit,
   uniquePastedSecretName,
 } from "@lathe/client-runtime/secret-request";
-import type { EnvironmentId, ThreadId } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { useGT } from "gt-react-native";
 import { useRef } from "react";
 

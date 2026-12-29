@@ -1,9 +1,9 @@
+import { PROVIDER_DISPLAY_NAMES } from "@lathe/contracts/model";
 import {
   defaultInstanceIdForDriver,
-  PROVIDER_DISPLAY_NAMES,
   type ProviderDriverKind,
-  type ServerProvider,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerInstance";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { graphemeCutIndex } from "@lathe/shared/String";
 
 function humanizeSlug(slug: string): string {

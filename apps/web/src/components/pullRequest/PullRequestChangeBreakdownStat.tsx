@@ -1,5 +1,6 @@
 import { formatDiffCount } from "@lathe/client-runtime/diff-count";
-import type { EnvironmentId, PullRequestRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { PullRequestRef } from "@lathe/contracts/pullRequest";
 import { T } from "gt-react";
 import { useState } from "react";
 

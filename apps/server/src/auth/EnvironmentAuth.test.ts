@@ -3,8 +3,8 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
   AuthAdministrativeClientScopes,
   connectDeviceVerificationCode,
-  EnvironmentId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
 import { expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";

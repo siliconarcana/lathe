@@ -1,5 +1,5 @@
 import { Alert, AlertDescription } from "../ui/alert";
-import type { AuthSessionState } from "@lathe/contracts";
+import type { AuthSessionState } from "@lathe/contracts/auth";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
 import { type M, msg, T, useGT, useMessages, Var } from "gt-react";

@@ -1,10 +1,10 @@
+import { CommandId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
   RoadmapItemId,
   RoadmapSprintId,
   type RoadmapSprint,
   type RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

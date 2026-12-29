@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { Fragment, useEffect, useState } from "react";
 
 import ChatMarkdown from "~/components/ChatMarkdown";

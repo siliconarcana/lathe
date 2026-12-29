@@ -1,8 +1,8 @@
+import type { ServerSettings } from "@lathe/contracts/settings";
 import {
   requireSettingsSecretLiteral,
-  type ServerSettings,
   type SettingsSecretUnresolvedError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settingsSecretValue";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { normalizeHost } from "@lathe/source-control-core/server/pullRequestUtils";
 import * as SourceControlHost from "@lathe/source-control-core/server/SourceControlHost";

@@ -1,13 +1,13 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
   USAGE_MERGE_COMPATIBLE_SINCE,
-  type EnvironmentId,
   type UsageBucket,
   type UsageProviderKind,
   type UsageSource,
   type UsageSourceFingerprint,
   type UsageSummary,
   type UsageTokenTotals,
-} from "@lathe/contracts";
+} from "@lathe/contracts/usage";
 
 export interface EnvironmentUsage {
   readonly environmentId: EnvironmentId;

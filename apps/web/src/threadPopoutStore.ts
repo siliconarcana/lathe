@@ -1,5 +1,6 @@
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
-import type { AssistantCitation, ScopedThreadRef } from "@lathe/contracts";
+import type { AssistantCitation } from "@lathe/contracts/assistantCitations";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { isMacPlatform } from "@lathe/shared/keybindings";
 import { create } from "zustand";
 

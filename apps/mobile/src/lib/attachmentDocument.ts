@@ -6,12 +6,14 @@ import {
   translatableMessage,
   translatableError,
 } from "@lathe/client-runtime/errors";
-import { Atom, AsyncResult } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { settlePromise, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import * as Dialog from "../components/ui/Dialog";
 import { msg, useMessages } from "gt-react-native";
 import { filePreviewDelimiter, parseDelimitedPreview } from "@lathe/shared/delimitedPreview";
-import type { AssetResource, EnvironmentId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { downloadWithRetry, readFilePreviewResponse } from "@lathe/client-runtime/file-preview";
 import {
   isFilePreviewDecodeError,

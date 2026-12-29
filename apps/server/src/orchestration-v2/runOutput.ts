@@ -1,4 +1,4 @@
-import { parseGoalCommand } from "@lathe/contracts";
+import { parseGoalCommand } from "@lathe/contracts/orchestrationV2";
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
 import * as Effect from "effect/Effect";
 import * as JsonSchema from "effect/JsonSchema";

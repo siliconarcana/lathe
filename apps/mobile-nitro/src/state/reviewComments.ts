@@ -1,13 +1,12 @@
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import {
   COMPOSER_CONTEXT_MAX_RECORDS,
-  type ComposerContextId,
-  EnvironmentId,
-  type OrchestrationMessageContext,
   ReviewCommentContextRecord,
-  type ScopedThreadRef,
-  ThreadId,
-} from "@lathe/contracts";
+  type ComposerContextId,
+  type OrchestrationMessageContext,
+} from "@lathe/contracts/composerContext";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import {
   formatComposerContextReference,
   reidentifyComposerContext,
@@ -17,7 +16,7 @@ import {
   relocateReviewComment,
   type ReviewCommentTarget,
 } from "@lathe/shared/reviewCommentFormat";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import * as Schema from "effect/Schema";
 
 import { clearWhenEnvironmentRemoved } from "../connection/environmentOwnedData.ts";

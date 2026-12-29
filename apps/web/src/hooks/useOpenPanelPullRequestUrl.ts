@@ -1,7 +1,9 @@
 import { pullRequestReferenceHostTarget } from "@lathe/client-runtime/change-request-links";
 import { scopeProjectRef } from "@lathe/client-runtime/environment";
-import { EnvironmentId, ProjectId, type ScopedThreadRef } from "@lathe/contracts";
-import { AsyncResult, type AtomRegistry } from "effect/reactivity";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import {
   readPullRequestDetailSnapshot,

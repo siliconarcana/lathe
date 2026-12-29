@@ -6,7 +6,8 @@ import {
   QUIT_HOLD_DURATION_MS,
 } from "./QuitHold.ts";
 import type { QuitHoldKeyInput } from "./QuitHold.ts";
-import type { QuitConfirmationMode, QuitShortcutHintEvent } from "@lathe/contracts";
+import type { QuitShortcutHintEvent } from "@lathe/contracts/ipc";
+import type { QuitConfirmationMode } from "@lathe/contracts/settings";
 
 function makeInput(overrides: Partial<QuitHoldKeyInput>): QuitHoldKeyInput {
   return {

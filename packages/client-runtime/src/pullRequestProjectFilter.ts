@@ -1,4 +1,4 @@
-import type { EnvironmentId, ProjectId } from "@lathe/contracts";
+import type { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 
 interface FilterProject {
   readonly id: ProjectId;

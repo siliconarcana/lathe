@@ -2,10 +2,17 @@ import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import { OrchestratorV2 } from "./Orchestrator.ts";
 import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
 import * as Context from "effect/Context";
-import { HttpRouter } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
 import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
 import * as ConnectApps from "../fork/connectApps/http.ts";
-import { EnvironmentId } from "@lathe/contracts";
+import {
+  EnvironmentId,
+  CommandId,
+  MessageId,
+  ProjectId,
+  ThreadId,
+} from "@lathe/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import * as Ref from "effect/Ref";
 import {
   makeCapturingCodexAdapter,
@@ -13,14 +20,6 @@ import {
 } from "../../testkit/CapturingCodexAdapter.ts";
 import { assert, it } from "@effect/vitest";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
-import {
-  CommandId,
-  MessageId,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ThreadId,
-} from "@lathe/contracts";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

@@ -1,4 +1,5 @@
-import { CommandId, MessageId, type OrchestrationV2Command } from "@lathe/contracts";
+import { CommandId, MessageId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2Command } from "@lathe/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 import type * as ProjectionStore from "./ProjectionStore.ts";
 

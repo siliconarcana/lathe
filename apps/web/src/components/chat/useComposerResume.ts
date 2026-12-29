@@ -1,12 +1,8 @@
 import { useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 
-import {
-  type EnvironmentId,
-  type ProviderInteractionMode,
-  type RunId,
-  type RuntimeMode,
-} from "@lathe/contracts";
+import type { EnvironmentId, RunId } from "@lathe/contracts/baseSchemas";
+import type { ProviderInteractionMode, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
 import {
   isAtomCommandInterrupted,

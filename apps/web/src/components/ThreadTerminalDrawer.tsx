@@ -29,17 +29,16 @@ import {
   AuthFilesystemReadScope,
   AuthOrchestrationOperateScope,
   AuthTerminalOperateScope,
-  TerminalProcessChangedError,
-  type TerminalWriteInput,
-  type ContextMenuItem,
-  type ProviderInstanceId,
-  type ResolvedKeybindingsConfig,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/auth";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { ContextMenuItem } from "@lathe/contracts/ipc";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
+import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { TerminalProcessChangedError, type TerminalWriteInput } from "@lathe/contracts/terminal";
 import { getTerminalLabel } from "@lathe/shared/terminalLabelsCopy";
 import * as Schema from "effect/Schema";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,

@@ -11,18 +11,18 @@ import {
   type VcsActionOperation,
   vcsActionLabelText,
 } from "@lathe/client-runtime/state/vcs";
-import {
-  AuthOrchestrationOperateScope,
-  AuthSourceControlWriteScope,
-  type EnvironmentId,
-  type GitRunStackedActionResult,
-  type ScopedThreadRef,
-  type VcsListRefsInput,
-  type VcsRef,
-  type VcsStatusResult,
-} from "@lathe/contracts";
+import { AuthOrchestrationOperateScope, AuthSourceControlWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type {
+  GitRunStackedActionResult,
+  VcsListRefsInput,
+  VcsRef,
+  VcsStatusResult,
+} from "@lathe/contracts/git";
 import { resolveAutoFeatureBranchName, sanitizeFeatureBranchName } from "@lathe/shared/git";
-import { Atom, AsyncResult } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, select } from "gt-i18n";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 

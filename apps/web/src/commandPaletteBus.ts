@@ -1,8 +1,6 @@
-import type {
-  EnvironmentId,
-  PullRequestLinkedThreadsResult,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PullRequestLinkedThreadsResult } from "@lathe/contracts/pullRequest";
 
 import type { DraftId } from "./composerDraftStore";
 import {

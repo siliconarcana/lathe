@@ -1,13 +1,12 @@
 import {
   officialAcpRegistryIconUrlForAgentId,
-  ProviderDriverKind,
   resolveOfficialAcpRegistryIconUrl,
   AcpRegistryOperationError,
   type AcpRegistryProbeModel,
-  type CustomModelSetting,
-  type ServerProvider,
-  type ServerProviderModel,
-} from "@lathe/contracts";
+} from "@lathe/contracts/acpRegistry";
+import type { CustomModelSetting } from "@lathe/contracts/model";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProvider, ServerProviderModel } from "@lathe/contracts/server";
 import { AcpRegistrySettings } from "../settings.ts";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { createModelCapabilities } from "@lathe/shared/model";

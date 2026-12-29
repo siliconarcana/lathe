@@ -1,4 +1,6 @@
-import { type AntigravitySettings, ProviderInstanceId, UsageReadError } from "@lathe/contracts";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { AntigravitySettings } from "@lathe/contracts/settings";
+import { UsageReadError } from "@lathe/contracts/usage";
 import { expandHomePath } from "@lathe/provider-core/server/pathExpansion";
 import * as ProviderHost from "@lathe/provider-core/server/ProviderHost";
 import type {

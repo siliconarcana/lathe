@@ -1,4 +1,5 @@
-import type { DevicePlatform, PreviewViewportSetting } from "@lathe/contracts";
+import type { DevicePlatform } from "@lathe/contracts/device";
+import type { PreviewViewportSetting } from "@lathe/contracts/preview";
 
 import type { BrowserSurfaceContentPresentation } from "~/browser/browserSurfaceStore";
 import {

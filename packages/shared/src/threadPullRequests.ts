@@ -1,4 +1,7 @@
-import type { ThreadLinkedPullRequest, ThreadPullRequestLink } from "@lathe/contracts";
+import type {
+  ThreadLinkedPullRequest,
+  ThreadPullRequestLink,
+} from "@lathe/contracts/threadPullRequest";
 
 import { parseUrl } from "./url.ts";
 

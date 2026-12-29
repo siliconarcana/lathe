@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { type ReadoutUpdate, ReadoutError, ThreadId, TurnItemId } from "@lathe/contracts";
+import { ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import { type ReadoutUpdate, ReadoutError } from "@lathe/contracts/readout";
 import { applyReadoutUpdate } from "@lathe/shared/readout";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -8,6 +8,7 @@ import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import { normalizeBundledCapture } from "./forkLegacyCapture.ts";
 import { AGENT_DEVICE_SHELL, deviceFailure, makeDeviceTools, type ShellCall } from "./devices.ts";
 import {
   buildBase,
@@ -53,13 +54,23 @@ const deviceCase = (setup: object) =>
     expect: {},
   });
 const capture = JSON.parse(
-  NodeZlib.gunzipSync(
-    NodeFS.readFileSync(new URL("./templates/claude.json.gz", import.meta.url)),
-  ).toString(),
+  normalizeBundledCapture(
+    NodeZlib.gunzipSync(
+      NodeFS.readFileSync(new URL("./templates/claude.json.gz", import.meta.url)),
+    ).toString(),
+  ),
 ).request.provider_native;
 const model = "claude-opus-5-5";
 const base = buildBase(capture, { model, keepUserInstructions: false });
 const json = (text: string) => JSON.parse(text);
+
+it("replaces the captured delegation tools with the current Lathe tools", () => {
+  const names = [...base.nativeTools, ...base.deferred].map((tool) => tool.name);
+  assert.deepEqual(
+    names.filter((name) => name.endsWith("__delegate_task")),
+    ["mcp__lathe__delegate_task"],
+  );
+});
 
 it.effect("answers device calls with Lathe's handlers over the case's world", () =>
   Effect.gen(function* () {

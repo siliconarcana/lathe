@@ -4,13 +4,13 @@
  * testable without React. The runway rule mirrors the Iris gateway's mini window: a spent shared
  * window's reset governs, else the fleet forecast, else the horizon.
  */
+import type { UsageLimitSourceAccountLogin } from "@lathe/contracts/forkUsageAccountLogin";
 import type {
   ServerProviderResetCredits,
   ServerProviderUsageWindow,
   UsageLimitSourceAccount,
-  UsageLimitSourceAccountLogin,
   UsageLimitSourceSnapshot,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerUsageLimits";
 import { formatDuration } from "@lathe/shared/usageLimitsCopy";
 
 import type { ResetCreditRedeemState } from "../usage/UsageLimits";

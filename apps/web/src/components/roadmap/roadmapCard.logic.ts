@@ -11,7 +11,7 @@ import type {
   RoadmapThreadRef,
   RoadmapUnit,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { attachedItemFor } from "@lathe/client-runtime/roadmap/tree";
 import { parseGitHubIssueUrl } from "@lathe/shared/changeRequestUrl";
 import { effectiveArea } from "@lathe/shared/roadmap";

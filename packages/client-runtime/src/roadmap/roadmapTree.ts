@@ -12,7 +12,7 @@ import type {
   RoadmapStreamItem,
   RoadmapThreadRef,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { effectiveArea, effectivePriority } from "@lathe/shared/roadmap";
 
 export interface RoadmapLiveState {

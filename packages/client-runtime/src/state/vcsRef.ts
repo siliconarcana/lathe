@@ -1,4 +1,5 @@
-import type { EnvironmentId, VcsListRefsResult, VcsRef as ContractVcsRef } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { VcsListRefsResult, VcsRef as ContractVcsRef } from "@lathe/contracts/git";
 
 export interface VcsRefTarget {
   readonly environmentId: EnvironmentId | null;

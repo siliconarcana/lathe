@@ -15,20 +15,15 @@ import * as ThreadUndo from "@lathe/client-runtime/state/thread-undo";
 import { sortSettledThreads } from "@lathe/client-runtime/state/thread-sort";
 import * as shelfHooks from "../state/olderSettledShelf";
 import type { EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
-import {
-  DEFAULT_CLIENT_SETTINGS,
-  EnvironmentId,
-  IssueTrackerKind,
-  ProjectId,
-  ProviderInstanceId,
-  SourceControlProviderKind,
-  RunId,
-  ThreadId,
-  type ScopedThreadRef,
-} from "@lathe/contracts";
+import { EnvironmentId, ProjectId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import { IssueTrackerKind } from "@lathe/contracts/issue";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { DEFAULT_CLIENT_SETTINGS } from "@lathe/contracts/settings";
+import { SourceControlProviderKind } from "@lathe/contracts/sourceControl";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { isMacPlatform } from "@lathe/shared/keybindings";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { useState } from "react";

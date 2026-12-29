@@ -1,4 +1,6 @@
-import { ProviderDriverKind, ProviderSetupError, type ServerProviderModel } from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import { ProviderSetupError } from "@lathe/contracts/providerSetup";
+import type { ServerProviderModel } from "@lathe/contracts/server";
 import { CursorSettings } from "../settings.ts";
 import type { SDKModel } from "@cursor/sdk";
 import * as Effect from "effect/Effect";

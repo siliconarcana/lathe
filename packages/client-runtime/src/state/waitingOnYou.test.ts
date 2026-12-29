@@ -1,4 +1,4 @@
-import { EnvironmentId, ProjectId, RunId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ProjectId, RunId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { threadKey } from "./entities.ts";

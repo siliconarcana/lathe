@@ -1,4 +1,4 @@
-import { FetchHttpClient } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 // oxlint-disable effecttsgo/node-builtin-import -- the entry writes straight to process stdout.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
@@ -10,7 +10,8 @@ import * as NetService from "@lathe/shared/Net";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as TestConsole from "effect/testing/TestConsole";
-import { CliOutput, Command } from "effect/cli";
+import * as CliOutput from "effect/cli/CliOutput";
+import * as Command from "effect/cli/Command";
 import { it } from "@effect/vitest";
 import { afterEach, describe, expect, vi } from "vite-plus/test";
 

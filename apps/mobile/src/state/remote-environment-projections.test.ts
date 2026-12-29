@@ -1,10 +1,11 @@
 import type { EnvironmentPresentation, PreparedConnection } from "@lathe/client-runtime/connection";
 import { PrimaryConnectionTarget } from "@lathe/client-runtime/connection";
-import type { ServerConfig } from "@lathe/contracts";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ServerConfig } from "@lathe/contracts/server";
 import { describe, expect, it } from "@effect/vitest";
 import * as Option from "effect/Option";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import {
   createRemoteEnvironmentProjectionAtoms,

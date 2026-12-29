@@ -1,4 +1,4 @@
-import type { OrchestrationV2TurnItem } from "@lathe/contracts";
+import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
 import { MCP_APP_OUTPUT_KEY, readMcpAppReference } from "@lathe/shared/mcpApp";
 import { viewedImagePreviewPath } from "@lathe/shared/mediaPreview";
 import {

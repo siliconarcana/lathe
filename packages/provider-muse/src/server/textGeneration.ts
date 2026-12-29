@@ -1,10 +1,10 @@
+import { TextGenerationError } from "@lathe/contracts/git";
 import {
   DEFAULT_TEXT_GENERATION_REASONING_EFFORT,
   MUSE_DEFAULT_MODEL,
-  type ModelSelection,
-  type ServerProviderModel,
-  TextGenerationError,
-} from "@lathe/contracts";
+} from "@lathe/contracts/model";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ServerProviderModel } from "@lathe/contracts/server";
 import type { MuseSettings } from "../settings.ts";
 import { sanitizeBranchFragment, sanitizeFeatureBranchName } from "@lathe/shared/git";
 import { getModelSelectionStringOptionValue } from "@lathe/shared/model";

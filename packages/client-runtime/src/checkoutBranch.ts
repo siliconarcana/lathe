@@ -1,4 +1,4 @@
-import type { VcsBranchStatus } from "@lathe/contracts";
+import type { VcsBranchStatus } from "@lathe/contracts/git";
 import { graphemeCutIndex } from "@lathe/shared/String";
 
 /**

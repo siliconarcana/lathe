@@ -12,9 +12,11 @@ import {
 } from "@lathe/client-runtime/state/assets";
 import type { EnvironmentConnectionPhase } from "@lathe/client-runtime/connection";
 import { executeAtomQuery } from "@lathe/client-runtime/state/runtime";
-import type { AssetResource, EnvironmentId } from "@lathe/contracts";
+import type { AssetResource } from "@lathe/contracts/assets";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useState } from "react";
 
 import { connectionAtomRuntime } from "../connection/runtime.ts";

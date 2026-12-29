@@ -10,11 +10,8 @@ import {
 } from "@lathe/client-runtime/link-batch";
 import { offersLinkedEnvironments } from "@lathe/client-runtime/link-request";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import {
-  AuthAccessWriteScope,
-  type AuthMcpClientAccess,
-  type EnvironmentId,
-} from "@lathe/contracts";
+import { AuthAccessWriteScope, type AuthMcpClientAccess } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import * as Result from "effect/Result";
 import { T, useGT, useMessages, plural, part, n } from "gt-react-native";
 import { useMemo, useRef, useState } from "react";

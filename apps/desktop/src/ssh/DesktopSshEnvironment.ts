@@ -3,7 +3,7 @@ import type {
   DesktopSshEnvironmentBootstrap,
   DesktopSshEnvironmentTarget,
   DesktopSshEnvironmentEnsureOptions,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
 import { CLI_RELEASE_BASE_URL_ENV } from "@lathe/shared/cliRelease";
 import * as NetService from "@lathe/shared/Net";
 import * as SshAuth from "@lathe/ssh/auth";

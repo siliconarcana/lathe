@@ -1,4 +1,4 @@
-import { Edition } from "@lathe/contracts";
+import { Edition } from "@lathe/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
 import { EDITIONS, getEdition } from "./editions";

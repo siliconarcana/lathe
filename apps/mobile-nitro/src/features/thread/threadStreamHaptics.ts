@@ -1,7 +1,7 @@
 import { parseThreadKey, threadKey } from "@lathe/client-runtime/state/entities";
 import type { EnvironmentThread } from "@lathe/client-runtime/state/shell";
-import type { ScopedThreadRef } from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import * as Atom from "effect/reactivity/Atom";
 
 import { preferencesAtom, preferencesLoadedAtom } from "../../state/preferences.ts";
 import { environmentThreadDetails } from "../../state/threads.ts";

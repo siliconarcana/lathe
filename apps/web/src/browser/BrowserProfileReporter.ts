@@ -1,7 +1,8 @@
 import { type AtomCommandResult, runAtomCommand } from "@lathe/client-runtime/state/runtime";
-import { AuthPreviewOperateScope, type EnvironmentId } from "@lathe/contracts";
+import { AuthPreviewOperateScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { ClientSettings } from "@lathe/contracts/settings";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { environmentCatalog } from "~/connection/catalog";
 import {

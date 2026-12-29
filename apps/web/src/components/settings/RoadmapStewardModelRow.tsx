@@ -1,4 +1,4 @@
-import type { ModelSelection } from "@lathe/contracts";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
 import { createModelSelection } from "@lathe/shared/model";
 import { resolveRoadmapStewardModelSelection } from "@lathe/shared/serverSettings";
 
@@ -69,7 +69,11 @@ export function RoadmapStewardModelRow() {
     selection.instanceId,
     selection.model,
   );
-  const disabledReason = useScopedModelDisabledReason(settings, instanceEntries);
+  const disabledReason = useScopedModelDisabledReason(
+    "textGenerationModelSelection",
+    settings,
+    instanceEntries,
+  );
   const instanceEntry = instanceEntries.find((entry) => entry.instanceId === selection.instanceId);
   const save = (stewardModelSelection: ModelSelection | null) =>
     updateSettings({ roadmap: { stewardModelSelection } });

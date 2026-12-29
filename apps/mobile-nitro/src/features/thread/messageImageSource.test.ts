@@ -1,4 +1,5 @@
-import { EnvironmentId, SOURCE_CONTROL_MEDIA_ASSET, ThreadId } from "@lathe/contracts";
+import { SOURCE_CONTROL_MEDIA_ASSET } from "@lathe/contracts/assets";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { decodeDataImageUri, decodeInlineSvgDataUrl } from "../../ui/dataImageUri.ts";

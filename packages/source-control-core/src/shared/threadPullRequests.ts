@@ -1,9 +1,9 @@
+import type { OrchestrationV2AppThread } from "@lathe/contracts/orchestrationV2";
 import type {
-  OrchestrationV2AppThread,
   ThreadLinkedPullRequest,
   ThreadPullRequestKey,
   ThreadPullRequestLink,
-} from "@lathe/contracts";
+} from "@lathe/contracts/threadPullRequest";
 import { canonicalRepositoryPath } from "@lathe/shared/git";
 import { visibleThreadPullRequests } from "@lathe/shared/threadPullRequests";
 

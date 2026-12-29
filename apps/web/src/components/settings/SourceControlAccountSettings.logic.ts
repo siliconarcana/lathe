@@ -1,8 +1,8 @@
+import type { RepositoryIdentity } from "@lathe/contracts/environment";
 import type {
-  RepositoryIdentity,
   SourceControlProviderAuth,
   SourceControlProviderKind,
-} from "@lathe/contracts";
+} from "@lathe/contracts/sourceControl";
 import {
   type HostCredentialSettings,
   hostAccountsFor,

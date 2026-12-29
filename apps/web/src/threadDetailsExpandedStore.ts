@@ -1,5 +1,5 @@
 import { scopedThreadKey } from "@lathe/client-runtime/environment";
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { useSyncExternalStore } from "react";
 
 import { createMemoryStorage } from "./lib/storage";

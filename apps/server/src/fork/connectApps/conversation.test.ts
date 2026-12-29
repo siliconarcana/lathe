@@ -4,11 +4,11 @@ import {
   RunId,
   RuntimeRequestId,
   ProviderSessionId,
-  ProviderDriverKind,
   TurnItemId,
   ThreadId,
-  type OrchestrationV2ThreadProjection,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ThreadProjection } from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { assert, it } from "@effect/vitest";
 import { idleThreadProjection, liveThreadShell } from "../../mcp/McpToolAccess.testkit.ts";
 import { answerFor, interaction, transcript, heldRunFor, reviewKind } from "./conversation.ts";

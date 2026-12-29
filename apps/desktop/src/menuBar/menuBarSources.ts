@@ -1,6 +1,7 @@
 import { credentialConnectionId } from "@lathe/client-runtime/connection";
 import type { ConnectionCatalogDocument } from "@lathe/client-runtime/platform";
-import type { DesktopSshEnvironmentTarget, EnvironmentId } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { DesktopSshEnvironmentTarget } from "@lathe/contracts/ipc";
 
 interface SourceBase {
   /** Stable while the saved connection is unchanged, so a catalog write restarts only what it touched. */

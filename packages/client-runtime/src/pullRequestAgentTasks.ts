@@ -2,9 +2,9 @@ import {
   COMPOSER_CONTEXT_REVIEW_TEXT_MAX_CHARS,
   ComposerContextId,
   type PullRequestContextMetadata,
-  type PullRequestLinkedThreadsResult,
   type ReviewCommentContextRecord,
-} from "@lathe/contracts";
+} from "@lathe/contracts/composerContext";
+import type { PullRequestLinkedThreadsResult } from "@lathe/contracts/pullRequest";
 import { sanitizeComposerContextLabel } from "@lathe/shared/composerContextReferences";
 
 import { sourceControlClients, type ChangeRequestTerminology } from "./sourceControlClients.ts";

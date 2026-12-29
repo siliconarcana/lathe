@@ -1,4 +1,4 @@
-import type { EnvironmentSpeechStatus } from "@lathe/contracts";
+import type { EnvironmentSpeechStatus } from "@lathe/contracts/speech";
 import { speechLanguageLabel } from "@lathe/client-runtime/speech-model-search";
 import { effectiveSpeechLanguage } from "@lathe/shared/speech";
 import { useGT, useLocale } from "gt-react";

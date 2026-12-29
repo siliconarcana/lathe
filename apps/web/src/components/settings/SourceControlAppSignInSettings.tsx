@@ -1,5 +1,6 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
-import type { EnvironmentId, SourceControlSignInPrompt } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { SourceControlSignInPrompt } from "@lathe/contracts/sourceControl";
 import {
   readHostCredentialSettings,
   type SourceControlAppSignIn,

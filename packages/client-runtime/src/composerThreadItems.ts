@@ -1,10 +1,6 @@
-import {
-  isListedThreadLineage,
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentMachineKind, ScopedThreadRef } from "@lathe/contracts/environment";
+import { isListedThreadLineage } from "@lathe/contracts/orchestrationV2";
 import { foldSearchQuery, rankSearchItems, scoreThreadSearch } from "@lathe/shared/paletteSearch";
 import { fileBasename } from "@lathe/shared/path";
 

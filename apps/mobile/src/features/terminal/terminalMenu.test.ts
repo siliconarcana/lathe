@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { DEFAULT_TERMINAL_ID, type ProjectScript } from "@lathe/contracts";
+import type { ProjectScript } from "@lathe/contracts/project";
+import { DEFAULT_TERMINAL_ID } from "@lathe/contracts/terminal";
 
 import { getTerminalLabel } from "@lathe/shared/terminalLabels";
 

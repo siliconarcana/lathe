@@ -1,14 +1,13 @@
-import type {
-  EnvironmentId,
-  TerminalAttachStreamEvent,
-  TerminalBrowserLaunchEvent,
-  TerminalBrowserLaunchResponseMode,
-  TerminalMetadataStreamEvent,
-  TerminalSessionSnapshot,
-  TerminalSummary,
-  ThreadId,
-} from "@lathe/contracts";
-import { DEFAULT_MAX_TERMINAL_BUFFER_BYTES } from "@lathe/contracts";
+import type { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import {
+  type TerminalAttachStreamEvent,
+  type TerminalMetadataStreamEvent,
+  type TerminalSessionSnapshot,
+  type TerminalSummary,
+  DEFAULT_MAX_TERMINAL_BUFFER_BYTES,
+  type TerminalBrowserLaunchEvent,
+  type TerminalBrowserLaunchResponseMode,
+} from "@lathe/contracts/terminal";
 import {
   appendOutput,
   clearOutput,
@@ -26,7 +25,7 @@ export {
   type TerminalOutputState,
   type TerminalOutputUpdate,
 } from "./terminalOutput.ts";
-export { DEFAULT_MAX_TERMINAL_BUFFER_BYTES } from "@lathe/contracts";
+export { DEFAULT_MAX_TERMINAL_BUFFER_BYTES } from "@lathe/contracts/terminal";
 
 /** A URL a command in the terminal asked to open, waiting on the client to act. */
 export type TerminalBrowserLaunch = Pick<

@@ -1,4 +1,4 @@
-import type { DesktopSshOutputEntry } from "@lathe/contracts";
+import type { DesktopSshOutputEntry } from "@lathe/contracts/ipc";
 import { redactSshOutput } from "@lathe/ssh/command";
 import type { SshOutputChunk } from "@lathe/ssh/output";
 

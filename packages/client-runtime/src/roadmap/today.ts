@@ -12,7 +12,7 @@ import type {
   RoadmapThreadRef,
   RoadmapUnit,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { effectiveArea, effectivePriority } from "@lathe/shared/roadmap";
 import {
   addDays,

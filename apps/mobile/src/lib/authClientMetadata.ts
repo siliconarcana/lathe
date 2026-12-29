@@ -1,4 +1,4 @@
-import type { AuthClientPresentationMetadata } from "@lathe/contracts";
+import type { AuthClientPresentationMetadata } from "@lathe/contracts/auth";
 import * as Device from "expo-device";
 import { Platform } from "react-native";
 

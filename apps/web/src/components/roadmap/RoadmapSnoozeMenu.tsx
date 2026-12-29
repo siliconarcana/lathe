@@ -2,7 +2,7 @@
  * Fork: roadmap. Snoozes a work item to a date: three presets, or a date from
  * the calendar. Shared by Today's rows and the Roadmap card.
  */
-import type { IsoDate } from "@lathe/contracts";
+import type { IsoDate } from "@lathe/contracts/roadmap";
 import { addDays } from "@lathe/shared/roadmapCalc";
 import { useRef, useState, type ReactElement, type ReactNode } from "react";
 

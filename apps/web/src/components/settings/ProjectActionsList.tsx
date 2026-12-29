@@ -1,4 +1,5 @@
-import type { ProjectScript, ResolvedKeybindingsConfig } from "@lathe/contracts";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
+import type { ProjectScript } from "@lathe/contracts/project";
 import { T, useGT } from "gt-react";
 import { SettingsIcon } from "lucide-react";
 import { shortcutLabelForCommand } from "../../keybindings";

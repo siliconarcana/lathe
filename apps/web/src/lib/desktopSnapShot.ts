@@ -1,4 +1,4 @@
-import type { DesktopBridge } from "@lathe/contracts";
+import type { DesktopBridge } from "@lathe/contracts/ipc";
 
 const SNAP_SHOT_FOCUS_EVENT = "lathe:focus-composer";
 

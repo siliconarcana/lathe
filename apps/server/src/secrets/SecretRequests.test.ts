@@ -7,20 +7,19 @@ import {
   MessageId,
   NodeId,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
   RunAttemptId,
   RunId,
-  type OrchestrationV2ServerCommand,
-  SecretProviderId,
-  SecretProviderKind,
   SecretRef,
   ThreadId,
   TurnItemId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ServerCommand } from "@lathe/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { SecretProviderId } from "@lathe/contracts/secretReference";
+import { SecretProviderKind } from "@lathe/contracts/settings";
 import type * as ProviderAdapter from "@lathe/provider-core/server/ProviderAdapter";
 import { defineSecretProviderDriver } from "@lathe/secret-provider-core/server/driver";
 import * as SecretResolver from "@lathe/secret-provider-core/server/SecretResolver";

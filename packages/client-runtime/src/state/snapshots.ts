@@ -1,6 +1,8 @@
-import type { EnvironmentId, OrchestrationV2ShellSnapshot } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ShellSnapshot } from "@lathe/contracts/orchestrationV2";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
 import type { EnvironmentShellState } from "./shell.ts";
 

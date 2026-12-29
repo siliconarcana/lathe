@@ -3,11 +3,15 @@
  * service the clients use, acting as their own thread.
  */
 import {
-  IsoDate,
   IsoDateTime,
-  McpCapabilityUnavailableError,
   NonNegativeInt,
-  OrchestratorMcpFailure,
+  ThreadId,
+  TrimmedNonEmptyString,
+} from "@lathe/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@lathe/contracts/orchestratorMcp";
+import { McpCapabilityUnavailableError } from "@lathe/contracts/previewAutomation";
+import {
+  IsoDate,
   RoadmapActor,
   RoadmapArea,
   RoadmapErrorCode,
@@ -17,9 +21,7 @@ import {
   RoadmapPriority,
   RoadmapUnit,
   RoadmapWorkItem,
-  ThreadId,
-  TrimmedNonEmptyString,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import * as Schema from "effect/Schema";
 import * as McpSchema from "effect/ai/McpSchema";
 import * as Tool from "effect/ai/Tool";

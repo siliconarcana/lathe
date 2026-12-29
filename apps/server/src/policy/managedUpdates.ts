@@ -2,7 +2,7 @@ import {
   managedNightlyDeniedMessage,
   managedUpdatesMessage,
   type ManagedPolicyDocument,
-} from "@lathe/contracts";
+} from "@lathe/contracts/managedPolicy";
 import type { CliReleaseChannel } from "@lathe/shared/cliRelease";
 
 /**

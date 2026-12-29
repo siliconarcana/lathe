@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { joinPath } from "@lathe/shared/fileLinks";
 import {
   isAbsolutePath,

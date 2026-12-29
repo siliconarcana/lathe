@@ -22,14 +22,10 @@ import {
 } from "@lathe/client-runtime/state/thread-subagents";
 import { pullRequestAuthorPriority } from "@lathe/client-runtime/thread-pull-requests";
 import { commandDisplayText } from "@lathe/client-runtime/work-log/command-label";
-import {
-  type EnvironmentId,
-  isOrchestrationV2WorkActive,
-  type ScopedThreadRef,
-  type ThreadId,
-  type ThreadPullRequestLink,
-  type TurnItemId,
-} from "@lathe/contracts";
+import type { EnvironmentId, ThreadId, TurnItemId } from "@lathe/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import { isOrchestrationV2WorkActive } from "@lathe/contracts/orchestrationV2";
+import type { ThreadPullRequestLink } from "@lathe/contracts/threadPullRequest";
 import {
   isPullRequestWatchTask,
   type PendingBackgroundWorkTask,
@@ -38,7 +34,7 @@ import {
 import { formatDuration, formatLiveDuration } from "@lathe/shared/orchestrationTimingCopy";
 import { terminalOutputPlainText } from "@lathe/shared/terminalOutput";
 import * as DateTime from "effect/DateTime";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, part, plural } from "gt-i18n";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { type StackNavigationProp, useNavigation, useRoute } from "nitro-ui-navigation";
@@ -799,6 +795,7 @@ function BackgroundWorkLine(props: {
       {props.onClose ? (
         <Pressable
           onPress={props.onClose}
+          accessibilityTitle={m(msg("Close"))}
           layout={{ width: 32, height: 32, justifyContent: "center", alignItems: "center" }}
         >
           <Icon name="xmark" size={11} color={theme.secondary} />

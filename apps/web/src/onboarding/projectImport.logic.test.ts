@@ -1,4 +1,5 @@
-import { EnvironmentId, ProjectId, type AgentSessionProjectCandidate } from "@lathe/contracts";
+import type { AgentSessionProjectCandidate } from "@lathe/contracts/agentSessions";
+import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

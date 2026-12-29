@@ -1,11 +1,9 @@
-import {
-  type EnvironmentId,
-  LATHE_PROJECT_FILE_NAME,
-  type LatheProjectFile,
-} from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { LATHE_PROJECT_FILE_NAME, type LatheProjectFile } from "@lathe/contracts/latheProjectFile";
 import { parseLatheProjectFile } from "@lathe/shared/latheProjectFile";
 import { useAtomValue } from "@effect/atom-react";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useMessages } from "gt-react";
 import { createContext, type ReactNode, useContext } from "react";
 

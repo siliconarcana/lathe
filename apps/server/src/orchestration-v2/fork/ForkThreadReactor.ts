@@ -4,14 +4,15 @@
  * request, or is archived or deleted; delivers ended snoozes into the chat; and ends a wait when
  * the user messages the thread. Fork commands with deterministic ids make replays no-ops.
  */
+import { CommandId, type ThreadId } from "@lathe/contracts/baseSchemas";
+import type {
+  OrchestrationV2AppThread,
+  OrchestrationV2DomainEvent,
+} from "@lathe/contracts/orchestrationV2";
 import {
-  CommandId,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2DomainEvent,
   type ThreadDependencySatisfiedReason,
-  type ThreadId,
   unsatisfiedThreadDependencies,
-} from "@lathe/contracts";
+} from "@lathe/contracts/threadDependencies";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

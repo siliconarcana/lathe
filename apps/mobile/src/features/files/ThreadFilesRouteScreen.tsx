@@ -15,14 +15,10 @@ import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useAtomValue } from "@effect/atom-react";
-import {
-  type AssetResource,
-  EnvironmentId,
-  ProjectReadFileError,
-  type ProjectReadFileResult,
-  ThreadId,
-} from "@lathe/contracts";
-import { AsyncResult } from "effect/reactivity";
+import type { AssetResource } from "@lathe/contracts/assets";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import { ProjectReadFileError, type ProjectReadFileResult } from "@lathe/contracts/project";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Schema from "effect/Schema";
 import { FILE_COMMENT_SECTION_TITLE } from "@lathe/shared/reviewCommentFormat";
 import { videoMimeType } from "@lathe/shared/video";

@@ -1,10 +1,10 @@
+import { requireSettingsSecretLiteral } from "@lathe/contracts/settingsSecretValue";
 import {
-  requireSettingsSecretLiteral,
   SourceControlProviderError,
   type ChangeRequest,
   type SourceControlProviderAuth,
   type SourceControlProviderDiscoveryItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/sourceControl";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import {
   isExecutableOnPath,

@@ -4,19 +4,18 @@ import { findErrorTraceId } from "@lathe/client-runtime/errors";
 import { ManagedRelay, relayRequestFailureDetail } from "@lathe/client-runtime/relay";
 import { executeConnectedEnvironmentHttpRequest } from "@lathe/client-runtime/state/environmentHttpAuth";
 import { createEnvironmentCommand } from "@lathe/client-runtime/state/runtime";
+import { AuthRelayConfigureScope, AuthRelayWriteScope } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  AuthRelayConfigureScope,
-  AuthRelayWriteScope,
-  EnvironmentCloudEndpointUnavailableError,
   EnvironmentHttpBadRequestError,
   EnvironmentHttpConflictError,
   EnvironmentHttpForbiddenError,
   EnvironmentHttpInternalServerError,
   EnvironmentHttpUnauthorizedError,
-  type EnvironmentId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/environmentConnectHttp";
+import { EnvironmentCloudEndpointUnavailableError } from "@lathe/contracts/environmentHttp";
 import { RelayOkResponse, type RelayManagedEndpointProviderKind } from "@lathe/contracts/relay";
-import type { HttpClientResponse } from "effect/http";
+import type * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

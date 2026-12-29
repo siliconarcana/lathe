@@ -1,8 +1,5 @@
-import type {
-  GitHubAccountRule,
-  GitHubAccountRules,
-  SourceControlDiscoveryResult,
-} from "@lathe/contracts";
+import type { GitHubAccountRule, GitHubAccountRules } from "@lathe/contracts/settings";
+import type { SourceControlDiscoveryResult } from "@lathe/contracts/sourceControl";
 import { matchingRuleIndex } from "@lathe/shared/gitHubAccountRouting";
 
 export interface GitHubAccountOption {

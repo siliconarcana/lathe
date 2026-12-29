@@ -1,4 +1,5 @@
-import type { OrchestrationV2ProviderCapabilities, RuntimeMode } from "@lathe/contracts";
+import type { OrchestrationV2ProviderCapabilities } from "@lathe/contracts/orchestrationV2";
+import type { RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { AcpProviderCapabilities } from "@lathe/provider-acp/server/capabilities";
 
 /**

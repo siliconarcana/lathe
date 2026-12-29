@@ -3,7 +3,7 @@
  * every turn. It rides in the provider-bound text, so it reaches every adapter
  * the same way and never lands in the stored user message.
  */
-import type { ThreadId } from "@lathe/contracts";
+import type { ThreadId } from "@lathe/contracts/baseSchemas";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";

@@ -1,4 +1,5 @@
-import { PROVIDER_DISPLAY_NAMES, type ServerProvider } from "@lathe/contracts";
+import { PROVIDER_DISPLAY_NAMES } from "@lathe/contracts/model";
+import type { ServerProvider } from "@lathe/contracts/server";
 import { foldSearchText } from "@lathe/shared/path";
 import { compareSemverVersions, parseSemver } from "@lathe/shared/semver";
 import { mSource, msg, select, part } from "gt-i18n";

@@ -1,6 +1,6 @@
 import { Persistence } from "@lathe/client-runtime/platform";
 import { EnvironmentQueryStore } from "@lathe/client-runtime/state/query-persistence";
-import { EnvironmentId } from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

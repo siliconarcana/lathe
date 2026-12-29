@@ -1,5 +1,6 @@
 import { providerClients } from "@lathe/client-runtime/provider-clients";
-import type { EnvironmentId, UsageLimitsReport } from "@lathe/contracts";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { UsageLimitsReport } from "@lathe/contracts/providerUsageLimits";
 import { T, useGT } from "gt-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 

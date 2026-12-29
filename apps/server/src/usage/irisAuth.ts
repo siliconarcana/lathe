@@ -7,10 +7,10 @@
  */
 import {
   UsageLimitSourceError,
-  type IrisUsageLimitSourceConfig,
   type UsageLimitSourceAuthState,
-  type UsageLimitSourceId,
-} from "@lathe/contracts";
+} from "@lathe/contracts/providerUsageLimits";
+import type { IrisUsageLimitSourceConfig } from "@lathe/contracts/settings";
+import type { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

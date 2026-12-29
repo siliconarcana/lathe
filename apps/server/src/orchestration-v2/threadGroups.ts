@@ -6,7 +6,7 @@ import {
   isListedThreadLineage,
   type OrchestrationV2ThreadShell,
   type ThreadGroup,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
 
 const NAME_MAX_LENGTH = 80;
 

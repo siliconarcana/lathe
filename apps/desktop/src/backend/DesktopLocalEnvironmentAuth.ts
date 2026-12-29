@@ -1,6 +1,6 @@
 import { bootstrapRemoteBearerSession } from "@lathe/client-runtime/authorization";
 import type { RemoteEnvironmentRequestError } from "@lathe/client-runtime/rpc";
-import { PRIMARY_LOCAL_ENVIRONMENT_ID } from "@lathe/contracts";
+import { PRIMARY_LOCAL_ENVIRONMENT_ID } from "@lathe/contracts/ipc";
 import { currentDesktopBootstrapToken } from "@lathe/shared/desktopBootstrapToken";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

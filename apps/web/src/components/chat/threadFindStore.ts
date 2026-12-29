@@ -1,8 +1,6 @@
-import type {
-  OrchestrationThreadSearchMatch,
-  OrchestrationV2SearchThreadResult,
-  ScopedThreadRef,
-} from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { OrchestrationV2SearchThreadResult } from "@lathe/contracts/orchestrationV2";
+import type { OrchestrationThreadSearchMatch } from "@lathe/contracts/threadSearch";
 import { parseScopedThreadKey, scopedThreadKey } from "@lathe/client-runtime/environment";
 import {
   findMessagePhrase,

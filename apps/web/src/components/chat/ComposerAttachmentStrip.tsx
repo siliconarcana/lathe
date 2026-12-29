@@ -1,10 +1,10 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
   ChatAttachment,
   ChatFileAttachment,
-  EnvironmentId,
-  ScopedThreadRef,
   SnapShotSource,
-} from "@lathe/contracts";
+} from "@lathe/contracts/chatAttachment";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import { formatAttachmentSize } from "@lathe/client-runtime/state/attachments";
 import { voiceMessageDuration } from "@lathe/shared/speech";
 import { useFormattingLocale } from "~/i18n/I18nProvider";

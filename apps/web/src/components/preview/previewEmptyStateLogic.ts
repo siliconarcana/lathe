@@ -1,4 +1,4 @@
-import type { ProjectScript } from "@lathe/contracts";
+import type { ProjectScript } from "@lathe/contracts/project";
 
 export function getConfiguredPreviewUrls(
   scripts: ReadonlyArray<ProjectScript> | undefined,

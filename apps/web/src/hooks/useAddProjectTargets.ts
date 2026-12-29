@@ -1,6 +1,7 @@
 import { canCreateProjectInEnvironment } from "@lathe/client-runtime/operations/projects";
 import type { EnvironmentProject } from "@lathe/client-runtime/state/shell";
-import { AuthSourceControlWriteScope, resolveEnvironmentMachineKind } from "@lathe/contracts";
+import { AuthSourceControlWriteScope } from "@lathe/contracts/auth";
+import { resolveEnvironmentMachineKind } from "@lathe/contracts/server";
 
 import type { EnvironmentOption } from "../components/BranchToolbar.logic";
 import { useEnvironments } from "../state/environments";

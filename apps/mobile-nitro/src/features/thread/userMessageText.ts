@@ -1,5 +1,5 @@
 import { pastedSecretReferenceFiles } from "@lathe/client-runtime/secret-request";
-import type { OrchestrationMessageContext } from "@lathe/contracts";
+import type { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
 import {
   collectCitations,
   isDocumentCitation,

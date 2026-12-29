@@ -12,11 +12,9 @@ import {
 } from "@lathe/client-runtime/platform";
 import { RpcSessionFactory, subscribeSessionShell } from "@lathe/client-runtime/rpc";
 import { applyShellStreamEvent } from "@lathe/client-runtime/state/shell";
-import {
-  type AuthClientPresentationMetadata,
-  type EnvironmentId,
-  type OrchestrationV2ShellSnapshot,
-} from "@lathe/contracts";
+import type { AuthClientPresentationMetadata } from "@lathe/contracts/auth";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { OrchestrationV2ShellSnapshot } from "@lathe/contracts/orchestrationV2";
 import * as Cause from "effect/Cause";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -26,7 +24,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import { HttpClient } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
 
 import * as DesktopConnectionCatalogStore from "../app/DesktopConnectionCatalogStore.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";

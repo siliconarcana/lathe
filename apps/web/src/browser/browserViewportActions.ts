@@ -1,6 +1,7 @@
 import { thrownErrorMessage } from "@lathe/client-runtime/errors";
 import { runAtomCommand, squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
-import type { PreviewViewportSetting, ScopedThreadRef } from "@lathe/contracts";
+import type { ScopedThreadRef } from "@lathe/contracts/environment";
+import type { PreviewViewportSetting } from "@lathe/contracts/preview";
 import * as Schema from "effect/Schema";
 import { getMessages, msg } from "gt-react";
 

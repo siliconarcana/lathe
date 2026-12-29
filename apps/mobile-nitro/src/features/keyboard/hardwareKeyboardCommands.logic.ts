@@ -2,7 +2,7 @@ import { createThreadJumpHints } from "@lathe/client-runtime/thread-jump-hints";
 import {
   THREAD_JUMP_KEYBINDING_COMMANDS,
   type ThreadJumpKeybindingCommand,
-} from "@lathe/contracts";
+} from "@lathe/contracts/keybindings";
 
 export type HardwareKeyboardCommand =
   | ThreadJumpKeybindingCommand

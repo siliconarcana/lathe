@@ -1,8 +1,6 @@
-import {
-  EnvironmentId,
-  ProviderDriverKind,
-  type ServerSelfUpdateCapability,
-} from "@lathe/contracts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ServerSelfUpdateCapability } from "@lathe/contracts/environment";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

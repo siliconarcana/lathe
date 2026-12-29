@@ -7,7 +7,7 @@ import {
   requiresDefaultBranchConfirmation,
 } from "@lathe/client-runtime/state/vcs";
 import type { ThreadRepositorySection } from "@lathe/client-runtime/state/thread-repositories";
-import { EnvironmentId, ThreadId } from "@lathe/contracts";
+import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
 import { sourceControlClients } from "@lathe/client-runtime/source-control-clients";
 import { resolveCheckoutBranch } from "@lathe/client-runtime/checkout-branch";
 import { changeRequestTermKind } from "../../../lib/changeRequestTerm";

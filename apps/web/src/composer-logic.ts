@@ -1,6 +1,8 @@
 import "./composer-markdown-math";
+import type { Citation } from "@lathe/contracts/assistantCitations";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
 import type { ClientSettings } from "@lathe/contracts/settings";
-import type { Citation, EnvironmentId, ResolvedKeybindingsConfig } from "@lathe/contracts";
 import { composerRequiresModifier } from "@lathe/client-runtime/composer-shortcut-context";
 import type { ComposerPathSearchTarget } from "@lathe/client-runtime/state/threads";
 import { serializeCitation, withCitationComment } from "@lathe/shared/assistantCitations";
@@ -41,6 +43,28 @@ export function isPathSuggestionCurrent(
 
 export function formatCitationForComposer(citation: Citation, comment = "") {
   return `${serializeCitation(withCitationComment(citation, comment))} `;
+}
+
+/**
+ * What else a send-and-next chord means in the same thread. A key bound only to send-and-next
+ * means nothing else and always leaves.
+ */
+export function sendAndNextChordMeanings(
+  input: Parameters<typeof composerSubmissionIntentForKey>[0],
+): { readonly sendsQueuedMessage: boolean; readonly followsUp: boolean } {
+  const sendsQueuedMessage =
+    resolveShortcutCommand(input.event, input.keybindings, {
+      ...(input.platform === undefined ? {} : { platform: input.platform }),
+      // The queued row resolves the chord it shows with this same context. Left out, editableFocus
+      // would be read from the focused composer.
+      context: { terminalFocus: false, editableFocus: false },
+    }) === "thread.steerQueuedMessage";
+  return {
+    sendsQueuedMessage,
+    followsUp:
+      sendsQueuedMessage ||
+      composerSubmissionIntentForKey({ ...input, isRunning: true }) === "alternate",
+  };
 }
 
 export function composerSubmissionIntentForKey(input: {

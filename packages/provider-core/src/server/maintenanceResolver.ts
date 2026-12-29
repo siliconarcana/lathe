@@ -8,11 +8,8 @@ import type {
   ProviderMaintenanceCapabilities,
   ProviderMaintenanceCommandAction,
 } from "@lathe/provider-core/server/maintenance";
-import {
-  ProviderDriverKind,
-  type ServerProvider,
-  type ServerProviderVersionAdvisory,
-} from "@lathe/contracts";
+import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
+import type { ServerProvider, ServerProviderVersionAdvisory } from "@lathe/contracts/server";
 import { stripAppImageRuntimeEnv } from "@lathe/shared/appImageRuntimeEnv";
 import { compareSemverVersions, satisfiesSemverRange } from "@lathe/shared/semver";
 import * as HostProcess from "@lathe/shared/HostProcess";

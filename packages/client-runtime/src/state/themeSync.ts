@@ -1,15 +1,17 @@
 import { RESERVED_THEME_IDS } from "@lathe/shared/themePalettes";
-import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { msg } from "gt-i18n";
 import type { createEnvironmentCatalogAtoms } from "./connections.ts";
 import type { createServerEnvironmentAtoms } from "./server.ts";
 import { runAtomCommand } from "./runtime.ts";
+import { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
-  EnvironmentId,
   SharedThemeLibrary,
   type SharedTheme,
   type SharedThemePalette,
-} from "@lathe/contracts";
+} from "@lathe/contracts/settings";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
 

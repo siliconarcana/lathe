@@ -1,4 +1,4 @@
-import type { IssueListEntry } from "@lathe/contracts";
+import type { IssueListEntry } from "@lathe/contracts/issue";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 

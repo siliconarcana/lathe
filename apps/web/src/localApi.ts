@@ -3,7 +3,7 @@ import type {
   ContextMenuItem,
   ContextMenuSource,
   LocalApi,
-} from "@lathe/contracts";
+} from "@lathe/contracts/ipc";
 import { getMessages, msg } from "gt-react";
 
 import { isWebUrl } from "@lathe/shared/url";

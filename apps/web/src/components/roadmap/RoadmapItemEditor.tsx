@@ -1,5 +1,5 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   RoadmapArea,
   RoadmapItemId,
   RoadmapItemType,
@@ -7,7 +7,7 @@ import type {
   RoadmapSprint,
   RoadmapSprintId,
   RoadmapWorkItem,
-} from "@lathe/contracts";
+} from "@lathe/contracts/roadmap";
 import { buildTree, roadmapItemsById } from "@lathe/client-runtime/roadmap/tree";
 import { effectiveArea } from "@lathe/shared/roadmap";
 import { useEffect, useId, useState } from "react";

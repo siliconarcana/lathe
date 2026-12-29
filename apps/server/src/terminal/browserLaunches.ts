@@ -3,7 +3,7 @@ import {
   type TerminalBrowserLaunchCancelInput,
   type TerminalBrowserLaunchCompleteInput,
   type TerminalBrowserLaunchEvent,
-} from "@lathe/contracts";
+} from "@lathe/contracts/terminal";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";

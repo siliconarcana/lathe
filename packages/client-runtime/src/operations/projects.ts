@@ -1,16 +1,14 @@
 import type { EnvironmentConnectionPhase } from "../connection/presentation.ts";
-import type {
-  CommandId,
-  EnvironmentId,
-  ProjectMutation,
-  ProjectTrackedFolder,
-  ProjectId,
-  ServerConfig,
-  ServerSettings,
-  SourceControlDiscoveryResult,
-  SourceControlRepositoryInfo,
-} from "@lathe/contracts";
-import { FilesystemBrowseError, SourceControlProviderKind } from "@lathe/contracts";
+import type { CommandId, EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
+import { FilesystemBrowseError } from "@lathe/contracts/filesystem";
+import type { ProjectMutation, ProjectTrackedFolder } from "@lathe/contracts/project";
+import type { ServerConfig } from "@lathe/contracts/server";
+import type { ServerSettings } from "@lathe/contracts/settings";
+import {
+  type SourceControlDiscoveryResult,
+  type SourceControlRepositoryInfo,
+  SourceControlProviderKind,
+} from "@lathe/contracts/sourceControl";
 import {
   cloneUrlProtocol,
   cloneUrlRepositoryPath,

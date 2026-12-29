@@ -1,4 +1,4 @@
-import type { KeybindingCommand, ResolvedKeybindingsConfig } from "@lathe/contracts";
+import type { KeybindingCommand, ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
 import { normalizeThreadSearchQuery } from "@lathe/shared/String";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { isCommandPaletteOpen } from "../../commandPaletteBus";

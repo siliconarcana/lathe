@@ -1,13 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  EnvironmentId,
-  ProviderInstanceId,
-  ProviderSessionId,
-  ThreadId,
-  type ModelSelection,
-  type ProviderUserInputAnswers,
-  type RuntimeMode,
-} from "@lathe/contracts";
+import { EnvironmentId, ProviderSessionId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import type { ProviderUserInputAnswers, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import * as AcpRegistryRuntimeCoordinator from "@lathe/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import * as AcpRegistrySupport from "@lathe/provider-acp-registry/server/AcpRegistrySupport";
 import { AcpRegistryAdapterDriver } from "@lathe/provider-acp-registry/server";

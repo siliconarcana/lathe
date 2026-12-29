@@ -1,10 +1,10 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PullRequestAction,
   PullRequestMergeMethod,
   PullRequestRef,
   PullRequestUpdateMethod,
-} from "@lathe/contracts";
+} from "@lathe/contracts/pullRequest";
 import { squashAtomCommandFailure } from "@lathe/client-runtime/state/runtime";
 import {
   CheckIcon,

@@ -1,11 +1,11 @@
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@lathe/contracts/environment";
 import {
   resolveEnvironmentMachineKind,
-  type EnvironmentId,
-  type EnvironmentMachineKind,
   type ServerConfig,
   type ServerProvider,
-} from "@lathe/contracts";
-import { Atom } from "effect/reactivity";
+} from "@lathe/contracts/server";
+import * as Atom from "effect/reactivity/Atom";
 
 import { supportsSnoozeReminder } from "./threadSettled.ts";
 

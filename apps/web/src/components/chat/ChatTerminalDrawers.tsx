@@ -1,4 +1,4 @@
-import type { ResolvedKeybindingsConfig } from "@lathe/contracts";
+import type { ResolvedKeybindingsConfig } from "@lathe/contracts/keybindings";
 import {
   parseScopedThreadKey,
   scopedThreadKey,

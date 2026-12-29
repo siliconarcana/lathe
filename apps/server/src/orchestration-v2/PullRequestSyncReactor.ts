@@ -1,14 +1,15 @@
+import { CommandId, type ThreadId } from "@lathe/contracts/baseSchemas";
 import {
-  CommandId,
   isOrchestrationV2WorkActive,
   type OrchestrationV2TurnItem,
-  type PullRequestSummary,
-  type ThreadId,
-  type ThreadPullRequestKey,
-  type ThreadPullRequestLink,
-  type ThreadPullRequestSnapshot,
-  type ThreadPullRequestStack,
-} from "@lathe/contracts";
+} from "@lathe/contracts/orchestrationV2";
+import type { PullRequestSummary } from "@lathe/contracts/pullRequest";
+import type {
+  ThreadPullRequestKey,
+  ThreadPullRequestLink,
+  ThreadPullRequestSnapshot,
+  ThreadPullRequestStack,
+} from "@lathe/contracts/threadPullRequest";
 import { canonicalizeGitCafePullRequestUrl } from "@lathe/source-control-definitions/registry";
 import { makeDrainableWorker } from "@lathe/shared/DrainableWorker";
 import * as KeyedLock from "@lathe/shared/KeyedLock";

@@ -1,4 +1,4 @@
-import type { OrchestrationV2ProviderCapabilities } from "@lathe/contracts";
+import type { OrchestrationV2ProviderCapabilities } from "@lathe/contracts/orchestrationV2";
 
 export const CursorProviderCapabilities = {
   sessions: {

@@ -9,10 +9,9 @@ import {
   NonNegativeInt,
   TrimmedNonEmptyString,
   trimAsciiWhitespace,
-  type SourceControlRepositoryVisibility,
-  type VcsError,
-  type VcsProcessExitFailureKind,
-} from "@lathe/contracts";
+} from "@lathe/contracts/baseSchemas";
+import type { SourceControlRepositoryVisibility } from "@lathe/contracts/sourceControl";
+import type { VcsError, VcsProcessExitFailureKind } from "@lathe/contracts/vcs";
 
 import * as SourceControlHost from "@lathe/source-control-core/server/SourceControlHost";
 import * as HostProcess from "@lathe/shared/HostProcess";
