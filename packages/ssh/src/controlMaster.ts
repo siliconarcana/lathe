@@ -26,6 +26,7 @@ import {
 } from "./command.ts";
 import { SshCommandError, type SshInvalidTargetError } from "./errors.ts";
 import type { MasterLease } from "./fork/masterForward.ts";
+import * as ProbeOnceMoreFork from "./fork/probeOnceMore.ts";
 
 const MASTER_READY_TIMEOUT_MS = 30_000;
 const MASTER_READY_POLL_MS = 100;
@@ -246,6 +247,7 @@ export const make = Effect.fn("ssh/controlMaster.make")(function* (options: {
   const probe = Effect.fn("ssh/controlMaster.probe")(function* (
     master: OwnedMaster,
     target: DesktopSshEnvironmentTarget,
+    timeoutMs: number = MASTER_PROBE_TIMEOUT_MS,
   ) {
     yield* annotateSshTargetSpan(target);
     const fs = yield* FileSystem.FileSystem;
@@ -262,7 +264,7 @@ export const make = Effect.fn("ssh/controlMaster.make")(function* (options: {
     return yield* runSshCommand(target, {
       multiplex: { mode: "client", socketPath: master.socketPath },
       remoteCommandArgs: ["true"],
-      timeoutMs: MASTER_PROBE_TIMEOUT_MS,
+      timeoutMs,
       batchMode: "yes",
       purpose: "control-probe",
     }).pipe(
@@ -285,7 +287,7 @@ export const make = Effect.fn("ssh/controlMaster.make")(function* (options: {
     if (master === undefined) {
       return null;
     }
-    if (yield* probe(master, target)) {
+    if (yield* ProbeOnceMoreFork.passes(master, target, (ms) => probe(master, target, ms))) {
       return master.socketPath;
     }
     yield* close(key);
