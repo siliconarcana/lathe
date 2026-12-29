@@ -1,5 +1,12 @@
+import {
+  accountControls,
+  gatewayCommandFailure,
+} from "@lathe/client-runtime/state/gateway-console";
+import { relayHealthView, relayNotice } from "@lathe/client-runtime/state/gateway-relay";
+import { AuthProvidersManageScope } from "@lathe/contracts/auth";
+import type { UsageLimitSourceAccountControlInput } from "@lathe/contracts/forkUsageGateway";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import { type EnvironmentId, TrimmedNonEmptyString } from "@lathe/contracts/baseSchemas";
 import type { UsageLimitSourceSnapshot } from "@lathe/contracts/providerUsageLimits";
 import type { ProxyLedgerSummaryStyle } from "@lathe/contracts/settings";
 import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
@@ -11,6 +18,7 @@ import { getDocumentActivity, subscribeDocumentActivity } from "~/lib/documentAc
 import { primaryEnvironmentIdAtom } from "../../state/primaryEnvironment";
 import { useEnvironmentQuery } from "../../state/query";
 import { environmentServerConfigsAtom, serverEnvironment } from "../../state/server";
+import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
@@ -34,7 +42,7 @@ import {
   type ProxyTone,
   type ProxyWindowGlyph,
   type ProxyWindowView,
-} from "./ProxyUsagePill.logic";
+} from "@lathe/client-runtime/state/gateway-status";
 
 const TONE_TEXT: Record<ProxyTone | "live", string> = {
   ok: "text-success-foreground",
@@ -271,6 +279,94 @@ function SummaryMeters({
   );
 }
 
+/** Pauses, resumes or pins one account on the gateway, from its opened row on the card. */
+function AccountControls({
+  environmentId,
+  sourceId,
+  account,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly sourceId: string;
+  readonly account: ProxyAccountView;
+}) {
+  const send = useAtomCommand(serverEnvironment.usageLimitSourceAccountControl, {
+    reportFailure: false,
+  });
+  const canManage = useEnvironmentScope(environmentId, AuthProvidersManageScope);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const controls = accountControls(account.status.kind, account.pinned);
+  if (controls.length === 0) return null;
+  const run = async (action: UsageLimitSourceAccountControlInput["action"]) => {
+    setBusy(true);
+    setFailure(null);
+    const result = await send({
+      environmentId,
+      input: {
+        sourceId: UsageLimitSourceId.make(sourceId),
+        account: TrimmedNonEmptyString.make(account.id),
+        action,
+      },
+    });
+    setBusy(false);
+    setFailure(gatewayCommandFailure(result));
+  };
+  return (
+    <div className="flex flex-col gap-1 border-t border-border/60 pt-1.5">
+      <div className="flex items-center gap-1.5">
+        {controls.map((control) => (
+          <Tooltip key={control.action}>
+            <TooltipTrigger
+              render={
+                <Button
+                  size="micro"
+                  variant="outline"
+                  disabled={busy || !canManage}
+                  aria-label={`${control.button} ${account.name}`}
+                  onClick={() => void run(control.action)}
+                />
+              }
+            >
+              {control.button}
+            </TooltipTrigger>
+            <TooltipPopup side="top" className="max-w-60 whitespace-normal">
+              {canManage ? control.detail : "This connection cannot manage provider accounts."}
+            </TooltipPopup>
+          </Tooltip>
+        ))}
+      </div>
+      {failure ? <div className="text-2xs text-error-foreground">{failure}</div> : null}
+    </div>
+  );
+}
+
+/** The gateway's relay on a line, or what is wrong with it. */
+function RelayLine({
+  snapshot,
+  now,
+}: {
+  readonly snapshot: UsageLimitSourceSnapshot;
+  readonly now: number;
+}) {
+  const relay = snapshot.proxy?.relay;
+  const health = relayHealthView(relay, now);
+  if (!health) return null;
+  const notice = relayNotice(relay, now);
+  if (notice) {
+    return (
+      <div className={cn("text-2xs", TONE_TEXT[notice.tone])}>
+        <span className="font-medium">{notice.title}.</span> {notice.detail}
+      </div>
+    );
+  }
+  return (
+    <div className="font-mono text-2xs text-muted-foreground">
+      relay {health.label}
+      {health.detail ? ` · ${health.detail}` : ""}
+    </div>
+  );
+}
+
 /**
  * One account on one line: who, its state, a summary of its windows, and
  * the figure that decides its fate soonest. Clicking the row opens the
@@ -300,6 +396,8 @@ function LedgerRow({
     /** Redemptions by `resetRedeemKey`, kept by the ledger so a remounted row still shows them. */
     readonly states: ReadonlyMap<string, ResetCreditRedeemState>;
     readonly onState: (key: string, next: ResetCreditRedeemState) => void;
+    /** The server can pause and pin accounts. */
+    readonly controllable: boolean;
   };
 }) {
   const slots = redeem ? resetCreditSlots(account, redeem.states) : [];
@@ -329,9 +427,10 @@ function LedgerRow({
         onClick={onToggle}
       >
         <div className="min-w-0">
-          <ProxyAccountIdentity id={account.id} driver={account.driver} />
+          <ProxyAccountIdentity id={account.id} name={account.name} driver={account.driver} />
           <div className={cn("truncate pl-5.5 text-2xs", TONE_TEXT[account.stateTone])}>
             {account.stateLabel}
+            {account.pinned ? " · pinned" : null}
             {account.resetCredits ? (
               <Tooltip>
                 <TooltipTrigger
@@ -380,7 +479,7 @@ function LedgerRow({
           <ChevronRightIcon className={cn(expanded && "rotate-90")} />
         </Button>
       </div>
-      {expanded && (account.windows.length > 0 || slots.length > 0) ? (
+      {expanded && (account.windows.length > 0 || redeem) ? (
         <div className="flex flex-col gap-1 pt-1 pl-5.5">
           {account.windows.map((window) => (
             <div
@@ -424,6 +523,13 @@ function LedgerRow({
                 );
               })}
             </div>
+          ) : null}
+          {redeem?.controllable ? (
+            <AccountControls
+              environmentId={redeem.environmentId}
+              sourceId={redeem.sourceId}
+              account={account}
+            />
           ) : null}
         </div>
       ) : null}
@@ -582,6 +688,7 @@ export function Ledger({
                 now,
                 states: redeems,
                 onState: setRedeem,
+                controllable: snapshot.proxy?.controllable === true,
               },
             }
           : {})}
@@ -623,6 +730,7 @@ export function Ledger({
       </div>
       {pill.status === "live" ? (
         <>
+          <RelayLine snapshot={snapshot} now={now} />
           <div className="flex flex-col gap-1.5">
             {pill.groups.map((group) => (
               <div key={group.driver}>

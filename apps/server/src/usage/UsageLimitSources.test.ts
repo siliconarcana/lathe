@@ -922,6 +922,117 @@ describe("UsageLimitSources", () => {
     );
   });
 
+  /** A gateway whose accounts can be pinned and paused, recording each command it is sent. */
+  const controlGateway = (names: ReadonlyArray<string>, rejectFirst = false) => {
+    const commands: Array<{ readonly procedure: string; readonly body: unknown }> = [];
+    let pinned: string | null = null;
+    const paused = new Set<string>();
+    let reject = rejectFirst;
+    const gatewayAccount = (name: string): AccountStatus => ({
+      id: `id-${name}`,
+      name,
+      provider: "anthropic",
+      type: "oauth",
+      priority: 1,
+      state: paused.has(name) ? "paused" : "ready",
+      disabled: paused.has(name),
+      pinned: pinned === name,
+      inflight: 0,
+      windows: [],
+      health: { state: "ok" },
+    });
+    const reply = (request: HttpClientRequest.HttpClientRequest) => {
+      const procedure = new URL(request.url).pathname.replace("/v2/rpc/", "");
+      if (procedure === "gateway.getSnapshot") {
+        return Response.json({ ...status, accounts: names.map(gatewayAccount) });
+      }
+      const body = JSON.parse(
+        request.body._tag === "Uint8Array" ? new TextDecoder().decode(request.body.body) : "{}",
+      );
+      if (reject) {
+        reject = false;
+        return new Response("invalid_token", { status: 401 });
+      }
+      commands.push({ procedure, body });
+      if (procedure === "gateway.pinAccount") {
+        pinned = body.accountName;
+        return Response.json({ pinnedAccount: pinned });
+      }
+      if (procedure === "gateway.getRelayHistory") {
+        return Response.json({ range: body.range, fromMs: 0, toMs: 2, periodMs: 1, periods: [] });
+      }
+      if (body.disabled) paused.add(body.accountName);
+      else paused.delete(body.accountName);
+      return Response.json({ accountName: body.accountName, disabled: body.disabled });
+    };
+    return { commands, reply };
+  };
+  const control = (account: string, action: "pause" | "resume" | "pin" | "unpin") => ({
+    sourceId,
+    account: TrimmedNonEmptyString.make(account),
+    action,
+  });
+  const proxyOf = (snapshots: ReadonlyArray<UsageLimitSourceSnapshot>, account: string) =>
+    snapshots[0]?.accounts.find((candidate) => candidate.id === account)?.proxy;
+
+  it.effect("pauses, resumes and pins a gateway account, publishing each change", () => {
+    const gateway = controlGateway(["claude-1", "claude-2"], true);
+    const { layer } = harness({
+      gateway: gateway.reply,
+      refreshToken: "refresh",
+      issuer: freshIssuer,
+    });
+    return Effect.gen(function* () {
+      const sources = yield* UsageLimitSources.UsageLimitSources;
+      yield* sources.refresh;
+      // The gateway rejects the first command's token, so it goes out again with a fresh one.
+      yield* sources.accountControl(control("claude-1", "pause"));
+      expect(proxyOf(yield* sources.current, "claude-1")?.state).toBe("paused");
+      yield* sources.accountControl(control("claude-1", "resume"));
+      expect(proxyOf(yield* sources.current, "claude-1")?.state).toBe("ready");
+      yield* sources.accountControl(control("claude-2", "pin"));
+      expect(proxyOf(yield* sources.current, "claude-2")?.pinned).toBe(true);
+      expect(gateway.commands).toEqual([
+        {
+          procedure: "gateway.setAccountDisabled",
+          body: { accountName: "claude-1", disabled: true },
+        },
+        {
+          procedure: "gateway.setAccountDisabled",
+          body: { accountName: "claude-1", disabled: false },
+        },
+        { procedure: "gateway.pinAccount", body: { accountName: "claude-2" } },
+      ]);
+    }).pipe(Effect.provide(layer));
+  });
+
+  it.effect("unpins an account only while it still holds the gateway's one pin", () => {
+    const gateway = controlGateway(["claude-1", "claude-2"]);
+    const { layer } = harness({ gateway: gateway.reply });
+    return Effect.gen(function* () {
+      const sources = yield* UsageLimitSources.UsageLimitSources;
+      yield* sources.refresh;
+      yield* sources.accountControl(control("claude-2", "pin"));
+      yield* sources.accountControl(control("claude-1", "unpin"));
+      expect(proxyOf(yield* sources.current, "claude-2")?.pinned).toBe(true);
+      yield* sources.accountControl(control("claude-2", "unpin"));
+      expect(proxyOf(yield* sources.current, "claude-2")?.pinned).toBeUndefined();
+    }).pipe(Effect.provide(layer));
+  });
+
+  it.effect("reads the relay's history for a range", () => {
+    const gateway = controlGateway([]);
+    const { layer } = harness({ gateway: gateway.reply });
+    return Effect.gen(function* () {
+      const sources = yield* UsageLimitSources.UsageLimitSources;
+      const history = yield* sources.relayHistory({ sourceId, range: "7d" });
+      expect(history).toEqual({ range: "7d", fromMs: 0, toMs: 2, periodMs: 1, periods: [] });
+      expect(gateway.commands).toEqual([
+        { procedure: "gateway.getRelayHistory", body: { range: "7d" } },
+      ]);
+    }).pipe(Effect.provide(layer));
+  });
+
   /** A gateway that answers status reads and records redeem requests. */
   const redeemGateway = (
     outcomes: Array<string | Response | "drop">,
@@ -1332,6 +1443,8 @@ it.effect("the reset fallback refreshes its hub, and a stalled hub cannot hold t
                 watch: Effect.void,
                 auth: () => Effect.succeed({ state: "signedOut" as const }),
                 accountLogin: () => Effect.succeed({}),
+                accountControl: () => Effect.void,
+                relayHistory: () => Effect.die("not used by this test"),
                 consumeResetCredit: () => Effect.succeed({ outcome: "noCredit" as const }),
               }),
             ),

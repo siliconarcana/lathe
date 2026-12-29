@@ -84,6 +84,8 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.usageLimitSourceAuth]: AuthProvidersManageScope,
   [WS_METHODS.usageLimitSourceAccountLogin]: AuthProvidersManageScope,
   [WS_METHODS.usageLimitSourceWatch]: AuthOrchestrationReadScope,
+  // usageLimitSourceAccountControl is client-guarded above.
+  [WS_METHODS.usageLimitSourceRelayHistory]: AuthOrchestrationReadScope,
   // Fork: document comments.
   [WS_METHODS.threadDocumentCommentsMutate]: AuthOrchestrationOperateScope,
   [WS_METHODS.subscribeThreadDocumentComments]: AuthOrchestrationReadScope,

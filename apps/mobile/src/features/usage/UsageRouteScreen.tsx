@@ -56,6 +56,7 @@ import { useWorkspaceSettledContentWidth } from "../layout/workspace-content-wid
 import { cn } from "../../lib/cn";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import type { MessageResolver } from "../../i18n/messages";
+import { GatewayUsageRow } from "../gateway/GatewayUsageRow";
 import { SettingsScreen } from "../settings/components/SettingsScreen";
 import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
 import { useUsage, type EnvironmentUsageStatus } from "../../state/usage";
@@ -355,6 +356,9 @@ function UsageScreen(props: {
               entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)}
               className="gap-4"
             >
+              {showingLimits ? (
+                <GatewayUsageRow selectedEnvironmentIds={selectedEnvironmentIds} />
+              ) : null}
               {accessPrompts.length > 0 ? (
                 <UsageAccessCard prompts={accessPrompts} />
               ) : showingLimits ? (

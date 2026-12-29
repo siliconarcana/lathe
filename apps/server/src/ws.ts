@@ -4407,6 +4407,10 @@ const layerWsRpc = (
           [WS_METHODS.usageLimitSourceAuth]: (input) => usageLimitSources.auth(input),
           [WS_METHODS.usageLimitSourceAccountLogin]: (input) =>
             usageLimitSources.accountLogin(input),
+          [WS_METHODS.usageLimitSourceAccountControl]: (input) =>
+            usageLimitSources.accountControl(input),
+          [WS_METHODS.usageLimitSourceRelayHistory]: (input) =>
+            usageLimitSources.relayHistory(input),
           [WS_METHODS.usageLimitSourceWatch]: () =>
             Stream.unwrap(Effect.as(usageLimitSources.watch, Stream.never)),
           [WS_METHODS.providerConsumeResetCredit]:

@@ -4,6 +4,11 @@
  * Nothing is persisted except an Iris sign-in session, which survives a restart.
  */
 import type {
+  UsageLimitSourceAccountControlInput,
+  UsageLimitSourceRelayHistory,
+  UsageLimitSourceRelayHistoryInput,
+} from "@lathe/contracts/forkUsageGateway";
+import type {
   UsageLimitSourceAccountLoginInput,
   UsageLimitSourceAccountLoginResult,
 } from "@lathe/contracts/forkUsageAccountLogin";
@@ -57,7 +62,7 @@ import * as Settings from "../serverSettings.ts";
 import type { GatewaySnapshot } from "@lathe/iris-contract/status";
 import { makeCliproxyApi } from "./cliproxyApi.ts";
 import { makeIrisAccountLogin } from "./irisAccountLogin.ts";
-import { makeIrisApi, mapIrisSnapshot } from "./irisApi.ts";
+import { type IrisReadError, makeIrisApi, mapIrisSnapshot } from "./irisApi.ts";
 import { makeIrisAuth } from "./irisAuth.ts";
 
 const decodeHttpQuotaJson = Schema.decodeUnknownEffect(Schema.fromJsonString(HttpQuotaResponse));
@@ -109,6 +114,14 @@ export class UsageLimitSources extends Context.Service<
     readonly accountLogin: (
       input: UsageLimitSourceAccountLoginInput,
     ) => Effect.Effect<UsageLimitSourceAccountLoginResult, UsageLimitSourceError>;
+    /** Fork: pause, resume, pin or unpin a gateway's pooled account. */
+    readonly accountControl: (
+      input: UsageLimitSourceAccountControlInput,
+    ) => Effect.Effect<void, UsageLimitSourceError>;
+    /** Fork: how loaded a gateway's relay was, and when it did not answer. */
+    readonly relayHistory: (
+      input: UsageLimitSourceRelayHistoryInput,
+    ) => Effect.Effect<UsageLimitSourceRelayHistory, UsageLimitSourceError>;
   }
 >()("lathe/usage/UsageLimitSources") {}
 
@@ -731,6 +744,82 @@ export const make = Effect.gen(function* () {
     return result;
   }, refreshLock.withPermits(1));
 
+  /**
+   * Fork: one call to a configured gateway as its operator. The gateway can reject a token its
+   * expiry still vouches for, and refuses before acting, so the call goes out once more with a
+   * fresh one.
+   */
+  const callGateway = Effect.fn("UsageLimitSources.callGateway")(function* <A>(
+    sourceId: UsageLimitSourceId,
+    run: (url: string, token: string) => Effect.Effect<A, IrisReadError>,
+  ) {
+    const settings = yield* settingsService.getSettings.pipe(
+      Effect.mapError(
+        // oxlint-disable-next-line lathe/require-error-cause -- RPC wire error with no cause field; clients show only this detail
+        () => new UsageLimitSourceError({ detail: "Could not read source settings." }),
+      ),
+    );
+    const config = settings.usageLimitSources[sourceId];
+    if (!config?.enabled || config.kind !== "iris") {
+      return yield* new UsageLimitSourceError({
+        detail: "The gateway source is missing or disabled.",
+      });
+    }
+    const runWith = (forceRefresh: boolean) =>
+      irisAuth
+        .accessToken(sourceId, config, { forceRefresh })
+        .pipe(Effect.flatMap((token) => run(config.url, token)));
+    let result = yield* runWith(false).pipe(Effect.result);
+    if (
+      result._tag === "Failure" &&
+      result.failure._tag === "IrisReadError" &&
+      result.failure.unauthorized
+    ) {
+      result = yield* runWith(true).pipe(Effect.result);
+    }
+    if (result._tag === "Failure") {
+      return yield* new UsageLimitSourceError({ detail: result.failure.detail });
+    }
+    return { config, value: result.success };
+  });
+
+  // Shares the refresh lock so a read already in flight cannot publish the state before the change.
+  const accountControl = Effect.fn("UsageLimitSources.accountControl")(function* (
+    input: UsageLimitSourceAccountControlInput,
+  ) {
+    const { config } = yield* callGateway(input.sourceId, (url, token) => {
+      switch (input.action) {
+        case "pause":
+        case "resume":
+          return iris.setAccountDisabled(url, token, input.account, input.action === "pause");
+        case "pin":
+          return iris.pinAccount(url, token, input.account);
+        case "unpin":
+          // Clearing the pin names no account, so a client that has not seen another account
+          // take the pin would clear that one.
+          return iris
+            .readStatus(url, token)
+            .pipe(
+              Effect.flatMap((status) =>
+                status.accounts.some((account) => account.name === input.account && account.pinned)
+                  ? iris.pinAccount(url, token, null)
+                  : Effect.void,
+              ),
+            );
+      }
+    });
+    yield* publishRead(input.sourceId, yield* readSource(input.sourceId, config));
+  }, refreshLock.withPermits(1));
+
+  const relayHistory = Effect.fn("UsageLimitSources.relayHistory")(function* (
+    input: UsageLimitSourceRelayHistoryInput,
+  ) {
+    const { value } = yield* callGateway(input.sourceId, (url, token) =>
+      iris.relayHistory(url, token, input.range),
+    );
+    return value;
+  });
+
   // Fork: while a client watches a gateway, each signed-in Iris source
   // follows the gateway's status stream rather than waiting for the interval.
   // Nobody watching means no open stream, so an idle environment costs the
@@ -962,6 +1051,8 @@ export const make = Effect.gen(function* () {
     consumeResetCredit,
     auth,
     accountLogin,
+    accountControl,
+    relayHistory,
     refresh,
     watch,
     get streamChanges() {

@@ -420,6 +420,24 @@ export function openAppLink(link: AppLink): void {
         );
       }
       return;
+    case "gateway": {
+      const screens = [
+        { name: "Gateway" },
+        ...(link.accountId === undefined
+          ? []
+          : [{ name: "GatewayAccount", params: { accountId: link.accountId } }]),
+      ];
+      const last = screens.at(-1);
+      pushInTab(
+        hasTab("UsageTab") ? "UsageTab" : "SettingsTab",
+        screens,
+        (route) =>
+          route.name === last?.name &&
+          (link.accountId === undefined ||
+            (route.params as { accountId?: string } | undefined)?.accountId === link.accountId),
+      );
+      return;
+    }
     case "workflows":
       selectForgeList("workflows");
       container.navigate("Tabs", {

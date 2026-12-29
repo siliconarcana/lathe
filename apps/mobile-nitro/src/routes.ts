@@ -1,4 +1,5 @@
 import type { ScheduledTaskTemplate } from "@lathe/client-runtime/scheduled-task-templates";
+import type { GatewayTarget } from "@lathe/client-runtime/state/gateway-console";
 import type { IssueCandidatesTarget } from "@lathe/client-runtime/state/issues";
 import type { DefaultBranchConfirmableAction } from "@lathe/client-runtime/state/vcs";
 import type { AssetResource } from "@lathe/contracts/assets";
@@ -443,6 +444,9 @@ export type UsageRoutes = {
     readonly windowKind: "session" | "weekly" | "monthly" | "other";
     readonly environmentIds: readonly string[] | null;
   };
+  /** Fork: the Iris gateway. */
+  Gateway: { readonly target?: GatewayTarget } | undefined;
+  GatewayAccount: { readonly accountId: string; readonly target?: GatewayTarget };
 };
 
 /** The Chats, PRs, and Issues tabs' stacks: their root screen, then the details they push. */

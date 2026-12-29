@@ -8,6 +8,11 @@ import {
   UsageLimitSourceAccountLoginInput,
   UsageLimitSourceAccountLoginResult,
 } from "./forkUsageAccountLogin.ts";
+import {
+  UsageLimitSourceAccountControlInput,
+  UsageLimitSourceRelayHistory,
+  UsageLimitSourceRelayHistoryInput,
+} from "./forkUsageGateway.ts";
 // Fork: roadmap.
 import {
   RoadmapDispatchInput,
@@ -865,6 +870,9 @@ export const WS_METHODS = {
   subscribeThreadDocumentComments: "subscribeThreadDocumentComments",
   // Fork: gateway account logins (forkUsageAccountLogin.ts).
   usageLimitSourceAccountLogin: "usageLimitSource.accountLogin",
+  // Fork: gateway account pause and pin, and relay history (forkUsageGateway.ts).
+  usageLimitSourceAccountControl: "usageLimitSource.accountControl",
+  usageLimitSourceRelayHistory: "usageLimitSource.relayHistory",
   // Fork: live gateway status while a client watches.
   usageLimitSourceWatch: "usageLimitSource.watch",
   // Fork: roadmap (roadmap.ts).
@@ -995,6 +1003,17 @@ const WsUsageLimitSourceWatchRpc = Rpc.make(WS_METHODS.usageLimitSourceWatch, {
 const WsUsageLimitSourceAccountLoginRpc = Rpc.make(WS_METHODS.usageLimitSourceAccountLogin, {
   payload: UsageLimitSourceAccountLoginInput,
   success: UsageLimitSourceAccountLoginResult,
+  error: Schema.Union([UsageLimitSourceError, EnvironmentAuthorizationError]),
+});
+
+const WsUsageLimitSourceAccountControlRpc = Rpc.make(WS_METHODS.usageLimitSourceAccountControl, {
+  payload: UsageLimitSourceAccountControlInput,
+  error: Schema.Union([UsageLimitSourceError, EnvironmentAuthorizationError]),
+});
+
+const WsUsageLimitSourceRelayHistoryRpc = Rpc.make(WS_METHODS.usageLimitSourceRelayHistory, {
+  payload: UsageLimitSourceRelayHistoryInput,
+  success: UsageLimitSourceRelayHistory,
   error: Schema.Union([UsageLimitSourceError, EnvironmentAuthorizationError]),
 });
 
@@ -2980,6 +2999,8 @@ export const WsCoreRpcGroup = RpcGroup.make(
   WsProviderConsumeResetCreditRpc,
   WsUsageLimitSourceAuthRpc,
   WsUsageLimitSourceAccountLoginRpc,
+  WsUsageLimitSourceAccountControlRpc,
+  WsUsageLimitSourceRelayHistoryRpc,
   WsUsageLimitSourceWatchRpc,
   WsProviderAuthStartRpc,
   WsProviderAuthCompleteRpc,

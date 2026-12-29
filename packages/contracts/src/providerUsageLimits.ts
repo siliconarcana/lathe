@@ -7,6 +7,7 @@ import {
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
 import { UsageLimitSourceAccountLogin } from "./forkUsageAccountLogin.ts";
+import { UsageLimitSourceRelay } from "./forkUsageGateway.ts";
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
 import { UsageLimitSourceId } from "./usageLimitSourceId.ts";
 
@@ -101,6 +102,12 @@ export const UsageLimitSourceProxyAccount = Schema.Struct({
   /** The upstream keeps serving from purchased credits once the windows are spent. */
   credits: Schema.optional(Schema.Boolean),
   inflight: NonNegativeInt,
+  /** Fork: the operator's name for the account, shown in place of its id. */
+  label: Schema.optional(TrimmedNonEmptyString),
+  /** Fork: the account the operator pinned, which the gateway picks first. */
+  pinned: Schema.optional(Schema.Literal(true)),
+  /** Fork: the gateway's explanation of a `reauthentication` or `suspended` state. */
+  message: Schema.optional(TrimmedNonEmptyString),
 });
 export type UsageLimitSourceProxyAccount = typeof UsageLimitSourceProxyAccount.Type;
 
@@ -153,6 +160,10 @@ export const UsageLimitSourceProxyFallback = Schema.Struct({
   capUsd: Schema.optional(Schema.Number),
   /** `day` or `month`. */
   window: Schema.optional(TrimmedNonEmptyString),
+  /** Fork: the same facts a subscription account carries. */
+  state: Schema.optional(UsageLimitSourceProxyAccountState),
+  label: Schema.optional(TrimmedNonEmptyString),
+  pinned: Schema.optional(Schema.Literal(true)),
 });
 export type UsageLimitSourceProxyFallback = typeof UsageLimitSourceProxyFallback.Type;
 
@@ -187,6 +198,12 @@ export const UsageLimitSourceProxyStatus = Schema.Struct({
   /** The same for per-model weekly buckets. */
   modelThresholdPercent: Schema.optional(Schema.Number),
   runway: Schema.optional(UsageLimitSourceRunway),
+  /** Fork: the same forecast for Claude's Fable limit alone. */
+  fableRunway: Schema.optional(UsageLimitSourceRunway),
+  /** Fork: absent while no pooled account goes through the relay, or before its first check. */
+  relay: Schema.optional(UsageLimitSourceRelay),
+  /** Fork: this server takes account control and relay history calls (forkUsageGateway.ts). */
+  controllable: Schema.optional(Schema.Literal(true)),
   fallback: Schema.optional(ForwardCompatibleArray(UsageLimitSourceProxyFallback)),
   inflightTotal: Schema.optional(NonNegativeInt),
   queueDepth: Schema.optional(NonNegativeInt),

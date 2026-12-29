@@ -257,10 +257,12 @@ const OUTCOME_TEXT: Record<ProviderConsumeResetCreditOutcome, string> = {
 };
 
 export function ResetCredits(props: {
+  readonly actionLabel?: string;
   readonly environmentId: EnvironmentId;
   readonly input: ProviderConsumeResetCreditInput;
   readonly credits: ServerProviderResetCredits;
   readonly now: number;
+  readonly disabled?: boolean;
   readonly dense?: boolean;
 }) {
   const { environmentId, input, credits, now, dense = false } = props;
@@ -275,7 +277,7 @@ export function ResetCredits(props: {
   if (dense && credits.availableCount === 0 && status === null) return null;
 
   const redeem = async (choice: ResetCreditChoice) => {
-    if (!readEnvironmentScope(environmentId, AuthProvidersManageScope)) return;
+    if (props.disabled || !readEnvironmentScope(environmentId, AuthProvidersManageScope)) return;
     setBusy(true);
     setStatus(null);
     const result = await consume({ environmentId, input: choice.input });
@@ -288,7 +290,7 @@ export function ResetCredits(props: {
   };
 
   const confirm = (choice: ResetCreditChoice) => {
-    if (!readEnvironmentScope(environmentId, AuthProvidersManageScope)) return;
+    if (props.disabled || !readEnvironmentScope(environmentId, AuthProvidersManageScope)) return;
     Dialog.alert(m(msg("Use a reset credit?")), choice.confirmDescription, [
       { text: m(msg("Cancel")), style: "cancel" },
       { text: m(msg("Use credit")), onPress: () => void redeem(choice) },
@@ -303,8 +305,8 @@ export function ResetCredits(props: {
           {choice.availableCount > 0 ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: busy || !canManageProviders }}
-              disabled={busy || !canManageProviders}
+              accessibilityState={{ disabled: props.disabled || busy || !canManageProviders }}
+              disabled={props.disabled || busy || !canManageProviders}
               onPress={() => confirm(choice)}
               className={
                 dense
@@ -319,7 +321,9 @@ export function ResetCredits(props: {
                     : "text-sm font-lathe-medium text-foreground"
                 }
               >
-                {busy ? gt({ context: "reset credit is being used" })`Using…` : choice.actionLabel}
+                {busy
+                  ? gt({ context: "reset credit is being used" })`Using…`
+                  : (props.actionLabel ?? choice.actionLabel)}
               </Text>
             </Pressable>
           ) : null}

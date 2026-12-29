@@ -86,6 +86,7 @@ import {
 import { parseActiveThreadPath, type HardwareKeyboardCommand } from "./hardwareKeyboardCommands";
 import { threadJumpIndex } from "./threadKeyboardShortcuts";
 import { PullRequestGlyph } from "../pull-requests/pullRequestGlyphs";
+import { hasGatewayAtom } from "../gateway/useGateway";
 import { openSettings } from "../settings/settings-navigation";
 import { useSelectWorkspaceTab } from "../layout/workspace/useSelectWorkspaceTab";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
@@ -250,6 +251,7 @@ export function CommandPalette(props: {
 }) {
   const navigation = useNavigation();
   const gt = useGT();
+  const hasGateway = useAtomValue(hasGatewayAtom);
   const selectTab = useSelectWorkspaceTab();
   const { themeVariables } = useAppearancePreferences();
   const selectDetail = useSelectWorkspaceDetail();
@@ -407,6 +409,18 @@ export function CommandPalette(props: {
         searchTerms: ["limits", "accounts", "quota"],
         run: () => openSettings(navigation, "SettingsUsage"),
       },
+      ...(hasGateway
+        ? [
+            {
+              key: "iris",
+              kind: "action" as const,
+              // oxlint-disable-next-line lathe/no-untranslated-copy -- a product name
+              title: "Iris",
+              searchTerms: ["gateway", "accounts", "relay", "limits"],
+              run: () => openSettings(navigation, "SettingsGateway"),
+            },
+          ]
+        : []),
       {
         key: "archive",
         kind: "action",
@@ -604,6 +618,7 @@ export function CommandPalette(props: {
     navigation,
     projects,
     sidebarOrderedProjects,
+    hasGateway,
     runCommand,
     savedConnectionsById,
     selectDetail,

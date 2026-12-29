@@ -1,8 +1,7 @@
 /**
- * What the header pill and its ledger show for an `iris` usage-limit source, pure over the
- * published snapshot so the rules (which account, which colour, which figure decides soonest) are
- * testable without React. The runway rule mirrors the Iris gateway's mini window: a spent shared
- * window's reset governs, else the fleet forecast, else the horizon.
+ * What a client shows for an `iris` usage-limit source, pure over the published snapshot. The
+ * runway rule mirrors the Iris gateway's mini window: a spent shared window's reset governs, else
+ * the fleet forecast, else the horizon.
  */
 import type { UsageLimitSourceAccountLogin } from "@lathe/contracts/forkUsageAccountLogin";
 import type {
@@ -13,7 +12,18 @@ import type {
 } from "@lathe/contracts/providerUsageLimits";
 import { formatDuration } from "@lathe/shared/usageLimitsCopy";
 
-import type { ResetCreditRedeemState } from "../usage/UsageLimits";
+/** Where one redemption stands: in flight, or answered with `status`. */
+interface ResetCreditRedeemState {
+  readonly busy: boolean;
+  readonly status: string | null;
+}
+
+/** What an account is doing, for a client that words it itself. `until` is epoch milliseconds. */
+export type GatewayAccountStatus =
+  | { readonly kind: "live"; readonly inflight: number }
+  | { readonly kind: "ready" | "paused" | "signedOut" | "suspended" | "onCredits" }
+  | { readonly kind: "cooling"; readonly until: number | null }
+  | { readonly kind: "spent"; readonly window: string; readonly until: number | null };
 
 export type ProxyTone = "ok" | "warn" | "crit" | "muted";
 export type ProxyWindowGlyph = "feather";
@@ -37,7 +47,14 @@ export interface ProxyWindowView {
 
 export interface ProxyAccountView {
   readonly id: string;
+  /** The operator's name for the account, or its id without a domain every row would repeat. */
+  readonly name: string;
   readonly driver: string;
+  readonly status: GatewayAccountStatus;
+  /** The operator pinned it, so the gateway picks it first. */
+  readonly pinned: boolean;
+  /** The gateway's explanation of a signed-out or suspended account. */
+  readonly message: string | null;
   readonly stateLabel: string;
   readonly stateTone: ProxyTone | "live";
   readonly windows: readonly ProxyWindowView[];
@@ -137,7 +154,7 @@ export interface ProxyPillView {
 
 /** The gateway's stable failure codes, as the next thing to do. */
 /** Claude's emailed sign-in code belongs on Claude's page; the panel says so. */
-export const EMAIL_CODE_ADVICE =
+const EMAIL_CODE_ADVICE =
   "That is Claude's email sign-in code: enter it on Claude's sign-in page. After you approve, Claude shows a long code with a # in it; paste that here.";
 
 const LOGIN_ADVICE: Record<string, string> = {
@@ -156,6 +173,11 @@ export function looksLikeEmailCode(value: string): boolean {
   if (!/^[\d -]+$/.test(trimmed)) return false;
   const digits = trimmed.replace(/\D/g, "").length;
   return digits >= 4 && digits <= 10;
+}
+
+/** Why a pasted value should not be sent, or `null` to send it. */
+export function pasteLoginProblem(guide: PasteLoginGuide, code: string): string | null {
+  return guide.screensEmailCodes && looksLikeEmailCode(code) ? EMAIL_CODE_ADVICE : null;
 }
 
 export interface PasteLoginGuide {
@@ -223,7 +245,7 @@ function loginView(login: UsageLimitSourceAccountLogin): ProxyLoginView {
 const DEFAULT_THRESHOLD = 90;
 const WARN_AT = 60;
 
-function windowTone(usedPercent: number, threshold: number): ProxyTone {
+export function gatewayWindowTone(usedPercent: number, threshold: number): ProxyTone {
   if (usedPercent >= threshold) return "crit";
   if (usedPercent >= WARN_AT) return "warn";
   return "ok";
@@ -246,6 +268,11 @@ export function formatCountdownSeconds(ms: number): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   if (days > 0) return `${days}d ${pad(hours)}h`;
   return `${hours}:${pad(minutes)}:${pad(seconds)}`;
+}
+
+function epochMs(at: string | undefined): number | null {
+  const ms = Date.parse(at ?? "");
+  return Number.isFinite(ms) ? ms : null;
 }
 
 function countdown(at: string | undefined, now: number, seconds = false): string {
@@ -359,7 +386,7 @@ function accountView(
       title: window.label,
       glyph: window.id.startsWith("seven_day_") ? (MODEL_GLYPHS[label] ?? null) : null,
       usedPercent: window.usedPercent,
-      tone: windowTone(window.usedPercent, threshold),
+      tone: gatewayWindowTone(window.usedPercent, threshold),
       resetText: countdown(window.resetsAt, input.now, input.seconds),
     };
   });
@@ -368,6 +395,7 @@ function accountView(
   const headline = session ?? first;
 
   const proxy = account.proxy;
+  let status: GatewayAccountStatus = { kind: "ready" };
   let stateLabel = "ready";
   let stateTone: ProxyAccountView["stateTone"] = "muted";
   let runwayText = "";
@@ -375,10 +403,12 @@ function accountView(
   let resumesAt: string | undefined;
   switch (proxy?.state) {
     case "live":
+      status = { kind: "live", inflight: proxy.inflight };
       stateLabel = proxy.inflight > 0 ? `live now · ${proxy.inflight} in flight` : "live now";
       stateTone = "live";
       break;
     case "cooling":
+      status = { kind: "cooling", until: epochMs(proxy.coolingUntil) };
       stateLabel = proxy.coolingUntil
         ? `cooling · back in ${countdown(proxy.coolingUntil, input.now, input.seconds)}`
         : "circuit open";
@@ -390,16 +420,19 @@ function accountView(
       resumesAt = proxy.coolingUntil;
       break;
     case "paused":
+      status = { kind: "paused" };
       stateLabel = "paused by operator";
       runwayText = "off";
       break;
     case "reauthentication":
+      status = { kind: "signedOut" };
       stateLabel = "login required";
       stateTone = "crit";
       runwayText = "login";
       runwayTone = "crit";
       break;
     case "suspended":
+      status = { kind: "suspended" };
       stateLabel = "subscription suspended";
       stateTone = "crit";
       runwayText = "off";
@@ -414,19 +447,24 @@ function accountView(
     const shared = account.usageLimits.windows.filter(
       (window) => window.id === "five_hour" || window.id === "seven_day",
     );
+    // Hermes lacks toSorted; each sort here runs on a fresh array.
     const spentShared = shared
       .filter((window) => spent(window, input.threshold, input.now))
-      .toSorted(
-        (left, right) => Date.parse(left.resetsAt ?? "") - Date.parse(right.resetsAt ?? ""),
-      );
+      .sort((left, right) => Date.parse(left.resetsAt ?? "") - Date.parse(right.resetsAt ?? ""));
     const governing = spentShared[0];
     if (governing) {
       if (proxy?.credits) {
+        status = { kind: "onCredits" };
         stateLabel = "on credits";
         stateTone = "warn";
         runwayText = "credits";
         runwayTone = "warn";
       } else {
+        status = {
+          kind: "spent",
+          window: shortLabel(governing),
+          until: epochMs(governing.resetsAt),
+        };
         stateLabel = `${shortLabel(governing)} spent`;
         stateTone = "crit";
         runwayText = governing.resetsAt
@@ -438,7 +476,7 @@ function accountView(
     } else {
       const soonest = [...account.usageLimits.windows]
         .filter((window) => window.resetsAt)
-        .toSorted((left, right) => Date.parse(left.resetsAt!) - Date.parse(right.resetsAt!))[0];
+        .sort((left, right) => Date.parse(left.resetsAt!) - Date.parse(right.resetsAt!))[0];
       runwayText = soonest ? countdown(soonest.resetsAt, input.now, input.seconds) : "";
       runwayTone = "muted";
     }
@@ -459,7 +497,11 @@ function accountView(
 
   return {
     id: account.id,
+    name: proxy?.label ?? (account.id.split("@")[0] || account.id),
     driver: String(account.driver),
+    status,
+    pinned: proxy?.pinned === true,
+    message: proxy?.message ?? null,
     stateLabel,
     stateTone,
     windows,
@@ -467,7 +509,7 @@ function accountView(
     runwayText,
     runwayTone,
     available: stateTone !== "crit" && runwayText !== "off",
-    resumesAtMs: resumesAt && Number.isFinite(Date.parse(resumesAt)) ? Date.parse(resumesAt) : null,
+    resumesAtMs: epochMs(resumesAt),
     needsLogin: proxy?.state === "reauthentication",
     login: input.login ? loginView(input.login) : null,
     resetCredits: resetCreditsView(account.usageLimits.resetCredits, input.now, fableBlocked),
@@ -487,7 +529,7 @@ function driverRank(driver: string): number {
 }
 
 function groupAccounts(accounts: readonly ProxyAccountView[]): ProxyAccountGroup[] {
-  const drivers = [...new Set(accounts.map((account) => account.driver))].toSorted(
+  const drivers = [...new Set(accounts.map((account) => account.driver))].sort(
     (left, right) => driverRank(left) - driverRank(right),
   );
   return drivers.map((driver) => {
@@ -497,14 +539,14 @@ function groupAccounts(accounts: readonly ProxyAccountView[]): ProxyAccountGroup
       label: DRIVER_LABELS[driver] ?? driver,
       available: members
         .filter((account) => account.available)
-        .toSorted(
+        .sort(
           (left, right) =>
             Number(right.stateTone === "live") - Number(left.stateTone === "live") ||
             left.id.localeCompare(right.id),
         ),
       unavailable: members
         .filter((account) => !account.available)
-        .toSorted(
+        .sort(
           (left, right) =>
             (left.resumesAtMs ?? Infinity) - (right.resumesAtMs ?? Infinity) ||
             left.id.localeCompare(right.id),

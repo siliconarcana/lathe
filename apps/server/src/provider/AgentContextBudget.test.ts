@@ -54,6 +54,7 @@ import {
 import * as PendingSettleScripts from "../orchestration-v2/PendingSettleScripts.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as ProjectionStoreV2 from "../orchestration-v2/ProjectionStore.ts";
+import { layerUsageLimitSources } from "../../testkit/UsageLimitSourcesFixture.ts";
 import * as PullRequestSyncReactor from "../orchestration-v2/PullRequestSyncReactor.ts";
 import * as RuntimeLayer from "../orchestration-v2/runtimeLayer.ts";
 import * as ThreadIssueService from "../orchestration-v2/ThreadIssueService.ts";
@@ -191,6 +192,7 @@ const layerRoot = Layer.mergeAll(
   NativeTelemetryClient.layerTest(),
   layerCloudManagedEndpointRuntime,
   Layer.succeed(WorkflowForge.WorkflowForge, WorkflowForge.unavailable),
+  layerUsageLimitSources(),
 );
 
 const layerBase = Layer.mergeAll(

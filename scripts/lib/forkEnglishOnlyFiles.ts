@@ -4,6 +4,8 @@
  * files are wrapped like their neighbours instead. A new fork-only client file goes here.
  */
 export const FORK_ENGLISH_ONLY_FILES: ReadonlyArray<string> = [
+  "apps/mobile/src/features/gateway/**",
+  "apps/mobile-nitro/src/features/gateway/**",
   "apps/web/src/components/roadmap/**",
   "apps/web/src/editions/**",
   "apps/mobile/src/features/connection/ConnectionAttemptLog.tsx",
@@ -19,7 +21,6 @@ export const FORK_ENGLISH_ONLY_FILES: ReadonlyArray<string> = [
   "apps/web/src/components/chat/ProxyLoginAlertCoordinator.tsx",
   "apps/web/src/components/chat/ProxyLoginPanel.tsx",
   "apps/web/src/components/chat/ProxyStatusCard.tsx",
-  "apps/web/src/components/chat/ProxyUsagePill.logic.ts",
   "apps/web/src/components/chat/ProxyUsagePill.tsx",
   "apps/web/src/components/chat/SelectionCitationToolbar.tsx",
   "apps/web/src/components/chat/SyncedConversation.tsx",
@@ -50,4 +51,7 @@ export const FORK_ENGLISH_ONLY_FILES: ReadonlyArray<string> = [
   "apps/web/src/lib/syntaxThemes.ts",
   "packages/client-runtime/src/connection/attemptLog.ts",
   "packages/client-runtime/src/mermaid.ts",
+  "packages/client-runtime/src/state/gatewayConsole.ts",
+  "packages/client-runtime/src/state/gatewayRelay.ts",
+  "packages/client-runtime/src/state/gatewayStatus.ts",
 ];

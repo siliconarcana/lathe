@@ -38,6 +38,7 @@
     "./forkBackgroundUsage": "./src/forkBackgroundUsage.ts",
     "./forkOrchestration": "./src/forkOrchestration.ts",
     "./forkUsageAccountLogin": "./src/forkUsageAccountLogin.ts",
+    "./forkUsageGateway": "./src/forkUsageGateway.ts",
     "./git": "./src/git.ts",
     "./guestShare": "./src/guestShare.ts",
     "./guestStream": "./src/guestStream.ts",

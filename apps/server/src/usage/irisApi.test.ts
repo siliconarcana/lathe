@@ -198,8 +198,66 @@ describe("mapIrisSnapshot", () => {
     expect(mapped.proxy.runway).toEqual({ kind: "at", at: iso(4 * 3_600_000) });
     expect(mapped.proxy.inflightTotal).toBe(2);
     expect(mapped.proxy.fallback).toEqual([
-      { name: "openrouter-main", provider: "openrouter", spendUsd: 3.4, window: "day" },
+      {
+        name: "openrouter-main",
+        provider: "openrouter",
+        spendUsd: 3.4,
+        window: "day",
+        state: "ready",
+      },
     ]);
+    expect(mapped.proxy.fableRunway).toEqual({ kind: "beyondHorizon" });
+  });
+
+  it("publishes the relay only while a pooled account goes through it", () => {
+    const relay = {
+      state: "nearly_full" as const,
+      since: now - 60_000,
+      checkedAt: now,
+      memoryFreeBytes: 12_000_000,
+      memoryTotalBytes: 100_000_000,
+    };
+    const map = (providers: Partial<GatewaySnapshot["egressPolicy"]["providers"]>) =>
+      mapIrisSnapshot(
+        {
+          ...snapshot,
+          relay,
+          egressPolicy: {
+            ...snapshot.egressPolicy,
+            providers: { ...snapshot.egressPolicy.providers, ...providers },
+          },
+        },
+        { checkedAt: iso(0), nowMs: now },
+      ).proxy.relay;
+    expect(map({})).toBeUndefined();
+    // No pooled account is an OpenAI API key, so only Claude is affected.
+    expect(map({ anthropic: "fly-relay", openai_api: "fly-relay" })).toEqual({
+      state: "nearly_full",
+      since: iso(-60_000),
+      memoryUsedPercent: 88,
+      providers: ["anthropic"],
+    });
+  });
+
+  it("names what the operator set on an account: its label, pin and health message", () => {
+    const [mappedAccount] = mapIrisSnapshot(
+      {
+        ...snapshot,
+        accounts: [
+          account("a", {
+            alias: "Work",
+            pinned: true,
+            health: { state: "entitlement_suspended", message: "Billing is past due." },
+          }),
+        ],
+      },
+      { checkedAt: iso(0), nowMs: now },
+    ).accounts;
+    expect(mappedAccount?.proxy).toMatchObject({
+      label: "Work",
+      pinned: true,
+      message: "Billing is past due.",
+    });
   });
 
   it("names a pinned account as the one serving traffic", () => {
@@ -350,6 +408,11 @@ describe("applyIrisDelta", () => {
       alias: "Spare",
       priority: 7,
     });
+  });
+
+  it("follows the relay's checks", () => {
+    const relay = { state: "down" as const, since: now, checkedAt: now };
+    expect(applyIrisDelta(snapshot, { _tag: "RelayChecked", relay }).relay).toEqual(relay);
   });
 
   it("returns the same snapshot for a delta Lathe does not show", () => {

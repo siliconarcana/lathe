@@ -69,12 +69,12 @@ function PillButton(props: {
       onPress={props.onPress}
       disabled={props.disabled}
       layout={{
-        minHeight: 36,
+        minHeight: 44,
         justifyContent: "center",
         paddingLeft: 14,
         paddingRight: 14,
       }}
-      style={{ background: theme.subtle, cornerRadius: 18, opacity: props.disabled ? 0.45 : 1 }}
+      style={{ background: theme.subtle, cornerRadius: 22, opacity: props.disabled ? 0.45 : 1 }}
     >
       <Text fontSize={14} fontWeight="medium" color={theme.foreground}>
         {props.label}
@@ -85,10 +85,12 @@ function PillButton(props: {
 
 /** apps/mobile confirms in an alert; Nitro has none, so the confirmation opens in place. */
 export function ResetCredits(props: {
+  readonly actionLabel?: string;
   readonly environmentId: EnvironmentId;
   readonly input: ProviderConsumeResetCreditInput;
   readonly credits: ServerProviderResetCredits;
   readonly now: number;
+  readonly disabled?: boolean;
 }) {
   const theme = useTheme();
   const m = useMessages();
@@ -101,7 +103,8 @@ export function ResetCredits(props: {
   const [status, setStatus] = useState<string | null>(null);
 
   const redeem = async (choice: ResetCreditChoice) => {
-    if (!readEnvironmentScope(props.environmentId, AuthProvidersManageScope)) return;
+    if (props.disabled || !readEnvironmentScope(props.environmentId, AuthProvidersManageScope))
+      return;
     setConfirming(null);
     setBusy(true);
     setStatus(null);
@@ -132,9 +135,9 @@ export function ResetCredits(props: {
                 label={
                   busy
                     ? m(msg({ context: "reset credit is being used" })`Using…`)
-                    : choice.actionLabel
+                    : (props.actionLabel ?? choice.actionLabel)
                 }
-                disabled={busy || !canManage}
+                disabled={props.disabled || busy || !canManage}
                 onPress={() => setConfirming(choice.key)}
               />
             ) : null}
@@ -149,7 +152,11 @@ export function ResetCredits(props: {
               </Text>
               <View layout={{ flexDirection: "row", gap: 8 }}>
                 <PillButton label={m(msg("Cancel"))} onPress={() => setConfirming(null)} />
-                <PillButton label={m(msg("Use credit"))} onPress={() => void redeem(choice)} />
+                <PillButton
+                  label={m(msg("Use credit"))}
+                  disabled={props.disabled || !canManage}
+                  onPress={() => void redeem(choice)}
+                />
               </View>
             </View>
           ) : null}

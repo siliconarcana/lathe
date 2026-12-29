@@ -8,7 +8,7 @@ import { environmentServerConfigsAtom } from "../../state/server";
 import { hasDesktopNotifications } from "../../threadNotifications";
 import { toastManager } from "../ui/toast";
 import { loginAlerts } from "./proxyLoginAlerts.logic";
-import { selectProxySource } from "./ProxyUsagePill.logic";
+import { selectProxySource } from "@lathe/client-runtime/state/gateway-status";
 import { proxyLoginPanelAtom } from "./proxyLoginRequest";
 
 /**

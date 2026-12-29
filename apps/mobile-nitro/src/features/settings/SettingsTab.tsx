@@ -13,6 +13,9 @@ import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { HomeScreen } from "../home/HomeScreen.tsx";
 import { IssuesScreen } from "../issues/IssuesScreen.tsx";
 import { PullRequestsScreen } from "../pull-requests/PullRequestsScreen.tsx";
+import { GatewayAccountScreen } from "../gateway/GatewayAccountScreen.tsx";
+import { GatewayScreen } from "../gateway/GatewayScreen.tsx";
+import { GATEWAY_SCREEN_OPTIONS } from "../gateway/useGateway.ts";
 import { UsageAccountScreen } from "../usage/UsageAccountScreen.tsx";
 import { UsageScreen } from "../usage/UsageScreen.tsx";
 import {
@@ -82,7 +85,7 @@ import {
 } from "./VoiceScreens.tsx";
 
 const SettingsStack = createSheetSplitNavigator<
-  SettingsRoutes & DetailRoutes & Pick<UsageRoutes, "UsageAccount">
+  SettingsRoutes & DetailRoutes & Pick<UsageRoutes, "UsageAccount" | "Gateway" | "GatewayAccount">
 >();
 
 /** Matches apps/mobile's pageRoute({ itemStyle: "standard" }) on iOS Settings pages without their own NavigationBar. */
@@ -123,6 +126,8 @@ const StandardDiagnosticsScreen = standardSettings(DiagnosticsScreen);
 const StandardLicenseDetailScreen = standardSettings(LicenseDetailScreen);
 const StandardLabsScreen = standardSettings(LabsScreen);
 const StandardUsageAccountScreen = standardSettings(UsageAccountScreen);
+const StandardGatewayScreen = standardSettings(GatewayScreen);
+const StandardGatewayAccountScreen = standardSettings(GatewayAccountScreen);
 
 export function SettingsTab() {
   const m = useMessages();
@@ -525,6 +530,16 @@ export function SettingsTab() {
       <SettingsStack.Screen
         name="UsageAccount"
         component={StandardUsageAccountScreen}
+        options={{ title: m(msg({ context: "screen title" })`Account`) }}
+      />
+      <SettingsStack.Screen
+        name="Gateway"
+        component={StandardGatewayScreen}
+        options={GATEWAY_SCREEN_OPTIONS}
+      />
+      <SettingsStack.Screen
+        name="GatewayAccount"
+        component={StandardGatewayAccountScreen}
         options={{ title: m(msg({ context: "screen title" })`Account`) }}
       />
       {detailScreens(m)}

@@ -1,3 +1,6 @@
+import { CALM_HOST_PRESSURE } from "@lathe/contracts/resourceTelemetry";
+import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
+import type { UsageLimitSourceSnapshot } from "@lathe/contracts/providerUsageLimits";
 import { expect, it } from "@effect/vitest";
 import {
   EnvironmentId,
@@ -9,7 +12,7 @@ import {
   ThreadId,
 } from "@lathe/contracts/baseSchemas";
 import type { OrchestrationV2DomainEvent } from "@lathe/contracts/orchestrationV2";
-import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
+import { ProviderDriverKind, ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import { DEFAULT_SERVER_SETTINGS, type ServerSettings } from "@lathe/contracts/settings";
 import * as McpProviderSessions from "@lathe/provider-core/server/McpProviderSessions";
 import * as DateTime from "effect/DateTime";
@@ -18,11 +21,11 @@ import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 
 import * as McpToolkitSupport from "../../../../testkit/McpToolkitSupport.ts";
+import { layerUsageLimitSources } from "../../../../testkit/UsageLimitSourcesFixture.ts";
 import * as McpSignIn from "../../../mcpApps/McpSignIn.ts";
 import * as EventSink from "../../../orchestration-v2/EventSink.ts";
 import * as ProjectStore from "../../../orchestration-v2/ProjectStore.ts";
 import * as HostResources from "../../../resourceTelemetry/HostResources.ts";
-import * as NativeTelemetryClient from "../../../resourceTelemetry/NativeTelemetryClient.ts";
 import * as SecretRequests from "../../../secrets/SecretRequests.ts";
 import * as Settings from "../../../serverSettings.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
@@ -104,6 +107,7 @@ const layerEnvironment = (
   overrides: {
     readonly consumeSecret?: SecretRequests.SecretRequests["Service"]["consume"];
     readonly settings?: Partial<ServerSettings>;
+    readonly usageLimitSources?: ReadonlyArray<UsageLimitSourceSnapshot>;
   } = {},
 ) => {
   const layerBase = McpToolkitSupport.makeMcpTestBaseLayer({
@@ -144,6 +148,7 @@ const layerEnvironment = (
     Layer.provideMerge(
       Layer.mergeAll(
         layerSignIn,
+        layerUsageLimitSources(overrides.usageLimitSources),
         Layer.succeed(McpInvocationContext.McpInvocationContext, {
           environmentId,
           requestNamespace: "provider:preferences",
@@ -156,14 +161,92 @@ const layerEnvironment = (
           capabilities: new Set(["orchestration" as const]),
           issuedAt: 0,
         }),
-        HostResources.layer.pipe(
-          Layer.provide(NativeTelemetryClient.layerTest()),
-          Layer.provide(layerSignIn),
+        Layer.succeed(
+          HostResources.HostResources,
+          HostResources.HostResources.of({
+            read: Effect.succeed({
+              sampledAt: 0,
+              cpuUtilization: null,
+              cpuCount: 1,
+              availableMemoryBytes: 0,
+              totalMemoryBytes: 0,
+              diskFreeBytes: null,
+              diskTotalBytes: null,
+            }),
+            pressure: Stream.never,
+            readPressure: Effect.succeed(CALM_HOST_PRESSURE),
+          }),
         ),
       ),
     ),
   );
 };
+
+it.effect("lathe_environment_read shows an Iris gateway's accounts, limits and relay", () => {
+  const checkedAt = "2026-12-29T12:00:00.000Z";
+  const relay = { state: "down" as const, since: checkedAt, providers: ["anthropic"] };
+  return Effect.gen(function* () {
+    const toolkit = yield* EnvironmentToolkit;
+    const result = yield* toolkit
+      .handle("lathe_environment_read", {})
+      .pipe(Stream.unwrap, Stream.runCollect);
+    expect(result.at(-1)?.result).toMatchObject({
+      gateways: [
+        {
+          label: "iris",
+          signedIn: true,
+          relay,
+          accounts: [
+            {
+              name: "claude-1",
+              state: "paused",
+              limits: [{ label: "Session", usedPercent: 40 }],
+            },
+            { name: "openrouter", spendUsd: 3, capUsd: 50 },
+          ],
+        },
+      ],
+    });
+  }).pipe(
+    Effect.provide(
+      layerEnvironment({
+        usageLimitSources: [
+          {
+            id: UsageLimitSourceId.make("hub"),
+            kind: "http",
+            label: "hub",
+            checkedAt,
+            accounts: [],
+          },
+          {
+            id: UsageLimitSourceId.make("iris"),
+            kind: "iris",
+            label: "iris",
+            checkedAt,
+            accounts: [
+              {
+                id: "claude-1",
+                driver: ProviderDriverKind.make("claudeAgent"),
+                usageLimits: {
+                  checkedAt,
+                  windows: [
+                    { id: "five_hour", kind: "session", label: "Session", usedPercent: 40 },
+                  ],
+                },
+                proxy: { state: "paused", inflight: 0 },
+              },
+            ],
+            proxy: {
+              auth: { state: "signedIn" },
+              relay,
+              fallback: [{ name: "openrouter", provider: "openrouter", spendUsd: 3, capUsd: 50 }],
+            },
+          },
+        ],
+      }),
+    ),
+  );
+});
 
 it.effect("lathe_mcp_server_update saves a secretRef as a secret and never shows it back", () => {
   const ref = SecretRef.make("secret-ref:linear");

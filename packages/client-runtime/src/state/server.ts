@@ -1922,6 +1922,22 @@ export function createServerEnvironmentAtoms<R, E>(
           JSON.stringify([environmentId, input.sourceId, input.account]),
       },
     }),
+    usageLimitSourceAccountControl: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:usage-limit-source-account-control",
+      tag: WS_METHODS.usageLimitSourceAccountControl,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) =>
+          JSON.stringify([environmentId, input.sourceId, input.account]),
+      },
+    }),
+    usageLimitSourceRelayHistory: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:usage-limit-source-relay-history",
+      tag: WS_METHODS.usageLimitSourceRelayHistory,
+      // The gateway checks the relay about once a minute.
+      staleTimeMs: 60_000,
+      refreshIntervalMs: 60_000,
+    }),
     refreshProviders: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:refresh-providers",
       tag: WS_METHODS.serverRefreshProviders,

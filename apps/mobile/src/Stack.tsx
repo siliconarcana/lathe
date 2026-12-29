@@ -167,6 +167,8 @@ import {
 } from "./features/settings/SettingsOpenSourceLicensesRouteScreen";
 import { SettingsProjectGroupingRouteScreen } from "./features/settings/SettingsProjectGroupingRouteScreen";
 import { SettingsProjectOverviewRouteScreen } from "./features/settings/SettingsProjectOverviewRouteScreen";
+import { GatewayAccountScreen } from "./features/gateway/GatewayAccountScreen";
+import { GatewayScreen } from "./features/gateway/GatewayScreen";
 import { UsageLimitAccountScreen } from "./features/usage/UsageLimitsPooled";
 import { UsageRouteScreen } from "./features/usage/UsageRouteScreen";
 import { WorkflowRunRouteScreen } from "./features/workflows/WorkflowRunRouteScreen";
@@ -249,6 +251,8 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
   SettingsOpenSourceLicenses: msg("Open source licenses"),
   SettingsOpenSourceLicense: msg("License notice"),
   SettingsUsage: msg("Usage"),
+  SettingsGateway: "Iris",
+  SettingsGatewayAccount: msg("Account"),
   ComponentCatalog: msg("UI components"),
   NewTaskProject: msg("Choose project"),
   NewTaskEnvironment: msg("Environment"),
@@ -540,6 +544,17 @@ const SETTINGS_SCREENS = {
   SettingsUsage: createNativeStackScreen({
     screen: UsageRouteScreen,
     linking: "settings/usage",
+    options: settingsPage(),
+  }),
+  // Fork: the Iris gateway.
+  SettingsGateway: createNativeStackScreen({
+    screen: GatewayScreen,
+    linking: "settings/usage/iris",
+    options: settingsPage(),
+  }),
+  SettingsGatewayAccount: createNativeStackScreen({
+    screen: GatewayAccountScreen,
+    linking: "settings/usage/iris/:accountId",
     options: settingsPage(),
   }),
   SettingsAuth: createNativeStackScreen({

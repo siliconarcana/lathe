@@ -1,3 +1,5 @@
+import { UsageLimitSourceProxyAccountState } from "@lathe/contracts/providerUsageLimits";
+import { UsageLimitSourceRelay } from "@lathe/contracts/forkUsageGateway";
 import { McpServerName } from "@lathe/contracts/agentTools";
 import { ProjectId, SecretRef, TrimmedNonEmptyString } from "@lathe/contracts/baseSchemas";
 import { ExecutionEnvironmentDescriptor } from "@lathe/contracts/environment";
@@ -23,6 +25,7 @@ import * as ThreadManagementService from "../../../orchestration-v2/ThreadManage
 import * as Project from "../../../project/ProjectService.ts";
 import * as SecretRequests from "../../../secrets/SecretRequests.ts";
 import * as Settings from "../../../serverSettings.ts";
+import * as UsageLimitSources from "../../../usage/UsageLimitSources.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
 const PreferenceFields = {
@@ -67,10 +70,44 @@ const Machine = Schema.Struct({
   memoryTotalGb: Schema.Number,
   diskFreeGb: Schema.NullOr(Schema.Number),
 });
+// Fork: an Iris gateway's pool. Only a person pauses or pins an account, since an agent could
+// take out the one it runs on.
+const Gateway = Schema.Struct({
+  label: Schema.String,
+  signedIn: Schema.Boolean,
+  error: Schema.optionalKey(Schema.String),
+  checkedAt: Schema.String,
+  requestsInFlight: Schema.optionalKey(Schema.Number),
+  runsOutAt: Schema.optionalKey(Schema.String).annotate({
+    description: "When every subscription is forecast to be spent. Absent when none is forecast.",
+  }),
+  relay: Schema.optionalKey(UsageLimitSourceRelay),
+  accounts: Schema.Array(
+    Schema.Struct({
+      name: Schema.String,
+      provider: Schema.String,
+      state: Schema.optionalKey(UsageLimitSourceProxyAccountState),
+      pinned: Schema.optionalKey(Schema.Literal(true)),
+      backAt: Schema.optionalKey(Schema.String),
+      limits: Schema.optionalKey(
+        Schema.Array(
+          Schema.Struct({
+            label: Schema.String,
+            usedPercent: Schema.Number,
+            resetsAt: Schema.optionalKey(Schema.String),
+          }),
+        ),
+      ),
+      spendUsd: Schema.optionalKey(Schema.Number),
+      capUsd: Schema.optionalKey(Schema.Number),
+    }),
+  ),
+});
 const EnvironmentReadTool = Tool.make("lathe_environment_read", {
   ...shared,
+  dependencies: [...shared.dependencies, UsageLimitSources.UsageLimitSources],
   description:
-    "Read this server's identity, preferences and current machine load. To pick the least loaded machine, read each linked environment and compare `machine`. Providers and models: `orchestrator_capabilities`.",
+    "Read this server's identity, preferences, current machine load, and Iris gateway accounts, limits and relay health (`gateways`, read-only). To pick the least loaded machine, read each linked environment and compare `machine`. Providers and models: `orchestrator_capabilities`.",
   parameters: Schema.Struct({ environmentId: OrchestratorMcpEnvironmentTarget }),
   success: Schema.Struct({
     environmentId: ExecutionEnvironmentDescriptor.fields.environmentId,
@@ -80,6 +117,8 @@ const EnvironmentReadTool = Tool.make("lathe_environment_read", {
     preferences: Schema.Struct(PreferenceFields),
     /** Absent from older servers. */
     machine: Schema.optionalKey(Machine),
+    /** Fork: absent without an Iris source, and from older servers. */
+    gateways: Schema.optionalKey(Schema.Array(Gateway)),
   }),
 })
   .annotate(Tool.Readonly, true)

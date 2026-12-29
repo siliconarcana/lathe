@@ -43,6 +43,7 @@ import { usageAccessPendingAtom, useUsage } from "../../state/usage.ts";
 import { SegmentedControl } from "../../ui/SegmentedControl.tsx";
 import { filterMenu, NavigationBar } from "../../ui/NavigationBar.tsx";
 import { useTheme } from "../../ui/theme.ts";
+import { GatewayUsageRow } from "../gateway/GatewayUsageRow.tsx";
 import { ProviderIcon } from "../modelPicker/ProviderIcon.tsx";
 import {
   ManageUsage,
@@ -294,7 +295,13 @@ export function UsageScreen() {
     selectedEnvironmentIds,
   });
 
+  const gatewayBlock = useMemo(
+    () => <GatewayUsageRow selectedEnvironmentIds={selectedEnvironmentIds} />,
+    [selectedEnvironmentIds],
+  );
+
   add("view", viewBlock);
+  if (showingLimits) add("gateway", gatewayBlock);
 
   if (accessPrompts.length > 0) {
     add("access", <UsageAccessCard prompts={accessPrompts} />, JSON.stringify(accessPrompts));

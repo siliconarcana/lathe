@@ -1,3 +1,4 @@
+import * as DateTime from "effect/DateTime";
 import type { UsageLimitSourceSnapshot } from "@lathe/contracts/providerUsageLimits";
 import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
 import { describe, expect, it } from "vite-plus/test";
@@ -11,10 +12,10 @@ import {
   resetCreditsView,
   resetRedeemKey,
   selectProxySource,
-} from "./ProxyUsagePill.logic";
+} from "./gatewayStatus.ts";
 
 const now = Date.parse("2026-09-23T12:00:00Z");
-const at = (hours: number) => new Date(now + hours * 3_600_000).toISOString();
+const at = (hours: number) => DateTime.formatIso(DateTime.makeUnsafe(now + hours * 3_600_000));
 const fableOption = (availableCount: number, expiresAt?: string) => ({
   creditId: "fable" as never,
   label: "Fable reset" as never,

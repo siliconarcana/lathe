@@ -459,6 +459,12 @@ const makeLayerConfigSources = () => {
         accountLogin: Effect.fn("UsageLimitSources.UsageLimitSources.accountLogin")(() =>
           Effect.succeed({}),
         ),
+        accountControl: Effect.fn("UsageLimitSources.UsageLimitSources.accountControl")(
+          () => Effect.void,
+        ),
+        relayHistory: Effect.fn("UsageLimitSources.UsageLimitSources.relayHistory")(() =>
+          Effect.die("not used by this test"),
+        ),
         current: Effect.succeed([]),
         streamChanges: Stream.make([]),
         refresh: Effect.void,
@@ -2271,6 +2277,12 @@ it.effect("on-demand clients get provider config without workspace snapshots", (
           accountLogin: Effect.fn("UsageLimitSources.UsageLimitSources.accountLogin")(() =>
             Effect.succeed({}),
           ),
+          accountControl: Effect.fn("UsageLimitSources.UsageLimitSources.accountControl")(
+            () => Effect.void,
+          ),
+          relayHistory: Effect.fn("UsageLimitSources.UsageLimitSources.relayHistory")(() =>
+            Effect.die("not used by this test"),
+          ),
           current: Effect.succeed([]),
           streamChanges: Stream.make([]),
           refresh: Effect.void,
@@ -2685,6 +2697,12 @@ it.effect(
             ),
             accountLogin: Effect.fn("UsageLimitSources.UsageLimitSources.accountLogin")(() =>
               Effect.succeed({}),
+            ),
+            accountControl: Effect.fn("UsageLimitSources.UsageLimitSources.accountControl")(
+              () => Effect.void,
+            ),
+            relayHistory: Effect.fn("UsageLimitSources.UsageLimitSources.relayHistory")(() =>
+              Effect.die("not used by this test"),
             ),
             current: Effect.succeed([initialSource]),
             streamChanges: Stream.unwrap(

@@ -6,11 +6,10 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import {
-  EMAIL_CODE_ADVICE,
-  looksLikeEmailCode,
   pasteLoginGuide,
+  pasteLoginProblem,
   type ProxyAccountView,
-} from "./ProxyUsagePill.logic";
+} from "@lathe/client-runtime/state/gateway-status";
 
 /**
  * Logs one of the gateway's accounts in again, inside the pill's ledger. The gateway runs the
@@ -65,8 +64,9 @@ export function ProxyLoginPanel({
     if (!trimmed || busy) return;
     // The easy mistake: Claude's emailed sign-in code pasted here. Catch it
     // before it travels; the gateway refuses it as well.
-    if (guide.screensEmailCodes && looksLikeEmailCode(trimmed)) {
-      setFailure(EMAIL_CODE_ADVICE);
+    const problem = pasteLoginProblem(guide, trimmed);
+    if (problem !== null) {
+      setFailure(problem);
       setCode("");
       return;
     }

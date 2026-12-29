@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 const gateway = vi.hoisted(() => ({
-  redeems: [] as Array<unknown>,
+  requests: [] as Array<unknown>,
   answer: null as null | ((value: unknown) => void),
 }));
 vi.mock(import("../../state/session"), async (importOriginal) => ({
@@ -24,7 +24,7 @@ vi.mock(import("../../state/query"), async (importOriginal) => ({
 vi.mock(import("../../state/use-atom-command"), async (importOriginal) => ({
   ...(await importOriginal()),
   useAtomCommand: (() => (request: unknown) => {
-    gateway.redeems.push(request);
+    gateway.requests.push(request);
     return new Promise((resolve) => {
       gateway.answer = resolve;
     });
@@ -34,7 +34,7 @@ vi.mock(import("../../state/use-atom-command"), async (importOriginal) => ({
 import "~/index.css";
 
 import { render } from "../../../test/render";
-import { deriveProxyPill } from "./ProxyUsagePill.logic";
+import { deriveProxyPill } from "@lathe/client-runtime/state/gateway-status";
 import { Ledger } from "./ProxyUsagePill";
 
 const environmentId = EnvironmentId.make("desk");
@@ -55,9 +55,9 @@ function frozenClock(): Disposable {
   return { [Symbol.dispose]: () => void vi.useRealTimers() };
 }
 
-/** Forgets the previous test's redeem calls. */
+/** Forgets the previous test's gateway commands. */
 function freshGateway() {
-  gateway.redeems.length = 0;
+  gateway.requests.length = 0;
   gateway.answer = null;
   return gateway;
 }
@@ -121,6 +121,29 @@ const spent = gatewaySnapshot(100, {
 });
 const cleared = gatewaySnapshot(0, { availableCount: 0, usableNowCount: 0 });
 
+it("shows the gateway alias but pauses the account by its original id", async () => {
+  const calls = freshGateway();
+  const snapshot: UsageLimitSourceSnapshot = {
+    ...cleared,
+    accounts: cleared.accounts.map((account) => ({
+      ...account,
+      proxy: { state: "ready", inflight: 0, label: "Work Max" },
+    })),
+    proxy: { auth: { state: "signedIn" }, controllable: true },
+  };
+  await using screen = await render(ledger(snapshot, "card"));
+  await expect.element(screen.getByText("Work Max")).toBeVisible();
+  await screen.getByRole("button", { name: "Show claude-1 windows" }).click();
+  const pause = screen.getByRole("button", { name: "Pause Work Max" });
+  await pause.click();
+  await expect.element(pause).toBeDisabled();
+  expect(calls.requests).toEqual([
+    { environmentId, input: { sourceId: snapshot.id, account: "claude-1", action: "pause" } },
+  ]);
+  calls.answer?.({ _tag: "Success" });
+  await expect.element(pause).toBeEnabled();
+});
+
 describe("Ledger reset credits", () => {
   it.each(["the new status", "the redeem answer"] as const)(
     "keeps the redemption's answer after the reset moves the account and spends the last credit, when %s arrives first",
@@ -141,7 +164,7 @@ describe("Ledger reset credits", () => {
       await screen.getByRole("button", { name: "Use reset" }).click();
       await page.getByRole("button", { name: "Use credit" }).click();
       await expect.element(screen.getByRole("button", { name: "Using…" })).toBeVisible();
-      expect(calls.redeems).toHaveLength(1);
+      expect(calls.requests).toHaveLength(1);
 
       // The server publishes the new status before the redeem call returns, but
       // the two reach the client on different paths.
@@ -191,7 +214,7 @@ describe("Ledger reset credits", () => {
         ),
       )
       .toBeVisible();
-    expect(calls.redeems).toHaveLength(0);
+    expect(calls.requests).toHaveLength(0);
   });
 
   it("offers a Fable reset while the weekly limit has room", async () => {

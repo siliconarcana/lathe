@@ -86,6 +86,7 @@ import { ProjectFavicon } from "../../ui/ProjectFavicon.tsx";
 import { useBottomInset } from "../../ui/bottomInsets.ts";
 import { useSafeArea } from "../../ui/safeArea.ts";
 import { useTheme } from "../../ui/theme.ts";
+import { hasGatewayAtom } from "../gateway/useGateway.ts";
 import { useCanMoveThreadWorkspace } from "../thread/useThreadWorkspace.ts";
 import { startTriage } from "../triage/useStartTriage.ts";
 import {
@@ -301,6 +302,7 @@ function OpenCommandPaletteContent() {
   const projectOrder = useAtomValue(paletteProjectOrderFamily(m));
   const insets = useSafeArea("left", "right");
   const bottomInset = useBottomInset();
+  const hasGateway = useAtomValue(hasGatewayAtom);
   const query = useAtomValue(queryAtom);
   const now = useAtomValue(openedAtAtom);
   const activeRoute = useAtomValue(activeNavigationRouteAtom);
@@ -480,6 +482,18 @@ function OpenCommandPaletteContent() {
         searchTerms: ["limits", "accounts", "quota"],
         run: () => openAppLink({ kind: "usage" }),
       },
+      ...(hasGateway
+        ? [
+            {
+              key: "iris",
+              kind: "action" as const,
+              // oxlint-disable-next-line lathe/no-untranslated-copy -- a product name
+              title: "Iris",
+              searchTerms: ["gateway", "accounts", "relay", "limits"],
+              run: () => openAppLink({ kind: "gateway" }),
+            },
+          ]
+        : []),
       {
         key: "archive",
         kind: "action",
@@ -659,6 +673,7 @@ function OpenCommandPaletteContent() {
     );
     return [...actions, ...projectItems, ...threadItems];
   }, [
+    hasGateway,
     activeThread,
     activeThreadRef,
     boringSidebarEnabled,

@@ -124,6 +124,21 @@ describe("RPC authorization scopes", () => {
     expect(mcpClientScopes("full-access")).not.toContain(AuthTerminalOperateScope);
   });
 
+  it("lets agents read Iris status while reserving gateway changes for provider managers", () => {
+    expect(requiredScopeForRpcMethod(WS_METHODS.usageLimitSourceRelayHistory)).toBe(
+      AuthOrchestrationReadScope,
+    );
+    for (const method of [
+      WS_METHODS.usageLimitSourceAccountControl,
+      WS_METHODS.usageLimitSourceAuth,
+      WS_METHODS.usageLimitSourceAccountLogin,
+      WS_METHODS.providerConsumeResetCredit,
+    ]) {
+      expect(requiredScopeForRpcMethod(method)).toBe(AuthProvidersManageScope);
+    }
+    expect(mcpClientScopes("full-access")).not.toContain(AuthProvidersManageScope);
+  });
+
   it("lets readers inspect workflow runs while keeping steering behind operate scope", () => {
     expect(requiredScopeForRpcMethod(WS_METHODS.workflowsGet)).toBe(AuthOrchestrationReadScope);
     for (const method of [

@@ -110,6 +110,8 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.roadmapLinkConfigure]: AuthAccessWriteScope,
   [WS_METHODS.roadmapLinkMint]: AuthAccessWriteScope,
   [WS_METHODS.roadmapImportIssue]: AuthOrchestrationOperateScope,
+  // Fork: pausing or pinning a gateway account decides which credential every request uses.
+  [WS_METHODS.usageLimitSourceAccountControl]: AuthProvidersManageScope,
   // A guest link hands thread access to someone outside, like a pairing link.
   [WS_METHODS.guestShareCreate]: AuthAccessWriteScope,
   [WS_METHODS.peerLinksLink]: AuthAccessWriteScope,

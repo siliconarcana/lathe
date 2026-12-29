@@ -358,6 +358,12 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
         accountLogin: Effect.fn("UsageLimitSources.UsageLimitSources.accountLogin")(() =>
           Effect.succeed({}),
         ),
+        accountControl: Effect.fn("UsageLimitSources.UsageLimitSources.accountControl")(
+          () => Effect.void,
+        ),
+        relayHistory: Effect.fn("UsageLimitSources.UsageLimitSources.relayHistory")(() =>
+          Effect.die("not used by this test"),
+        ),
         current: Effect.succeed([]),
         streamChanges: Stream.make([]),
         refresh: Effect.void,

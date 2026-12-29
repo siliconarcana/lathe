@@ -1,3 +1,4 @@
+import type { UsageLimitSourceSnapshot } from "@lathe/contracts/providerUsageLimits";
 import { graphemePrefixByCodePoints } from "@lathe/shared/graphemes";
 
 import type {
@@ -19,6 +20,7 @@ import * as McpSignIn from "../../../mcpApps/McpSignIn.ts";
 import * as Project from "../../../project/ProjectService.ts";
 import * as SecretRequests from "../../../secrets/SecretRequests.ts";
 import * as Settings from "../../../serverSettings.ts";
+import * as UsageLimitSources from "../../../usage/UsageLimitSources.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { readCaller, unavailable } from "../../threadAccess.ts";
@@ -295,6 +297,45 @@ const machine = Effect.gen(function* () {
   };
 });
 
+/** Fork: one Iris source as `lathe_environment_read` shows it. */
+function gatewayView(source: UsageLimitSourceSnapshot) {
+  const proxy = source.proxy;
+  const runsOutAt = proxy?.runway?.kind === "at" ? proxy.runway.at : undefined;
+  return {
+    label: source.label,
+    signedIn: proxy?.auth.state === "signedIn",
+    ...(source.error === undefined ? {} : { error: source.error }),
+    checkedAt: source.checkedAt,
+    ...(proxy?.inflightTotal === undefined ? {} : { requestsInFlight: proxy.inflightTotal }),
+    ...(runsOutAt === undefined ? {} : { runsOutAt }),
+    ...(proxy?.relay === undefined ? {} : { relay: proxy.relay }),
+    accounts: [
+      ...source.accounts.map((account) => ({
+        name: account.id,
+        provider: account.driver,
+        ...(account.proxy === undefined ? {} : { state: account.proxy.state }),
+        ...(account.proxy?.pinned ? { pinned: true as const } : {}),
+        ...(account.proxy?.coolingUntil === undefined
+          ? {}
+          : { backAt: account.proxy.coolingUntil }),
+        limits: account.usageLimits.windows.map((window) => ({
+          label: window.label,
+          usedPercent: window.usedPercent,
+          ...(window.resetsAt === undefined ? {} : { resetsAt: window.resetsAt }),
+        })),
+      })),
+      ...(proxy?.fallback ?? []).map((metered) => ({
+        name: metered.name,
+        provider: metered.provider,
+        ...(metered.state === undefined ? {} : { state: metered.state }),
+        ...(metered.pinned ? { pinned: true as const } : {}),
+        spendUsd: metered.spendUsd,
+        ...(metered.capUsd === undefined ? {} : { capUsd: metered.capUsd }),
+      })),
+    ],
+  };
+}
+
 const access = Effect.gen(function* () {
   const context = yield* readCaller();
   const environment = yield* Environment.ServerEnvironment;
@@ -311,6 +352,8 @@ export const layer = McpToolAccess.toLayer(EnvironmentToolkit, {
     Effect.gen(function* () {
       const { descriptor, settings } = yield* access;
       const current = yield* settings.getSettings.pipe(Effect.mapError(unavailable));
+      const sources = yield* (yield* UsageLimitSources.UsageLimitSources).current;
+      const gateways = sources.filter((source) => source.kind === "iris").map(gatewayView);
       return {
         environmentId: descriptor.environmentId,
         label: descriptor.label,
@@ -318,6 +361,7 @@ export const layer = McpToolAccess.toLayer(EnvironmentToolkit, {
         platform: descriptor.platform,
         preferences: preferences(current),
         machine: yield* machine,
+        ...(gateways.length === 0 ? {} : { gateways }),
       };
     }),
   ),

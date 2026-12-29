@@ -4,6 +4,11 @@
  *
  * @module usage/irisApi
  */
+import type {
+  UsageLimitSourceRelay,
+  UsageLimitSourceRelayHistory,
+  UsageLimitSourceRelayRange,
+} from "@lathe/contracts/forkUsageGateway";
 import { ProviderDriverKind } from "@lathe/contracts/providerInstance";
 import type {
   ServerProviderResetCredits,
@@ -17,8 +22,10 @@ import { GatewayDelta } from "@lathe/iris-contract/events";
 import { defaultIrisSettings } from "@lathe/iris-contract/settings";
 import {
   GatewaySnapshot,
+  RelayHistory,
   type AccountStatus,
   type ProviderId,
+  type RunwayEstimate,
   type UsageWindow,
 } from "@lathe/iris-contract/status";
 import * as Cause from "effect/Cause";
@@ -45,6 +52,7 @@ const SocketFrame = Schema.Union([
 ]);
 const decodeSocketFrame = Schema.decodeUnknownOption(Schema.fromJsonString(SocketFrame));
 const decodeSnapshot = Schema.decodeUnknownEffect(GatewaySnapshot);
+const decodeRelayHistory = Schema.decodeUnknownEffect(RelayHistory);
 
 const RedeemReply = Schema.Struct({
   accepted: Schema.Boolean,
@@ -274,16 +282,49 @@ function accountState(account: AccountStatus, nowMs: number): UsageLimitSourcePr
   return account.state === "live" ? "live" : "ready";
 }
 
-function runway(snapshot: GatewaySnapshot): UsageLimitSourceRunway {
-  const forecast = snapshot.fleetRunway;
-  if (!forecast) return { kind: "unknown" };
-  const at = isoFromMs(forecast.fleet.exhaustsAt);
+function runway(
+  snapshot: GatewaySnapshot,
+  estimate: RunwayEstimate | undefined,
+  ratePerHour: number | undefined,
+): UsageLimitSourceRunway {
+  if (!estimate) return { kind: "unknown" };
+  const at = isoFromMs(estimate.exhaustsAt);
   if (at) return { kind: "at", at };
-  if (forecast.fleet.exhausted) {
+  if (estimate.exhausted) {
     const now = isoFromMs(snapshot.capturedAt);
     return now ? { kind: "at", at: now } : { kind: "at" };
   }
-  return forecast.workloadRatePerHour > 0 ? { kind: "beyondHorizon" } : { kind: "idle" };
+  return (ratePerHour ?? 0) > 0 ? { kind: "beyondHorizon" } : { kind: "idle" };
+}
+
+/** The relay as the pool sees it: nothing to show until a pooled account's provider uses it. */
+function relay(snapshot: GatewaySnapshot): UsageLimitSourceRelay | undefined {
+  const health = snapshot.relay;
+  if (!health) return undefined;
+  const providers = [
+    ...new Set(
+      snapshot.accounts
+        .map((account) => account.provider)
+        .filter((provider) => snapshot.egressPolicy.providers[provider] === "fly-relay"),
+    ),
+  ];
+  const since = isoFromMs(health.since);
+  if (providers.length === 0 || since === undefined) return undefined;
+  const { memoryFreeBytes: free, memoryTotalBytes: total } = health;
+  return {
+    state: health.state,
+    since,
+    ...(free !== undefined && total !== undefined && total > 0
+      ? { memoryUsedPercent: Math.round(clampPercent(((total - free) / total) * 100)) }
+      : {}),
+    providers,
+  };
+}
+
+/** What the operator set on an account, left out while it is unset. */
+function operatorFacts(account: AccountStatus) {
+  const label = account.alias?.trim();
+  return { ...(label ? { label } : {}), ...(account.pinned ? { pinned: true as const } : {}) };
 }
 
 /**
@@ -308,6 +349,8 @@ export function mapIrisSnapshot(
           ? { capUsd: account.spend.capUsd }
           : {}),
         ...(account.spend?.windowKey ? { window: account.spend.windowKey } : {}),
+        state: accountState(account, input.nowMs),
+        ...operatorFacts(account),
       });
       continue;
     }
@@ -324,6 +367,7 @@ export function mapIrisSnapshot(
             message: "The gateway has not observed this account's windows yet.",
           });
     const state = accountState(account, input.nowMs);
+    const message = account.health.message?.trim();
     const until = state === "cooling" ? isoFromMs(coolingUntil(account, input.nowMs)) : undefined;
     // A pinned account takes every request; otherwise the live one does.
     if (account.pinned || (state === "live" && current === undefined)) current = account.name;
@@ -338,6 +382,8 @@ export function mapIrisSnapshot(
           ? { credits: true }
           : {}),
         inflight: Math.max(0, Math.round(account.inflight)),
+        ...operatorFacts(account),
+        ...(message && (state === "reauthentication" || state === "suspended") ? { message } : {}),
       },
     });
   }
@@ -352,12 +398,17 @@ export function mapIrisSnapshot(
       provider: providerFamily(route.provider),
     }));
   const settings = snapshot.settings ?? defaultIrisSettings();
+  const forecast = snapshot.fleetRunway;
+  const currentRelay = relay(snapshot);
   return {
     accounts,
     proxy: {
       ...(current ? { current } : {}),
       rotationThresholdPercent: clampPercent(settings.rotation.moveOffThresholdPercent),
-      runway: runway(snapshot),
+      runway: runway(snapshot, forecast?.fleet, forecast?.workloadRatePerHour),
+      fableRunway: runway(snapshot, forecast?.fable, forecast?.fableRatePerHour),
+      ...(currentRelay ? { relay: currentRelay } : {}),
+      controllable: true,
       ...(fallback.length > 0 ? { fallback } : {}),
       inflightTotal: Math.max(0, Math.round(snapshot.inflightTotal)),
       routes,
@@ -484,8 +535,9 @@ export function applyIrisDelta(snapshot: GatewaySnapshot, delta: GatewayDelta): 
     case "LoginSessionUpdated":
     case "EnvironmentPresenceChanged":
     case "LogEntryAppended":
-    case "RelayChecked":
       return snapshot;
+    case "RelayChecked":
+      return { ...snapshot, relay: delta.relay };
   }
 }
 
@@ -502,6 +554,8 @@ interface CallOptions {
   /** What to say when the gateway never answers. */
   readonly unanswered: string;
 }
+
+const COMMAND: CallOptions = { timeout: READ_TIMEOUT, unanswered: "The gateway did not answer." };
 
 export const makeIrisApi = Effect.gen(function* () {
   const client = yield* HttpClient.HttpClient;
@@ -704,7 +758,48 @@ export const makeIrisApi = Effect.gen(function* () {
     return reply.outcome ?? (reply.accepted ? "reset" : "unconfirmed");
   });
 
-  return { call, readStatus, streamStatus, redeemResetCredit };
+  /** Pins one account; `null` clears the gateway's one pin. */
+  const pinAccount = Effect.fn("IrisApi.pinAccount")(function* (
+    baseUrl: string,
+    accessToken: string,
+    accountName: string | null,
+  ): Effect.fn.Return<void, IrisReadError> {
+    yield* call(baseUrl, accessToken, "gateway.pinAccount", { accountName }, COMMAND);
+  });
+
+  const setAccountDisabled = Effect.fn("IrisApi.setAccountDisabled")(function* (
+    baseUrl: string,
+    accessToken: string,
+    accountName: string,
+    disabled: boolean,
+  ): Effect.fn.Return<void, IrisReadError> {
+    const payload = { accountName, disabled };
+    yield* call(baseUrl, accessToken, "gateway.setAccountDisabled", payload, COMMAND);
+  });
+
+  const relayHistory = Effect.fn("IrisApi.relayHistory")(function* (
+    baseUrl: string,
+    accessToken: string,
+    range: UsageLimitSourceRelayRange,
+  ): Effect.fn.Return<UsageLimitSourceRelayHistory, IrisReadError> {
+    const body = yield* call(baseUrl, accessToken, "gateway.getRelayHistory", { range }, COMMAND);
+    return yield* decodeRelayHistory(body).pipe(
+      Effect.mapError(
+        (cause) =>
+          new IrisReadError({ detail: "The gateway's relay history was not understood.", cause }),
+      ),
+    );
+  });
+
+  return {
+    call,
+    readStatus,
+    streamStatus,
+    redeemResetCredit,
+    pinAccount,
+    setAccountDisabled,
+    relayHistory,
+  };
 });
 
 export type IrisApi = Effect.Success<typeof makeIrisApi>;

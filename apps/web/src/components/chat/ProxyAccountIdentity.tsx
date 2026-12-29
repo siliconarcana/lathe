@@ -5,19 +5,17 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 /**
  * Fork-only: who a gateway row belongs to, in the room a narrow card leaves.
- * The provider's icon says which service, the name is cut to its local part
- * and truncated, and hovering shows the whole account name.
+ * The provider's icon says which service, and hovering shows the whole account id.
  */
 export function ProxyAccountIdentity({
   id,
+  name,
   driver,
 }: {
   readonly id: string;
+  readonly name: string;
   readonly driver: string;
 }) {
-  // `claude-1@ainslies.us` reads as `claude-1`: the domain is the same on
-  // every row of one gateway and is what truncation would keep least of.
-  const short = id.includes("@") ? id.slice(0, id.indexOf("@")) : id;
   return (
     <Tooltip>
       <TooltipTrigger
@@ -30,7 +28,7 @@ export function ProxyAccountIdentity({
           className="size-4"
           iconClassName="size-3.5 text-foreground/80"
         />
-        <span className="truncate font-medium text-foreground">{short}</span>
+        <span className="truncate font-medium text-foreground">{name}</span>
       </TooltipTrigger>
       <TooltipPopup side="top">{id}</TooltipPopup>
     </Tooltip>
