@@ -10,6 +10,8 @@ export const IRIS_EGRESS_TARGET_HEADER = "x-iris-egress-target";
 export const IRIS_EGRESS_TS_HEADER = "x-iris-egress-ts";
 export const IRIS_EGRESS_SIG_HEADER = "x-iris-egress-sig";
 export const IRIS_EGRESS_METHOD_HEADER = "x-iris-egress-method";
+/** The relay sets this on every response to a request it forwarded, so its absence means the relay itself failed. */
+export const IRIS_EGRESS_RELAYED_HEADER = "x-iris-egress-relayed";
 
 export const IRIS_EGRESS_REPLAY_WINDOW_MS = 30_000;
 

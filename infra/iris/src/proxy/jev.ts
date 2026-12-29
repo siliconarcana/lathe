@@ -1,5 +1,4 @@
 import type { RoutePricing } from "@lathe/iris-contract/status";
-import { EgressTransport } from "@lathe/iris-core/egress/transport";
 import {
   buildUpstreamBody,
   buildUpstreamHeaders,
@@ -19,9 +18,10 @@ import * as Effect from "effect/Effect";
 import * as Either from "effect/Result";
 import * as Schema from "effect/Schema";
 
+import { makeAttemptLog } from "./attemptLog.ts";
 import {
   anthropicErrorResponse,
-  DEFAULT_MAX_PRECOMMIT_ATTEMPTS,
+  canRetryOnAnotherAccount,
   drainResponseBody,
   encodeJson,
   failureReasonFromStatus,
@@ -55,7 +55,6 @@ export const handleJevDecide = Effect.fn("iris.proxy.jev.decide")(function* (
   config: JevRouteConfig,
   deps: ProxyHandlerDeps,
 ) {
-  const transport = yield* EgressTransport;
   const startedAt = yield* Clock.currentTimeMillis;
   const requestId = yield* generateRequestId();
   const identity = deps.identity ?? "";
@@ -120,6 +119,13 @@ export const handleJevDecide = Effect.fn("iris.proxy.jev.decide")(function* (
   const questionCount = Object.keys(jevRequest.questions).length;
   const upstreamBody = buildUpstreamBody(config.model, jevRequest);
 
+  const log = makeAttemptLog(deps, {
+    id: requestId,
+    timestampMs: startedAt,
+    identity,
+    kind: "jev",
+  });
+  const { maxAttempts } = log;
   const acquireBase = {
     provider: "openrouter" as const,
     model: config.model,
@@ -130,17 +136,11 @@ export const handleJevDecide = Effect.fn("iris.proxy.jev.decide")(function* (
   if (Either.isFailure(initialLeaseResult)) {
     return {
       response: leaseUnavailableResponse(initialLeaseResult.failure),
-      onComplete: deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind: "jev",
+      onComplete: log.appendRequest({
         provider: "openrouter",
         model: config.model,
         account: "",
         accountType: "api_key",
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: initialLeaseResult.failure.status,
         latencyMs: 0,
         inputTokens: 0,
@@ -154,7 +154,6 @@ export const handleJevDecide = Effect.fn("iris.proxy.jev.decide")(function* (
   }
 
   let lease = initialLeaseResult.success;
-  const maxAttempts = Math.max(1, deps.maxAttempts ?? DEFAULT_MAX_PRECOMMIT_ATTEMPTS);
   const excludedAccountIds: Array<string> = [];
   let upstreamResponse: Response | undefined;
 
@@ -168,10 +167,10 @@ export const handleJevDecide = Effect.fn("iris.proxy.jev.decide")(function* (
       body: upstreamBody,
     });
 
-    const fetchResult = yield* transport.fetch("openrouter", upstreamReq).pipe(Effect.result);
+    const fetchResult = yield* log.fetch(lease, "openrouter", config.model, upstreamReq);
     if (Either.isFailure(fetchResult)) {
       excludedAccountIds.push(lease.credential.accountId);
-      if (attempt + 1 < maxAttempts) {
+      if (attempt + 1 < maxAttempts && canRetryOnAnotherAccount(fetchResult.failure)) {
         const nextLeaseResult = yield* deps.coordinator
           .failAndReacquire(
             {
@@ -195,17 +194,12 @@ export const handleJevDecide = Effect.fn("iris.proxy.jev.decide")(function* (
       }
       return {
         response: anthropicErrorResponse(502, "api_error", fetchResult.failure.message),
-        onComplete: deps.coordinator.complete({
-          leaseId: lease.leaseId,
-          accountId: lease.credential.accountId,
-          provider: "openrouter",
-          status: 502,
-          inputTokens: 0,
-          outputTokens: 0,
-          cacheReadTokens: 0,
-          cacheCreationTokens: 0,
-          error: fetchResult.failure.message,
-        }),
+        onComplete: log.transportFailure(
+          lease,
+          "openrouter",
+          config.model,
+          fetchResult.failure.message,
+        ),
       } satisfies ProxyHandlerResult;
     }
 
@@ -263,17 +257,11 @@ export const handleJevDecide = Effect.fn("iris.proxy.jev.decide")(function* (
         cacheCreationTokens: 0,
         error: detail,
       }),
-      deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind: "jev",
+      log.appendRequest({
         provider: "openrouter",
         model: config.model,
         account: lease.credential.accountName,
         accountType: lease.credential.accountType,
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: finalResponse.status,
         latencyMs,
         inputTokens: 0,
@@ -327,17 +315,11 @@ export const handleJevDecide = Effect.fn("iris.proxy.jev.decide")(function* (
         cacheCreationTokens: 0,
         error: detail,
       }),
-      deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind: "jev",
+      log.appendRequest({
         provider: "openrouter",
         model: reply.model || config.model,
         account: lease.credential.accountName,
         accountType: lease.credential.accountType,
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: 502,
         latencyMs,
         inputTokens: reply.usage.inputTokens,
@@ -398,17 +380,11 @@ export const handleJevDecide = Effect.fn("iris.proxy.jev.decide")(function* (
       cacheCreationTokens: 0,
       ...(costUsd !== undefined ? { costUsd } : {}),
     }),
-    deps.logRecorder.appendRequest({
-      id: requestId,
-      timestampMs: startedAt,
-      kind: "jev",
+    log.appendRequest({
       provider: "openrouter",
       model: effectiveModel,
       account: lease.credential.accountName,
       accountType: lease.credential.accountType,
-      identity,
-      ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-      ...(deps.traceId ? { traceId: deps.traceId } : {}),
       status: 200,
       latencyMs,
       inputTokens: reply.usage.inputTokens,

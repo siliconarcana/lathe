@@ -216,5 +216,11 @@ export function applyGatewayDelta(snapshot: GatewaySnapshot, delta: GatewayDelta
         ...snapshot,
         settings: delta.settings,
       };
+
+    case "RelayChecked":
+      return {
+        ...snapshot,
+        relay: delta.relay,
+      };
   }
 }

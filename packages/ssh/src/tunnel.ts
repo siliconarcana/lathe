@@ -45,6 +45,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as SshAuth from "./auth.ts";
 import * as ControlMaster from "./controlMaster.ts";
+import * as MasterForwardFork from "./fork/masterForward.ts";
 import {
   annotateSshTargetSpan,
   baseSshArgs,
@@ -2225,6 +2226,7 @@ const startSshTunnel = Effect.fn("ssh/tunnel.startSshTunnel")(function* (input: 
   readonly resolvedTarget: DesktopSshEnvironmentTarget;
   readonly remotePort: number;
   readonly remoteHost: "127.0.0.1" | "::1";
+  readonly master?: MasterForwardFork.MasterLease | null;
   readonly localPort: number;
   readonly httpBaseUrl: string;
   readonly wsBaseUrl: string;
@@ -2270,8 +2272,7 @@ const startSshTunnel = Effect.fn("ssh/tunnel.startSshTunnel")(function* (input: 
   );
   const remoteForwardTarget = `${input.remoteHost === "::1" ? "[::1]" : input.remoteHost}:${input.remotePort}`;
   const args = [
-    // A mux client's forward belongs to the master and outlives the client, so
-    // the tunnel keeps its own connection and its exit still means "gone".
+    // Fork: with a master, the forward rides it instead (fork/masterForward.ts).
     ...baseSshArgs(input.resolvedTarget, {
       batchMode: input.authOptions.batchMode ?? "no",
       multiplex: SSH_DIRECT,
@@ -2303,7 +2304,7 @@ const startSshTunnel = Effect.fn("ssh/tunnel.startSshTunnel")(function* (input: 
     remoteServerKind: input.remoteServerKind,
     httpBaseUrl: input.httpBaseUrl,
   });
-  const child = yield* spawner
+  const spawnDirect = spawner
     .spawn(
       ChildProcess.make(sshCommand, args, {
         env: childEnvironment,
@@ -2330,6 +2331,15 @@ const startSshTunnel = Effect.fn("ssh/tunnel.startSshTunnel")(function* (input: 
           }),
       ),
     );
+  const child = yield* MasterForwardFork.forwardOr(
+    {
+      master: input.master,
+      target: input.resolvedTarget,
+      forward: `${input.localPort}:${remoteForwardTarget}`,
+      scope,
+    },
+    spawnDirect,
+  );
   yield* Effect.logDebug("ssh.tunnel.spawn.succeeded", {
     ...sshTargetLogFields(input.resolvedTarget),
     command: tunnelCommand,
@@ -2833,6 +2843,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       remotePort,
     });
     const entryScope = yield* Scope.make("sequential");
+    const master = yield* controlMasters.lease(input.key);
     const tunnelEntry = yield* runWithSshAuth({
       key: input.key,
       target: input.resolvedTarget,
@@ -2842,6 +2853,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
           resolvedTarget: input.resolvedTarget,
           remotePort,
           remoteHost: remoteLaunch.remoteHost,
+          master,
           localPort,
           httpBaseUrl,
           wsBaseUrl,
@@ -2969,6 +2981,10 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
     summary.tunnel = exitedTunnels.delete(key) && entry === null ? "pruned-exited" : "created";
 
     if (entry !== null) {
+      yield* MasterForwardFork.whenRidingMaster(
+        entry.process,
+        runOneShot(() => Effect.void),
+      );
       yield* Effect.logDebug("ssh.environment.tunnel.existing.check", {
         ...sshTargetLogFields(resolvedTarget),
         key,

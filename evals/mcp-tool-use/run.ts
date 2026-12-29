@@ -111,6 +111,7 @@ import {
 import { transportFailure } from "../../apps/server/src/peer/PeerMcpClient.ts";
 import { proxyConfig } from "../shared/proxy.ts";
 import { changeRequestsCreatedBy } from "../../apps/server/src/orchestration-v2/PullRequestSyncReactor.ts";
+import { normalizeBundledCapture } from "./forkLegacyCapture.ts";
 import { type BackgroundWait, makeBackgroundWait } from "./backgroundWait.ts";
 import { DeviceExpect, gradeDevice } from "./device-grading.ts";
 import { FileLinksExpect, gradeFileLinks } from "./file-link-grading.ts";
@@ -522,8 +523,7 @@ const toolResult = (id: string, content: unknown): Block => ({
 });
 const texts = (content: typeof Content.Type) =>
   typeof content === "string" ? [content] : content.flatMap((block) => block.text ?? []);
-const isLatheName = (name: string) =>
-  name.startsWith(LATHE_PREFIX) || name.startsWith("mcp__lathe__");
+const isLatheName = (name: string) => name.startsWith(LATHE_PREFIX);
 const hasTool = (tools: ReadonlyArray<ApiTool>, name: string) =>
   tools.some((tool) => tool.name === name);
 
@@ -3162,17 +3162,27 @@ const postModel = Effect.fn("evaluateMcpToolUse.postModel")(function* (
   const anthropicUrl = yield* Config.String("LATHE_EVAL_ANTHROPIC_URL").pipe(
     Config.withDefault("https://api.anthropic.com/v1"),
   );
+  const url = (proxy?.url ?? anthropicUrl).replace(/\/+$/, "");
+  const openRouter = !proxy && url === "https://openrouter.ai/api/v1";
+  const payload =
+    openRouter && isRecord(body) && typeof body.model === "string"
+      ? { ...body, model: "anthropic/" + body.model.replace(/-(\d+)-(\d+)$/, "-$1.$2") }
+      : body;
   const response = yield* HttpClientRequest.post(
-    `${(proxy?.url ?? anthropicUrl).replace(/\/+$/, "")}/${responses ? "responses" : "messages"}`,
+    `${url}/${responses ? "responses" : "messages"}`,
   ).pipe(
     HttpClientRequest.setHeaders({
-      ...(apiKey ? { "x-api-key": apiKey } : {}),
+      ...(openRouter
+        ? { authorization: `Bearer ${apiKey}` }
+        : apiKey
+          ? { "x-api-key": apiKey }
+          : {}),
       "anthropic-version": "2023-06-01",
       // Claude Code sends this beta for `defer_loading` tools and `tool_reference` results.
       "anthropic-beta": "advanced-tool-use-2025-11-20",
       ...proxy?.headers,
     }),
-    HttpClientRequest.bodyJson(body),
+    HttpClientRequest.bodyJson(payload),
     Effect.flatMap(client.execute),
   );
   if (response.status !== 200) {
@@ -3634,9 +3644,10 @@ const main = Effect.gen(function* () {
     flags.template ||
     path.join(import.meta.dirname, "templates", codex ? "codex.json.gz" : "claude.json.gz");
   const templateBytes = yield* fs.readFile(templatePath);
-  const template = new TextDecoder().decode(
+  const captureJson = new TextDecoder().decode(
     templatePath.endsWith(".gz") ? NodeZlib.gunzipSync(templateBytes) : templateBytes,
   );
+  const template = flags.template ? captureJson : normalizeBundledCapture(captureJson);
   const keepUserInstructions = flags["user-instructions"] === "keep";
   const buildFor = (
     role: McpToolUseCase["setup"]["role"],

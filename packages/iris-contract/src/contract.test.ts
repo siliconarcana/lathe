@@ -71,7 +71,6 @@ describe("@lathe/iris-contract", () => {
             antigravity: "fly-relay",
           },
           flyShimRegion: "iad",
-          flyShimLastWakeMs: 145,
           updatedAt: SAMPLE_TS,
         },
         fleetRunway: {
@@ -168,6 +167,7 @@ describe("@lathe/iris-contract", () => {
     const tags = [...IrisRpcGroup.requests.keys()];
     expect(tags).toContain("gateway.getSnapshot");
     expect(tags).toContain("gateway.subscribeDeltas");
+    expect(tags).toContain("gateway.getRelayHistory");
     expect(tags).toContain("gateway.getSettings");
     expect(tags).toContain("gateway.updateSettings");
     expect(tags).toContain("gateway.pollReloginDevice");

@@ -15,6 +15,7 @@ import {
   selectTightestWindow,
   sortAccountsByAvailability,
 } from "../lib/format.ts";
+import { relayNotice } from "../lib/relay.ts";
 import {
   attentionAccountsAtom,
   gatewaySnapshotAtom,
@@ -88,6 +89,7 @@ export function MiniView({ onOpenCommandPalette }: MiniViewProps) {
   }
 
   const nowMs = snapshot.capturedAt;
+  const notice = relayNotice(snapshot);
   const meteredAccounts = snapshot.accounts.filter((a) => isProviderBilled(a.provider));
   const meteredSpendUsd = meteredAccounts.reduce((sum, a) => sum + (a.spend?.spendUsd ?? 0), 0);
   const meteredCapUsd = meteredAccounts.reduce((sum, a) => sum + (a.spend?.capUsd ?? 0), 0);
@@ -153,6 +155,19 @@ export function MiniView({ onOpenCommandPalette }: MiniViewProps) {
           )}
         </span>
       </header>
+
+      {notice ? (
+        <Link
+          to="/"
+          className={`mb-2 block rounded-lg px-2 py-1.5 font-semibold no-underline hover:underline ${
+            notice.tone === "crit"
+              ? "bg-[var(--destructive-surface)] text-[var(--destructive-foreground)]"
+              : "bg-[var(--warning-surface)] text-[var(--warning-foreground)]"
+          }`}
+        >
+          {notice.title}
+        </Link>
+      ) : null}
 
       {/* Actionable alert bar */}
       {reauthAccount ? (

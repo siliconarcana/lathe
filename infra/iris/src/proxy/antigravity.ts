@@ -1,5 +1,4 @@
 import { estimateProviderListPriceUsd } from "@lathe/iris-core/billing";
-import { EgressTransport } from "@lathe/iris-core/egress/transport";
 import { extractModel } from "@lathe/iris-core/message";
 import { extractUsage as extractAntigravityUsage } from "@lathe/iris-core/translate/antigravity";
 import * as Clock from "effect/Clock";
@@ -8,12 +7,13 @@ import * as Either from "effect/Result";
 import * as Schema from "effect/Schema";
 
 import { ANTIGRAVITY_USER_AGENT } from "../oauth/antigravity.ts";
+import { makeAttemptLog } from "./attemptLog.ts";
 import {
   type AcquiredLease,
   anthropicErrorResponse,
+  canRetryOnAnotherAccount,
   copyRequestHeaders,
   copyResponseHeaders,
-  DEFAULT_MAX_PRECOMMIT_ATTEMPTS,
   drainResponseBody,
   failureReasonFromStatus,
   generateRequestId,
@@ -89,10 +89,8 @@ export const handleAntigravityRequest = Effect.fn("iris.proxy.antigravity")(func
   request: Request,
   deps: ProxyHandlerDeps,
 ) {
-  const transport = yield* EgressTransport;
   const startedAt = yield* Clock.currentTimeMillis;
   const requestId = yield* generateRequestId();
-  const maxAttempts = Math.max(1, deps.maxAttempts ?? DEFAULT_MAX_PRECOMMIT_ATTEMPTS);
 
   const url = new URL(request.url);
   if (!url.pathname.startsWith(ANTIGRAVITY_PREFIX)) {
@@ -140,6 +138,8 @@ export const handleAntigravityRequest = Effect.fn("iris.proxy.antigravity")(func
   const poolModel = kind === "messages" && model !== "" ? model : ANTIGRAVITY_RPC_POOL_KEY;
   const identity = deps.identity ?? "";
 
+  const log = makeAttemptLog(deps, { id: requestId, timestampMs: startedAt, identity, kind });
+  const { maxAttempts } = log;
   const acquireBase = {
     provider: "antigravity" as const,
     model: poolModel,
@@ -150,17 +150,11 @@ export const handleAntigravityRequest = Effect.fn("iris.proxy.antigravity")(func
   if (Either.isFailure(initialLeaseResult)) {
     return {
       response: leaseUnavailableResponse(initialLeaseResult.failure),
-      onComplete: deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind,
+      onComplete: log.appendRequest({
         provider: "antigravity",
         model,
         account: "",
         accountType: "oauth",
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: initialLeaseResult.failure.status,
         latencyMs: 0,
         inputTokens: 0,
@@ -185,10 +179,10 @@ export const handleAntigravityRequest = Effect.fn("iris.proxy.antigravity")(func
       upstreamOverrides: deps.upstreamOverrides,
     });
 
-    const fetchResult = yield* transport.fetch("antigravity", upstreamReq).pipe(Effect.result);
+    const fetchResult = yield* log.fetch(lease, "antigravity", model, upstreamReq);
     if (Either.isFailure(fetchResult)) {
       excludedAccountIds.push(lease.credential.accountId);
-      if (attempt + 1 < maxAttempts) {
+      if (attempt + 1 < maxAttempts && canRetryOnAnotherAccount(fetchResult.failure)) {
         const nextLeaseResult = yield* deps.coordinator
           .failAndReacquire(
             {
@@ -212,17 +206,7 @@ export const handleAntigravityRequest = Effect.fn("iris.proxy.antigravity")(func
       }
       return {
         response: anthropicErrorResponse(502, "api_error", fetchResult.failure.message),
-        onComplete: deps.coordinator.complete({
-          leaseId: lease.leaseId,
-          accountId: lease.credential.accountId,
-          provider: "antigravity",
-          status: 502,
-          inputTokens: 0,
-          outputTokens: 0,
-          cacheReadTokens: 0,
-          cacheCreationTokens: 0,
-          error: fetchResult.failure.message,
-        }),
+        onComplete: log.transportFailure(lease, "antigravity", model, fetchResult.failure.message),
       } satisfies ProxyHandlerResult;
     }
 
@@ -277,17 +261,11 @@ export const handleAntigravityRequest = Effect.fn("iris.proxy.antigravity")(func
         cacheReadTokens: 0,
         cacheCreationTokens: 0,
       }),
-      deps.logRecorder.appendRequest({
-        id: requestId,
-        timestampMs: startedAt,
-        kind,
+      log.appendRequest({
         provider: "antigravity",
         model,
         account: lease.credential.accountName,
         accountType: lease.credential.accountType,
-        identity,
-        ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-        ...(deps.traceId ? { traceId: deps.traceId } : {}),
         status: finalResponse.status,
         latencyMs: ttftMs,
         ttftMs,
@@ -338,17 +316,11 @@ export const handleAntigravityRequest = Effect.fn("iris.proxy.antigravity")(func
       ...(costUsd !== undefined ? { costUsd } : {}),
     });
 
-    yield* deps.logRecorder.appendRequest({
-      id: requestId,
-      timestampMs: startedAt,
-      kind,
+    yield* log.appendRequest({
       provider: "antigravity",
       model,
       account: lease.credential.accountName,
       accountType: lease.credential.accountType,
-      identity,
-      ...(deps.environmentId ? { environmentId: deps.environmentId } : {}),
-      ...(deps.traceId ? { traceId: deps.traceId } : {}),
       status: finalResponse.status,
       latencyMs: finishedAt - startedAt,
       ttftMs,

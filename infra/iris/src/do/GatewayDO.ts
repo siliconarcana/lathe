@@ -24,6 +24,8 @@ import type {
   EgressPolicy,
   GatewaySnapshot,
   ProviderId,
+  RelayHistory,
+  RelayRange,
   Route,
   RouteKind,
   Runway,
@@ -91,6 +93,7 @@ import {
   verifyAndDecodeBackupSnapshot,
 } from "../backup/index.ts";
 import { makeEgressTransportLayer } from "../egress/EgressTransportLive.ts";
+import { advanceRelayWatch, checkRelay, type RelayWatch } from "../egress/relayHealth.ts";
 import {
   buildAnthropicAuthorizeUrl,
   buildAntigravityAuthorizeUrl,
@@ -199,6 +202,7 @@ const DEFAULT_COOLDOWN_MS = 60_000;
 const TRANSIENT_REFRESH_COOLDOWN_MS = 30_000;
 const BACKUP_ALARM_INTERVAL_MS = 6 * 60 * 60 * 1_000;
 const MIN_PROBE_TICK_MS = 5_000;
+const RELAY_CHECK_INTERVAL_MS = 30_000;
 const RESET_ATTEMPT_TTL_MS = 24 * 60 * 60 * 1_000;
 
 function coreRunwayToEstimate(r: CoreRunway, nowMs: number): RunwayEstimate {
@@ -271,6 +275,7 @@ export class GatewayDO extends Cloudflare.DurableObject<
     readonly getSnapshot: () => Call<GatewaySnapshot>;
     readonly getEgressPolicy: () => Call<EgressPolicy>;
     readonly setEgressMode: (provider: ProviderId, mode: EgressMode) => Call<EgressPolicy>;
+    readonly getRelayHistory: (range: RelayRange) => Call<RelayHistory>;
     readonly upsertAccount: (account: GatewayStore.StoredAccount) => Call<void>;
     readonly addAccount: (input: AddAccountPayload) => Call<AccountAdminResult<AccountStatus>>;
     readonly updateAccount: (
@@ -392,6 +397,8 @@ export const layer = GatewayDO.make(
 
       let pinnedAccountName: string | null = null;
       let lastBackupAt = 0;
+      let relayWatch: RelayWatch = {};
+      let lastRelayCheckAt = 0;
       const activeLeases = new Map<string, ActiveLease>();
       const inflightByAccount = new Map<string, number>();
       const cooldownByAccount = new Map<string, number>();
@@ -862,10 +869,43 @@ export const layer = GatewayDO.make(
         const nextDelayMs = settings.backups.dailySnapshotEnabled
           ? Math.min(probeTickMs, BACKUP_ALARM_INTERVAL_MS)
           : probeTickMs;
+        // Every completed request reschedules the alarm. Without a deadline of its own, the relay
+        // check would keep being put off by steady traffic, which is when the relay fills up.
+        const relayCheckDueAt = lastRelayCheckAt + RELAY_CHECK_INTERVAL_MS;
+        const alarmAt = Math.max(nowMs + 1_000, Math.min(nowMs + nextDelayMs, relayCheckDueAt));
         yield* Effect.tryPromise({
-          try: () => state.raw.storage.setAlarm(nowMs + nextDelayMs),
+          try: () => state.raw.storage.setAlarm(alarmAt),
           catch: () => undefined,
         }).pipe(Effect.ignore);
+      });
+
+      const watchRelay = Effect.fn("GatewayDO.watchRelay")(function* () {
+        const now = yield* Clock.currentTimeMillis;
+        if (now - lastRelayCheckAt < RELAY_CHECK_INTERVAL_MS) return;
+        lastRelayCheckAt = now;
+        const policy = yield* run(GatewayStore.getEgressPolicy(now));
+        if (!Object.values(policy.providers).includes("fly-relay")) {
+          relayWatch = {};
+          return;
+        }
+        const report = yield* checkRelay(flyShimOrigin);
+        const next = advanceRelayWatch(relayWatch, report, now);
+        relayWatch = next.watch;
+        const load = Option.getOrUndefined(report);
+        yield* run(
+          GatewayStore.recordRelayCheck({
+            at: now,
+            failed: load === undefined,
+            restarted: next.restarted,
+            ...(load?.memoryFreeBytes !== undefined && load.memoryTotalBytes
+              ? { memoryUsed: 1 - load.memoryFreeBytes / load.memoryTotalBytes }
+              : {}),
+            ...(load?.requests !== undefined ? { requests: load.requests } : {}),
+          }),
+        );
+        if (relayWatch.health) {
+          yield* broadcastDelta({ _tag: "RelayChecked", relay: relayWatch.health });
+        }
       });
 
       const buildSnapshot = Effect.fn("GatewayDO.buildSnapshot")(function* () {
@@ -951,6 +991,7 @@ export const layer = GatewayDO.make(
           accounts,
           routes,
           egressPolicy,
+          ...(relayWatch.health ? { relay: relayWatch.health } : {}),
           settings,
           fleetRunway,
           activeLogins,
@@ -1407,6 +1448,11 @@ export const layer = GatewayDO.make(
         getEgressPolicy: Effect.fn("GatewayDO.getEgressPolicy")(function* () {
           const now = yield* Clock.currentTimeMillis;
           return yield* run(GatewayStore.getEgressPolicy(now));
+        }),
+
+        getRelayHistory: Effect.fn("GatewayDO.getRelayHistory")(function* (range: RelayRange) {
+          const now = yield* Clock.currentTimeMillis;
+          return yield* run(GatewayStore.getRelayHistory(range, now));
         }),
 
         setEgressMode: Effect.fn("GatewayDO.setEgressMode")(function* (
@@ -2296,6 +2342,9 @@ export const layer = GatewayDO.make(
               GatewayStore.getIrisSettings(now),
             ]),
           );
+
+          // First, because the probe below goes through the relay and hangs when the relay is down.
+          yield* watchRelay();
 
           // Probe the single most-stale healthy OAuth account (staggered round-robin).
           const probeable = storedAccounts

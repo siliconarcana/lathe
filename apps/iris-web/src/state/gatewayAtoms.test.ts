@@ -133,6 +133,11 @@ describe("@lathe/iris-web gatewayAtoms", () => {
     expect(removed.accounts.map((a) => a.id)).toEqual(["acc-1"]);
   });
 
+  it("takes the relay's state from each check", () => {
+    const relay = { state: "down", since: TS, checkedAt: TS } as const;
+    expect(applyGatewayDelta(baseSnapshot, { _tag: "RelayChecked", relay }).relay).toEqual(relay);
+  });
+
   it("applies a rename and reorder, and clears the display name when the delta has none", () => {
     const renamed = applyGatewayDelta(baseSnapshot, {
       _tag: "AccountUpdated",

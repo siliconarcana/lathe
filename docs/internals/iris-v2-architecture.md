@@ -20,7 +20,7 @@ Before committing to this topology, we empirically tested all 11 upstream provid
 **Resulting cost posture (~$0/mo incremental committed spend):**
 
 - **Cloudflare Workers + SQLite DOs + R2 + Queues + Static Assets:** Fits inside existing Cloudflare Workers Paid plan ($5/mo account-wide base).
-- **Fly.io Stateless Egress Shim (`iad`, `shared-cpu-1x`, 256–512 MB, `auto_stop = "suspend"`, `min_machines_running = 0`, zero volume):** Fits inside Fly's $5/mo Free-plan usage credit (~$0.50–$2/mo effective usage).
+- **Fly.io Stateless Egress Shim (`iad`, `shared-cpu-1x`, 1 GB, `auto_stop = "suspend"`, `min_machines_running = 0`, zero volume):** Costs at most $6.70/mo when it never suspends. 256 MB ran out of memory at about 20 concurrent requests on 2026-12-27 and took every relayed provider down.
 - **Retired external paid dependencies:** AWS EC2 + EBS + Envoy ingress, PlanetScale (from `infra/relay`), Clerk (from `infra/relay`), Axiom (from `infra/relay`).
 
 ---
@@ -74,7 +74,7 @@ flowchart TD
     Queues --> Push
     GatewayDO --> R2
     Worker -->|"EgressTransport (fly-relay)"| Shim
-    GatewayDO -->|"OAuth refresh / probes"| Shim
+    GatewayDO -->|"OAuth refresh / probes / relay checks"| Shim
     Shim --> Providers
     Worker -.->|"EgressTransport (direct, optional)"| Providers
     Worker -.->|"waitUntil OTLP/HTTP"| O11y
@@ -155,7 +155,7 @@ t3code-fork/
 │   │   ├── src/
 │   │   │   ├── rpc.ts          # Effect 4 Rpc definitions (Gateway, Logs, Connect, Ops)
 │   │   │   ├── events.ts       # Typed WS delta frame union (status, logins, logs, env presence)
-│   │   │   ├── status.ts       # Canonical AccountStatus, UsageWindow, ResetCredits, Runway, Route
+│   │   │   ├── status.ts       # Canonical AccountStatus, UsageWindow, ResetCredits, Runway, Route, RelayHealth
 │   │   │   ├── connect.ts      # Environment links, tunnels, peer discovery, mobile push schemas
 │   │   │   ├── relogin.ts      # Paste & Device login session state machine schemas
 │   │   │   ├── spend.ts        # Spend breakdown & rollup query/response schemas
@@ -195,7 +195,7 @@ t3code-fork/
 │   │       └── o11y.ts         # @libo11y/workers + @libo11y/effect setup & metrics
 │   │
 │   └── iris-egress/            # @lathe/iris-egress (Fly.io auto-suspend stateless streaming shim)
-│       ├── fly.toml            # iad, shared-cpu-1x, 256-512MB, auto_stop="suspend", min=0
+│       ├── fly.toml            # iad, shared-cpu-1x, 1GB, auto_stop="suspend", min=0
 │       ├── Dockerfile
 │       └── src/server.ts       # ~40-line Bun/Node streaming forwarder with HMAC + host allowlist
 │
@@ -231,15 +231,21 @@ All DOs follow the exact Effect 4 + Alchemy pattern established in [HookInboxObj
 - `identity_names` `(identity TEXT PK, display_name TEXT)`
 - `retired_accounts` `(id TEXT PK, retired_at INT)` — prevents late refresh/login from resurrecting deleted slots.
 - `spend_ledger_window` `(provider TEXT, account_id TEXT, window_key TEXT, spend_usd REAL, updated_at INT, PRIMARY KEY (provider, account_id, window_key))` — authoritative cap accounting surviving deleted accounts.
+- `relay_hours` `(starts_at INT PK, checks INT, failed_checks INT, down_checks INT, restarts INT, peak_memory_used REAL, peak_requests INT)`: one row per hour of relay checks, kept for 30 days. `down_checks` counts missed checks that follow another missed check. `peak_memory_used` is a share from 0 to 1. A restart is counted when the relay reports a new `startedAt`.
+- `relay_checks` `(at INT PK, failed INT, restarted INT, memory_used REAL, requests INT)`: one row per relay check, kept for a day. `memory_used` is a share from 0 to 1. R2 snapshots leave out `relay_hours` and `relay_checks`.
 
 **In-Memory Coordination State (reconstructed/ephemeral across hibernation):**
 
-- `stickyByClass`, `operatorPin` (in-memory only, auto-clears on move), `reservedByProvider` (with TTL lease expiry so crashed Workers never leak cap!), `cooldownUntil`, `circuits`, `admission` semaphores, `forecast.Tracker`, `resetAttempts` idempotency map (also persisted briefly in SQLite if crossing hibernation!), `reloginSessions`, per-account `Effect.Semaphore(1)` for single-flight OAuth refresh.
+- `stickyByClass`, `operatorPin` (in-memory only, auto-clears on move), `reservedByProvider` (with TTL lease expiry so crashed Workers never leak cap!), `cooldownUntil`, `circuits`, `admission` semaphores, `forecast.Tracker`, `resetAttempts` idempotency map (also persisted briefly in SQLite if crossing hibernation!), `reloginSessions`, `relayWatch` (the latest relay state), per-account `Effect.Semaphore(1)` for single-flight OAuth refresh.
 
 **Smart DO Alarms (Cost & Wake-Aware):**
 
-- Single multiplexed alarm scheduler (`nextDueAt = min(probeDue, forecastDue, reloginPollDue, leaseSweepDue, backupDue)`).
-- **Adaptive probe cadence:** When traffic occurred within the last 30 minutes, probe idle OAuth accounts on normal cadence (e.g. every 15 min staggered). When the fleet is idle overnight, back off probes (e.g. every 2–4 hours or pause until next request) so alarms don't needlessly wake the Fly egress shim at 3 AM.
+- Single multiplexed alarm scheduler (`nextDueAt = min(probeDue, forecastDue, reloginPollDue, leaseSweepDue, backupDue, relayCheckDue)`).
+- **Adaptive probe cadence:** When traffic occurred within the last 30 minutes, probe idle OAuth accounts on normal cadence (e.g. every 15 min staggered). When the fleet is idle overnight, back off probes (e.g. every 2–4 hours or pause until next request).
+- **Relay check:** While at least one provider uses `fly-relay`, the alarm calls the relay's `GET /healthz` every 30 seconds, day and night. A check that gets no valid answer within five seconds is missed.
+  - `nearly_full`: under 20% of the relay's memory is free, or at least two thirds of its request limit is in use.
+  - `down`: two checks in a row were missed. One missed check leaves the state as it was.
+  - `ok`: anything else.
 
 **Encrypted R2 Snapshot & AWS Migration:**
 
@@ -311,11 +317,13 @@ Ports **100%** of [infra/relay](file:///fast/code/t3code-fork/infra/relay/src/pe
 
 ## 5. Fly.io Stateless Egress Shim (`infra/iris-egress`)
 
-A minimal (~40–60 LOC) Bun/Node HTTP server deployed to Fly.io (`iad`, `shared-cpu-1x`, 256–512 MB, `auto_stop_machines = "suspend"`, `min_machines_running = 0`, no volumes).
+A minimal (~40–60 LOC) Bun/Node HTTP server deployed to Fly.io (`iad`, `shared-cpu-1x`, 1 GB, `auto_stop_machines = "suspend"`, `min_machines_running = 0`, no volumes).
 
 ### 5.1 Wire Protocol (Worker → Fly Shim)
 
 - **Endpoint:** `POST /relay` (or path-preserved `/*` with explicit target header)
+- **Health:** `GET /healthz` needs no signature. It returns `ok`, `memoryFreeBytes`, `memoryTotalBytes`, `requests` (in progress, without health checks), `requestLimit` and `startedAt`.
+  - `requestLimit` comes from `REQUEST_LIMIT` in `fly.toml`. Keep it equal to `hard_limit` in the same file. Fly enforces `hard_limit`, and the relay only reports its copy.
 - **Authentication & Replay Protection:**
   - `X-Iris-Egress-Target`: exact upstream HTTPS URL (validated against a strict **hostname allowlist**: `api.anthropic.com`, `platform.claude.com`, `chatgpt.com`, `auth.openai.com`, `api.openai.com`, `openrouter.ai`, `daily-cloudcode-pa.googleapis.com`, `oauth2.googleapis.com`, `www.googleapis.com`).
   - `X-Iris-Egress-Ts`: Unix milliseconds (rejected if `|now - ts| > 30s`).
@@ -366,7 +374,8 @@ export class EgressTransport extends Context.Service<
 - **Transport:** Cloudflare **WebSocket Hibernation API** (`state.acceptWebSocket(ws, tags)`) inside `GatewayDO` (and proxied subscriptions to `LogDO` / `ConnectDO` or dedicated `/v2/ws/logs` & `/v2/ws/connect` sockets — or a thin Worker WS fan-in; **note:** direct DO Hibernating WebSockets per topic—`/v2/ws/gateway`, `/v2/ws/logs`, `/v2/ws/connect`—OR one Worker-terminated socket? Wait: _Cloudflare Hibernatable WebSockets require the client WS to terminate directly on the Durable Object!_ If `GatewayDO` owns `/v2/ws` for status+logins+presence, `ConnectDO` notifies `GatewayDO` via a tiny RPC on environment presence changes (rare!), and `LogDO` owns `/v2/ws/logs` only while the Traffic tab is actually open—**both sockets hibernate at $0 cost!**).
 - **Encoding:** Effect 4 RPC with **MsgPack** (binary frames, compact, fast in V8 and Node) negotiated via WebSocket subprotocol (`iris.rpc.v2.msgpack`, fallback `iris.rpc.v2.json`), plus `@libo11y/effect` `gateSocketRpcProtocol` for single-carrier W3C trace propagation.
 - **Canonical State & Delta Frames (`@lathe/iris-contract`):**
-  - **Initial Hydration:** `GatewaySnapshot` (accounts with server-derived `state`, normalized `windows[]`, `resetCredits`, `health`, `inflight`, `spend`, `routes[]`, `fleetRunway`, `activeLogins[]`, `connectedEnvironments[]`, `egressPolicy`).
+  - **Initial Hydration:** `GatewaySnapshot` (accounts with server-derived `state`, normalized `windows[]`, `resetCredits`, `health`, `inflight`, `spend`, `routes[]`, `fleetRunway`, `activeLogins[]`, `connectedEnvironments[]`, `egressPolicy`, `relay`).
+    - `relay` is the latest known relay state. It is absent until one check is answered or two are missed, and while no provider uses the relay. It has no memory or request figures while the relay is `down`.
   - **Typed Deltas:**
     - `AccountQuotaPatched`
     - `AccountStateChanged` (pause/resume/pin/cooldown/circuit/health)
@@ -378,6 +387,10 @@ export class EgressTransport extends Context.Service<
     - `EnvironmentPresenceChanged` (online/offline/tunnel/endpoint updates)
     - `ForecastUpdated` (sent on 15s cadence only while subscribers are active)
     - `LogEntryAppended` (on `/v2/ws/logs` when Traffic Inspector is open)
+    - `RelayChecked` (the new `relay`, after each relay check once the state is known)
+- **Relay History:** `gateway.getRelayHistory` (`{ range }`, on `/v2/rpc`) returns `RelayHistory`: `range`, `fromMs`, `toMs`, `periodMs` and `periods[]`, oldest first. Periods without a check are left out. The Cockpit loads it again after each `RelayChecked`. A period is `down` when two checks in a row were missed. One missed check on its own is not an outage.
+  - From `relay_checks`: `5m` has one period per check, `30m` and `1h` one per minute, and `1d` one per 15 minutes.
+  - From `relay_hours`: `7d` has one period per hour and `30d` one per six hours.
 
 ### 6.3 No v1 Surface
 
@@ -426,6 +439,13 @@ Iris uses your native `@libo11y/workers`, `@libo11y/effect`, and `@libo11y/rum-r
   - `iris.proxy.attempts`, `iris.proxy.fallbacks`, `iris.circuit.trips`, `iris.oauth.refreshes` (by `outcome`)
   - `iris.egress.fly_wake_ms` (tracks Fly auto-suspend cold-wake latency)
   - `iris.connect.tunnels_active`, `iris.connect.bootstrap_mints`, `iris.connect.push_deliveries`
+- **Relay gauges on `GET /metrics` (Prometheus text format):**
+  - `iris_relay_up` is 0 while the relay is `down` and 1 otherwise.
+  - `iris_relay_memory_free_ratio` is the share of the relay's memory still free. `iris_relay_load_ratio` is its requests in progress as a share of the request limit.
+  - All three are absent while the snapshot has no `relay`. The two ratios are also absent while the relay is `down`.
+- **Relay alert rules (`infra/iris/o11y/prometheusrule.yaml`):**
+  - `IrisRelayDown` (critical): `iris_relay_up` is 0 for one minute.
+  - `IrisRelayNearlyFull` (warning): under 20% of memory is free, or at least 66% of the request limit is in use, for two minutes.
 - **Browser RUM:** `apps/iris-web` ships `@libo11y/rum-react` + `@libo11y/rum-tanstack-router`, ingesting through the Worker's built-in `createRumProxy` (authenticated, zero CORS friction).
 - **Portability off EKS-1:** OTLP/HTTP endpoint and auth header are single Alchemy secrets (`O11Y_OTLP_ENDPOINT`, `O11Y_OTLP_TOKEN`)—flipping from EKS-1 to your future off-AWS o11y takes one secret update and zero code changes.
 
@@ -445,12 +465,14 @@ Built on the exact stack already in `@lathe/web` (`React`, `@effect/atom-react`,
 ### 9.2 Information Architecture (5 Focused Views + `/mini`)
 
 1. **Cockpit (Default Home):**
-   - Top fleet strip: live inflight counter, fleet runway prediction, today's metered spend vs. cap, Fly egress shim status (warm/suspended + last wake ms), and connected Lathe machine pills.
+   - Top fleet strip: live inflight counter, fleet runway prediction, today's metered spend vs. cap, Fly egress shim status (OK, nearly full or down, with free memory or time down), and connected Lathe machine pills.
    - **Provider Swimlanes** (Claude, Codex, Antigravity, OpenRouter): compact account cards showing active indicator, 5h / 7d / Fable progress bars with countdown timers, banked reset credits with 1-click **Redeem** (live inline progress), and instant action bar (_Pin_, _Pause/Resume_, _Relogin_ drawer, drag handle for priority).
    - **Needs Attention Banner:** Surfaces any `reauthentication_required` or `entitlement_suspended` account at the top with a 1-click inline paste/device OAuth wizard.
+   - **Relay Warning Banner:** Appears when the relay is nearly full or down and at least one pooled account's provider uses it. It names the affected providers and links to Routes.
+   - **Relay History:** The highest relay memory use in each period of the last 5 minutes, 30 minutes, hour, day, week (the default) or 30 days. It marks periods that reached 80% as nearly full, and `down` periods as not answering.
 2. **Routes & Egress Studio:**
    - Clean split view for **Model Routes**, **Fallback Routes**, and **Codex Routes** (with Tool Shim badge & OpenRouter catalog autocomplete showing live per-token pricing before saving).
-   - **Per-Provider Egress Matrix:** Visual toggle (`Fly Shim` vs `Direct`) + live probe test button per provider.
+   - **Per-Provider Egress Matrix:** Visual toggle (`Fly Shim` vs `Direct`) + live probe test button per provider. The heading shows the relay's region and state, with its free memory or how long it has been down.
 3. **Traffic & Traces (Live Stream):**
    - Virtualized (`@legendapp/list`) real-time stream over `/v2/ws/logs` with instant facet chips (provider, model, account, caller/machine, status, errors only).
    - Slide-over detail drawer showing full attempt/retry/fallback chain, token breakdown (input/output/cache read/cache write), calculated USD cost, and **Open Trace in O11y** deep-link.
@@ -461,7 +483,7 @@ Built on the exact stack already in `@lathe/web` (`React`, `@effect/atom-react`,
    - Live registry of linked Lathe environments (`zeus`, `hephaestus`, `incus`, laptop, mobile), managed Cloudflare Tunnel status, DPoP device approvals, peer-link graph, held webhook inbox viewer/retry, and mobile push delivery diagnostics.
 6. **Settings & Recovery + `/mini` PWA:**
    - Rotation thresholds, probe cadence, encrypted R2 snapshots (1-click snapshot + restore), legacy Go config importer.
-   - `/mini` compact always-on-top PWA companion powered by the exact same `@effect/atom-react` WS store.
+   - `/mini` compact always-on-top PWA companion powered by the exact same `@effect/atom-react` WS store. It shows the title of the relay warning, linked to the Cockpit.
 
 ---
 

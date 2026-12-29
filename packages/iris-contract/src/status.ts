@@ -115,10 +115,50 @@ export type EgressMode = typeof EgressMode.Type;
 export const EgressPolicy = Schema.Struct({
   providers: Schema.Record(ProviderId, EgressMode),
   flyShimRegion: Schema.optional(Schema.String),
-  flyShimLastWakeMs: Schema.optional(Schema.Int),
   updatedAt: Schema.Int,
 });
 export type EgressPolicy = typeof EgressPolicy.Type;
+
+export const RelayState = Schema.Literals(["ok", "nearly_full", "down"]);
+export type RelayState = typeof RelayState.Type;
+
+/** The latest check of the Fly relay. It has no load figures while the relay is down. */
+export const RelayHealth = Schema.Struct({
+  state: RelayState,
+  since: Schema.Int,
+  checkedAt: Schema.Int,
+  memoryFreeBytes: Schema.optional(Schema.Int),
+  memoryTotalBytes: Schema.optional(Schema.Int),
+  requests: Schema.optional(Schema.Int),
+  requestLimit: Schema.optional(Schema.Int),
+});
+export type RelayHealth = typeof RelayHealth.Type;
+
+export const RelayRange = Schema.Literals(["5m", "30m", "1h", "1d", "7d", "30d"]);
+export type RelayRange = typeof RelayRange.Type;
+
+/** The relay checks in one period. `peakMemoryUsed` is a share of the total, from 0 to 1. */
+export const RelayPeriod = Schema.Struct({
+  startsAt: Schema.Int,
+  checks: Schema.Int,
+  failedChecks: Schema.Int,
+  /** Two checks in a row failed. One missed check on its own is not an outage. */
+  down: Schema.Boolean,
+  restarts: Schema.Int,
+  peakMemoryUsed: Schema.optional(Schema.Number),
+  peakRequests: Schema.optional(Schema.Int),
+});
+export type RelayPeriod = typeof RelayPeriod.Type;
+
+/** Oldest period first. Periods without a check are left out. */
+export const RelayHistory = Schema.Struct({
+  range: RelayRange,
+  fromMs: Schema.Int,
+  toMs: Schema.Int,
+  periodMs: Schema.Int,
+  periods: Schema.Array(RelayPeriod),
+});
+export type RelayHistory = typeof RelayHistory.Type;
 
 export const RunwayEstimate = Schema.Struct({
   exhaustsAt: Schema.optional(Schema.Int),
@@ -146,6 +186,7 @@ export const GatewaySnapshot = Schema.Struct({
   accounts: Schema.Array(AccountStatus),
   routes: Schema.Array(Route),
   egressPolicy: EgressPolicy,
+  relay: Schema.optional(RelayHealth),
   settings: Schema.optional(IrisSettings),
   fleetRunway: Schema.optional(Runway),
   activeLogins: Schema.Array(ReloginSessionView),

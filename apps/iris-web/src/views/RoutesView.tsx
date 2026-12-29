@@ -11,6 +11,7 @@ import {
   PROVIDER_ORDER,
   providerLabel,
 } from "../lib/format.ts";
+import { describeRelay } from "../lib/relay.ts";
 import { gatewaySnapshotAtom } from "../state/gatewayAtoms.ts";
 
 interface RoutesViewProps {
@@ -80,6 +81,7 @@ export function RoutesView({ rpc, onNotify }: RoutesViewProps) {
   }
 
   const { modelRoutes, codexRoutes, orphanFallbacks } = joinRoutesWithFallbacks(snapshot.routes);
+  const relay = describeRelay(snapshot);
 
   const saveDraft = async () => {
     if (!draft) return;
@@ -541,10 +543,8 @@ export function RoutesView({ rpc, onNotify }: RoutesViewProps) {
         <div className="flex flex-wrap items-center gap-2.5 border-b border-[var(--line)] pb-1.5">
           <h2 className="m-0 text-[14.5px] font-semibold">Egress</h2>
           <span className="text-[12.5px] text-[var(--fg-soft)]">
-            Relay in {snapshot.egressPolicy.flyShimRegion ?? "iad"}
-            {snapshot.egressPolicy.flyShimLastWakeMs !== undefined
-              ? ` · warm · last wake ${snapshot.egressPolicy.flyShimLastWakeMs} ms`
-              : " · auto-suspend"}
+            Relay in {snapshot.egressPolicy.flyShimRegion ?? "iad"}: {relay.label}
+            {relay.detail ? `, ${relay.detail}` : ""}
           </span>
         </div>
         <div className="overflow-x-auto">
