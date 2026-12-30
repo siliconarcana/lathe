@@ -578,6 +578,13 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     rewrite: () => ({ length: "t3tools".length, text: "lathe" }),
   },
   {
+    id: "kept-visual-preview-skill",
+    class: "kept",
+    reason: "The browser eval loads this repository skill by its actual path.",
+    path: /^evals\/mcp-tool-use\/cases\/visual-preview\.ndjson$/,
+    token: /^(?:test-t3-app|\.agents\/skills\/test-t3-app\/SKILL\.md)$/,
+  },
+  {
     id: "id-ci-android-media",
     class: "identifier",
     reason:

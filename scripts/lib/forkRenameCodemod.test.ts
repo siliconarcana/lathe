@@ -12,6 +12,11 @@ const rename = (path: string, text: string) => renameForkText(path, text).text;
 describe("renameForkText", () => {
   it.each<readonly [string, string, string]>([
     [
+      "evals/mcp-tool-use/cases/visual-preview.ndjson",
+      "Read .agents/skills/test-t3-app/SKILL.md to verify T3 Code",
+      "Read .agents/skills/test-t3-app/SKILL.md to verify Lathe",
+    ],
+    [
       ".github/scripts/ci-changes.cjs",
       "/^apps\\/mobile\\/modules\\/t3-native-controls\\/android\\/src\\/main\\/java\\/com\\/t3tools\\/media\\//",
       "/^apps\\/mobile\\/modules\\/lathe-native-controls\\/android\\/src\\/main\\/java\\/com\\/lathetools\\/media\\//",
