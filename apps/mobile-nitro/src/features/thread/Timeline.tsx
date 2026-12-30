@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { toServerClock } from "@lathe/client-runtime/clock";
 import { errorDisplayMessage } from "@lathe/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
@@ -62,7 +63,7 @@ import {
 } from "@lathe/shared/assistantCitations";
 import { replaceComposerContextReferences } from "@lathe/shared/composerContextReferences";
 import { blankCodexQuestionFences } from "@lathe/shared/codexQuestionBlocks";
-import { formatDuration } from "@lathe/shared/orchestrationTimingCopy";
+import { formatWholeSecondsDuration } from "@lathe/shared/orchestrationTimingCopy";
 import { proposedPlanTitle, stripDisplayedPlanMarkdown } from "@lathe/shared/proposedPlanText";
 import { hostedThreadLink } from "@lathe/shared/threadLinks";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -105,10 +106,12 @@ import { AgentRequestCard, isAgentRequestActivityGroup } from "./AgentRequestCar
 import { VoiceMessage } from "./AttachmentStrip.tsx";
 import {
   FileQuoteCard,
+  goToCitedMessage,
   openAssistantCitationSheet,
   citeSelection,
   openQuoteAssistantMessageSheet,
 } from "./AssistantCitationSheet.tsx";
+import { AssistantMarkdown } from "./AssistantMarkdown.tsx";
 import { ForkButton } from "./ForkButton.tsx";
 import { GuestBubbleTint, GuestMessageName } from "./guestMessageStyle.tsx";
 import { MessageMarkdown, useThreadLinkPress } from "./MessageMarkdown.tsx";
@@ -150,6 +153,7 @@ export interface TimelineActions {
   readonly threadRef: ScopedThreadRef;
   readonly workspaceRoot: string | null;
   readonly canQuote: boolean;
+  readonly canQuoteBase: boolean;
   readonly onQuote: (citation: AssistantCitation) => void;
   readonly copyWorkRow: (
     request: Omit<WorkRowCopyRequest, "fetchTurnItem">,
@@ -524,7 +528,8 @@ function UserMessageBubbleContent(props: {
   /** Inherited history (a side chat's parent) resolves its links in the thread it was sent in. */
   readonly reply: OrchestrationV2ProjectedTurnItem | undefined;
 }) {
-  const { workspaceRoot } = useActions();
+  const { workspaceRoot, threadRef } = useActions();
+  const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
   const theme = useTheme();
   const bubbleImages = props.bubbleAttachments.filter(isImageAttachment);
   return (
@@ -534,7 +539,12 @@ function UserMessageBubbleContent(props: {
           {props.citations.map((match) => (
             <Pressable
               key={`${match.start}:${match.end}`}
-              onPress={() => openAssistantCitationSheet({ citation: match.citation })}
+              onPress={() =>
+                openAssistantCitationSheet({
+                  citation: match.citation,
+                  onOpenThread: (target) => goToCitedMessage(navigation, threadRef, target),
+                })
+              }
               layout={{
                 flexDirection: "row",
                 alignItems: "center",
@@ -965,6 +975,8 @@ const UserMessage = memo(function UserMessage(props: {
 });
 
 const noStreamingText = Atom.make<string | null>(null);
+const noThread = Atom.make(null);
+const selectThreadTitle = (shell: { readonly title: string } | null) => shell?.title.trim();
 
 const wordmark = new ImageLoader(
   () => {
@@ -1017,7 +1029,7 @@ const AssistantMessage = memo(function AssistantMessage(props: {
         </View>
       ) : null}
       {hasText ? (
-        <MessageMarkdown
+        <AssistantMarkdown
           threadRef={threadRef}
           workspaceRoot={workspaceRoot}
           text={shownText}
@@ -1126,7 +1138,7 @@ const RunFold = memo(function RunFold(props: {
   const theme = useTheme();
   const styles = getTimelineThemeStyles(theme);
   const m = useMessages();
-  const { toggleFold, openAgents } = useActions();
+  const { threadRef, toggleFold, openAgents } = useActions();
   const replyBranding = useAtomValue(replyBrandingAtom);
   const { entry } = props;
   const active = !entry.expanded && entry.agents?.active;
@@ -1153,7 +1165,12 @@ const RunFold = memo(function RunFold(props: {
   const loading = !working && entry.expanded && hasDeferredWork && error === null;
   const label = working
     ? m(
-        msg`Working for ${{ duration: formatDuration(Math.max(0, nowMs - Date.parse(workingSince)), m) }}`,
+        msg`Working for ${{
+          duration: formatWholeSecondsDuration(
+            toServerClock(threadRef.environmentId, nowMs) - Date.parse(workingSince),
+            m,
+          ),
+        }}`,
       )
     : error === null
       ? entry.label
@@ -1488,7 +1505,7 @@ function WorkRowDetail(props: {
     return (
       <View layout={{ paddingLeft: 28, paddingTop: 4, paddingBottom: 4, gap: 6 }}>
         {text ? (
-          <MessageMarkdown
+          <AssistantMarkdown
             threadRef={threadRef}
             workspaceRoot={workspaceRoot}
             text={text}
@@ -1705,6 +1722,13 @@ const WorkRow = memo(function WorkRow(props: {
       ? environmentThreadDetails.reasoningTextAtom(threadRef, item.id)
       : noStreamingText,
   );
+  // apps/mobile's thread-read row: named after the thread it read, with an arrow that opens it.
+  const readTarget = threadReadTarget(item, threadRef.environmentId);
+  const readShellTitle = useAtomValue(
+    readTarget === null ? noThread : environmentThreadShells.quietThreadShellAtom(readTarget.ref),
+    selectThreadTitle,
+  );
+  const readTitle = readShellTitle || readTarget?.title;
   const mcpSignIn = useMcpSignIn(threadRef.environmentId, item);
   const openAgentThread = useOpenAgentThread();
   if (item.type === "error" && item.status === "failed") return <ErrorRow row={row} />;
@@ -1713,14 +1737,6 @@ const WorkRow = memo(function WorkRow(props: {
       ? { ...row.workEntry, detail: liveReasoningText }
       : row.workEntry;
   const tool = resolveWorkEntryToolPresentation(workEntry);
-  // apps/mobile's thread-read row: named after the thread it read, with an arrow that opens it.
-  const readTarget = threadReadTarget(item, threadRef.environmentId);
-  const readTitle =
-    readTarget === null
-      ? null
-      : appAtomRegistry
-          .get(environmentThreadShells.threadShellAtom(readTarget.ref))
-          ?.title.trim() || readTarget.title;
   // A finished agent's notice opens that agent's thread instead of expanding.
   const notifiedThreadId =
     item.type === "notification" ? notificationChildThreadId(item.source) : undefined;
@@ -1837,7 +1853,7 @@ const WorkRow = memo(function WorkRow(props: {
             <Text
               fontSize={14}
               color={tone ?? theme.muted}
-              numberOfLines={expanded ? 0 : 1}
+              numberOfLines={expanded || notifiedThreadId !== undefined ? 0 : 1}
               layout={FLEX_ONE}
             >
               {label}
@@ -1854,7 +1870,11 @@ const WorkRow = memo(function WorkRow(props: {
           fontSize={14}
           fontWeight="medium"
           color={
-            mcpSignIn.signedIn ? theme.online : mcpSignIn.turnedOff ? theme.muted : theme.primary
+            mcpSignIn.signedIn
+              ? theme.online
+              : mcpSignIn.turnedOff
+                ? theme.muted
+                : theme.primaryText
           }
         >
           {mcpSignIn.signedIn
@@ -1964,7 +1984,7 @@ function ProposedPlan(props: { readonly planId: string; readonly markdown: strin
             </Pressable>
           ) : null}
         </View>
-        <MessageMarkdown
+        <AssistantMarkdown
           threadRef={threadRef}
           workspaceRoot={workspaceRoot}
           onCite={onCite}
@@ -2234,7 +2254,7 @@ function SentMessageEntry(props: { readonly itemId: string; readonly text: strin
   const hasText = props.text.trim().length > 0;
   return (
     <View layout={SENT_MESSAGE_OUTER}>
-      <MessageMarkdown
+      <AssistantMarkdown
         threadRef={threadRef}
         workspaceRoot={workspaceRoot}
         onCite={onCite}
@@ -2276,9 +2296,11 @@ function ViewedImagesEntry(props: {
 function HtmlRenderEntry(props: {
   readonly entry: Extract<ThreadFeedEntry, { type: "html-render" }>;
 }) {
-  const { threadRef } = useActions();
+  const { threadRef, canQuoteBase, canQuote } = useActions();
   return (
     <TimelineHtmlRender
+      canQuote={canQuote}
+      citeItemId={canQuoteBase ? props.entry.itemId : undefined}
       key={props.entry.render.attachmentId}
       environmentId={threadRef.environmentId}
       threadId={threadRef.threadId}

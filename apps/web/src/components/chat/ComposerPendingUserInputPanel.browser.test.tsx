@@ -269,7 +269,9 @@ it("shows the next question from the top after the previous one was scrolled", a
   );
   await using screen = await render(tallPanel(0));
   await expect.element(screen.getByText("Question 1 text")).toBeVisible();
-  const viewport = document.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+  const optionsViewport = () =>
+    screen.getByRole("group").element().closest<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+  const viewport = optionsViewport();
   expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
   viewport.scrollTop = viewport.scrollHeight;
   expect(viewport.scrollTop).toBeGreaterThan(0);
@@ -277,8 +279,7 @@ it("shows the next question from the top after the previous one was scrolled", a
   await screen.rerender(tallPanel(1));
   await expect.element(screen.getByText("Question 2 text")).toBeInTheDocument();
 
-  const current = document.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
-  expect(current.scrollTop).toBe(0);
+  expect(optionsViewport().scrollTop).toBe(0);
 });
 
 it("shows literals as code and keeps native option values when jumping to choices", async () => {

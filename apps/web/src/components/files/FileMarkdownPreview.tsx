@@ -1,6 +1,8 @@
 import type { ScopedThreadRef } from "@lathe/contracts/environment";
-import { Fragment, useEffect, useState } from "react";
+import { use, Fragment, useEffect, useState } from "react";
 
+import type { MarkdownPiece } from "./markdownPieces";
+import { MarkdownFindContext } from "~/components/chat/markdownFindContext";
 import ChatMarkdown from "~/components/ChatMarkdown";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import {
@@ -112,7 +114,7 @@ export function MarkdownDocument(props: {
   );
 }
 
-export function FileMarkdownPreview(props: {
+export function AnnotatedMarkdownPreview(props: {
   readonly sourceRef?: ((element: HTMLDivElement | null) => void) | undefined;
   readonly cwd: string;
   readonly relativePath: string;
@@ -145,5 +147,42 @@ export function FileMarkdownPreview(props: {
         onTaskListChange={props.onTaskListChange}
       />
     </div>
+  );
+}
+
+/** One piece of a Markdown file; task offsets are file offsets. */
+export function FileMarkdownPreview(props: {
+  readonly cwd: string;
+  readonly relativePath: string;
+  readonly piece: MarkdownPiece;
+  readonly threadRef: ScopedThreadRef;
+  readonly workspaceMutationId: string | null;
+  readonly onTaskListChange?:
+    | ((input: { readonly markerOffset: number; readonly checked: boolean }) => void)
+    | undefined;
+}) {
+  const { piece, onTaskListChange } = props;
+  // Every edit makes the pieces again. Keeping a tree that came out the same leaves the
+  // piece's DOM alone, and with it the reader's selection.
+  const next = use(MarkdownFindContext) ? piece.findTree : piece.tree;
+  const [tree, setTree] = useState(next);
+  if (tree !== next && JSON.stringify(tree) !== JSON.stringify(next)) setTree(next);
+
+  return (
+    <ChatMarkdown
+      text={piece.source}
+      asDocument
+      tree={tree}
+      cwd={props.cwd}
+      imageBaseDir={fileMarkdownBaseDir(props.cwd, props.relativePath)}
+      threadRef={props.threadRef}
+      workspaceMutationId={props.workspaceMutationId}
+      className="mx-auto max-w-4xl px-6"
+      onTaskListChange={
+        onTaskListChange &&
+        (({ markerOffset, checked }) =>
+          onTaskListChange({ markerOffset: piece.start + markerOffset, checked }))
+      }
+    />
   );
 }

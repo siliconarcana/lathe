@@ -1,10 +1,15 @@
-import { useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import {
   pullRequestFilterChoices,
   pullRequestProjectTargets,
   pullRequestLabelColors,
   toggledPullRequestLabels,
 } from "@lathe/client-runtime/pull-request-list";
+import {
+  applyPullRequestFilterChange,
+  parsePullRequestQuery,
+  pullRequestMenuFilters,
+} from "@lathe/client-runtime/pull-request-query";
 import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { PullRequestFilterOptionsInput } from "@lathe/contracts/pullRequest";
 import * as Option from "effect/Option";
@@ -26,6 +31,7 @@ import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { ListMessage } from "../forge/ForgeUI.tsx";
+import { pullRequestListQueryAtom } from "./pullRequestList.ts";
 import { usePullRequestListControls } from "./usePullRequestListControls.ts";
 
 const optionsFamily = Atom.family((key: string) => {
@@ -47,6 +53,7 @@ function ChoiceRow(props: {
   readonly title: string;
   readonly selected: boolean;
   readonly dot: string | null | undefined;
+  readonly multiple: boolean;
   readonly onPress: () => void;
 }) {
   const theme = useTheme();
@@ -77,11 +84,19 @@ function ChoiceRow(props: {
         >
           {props.title}
         </Text>
-        {props.selected ? (
+        {props.multiple || props.selected ? (
           <Icon
-            name="checkmark"
-            size={17}
-            color={Platform.OS === "android" ? theme.variables["--color-focus"] : theme.icon}
+            name={
+              !props.multiple ? "checkmark" : props.selected ? "checkmark.circle.fill" : "circle"
+            }
+            size={props.multiple ? 20 : 17}
+            color={
+              !props.selected
+                ? theme.iconMuted
+                : Platform.OS === "android"
+                  ? theme.variables["--color-focus"]
+                  : theme.icon
+            }
           />
         ) : null}
       </View>
@@ -98,6 +113,9 @@ export function PullRequestFilterSearchScreen() {
   const { kind, environmentId, environmentIds, suggestions, labelColors } = params;
   const listControls = usePullRequestListControls();
   const controls = listControls.controlsFor(environmentId);
+  const [typedQuery, setTypedQuery] = useAtom(pullRequestListQueryAtom);
+  const typedFilters = parsePullRequestQuery(typedQuery).filters;
+  const menuFilters = pullRequestMenuFilters(typedFilters, controls.filters);
   const [query, setQuery] = useState("");
   const sent = query.trim().slice(0, 100);
   const key = JSON.stringify(
@@ -108,7 +126,7 @@ export function PullRequestFilterSearchScreen() {
   );
   const hosted = useAtomValue(optionsFamily(key));
   const selectedLabels = controls.filters.labels?.flat() ?? [];
-  const author = controls.filters.author;
+  const author = menuFilters.author;
   const selected = kind === "labels" ? selectedLabels : author ? [author] : [];
   const rows = pullRequestFilterChoices({
     selected,
@@ -131,10 +149,12 @@ export function PullRequestFilterSearchScreen() {
     selected.some((held) => held.toLowerCase() === value.toLowerCase());
   const choose = (value: string) => {
     if (kind === "authors") {
-      void listControls.setControls(environmentId, {
-        ...controls,
-        filters: { ...controls.filters, author: isSelected(value) ? undefined : value },
+      const update = applyPullRequestFilterChange(typedQuery, controls.filters, {
+        ...menuFilters,
+        author: isSelected(value) ? undefined : value,
       });
+      void listControls.setControls(environmentId, { ...controls, filters: update.filters });
+      if (update.query !== typedQuery) setTypedQuery(update.query);
       navigation.goBack();
       return;
     }
@@ -164,6 +184,7 @@ export function PullRequestFilterSearchScreen() {
                 key={row.toLowerCase()}
                 title={row}
                 selected={isSelected(row)}
+                multiple={kind === "labels"}
                 dot={kind === "labels" ? (colors[row.toLowerCase()] ?? null) : undefined}
                 onPress={() => choose(row)}
               />

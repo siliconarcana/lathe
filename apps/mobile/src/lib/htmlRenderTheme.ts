@@ -1,4 +1,5 @@
 import type { ThemeColors } from "@lathe/shared/themePalettes";
+import type { ThemeDefinition } from "@lathe/shared/themePalettes";
 import { HTML_RENDER_DEFAULT_FONTS, htmlRenderTheme } from "@lathe/shared/htmlRender";
 
 import {
@@ -14,6 +15,7 @@ import {
 export function mobileHtmlRenderTheme(input: {
   readonly customColors?: ThemeColors | undefined;
   readonly themeId: MobileThemeId;
+  readonly customThemes: ReadonlyArray<ThemeDefinition>;
   readonly appearance: MobileThemeAppearance;
   readonly variables: MobileThemeVariables;
   readonly systemColors: boolean;
@@ -25,6 +27,7 @@ export function mobileHtmlRenderTheme(input: {
     getMobileThemeColors(
       input.themeId === "material-you" ? DEFAULT_MOBILE_THEME_ID : input.themeId,
       input.appearance,
+      input.customThemes,
     );
   const colors = nativeColors(
     input.systemColors

@@ -102,7 +102,7 @@ export function RoadmapStewardModelRow() {
                 instanceEntries={instanceEntries}
                 modelOptionsByInstance={modelOptionsByInstance}
                 triggerClassName={SETTINGS_PICKER_TRIGGER_CLASSNAME}
-                triggerAriaLabel="Steward model"
+                settingLabel="Steward model"
                 {...(mixed ? { triggerLabel: "Mixed" } : {})}
                 getModelDisabledReason={disabledReason}
                 onInstanceModelChange={(instanceId, model) => {

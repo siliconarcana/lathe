@@ -28,6 +28,19 @@ describe("findRenameOccurrences", () => {
 });
 
 describe("FORK_RENAME_RULES", () => {
+  it.each([
+    "t3/main",
+    "t3/mobile-tarball-compact",
+    "fork/t3-words",
+    "t3/portable-builds",
+    "t3-archive.yml",
+    "t3-fork.json",
+    "t3-signed-release.yml",
+    "t3-build-*",
+    "T3 signed release",
+  ])("preserves dependency source %s", (value) => {
+    expect(classOf(".github/scripts/fork-archives.cjs", value)).toBe("upstream-reference");
+  });
   it.each<readonly [string, string, RenameClass]>([
     [
       "apps/server/src/cloud/servicePreflight.ts",

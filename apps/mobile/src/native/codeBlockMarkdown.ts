@@ -49,9 +49,9 @@ export function codeFenceRenderer(
   mathRenderingEnabled: boolean,
   wrapCodeBlocks = false,
 ): CodeFenceRenderer {
-  if (fence === "mermaid") return { kind: "mermaid" };
-  if (fence === "math" && mathRenderingEnabled) return { kind: "math" };
   const name = fence.toLowerCase();
+  if (name === "mermaid") return { kind: "mermaid" };
+  if (fence === "math" && mathRenderingEnabled) return { kind: "math" };
   if (!wrapCodeBlocks && NATIVE_HIGHLIGHT_FENCES.has(name)) return { kind: "native" };
   const language = resolveHighlightLanguage({ language: name });
   return !wrapCodeBlocks && language === "text"

@@ -7,6 +7,7 @@ import {
   absoluteFilePathMatches,
   inlineCodeFileLinkRegexFor,
   isInlineCodeFileLink,
+  mayHaveProseFilePath,
   parseMarkdownFileLink,
 } from "@lathe/shared/markdownLinks";
 import {
@@ -16,7 +17,8 @@ import {
   needsOwnAutolinkParse,
 } from "@lathe/shared/markdownNativeAutolinks";
 import { isWindowsAbsolutePath, isWindowsDrivePath } from "@lathe/shared/path";
-import { mathKind, mayContainMath, parseMarkdownWithMath } from "@lathe/shared/markdownMath";
+import { mayContainMath } from "@lathe/shared/markdownDisplayMath";
+import { mathKind, parseMarkdownWithMath } from "@lathe/shared/markdownMath";
 import { DIRECTION_MARK, hasRightToLeftLetter, textDirection } from "@lathe/shared/textDirection";
 
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkKeepWindowsProsePaths);
@@ -536,7 +538,7 @@ export function fileLinkChecks(markdown: string, fileLink: RegExp): FileLinkChec
   }
   // The host's drive path capability is in which inline code pattern the caller chose.
   const drivePaths = fileLink !== inlineCodeFileLinkRegexFor(false);
-  return { inlineCode, prose: absoluteFilePathMatches(markdown, drivePaths).length > 0 };
+  return { inlineCode, prose: mayHaveProseFilePath(markdown, drivePaths) };
 }
 
 /** Links file paths, and writes bare URLs as `<url>` for md4c (see markdownNativeAutolinks). */
@@ -604,16 +606,15 @@ function transformNativeMarkdown(
     ) {
       const start = node.position.start.offset;
       const raw = source.slice(start, node.position.end.offset);
-      for (const { index, path } of absoluteFilePathMatches(raw, drivePaths)) {
+      for (const { index, path, href } of absoluteFilePathMatches(raw, drivePaths)) {
         // Source offsets stay valid for paths whose own text needs no Markdown decoding. A drive
         // path's `\` is a separator, never an escape.
         if (raw !== node.value && (isWindowsDrivePath(path) ? /&/ : /[\\&]/).test(path)) continue;
-        const escaped = path.replace(/[\\[\]&]/g, "\\$&");
+        const escape = (text: string) => text.replace(/[\\[\]&]/g, "\\$&");
         const edit = {
           start: start + index,
           end: start + index + path.length,
-          // A path in prose holds no escapes: `%20` in it is part of the file's name.
-          content: `[${escaped}](<${escaped.replaceAll("%", "%25")}>)`,
+          content: `[${escape(path)}](<${escape(href)}>)`,
         };
         edits.push(edit);
         fileEdits.push(edit);

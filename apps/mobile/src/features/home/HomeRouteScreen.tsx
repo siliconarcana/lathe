@@ -302,6 +302,16 @@ export function HomeRouteScreen() {
             },
           });
         }}
+        onNewThreadInGroup={(group, projectRef) =>
+          selectThreadRoute({
+            draft: {
+              requestId: uuidv4(),
+              environmentId: String(projectRef.environmentId),
+              projectId: String(projectRef.projectId),
+              group,
+            },
+          })
+        }
         onNewThreadInProject={(folderProject) => {
           const project = readNewThreadProject(folderProject);
           selectThreadRoute({

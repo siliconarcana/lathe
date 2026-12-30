@@ -206,7 +206,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const root = yield* fs.makeTempDirectoryScoped();
+      const root = yield* fs.realPath(yield* fs.makeTempDirectoryScoped());
       // Fork: the fork's package and bin names; the prefix avoids runner-like names.
       const prefix = path.join(root, "tools");
       const packageRoot = path.join(prefix, "lib/node_modules", FORK_IDENTITY.npmPackageName);

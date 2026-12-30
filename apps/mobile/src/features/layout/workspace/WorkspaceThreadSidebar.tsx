@@ -1,5 +1,7 @@
 import type { EnvironmentProject, EnvironmentThreadShell } from "@lathe/client-runtime/state/shell";
 import { EnvironmentId, ThreadId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
 import { useNavigation, useNavigationState } from "@react-navigation/native";
 import { use } from "react";
 
@@ -61,6 +63,16 @@ export function WorkspaceThreadSidebar() {
       selectedThreadKey={selectedThread}
       onOpenSettings={() => openWorkspaceTab("settings")}
       onOpenEnvironmentSettings={() => openSettings(navigation, "SettingsEnvironments")}
+      onNewThreadInGroup={(group: ThreadGroup, projectRef: ScopedProjectRef) =>
+        selectThreadRoute({
+          draft: {
+            requestId: uuidv4(),
+            environmentId: String(projectRef.environmentId),
+            projectId: String(projectRef.projectId),
+            group,
+          },
+        })
+      }
       onNewThreadInProject={(folderProject: EnvironmentProject) => {
         const project = readNewThreadProject(folderProject);
         selectThreadRoute({

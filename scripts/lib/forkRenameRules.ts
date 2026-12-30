@@ -578,6 +578,28 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     rewrite: () => ({ length: "t3tools".length, text: "lathe" }),
   },
   {
+    id: "id-ci-android-media",
+    class: "identifier",
+    reason:
+      "The affected-package filter matches the native media directory used by both mobile clients.",
+    path: /^\.github\/scripts\/ci-changes\.cjs$/,
+    test: (o) =>
+      o.token.slice(o.offset).startsWith("t3tools\\/media\\/") &&
+      o.line.includes("native-controls\\/android"),
+    rewrite: () => ({ length: 2, text: "lathe" }),
+  },
+  {
+    id: "upstream-dependency-attestation",
+    class: "upstream-reference",
+    reason:
+      "Archive provenance must match the dependency repositories' branches, signed workflows and metadata.",
+    path: /^(?:\.github\/(?:scripts\/fork-archives\.cjs|workflows\/sign-audio-cpp\.yml)|apps\/mobile\/deps\/README\.md|packages\/audio-cpp\/src\/runtime\.ts)$/,
+    test: (o) =>
+      /^(?:t3\/(?:main|mobile-tarball-compact|portable-builds)|fork\/t3-(?:words|mobile)|t3-(?:archive\.yml|fork\.json|signed-release\.yml|build-)|ci\/t3\/README\.md|5\.0\.0-t3\.N|t3Fork\.upstreamCommit|pack:t3)$/.test(
+        o.token,
+      ) || /^T3 (?:archive|branch|Screens fork|(?:signed )?release)\b/.test(o.line.slice(o.column)),
+  },
+  {
     id: "upstream-agent-artifacts",
     class: "upstream-reference",
     reason: "Other upstream instructions, skills and their literal tool and fixture names.",

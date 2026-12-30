@@ -140,7 +140,7 @@ export function HostPressureDiagnosisSettings() {
                 instanceEntries={entries}
                 modelOptionsByInstance={modelOptions}
                 triggerClassName={SETTINGS_PICKER_TRIGGER_CLASSNAME}
-                triggerAriaLabel={gt`Warning investigation model`}
+                settingLabel={gt`Warning investigation model`}
                 {...(mixedModel
                   ? { triggerLabel: gt({ context: "values differ across targets" })`Mixed` }
                   : configuredSelection === null

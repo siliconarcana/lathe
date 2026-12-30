@@ -122,7 +122,7 @@ export function useProviderInstanceEditor(
   /** For a control without a place of its own for an error. */
   async function saveNow(next: ProviderInstanceConfig) {
     const { saved, error } = await save(next);
-    if (error !== null) Dialog.alert(gt`Could not update provider instance`, error);
+    if (error !== null) Dialog.alert(gt`Could not save provider settings`, error);
     return saved;
   }
 
@@ -146,9 +146,7 @@ export function useProviderInstanceEditor(
         const error = providerInstanceFailureText(result, m);
         if (error !== null) {
           Dialog.alert(
-            row.isDefault
-              ? gt`Could not reset provider instance`
-              : gt`Could not delete provider instance`,
+            row.isDefault ? gt`Could not reset provider` : gt`Could not remove provider`,
             error,
           );
         }
@@ -162,7 +160,8 @@ export function useProviderInstanceEditor(
       const cleanup = await uninstallAgent({ environmentId, input: { agentId } });
       if (cleanup._tag === "Failure") {
         const error = providerInstanceFailureText(cleanup, m);
-        if (error !== null) Dialog.alert(gt`Provider deleted, but managed files remain`, error);
+        if (error !== null)
+          Dialog.alert(gt`Provider removed, but its installed files remain`, error);
       }
       return true;
     }, false);
@@ -177,7 +176,7 @@ export function useProviderInstanceEditor(
           [environment],
           projectIds.map((id) => ({ environmentId, id })),
         ),
-        [
+        () => [
           {
             environmentId,
             patch: {

@@ -1,3 +1,4 @@
+import { projectPanelPath } from "@lathe/client-runtime/project-entry-path";
 import { Button } from "../../components/ui/Button";
 import { QuestionAttachments } from "./QuestionAttachments";
 import type { EnvironmentId, RuntimeRequestId, ThreadId } from "@lathe/contracts/baseSchemas";
@@ -10,7 +11,7 @@ import {
 } from "@lathe/shared/textDirection";
 import { useNavigation } from "@react-navigation/native";
 import { T, useGT, plural, part } from "gt-react-native";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -41,7 +42,7 @@ import {
   resolveWorkspaceRelativeFilePath,
 } from "../files/filePath";
 import { appAtomRegistry } from "../../state/atom-registry";
-import { useLiveThreadLinkLabels } from "../../state/entities";
+import { useLiveThreadLinkLabels } from "./useLiveThreadLinkLabels";
 import { serverEnvironment } from "../../state/server";
 import {
   isPendingUserInputOptionSelected,
@@ -49,6 +50,7 @@ import {
 } from "@lathe/client-runtime/state/pending-user-input";
 import type { PendingUserInput } from "@lathe/client-runtime/work-log/thread-feed";
 import { OptionPreview } from "./OptionPreview";
+import { deriveQuestionTextMaxHeight } from "./pendingUserInputLayout";
 
 export interface PendingUserInputCardProps {
   readonly environmentId: EnvironmentId;
@@ -118,7 +120,7 @@ function QuestionText(props: {
       environmentId: String(props.environmentId),
       threadId: String(props.threadId),
       path: fileRoutePathSegments(
-        resolveWorkspaceRelativeFilePath(props.workspaceRoot, path) ?? path,
+        projectPanelPath(resolveWorkspaceRelativeFilePath(props.workspaceRoot, path) ?? path),
       ),
       ...(link.line ? { line: String(link.line) } : {}),
     });
@@ -148,6 +150,56 @@ function OptionText({ text }: { text: string }) {
     ) : (
       part.text
     ),
+  );
+}
+
+function QuestionLayout(props: {
+  readonly text: ReactNode;
+  readonly onPosition: (question: number, answers: number) => void;
+  readonly cardMaxHeight: DerivedValue<number>;
+  readonly footerHeight: SharedValue<number>;
+  readonly hasNext: boolean;
+  readonly children: ReactNode;
+}) {
+  const { cardMaxHeight, footerHeight, hasNext } = props;
+  const top = useRef(0);
+  const answersTop = useRef(0);
+  const answersHeight = useSharedValue(0);
+  const textStyle = useAnimatedStyle(() => ({
+    maxHeight: deriveQuestionTextMaxHeight({
+      cardMaxHeight: cardMaxHeight.value,
+      footerHeight: footerHeight.value,
+      answersHeight: answersHeight.value,
+      hasNext,
+    }),
+  }));
+  return (
+    <View
+      className="gap-2 pt-1"
+      onLayout={(event) => {
+        top.current = event.nativeEvent.layout.y;
+        props.onPosition(top.current, answersTop.current);
+      }}
+    >
+      <Animated.ScrollView
+        bounces={false}
+        keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
+        style={[{ flexGrow: 0 }, textStyle]}
+      >
+        {props.text}
+      </Animated.ScrollView>
+      <View
+        className="gap-2"
+        onLayout={(event) => {
+          answersHeight.set(event.nativeEvent.layout.height);
+          answersTop.current = event.nativeEvent.layout.y;
+          props.onPosition(top.current, answersTop.current);
+        }}
+      >
+        {props.children}
+      </View>
+    </View>
   );
 }
 
@@ -181,6 +233,7 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
   const barHeightRef = useRef(0);
   const cardHeightRef = useRef(0);
   const cardHeight = useSharedValue(0);
+  const footerHeight = useSharedValue(0);
   const notifyCoverage = () => {
     // The card resizes with the keyboard every frame, so easing each sample would leave the
     // feed inset and floating controls trailing it.
@@ -343,52 +396,48 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
             {props.pendingUserInput.leadIn.replace(/(\*\*|__)(.+?)\1/gu, "$2")}
           </Text>
         ) : null}
-        {props.pendingUserInput.questions.map((question) => {
+        {props.pendingUserInput.questions.map((question, index) => {
           const draft = props.drafts[question.id];
           return (
-            <View
+            <QuestionLayout
               key={question.id}
-              className="gap-2 pt-1"
-              onLayout={
-                canJump
-                  ? (event) => {
-                      questionTop.current = event.nativeEvent.layout.y;
-                    }
-                  : undefined
+              cardMaxHeight={maxHeight}
+              footerHeight={footerHeight}
+              hasNext={index < count - 1}
+              text={
+                <>
+                  {!pinnedTitle &&
+                  question.header.trim() &&
+                  question.header.trim() !== question.question.trim() ? (
+                    <Text
+                      accessibilityRole="header"
+                      textRole="headline"
+                      className="font-lathe-bold"
+                      style={proseDirectionStyle(question.header, setDirection)}
+                    >
+                      {question.header}
+                    </Text>
+                  ) : null}
+                  <QuestionText
+                    markdown={questionMarkdown(question.question)}
+                    literalFilePaths
+                    environmentId={props.environmentId}
+                    threadId={props.threadId}
+                    workspaceRoot={props.workspaceRoot}
+                    setDirection={setDirection}
+                    preserveSoftBreaks
+                  />
+                </>
               }
+              onPosition={(top, answers) => {
+                if (canJump) {
+                  questionTop.current = top;
+                  optionsTop.current = answers;
+                }
+              }}
             >
-              {!pinnedTitle &&
-              question.header.trim() &&
-              question.header.trim() !== question.question.trim() ? (
-                <Text
-                  accessibilityRole="header"
-                  textRole="headline"
-                  className="font-lathe-bold"
-                  style={proseDirectionStyle(question.header, setDirection)}
-                >
-                  {question.header}
-                </Text>
-              ) : null}
-              <QuestionText
-                markdown={questionMarkdown(question.question)}
-                literalFilePaths
-                environmentId={props.environmentId}
-                threadId={props.threadId}
-                workspaceRoot={props.workspaceRoot}
-                setDirection={setDirection}
-                preserveSoftBreaks
-              />
               {question.options.length > 0 ? (
-                <View
-                  className="gap-2"
-                  onLayout={
-                    canJump
-                      ? (event) => {
-                          optionsTop.current = event.nativeEvent.layout.y;
-                        }
-                      : undefined
-                  }
-                >
+                <View className="gap-2">
                   {question.multiSelect ? (
                     <Text textRole="footnote" className="text-foreground-secondary">
                       <T>Select all that apply</T>
@@ -504,40 +553,45 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
                   onInputFocusChange={props.onInputFocusChange}
                 />
               ) : null}
-            </View>
+            </QuestionLayout>
           );
         })}
       </ScrollView>
-      <View className="flex-row items-center gap-3 border-t border-border pt-2.5">
-        <ControlPill
-          accessibilityLabel={gt`Collapse user input`}
-          icon="chevron.down"
-          onPress={props.onToggleCollapsed}
-        />
-        <View className="min-w-0 flex-1">
-          <Button
-            label={count === 1 ? gt`Submit answer` : gt`Submit answers`}
-            fullWidth
-            tone={props.answers ? "primary" : "secondary"}
-            disabled={!props.canOperateThread || responseDisabled || props.answers === null}
-            onPress={() => void props.onSubmit()}
+      <View
+        className="gap-2.5 border-t border-border pt-2.5"
+        onLayout={(event) => footerHeight.set(event.nativeEvent.layout.height)}
+      >
+        <View className="flex-row items-center gap-3">
+          <ControlPill
+            accessibilityLabel={gt`Collapse user input`}
+            icon="chevron.down"
+            onPress={props.onToggleCollapsed}
           />
+          <View className="min-w-0 flex-1">
+            <Button
+              label={count === 1 ? gt`Submit answer` : gt`Submit answers`}
+              fullWidth
+              tone={props.answers ? "primary" : "secondary"}
+              disabled={!props.canOperateThread || responseDisabled || props.answers === null}
+              onPress={() => void props.onSubmit()}
+            />
+          </View>
+          {stopButton(false)}
         </View>
-        {stopButton(false)}
+        {props.pendingUserInput.dismissible ? (
+          <Button
+            label={gt`Dismiss without answering`}
+            tone="text"
+            disabled={isResponding}
+            onPress={() => void props.onDismiss()}
+          />
+        ) : null}
+        {!props.canOperateThread ? (
+          <Text className="font-sans text-xs text-foreground-tertiary">
+            <T>This connection cannot submit answers.</T>
+          </Text>
+        ) : null}
       </View>
-      {props.pendingUserInput.dismissible ? (
-        <Button
-          label={gt`Dismiss without answering`}
-          tone="text"
-          disabled={isResponding}
-          onPress={() => void props.onDismiss()}
-        />
-      ) : null}
-      {!props.canOperateThread ? (
-        <Text className="font-sans text-xs text-foreground-tertiary">
-          <T>This connection cannot submit answers.</T>
-        </Text>
-      ) : null}
     </Animated.View>
   );
   return (

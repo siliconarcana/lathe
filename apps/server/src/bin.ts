@@ -5,7 +5,6 @@ import * as NodeSea from "node:sea";
 import * as NodeURL from "node:url";
 
 import "./forkLegacyEnvBoot.ts";
-import { isEntrypoint } from "./entrypoint.ts";
 
 // Loads the CLI outside the launcher's module graph. Packaged builds embed it as a raw asset.
 async function loadCliMain(): Promise<typeof import("./binMain.ts")> {
@@ -46,13 +45,7 @@ async function loadCliMain(): Promise<typeof import("./binMain.ts")> {
 
 function ignoreOutputError(): void {}
 
-if (
-  isEntrypoint({
-    moduleUrl: import.meta.url,
-    entryPath: process.argv[1],
-    runtimeMain: import.meta.main,
-  })
-) {
+if (import.meta.main) {
   // oxlint-disable-next-line lathe/no-global-process-runtime -- The bootstrap runs before the CLI runtime.
   if (process.platform === "linux") {
     // Write /proc/self/comm instead of setting process.title so /proc/self/cmdline and

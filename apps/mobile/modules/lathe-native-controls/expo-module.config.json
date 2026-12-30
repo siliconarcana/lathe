@@ -15,7 +15,8 @@
       "expo.modules.lathenativecontrols.LatheKeyboardCommandsModule",
       "expo.modules.lathenativecontrols.LatheFoldPostureModule",
       "expo.modules.lathenativecontrols.LatheSecretInputModule",
-      "expo.modules.lathenativecontrols.LatheStoreUpdateModule"
+      "expo.modules.lathenativecontrols.LatheStoreUpdateModule",
+      "expo.modules.lathenativecontrols.LatheBackgroundDownloadsModule"
     ]
   }
 }

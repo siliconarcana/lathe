@@ -1,4 +1,7 @@
-import { createListedThreadGroupsCache } from "@lathe/client-runtime/state/thread-groups";
+import {
+  createListedThreadGroupsCache,
+  createThreadGroupDestinationsCache,
+} from "@lathe/client-runtime/state/thread-groups";
 import {
   THREAD_LIST_SETTLED_INITIAL_COUNT,
   THREAD_LIST_SETTLED_PAGE_COUNT,
@@ -27,6 +30,8 @@ import { pickableProjectGroups } from "@lathe/client-runtime/state/project-group
 import { threadSearchMatchKey } from "@lathe/client-runtime/state/thread-search";
 import type { ThreadSelectionState } from "@lathe/client-runtime/state/thread-selection";
 import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@lathe/contracts/environment";
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
 import type { SidebarProjectGroupingMode } from "@lathe/contracts/settings";
 import { canContinueThread } from "@lathe/shared/threadContextReference";
 import { useAtomValue } from "@effect/atom-react";
@@ -74,7 +79,7 @@ import {
 } from "../../native/native-layout-metrics";
 import { useWorkspaceListEmptyTopInset } from "../layout/workspace/workspace-list-insets";
 import { useNativeWorkspaceColumnsSupported } from "../../native/NativeWorkspaceColumns";
-import { requestThreadMessageJump } from "../threads/threadMessageJump";
+import { requestThreadMessageJump } from "@lathe/client-runtime/thread-message-jump";
 import { useThreadListSearchMatches } from "../threads/useThreadListSearchMatches";
 import {
   useThreadListProjectFolders,
@@ -215,6 +220,7 @@ interface HomeScreenProps {
   readonly onNewThreadOnBranch: (thread: EnvironmentThreadShell) => void;
   readonly onContinueInNewThread: (thread: EnvironmentThreadShell) => void;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
+  readonly onNewThreadInGroup: (group: ThreadGroup, projectRef: ScopedProjectRef) => void;
 }
 
 const ESTIMATED_THREAD_LIST_ROW_HEIGHT = 72;
@@ -460,6 +466,7 @@ export function HomeScreen(props: HomeScreenProps) {
   } = useThreadListSearchMatches({
     threads: props.threads,
     projects: props.projects,
+    projectDisplayNameByKey,
     environmentLabelsById,
     environmentIds: searchEnvironmentIds,
     projectRefs: scopedProjectGroup?.projectRefs ?? null,
@@ -544,6 +551,25 @@ export function HomeScreen(props: HomeScreenProps) {
     continuationServerByEnvironmentId,
   } = listEnvironments;
   const rowPermissionsByEnvironmentId = useAtomValue(threadRowPermissionsAtom);
+  const [readGroupDestinations] = useState(createThreadGroupDestinationsCache);
+  const groupDestinationsOf = readGroupDestinations({
+    threads: props.threads,
+    projectLabel: (projectRef) => {
+      const key = scopedProjectKey(projectRef.environmentId, projectRef.projectId);
+      const project = projectByKey.get(key);
+      return project &&
+        project.archivedAt == null &&
+        props.environments.some(
+          (environment) =>
+            environment.environmentId === projectRef.environmentId &&
+            environment.connectionState === "connected",
+        ) &&
+        rowPermissionsByEnvironmentId.get(projectRef.environmentId)?.canGroupThreads === true
+        ? (projectDisplayNameByKey.get(key) ?? project.title)
+        : null;
+    },
+    environmentLabel: (environmentId) => environmentLabelsById.get(environmentId) ?? null,
+  });
   const {
     locale: snoozeMenuLocale,
     minute: snoozePresetMinute,
@@ -774,6 +800,8 @@ export function HomeScreen(props: HomeScreenProps) {
           snoozePresets={resolvedSnoozePresets.get(item.heading.environmentIds[0]!)}
           snoozePresetSettings={snoozePresetsByEnvironmentId.get(item.heading.environmentIds[0]!)}
           actions={props.bulkActions}
+          newThreadDestinations={groupDestinationsOf(item.heading.group.id)}
+          onNewThreadInGroup={props.onNewThreadInGroup}
           onToggle={toggleThreadGroup}
           pane={sidebarSurface ? "sidebar" : "screen"}
         />

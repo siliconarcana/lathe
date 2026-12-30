@@ -139,12 +139,12 @@ function ProviderModels(props: {
       if (open?.key === pageKey) {
         appAtomRegistry.set(customModelPageAtom, {
           ...open,
-          lock: msg("This provider instance is no longer available on this device."),
+          lock: msg("This provider is no longer available on this device."),
         });
       }
       return;
     }
-    const { description, lists, locks, saveInstance, write } = provider;
+    const { description, lists, locks, providers, settings, saveInstance, write } = provider;
     appAtomRegistry.set(customModelPageAtom, {
       key: pageKey,
       connected: notice === null,
@@ -155,7 +155,7 @@ function ProviderModels(props: {
       customModels: lists.customModels,
       save: (next) => saveInstance(withCustomModels(description.instance, next)),
       removed: (slug) => {
-        const patch = forgetModelPatch(instanceId, lists, locks, slug);
+        const patch = forgetModelPatch(settings, providers, instanceId, lists, locks, slug);
         if (patch !== null) void write(patch);
       },
     });
@@ -165,7 +165,7 @@ function ProviderModels(props: {
   if (provider === null) {
     return (
       <SettingsPage lazy>
-        <Note>{m(msg("This provider instance is no longer available on this device."))}</Note>
+        <Note>{m(msg("This provider is no longer available on this device."))}</Note>
       </SettingsPage>
     );
   }
@@ -222,7 +222,7 @@ function ProviderModels(props: {
                   <ActionRow
                     key="all"
                     icon={allBuiltInHidden ? "eye" : "eye.slash"}
-                    title={allBuiltInHidden ? m(msg("Enable all")) : m(msg("Disable all"))}
+                    title={allBuiltInHidden ? m(msg("Show all")) : m(msg("Hide all"))}
                     disabled={locks.lists !== null}
                     onPress={async () => {
                       const slugs = builtIn.map(({ slug }) => slug);

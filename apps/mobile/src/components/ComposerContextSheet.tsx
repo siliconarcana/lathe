@@ -118,8 +118,13 @@ export function ComposerContextSheet(props: {
   const locale = useFormattingLocale();
   const reviewColors = useReviewCommentColors();
   const insets = useSafeAreaInsets();
-  const { customColors, themeId, themeAppearance } = useAppearancePreferences();
-  const terminalTheme = getMobileTerminalTheme(themeId, themeAppearance, customColors);
+  const { customColors, importedThemes, themeId, themeAppearance } = useAppearancePreferences();
+  const terminalTheme = getMobileTerminalTheme(
+    themeId,
+    themeAppearance,
+    customColors,
+    importedThemes,
+  );
   const record = props.record;
   // Fork: a thread chip shows the thread's live title, or says it is unavailable. Looked up in
   // the record's own environment, the same one "Open thread" navigates to.

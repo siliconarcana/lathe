@@ -535,6 +535,7 @@ static const NSUInteger kLatheBlockViewPoolLimit = 3;
   NSArray<CALayer *> *_observedLayers;
   __weak UICollectionViewCell *_enclosingCell;
   __weak UIScrollView *_enclosingScrollView;
+  BOOL _hasNestedScrollViews;
   CGFloat _lastLaidOutHeight;
   CGFloat _lastViewportScrollY;
   BOOL _viewportSettled;
@@ -638,6 +639,13 @@ static void LatheSyncCodeBlockViewport(ENRMCodeBlockContainerView *codeBlock, EN
     }
   }
   [codeBlock updateViewportInVisibleArea:area];
+}
+
+/** Copies with the same light haptic as LathePlatform's copyText. */
+static void LatheCopyText(NSString *text)
+{
+  UIPasteboard.generalPasteboard.string = text;
+  [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight] impactOccurred];
 }
 
 static void LatheUpdateNestedViewports(UIView *view, ENRMVisibleArea *area, BOOL forceLayout, BOOL refresh)
@@ -833,7 +841,7 @@ static void LatheVisitQuoteText(NSArray<UIView *> *views, id<UITextViewDelegate>
     }
     codeBlock.dynamicProps = _dynamicBlockProps;
     codeBlock.onCopyPress = ^(NSString *code, NSString *language) {
-      UIPasteboard.generalPasteboard.string = code;
+      LatheCopyText(code);
     };
     [codeBlock updateViewportInVisibleArea:_visibleArea];
   } else if ([view isKindOfClass:[ENRMBlockquoteContainerView class]]) {
@@ -847,7 +855,7 @@ static void LatheVisitQuoteText(NSArray<UIView *> *views, id<UITextViewDelegate>
     quote.onLinkPress = ^(NSString *url) { [weakSelf emitLinkPress:url]; };
     quote.onImagePress = ^(NSString *url, NSString *altText) { [weakSelf emitImagePress:url]; };
     quote.onCopyPress = ^(NSString *code, NSString *language) {
-      UIPasteboard.generalPasteboard.string = code;
+      LatheCopyText(code);
     };
   }
 #if ENRICHED_MARKDOWN_MATH
@@ -1266,7 +1274,7 @@ static void LatheVisitQuoteText(NSArray<UIView *> *views, id<UITextViewDelegate>
   if ([itemText isEqualToString:[_style label:@"openLink" fallback:@"Open link"]]) {
     [self emitLinkPress:url];
   } else if ([itemText isEqualToString:[_style label:@"copyLink" fallback:@"Copy link"]]) {
-    UIPasteboard.generalPasteboard.string = url;
+    LatheCopyText(url);
   } else {
     [self shareURL:url];
   }
@@ -1640,6 +1648,8 @@ static void LatheAppendCitationText(NSArray<UIView *> *views, NSMutableString *t
     _recreateSegments = YES;
   }
   _style = style;
+  _dynamicBlockProps.copyLabel = [_style label:@"copy" fallback:@"Copy"];
+  _dynamicBlockProps.copyAsMarkdownLabel = [_style label:@"copyAsMarkdown" fallback:@"Copy as Markdown"];
   [self updateLinkMenus];
   [self updateConfig];
 }
@@ -2054,24 +2064,33 @@ static void LatheAppendCitationText(NSArray<UIView *> *views, NSMutableString *t
 
 /// Text follows its scroll view's bounds, but a list also moves or resizes cells (e.g. expanding a
 /// collapsed description) without scrolling. Observing position, bounds and hidden up to the scroll
-/// view keeps the drawn tiles synced across layout and cell-recycle visibility changes.
+/// view keeps the drawn tiles synced across layout and cell-recycle visibility changes. Inside
+/// nested scroll views the inner one moves too, so observe up to the outermost.
 - (void)observeGeometry
 {
   NSMutableArray<CALayer *> *layers = [NSMutableArray array];
   UICollectionViewCell *foundCell = nil;
   UIScrollView *foundScrollView = nil;
+  BOOL nested = NO;
   if (self.window != nil) {
+    NSMutableArray<CALayer *> *pending = [NSMutableArray array];
     for (UIView *view = self; view != nil; view = view.superview) {
       if ([view isKindOfClass:[UIScrollView class]]) {
-        foundScrollView = (UIScrollView *)view;
-        break;
+        [layers addObjectsFromArray:pending];
+        [pending removeAllObjects];
+        nested = foundScrollView != nil;
+        foundScrollView = foundScrollView ?: (UIScrollView *)view;
       }
-      if (foundCell == nil && [view isKindOfClass:[UICollectionViewCell class]]) {
+      if (foundScrollView == nil && foundCell == nil && [view isKindOfClass:[UICollectionViewCell class]]) {
         foundCell = (UICollectionViewCell *)view;
       }
-      [layers addObject:view.layer];
+      [pending addObject:view.layer];
+    }
+    if (foundScrollView == nil) {
+      [layers addObjectsFromArray:pending];
     }
   }
+  _hasNestedScrollViews = nested;
   _enclosingCell = foundCell;
   _enclosingScrollView = foundScrollView;
   if ([_observedLayers isEqualToArray:layers]) {
@@ -2115,7 +2134,7 @@ static void LatheAppendCitationText(NSArray<UIView *> *views, NSMutableString *t
     return;
   }
   UIScrollView *scrollView = _enclosingScrollView;
-  if (_viewportSettled && !_needsSegmentViewportSync && scrollView != nil) {
+  if (_viewportSettled && !_needsSegmentViewportSync && scrollView != nil && !_hasNestedScrollViews) {
     CGFloat scrollY = scrollView.contentOffset.y;
     if (fabs(scrollY - _lastViewportScrollY) < 96.0) {
       return;

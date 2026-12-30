@@ -98,7 +98,7 @@ export function ResetCredits(props: {
     environmentSession.sessionStateAtom(props.environmentId),
     (result) => sessionHasScope(result, AuthProvidersManageScope),
   );
-  const [busy, setBusy] = useState(false);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -106,7 +106,7 @@ export function ResetCredits(props: {
     if (props.disabled || !readEnvironmentScope(props.environmentId, AuthProvidersManageScope))
       return;
     setConfirming(null);
-    setBusy(true);
+    setBusyKey(choice.key);
     setStatus(null);
     const result = await runAtomCommand(
       appAtomRegistry,
@@ -114,7 +114,7 @@ export function ResetCredits(props: {
       { environmentId: props.environmentId, input: choice.input },
       { reportFailure: false },
     );
-    setBusy(false);
+    setBusyKey(null);
     setStatus(
       result._tag === "Success"
         ? (result.value.warning ?? mNow(OUTCOME_TEXT[result.value.outcome]))
@@ -133,11 +133,11 @@ export function ResetCredits(props: {
             {choice.availableCount > 0 && confirming !== choice.key ? (
               <PillButton
                 label={
-                  busy
+                  busyKey === choice.key
                     ? m(msg({ context: "reset credit is being used" })`Using…`)
                     : (props.actionLabel ?? choice.actionLabel)
                 }
-                disabled={props.disabled || busy || !canManage}
+                disabled={props.disabled || busyKey !== null || !canManage}
                 onPress={() => setConfirming(choice.key)}
               />
             ) : null}

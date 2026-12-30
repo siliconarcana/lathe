@@ -581,30 +581,32 @@ describe("resetCreditSlots", () => {
 
   it("keeps a bucket whose count dropped to zero while it holds an answer", () => {
     const answered = new Map([
-      [resetRedeemKey("claude-1", "weekly"), { busy: false, status: "Reset applied." }],
+      [resetRedeemKey("claude-1", "weekly"), { busyKey: null, status: "Reset applied." }],
     ]);
     const slots = resetCreditSlots(row({ availableCount: 0, usableNowCount: 0 }), answered);
     expect(slots).toEqual([
       {
         kind: "weekly",
         credits: { availableCount: 0 },
-        redeem: { busy: false, status: "Reset applied." },
+        redeem: { busyKey: null, status: "Reset applied." },
         blocked: null,
       },
     ]);
   });
 
   it("keeps a bucket while its redemption is still in flight", () => {
-    const busy = new Map([[resetRedeemKey("claude-1", "fable"), { busy: true, status: null }]]);
+    const busy = new Map([
+      [resetRedeemKey("claude-1", "fable"), { busyKey: "fable", status: null }],
+    ]);
     expect(resetCreditSlots(row(undefined), busy).map((slot) => slot.kind)).toEqual(["fable"]);
   });
 
   it("offers nothing when no bucket is banked and nothing is held", () => {
-    const idle = new Map([[resetRedeemKey("claude-1", "weekly"), { busy: false, status: null }]]);
+    const idle = new Map([[resetRedeemKey("claude-1", "weekly"), { busyKey: null, status: null }]]);
     expect(resetCreditSlots(row(undefined), idle)).toEqual([]);
     // Another account's answer stays with that account.
     const elsewhere = new Map([
-      [resetRedeemKey("claude-2", "weekly"), { busy: false, status: "Reset applied." }],
+      [resetRedeemKey("claude-2", "weekly"), { busyKey: null, status: "Reset applied." }],
     ]);
     expect(resetCreditSlots(row(undefined), elsewhere)).toEqual([]);
   });

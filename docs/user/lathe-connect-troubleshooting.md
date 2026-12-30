@@ -7,7 +7,7 @@ A Lathe Connect connection passes through four stages:
 3. **The host's tunnel** (`cloudflared`) forwards the request to the host.
 4. **Lathe on the host** answers.
 
-When a connection fails, open **Settings → Environments**, select the environment, and choose **Details**—the first failed stage identifies the cause below. On the host itself, run `lathe connect status` or check **Settings → Sharing & access**.
+When a connection fails, open **Settings → Environments**, select the environment, and choose **Details** (**What went wrong** on mobile)—the first failed stage identifies the cause below. On the host itself, run `lathe connect status` or check **Settings → Sharing & access**.
 
 ## The host's tunnel is offline
 
@@ -44,11 +44,14 @@ The host's Lathe Connect address failed DNS, TLS, connection, or timed out.
 
 1. Confirm the host is online and run `lathe connect status`.
 2. If only the host fails, check DNS/VPN/proxy (stale DNS caches clear in ~30 minutes).
-3. If the address no longer points to this host, re-link it: toggle **Lathe Connect** off and on in **Settings → Sharing & access**, or run `lathe connect link` and restart the server.
+3. If the address is missing from public DNS, wait: the host asks Lathe Connect to publish it again after 5 minutes, and it can take 30 more to appear everywhere.
+4. If the address no longer points to this host, re-link it: toggle **Lathe Connect** off and on in **Settings → Sharing & access**, or run `lathe connect link` and restart the server.
 
 ## This device can't reach Lathe Connect
 
-The issue is on the client device's network:
+If the app says **Lathe Connect did not answer in time**, Lathe Connect itself may be slow. Wait a few minutes while Lathe retries.
+
+If it keeps failing, or the app says **This device can't reach Lathe Connect**, check the client device's network:
 
 1. Check for captive portals or dead Wi-Fi.
 2. Temporarily disable VPNs, firewalls, ad blockers, or DNS filters (on iPhone, test turning off Wi-Fi **Connectivity Assist**).

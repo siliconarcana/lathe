@@ -3,6 +3,7 @@ import { AntigravitySettings, ClaudeSettings, CodexSettings } from "@lathe/contr
 import { acpRegistryClient } from "@lathe/provider-acp-registry/client";
 import { makeProviderClientRegistry, type ProviderIcon } from "@lathe/provider-core/client";
 import { modelShortName } from "@lathe/provider-core/modelShortName";
+import { copilotClient } from "@lathe/provider-copilot/client";
 import { cursorClient } from "@lathe/provider-cursor/client";
 import { fxClient } from "@lathe/provider-fx/client";
 import { kiroClient } from "@lathe/provider-kiro/client";
@@ -60,6 +61,7 @@ export const providerClients = makeProviderClientRegistry([
   cursorClient,
   fxClient,
   openCodeClient,
+  copilotClient,
   {
     driverKind: ProviderDriverKind.make("antigravity"),
     label: "Antigravity",

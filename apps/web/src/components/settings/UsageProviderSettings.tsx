@@ -1,34 +1,34 @@
-import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import {
+  type UsageSourceKind,
+  usageSourceKindLabel,
+  usageSourceName,
+} from "@lathe/client-runtime/usage-sources";
 import type { UsageLimitSourceSnapshot } from "@lathe/contracts/providerUsageLimits";
-import type { UnifiedSettings, UsageLimitSourceConfig } from "@lathe/contracts/settings";
-import { T, useGT, Var } from "gt-react";
-import { PlusIcon } from "lucide-react";
+import { serverEnvironment } from "../../state/server";
+import { useAtomCommand } from "../../state/use-atom-command";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { UnifiedSettings } from "@lathe/contracts/settings";
+import { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
+import { T, useGT, useMessages, Var } from "gt-react";
+import { LinkIcon, NetworkIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { useUpdateEnvironmentSettings } from "../../hooks/useSettings";
-import { serverEnvironment } from "../../state/server";
-import { useAtomCommand } from "../../state/use-atom-command";
-import { textDirection } from "../../textDirection";
-import {
-  AlertDialog,
-  AlertDialogClose,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogPopup,
-  AlertDialogTitle,
-} from "../ui/alert-dialog";
+import { useServerConfigs } from "../../state/entities";
 import { Button } from "../ui/button";
-import { AddUsageLimitSourceDialog } from "./AddUsageLimitSourceDialog";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { UsageLimitSourceDialog, type UsageSourceTarget } from "./AddUsageLimitSourceDialog";
+import {
+  RemoveSettingsItemDialog,
+  SettingsItemRow,
+  useSaveEnvironmentSettings,
+} from "./SettingsItemRow";
 import { useSearchableSetting } from "./settingsSearch";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
 
-const CLI_PROXY_NAME = "CLI Proxy";
+const KIND_ICONS = { cliproxy: NetworkIcon, http: LinkIcon, iris: NetworkIcon };
 
-type SourceKind = UsageLimitSourceConfig["kind"];
-
-/** Source management follows the selected device and access rules of provider settings. */
+/** Rows that list, add, edit, and remove the places one environment reads usage limits from. */
 export function UsageProviderSettings({
   environmentId,
   environmentLabel,
@@ -41,83 +41,115 @@ export function UsageProviderSettings({
   readonly readOnly: boolean;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const searchableSetting = useSearchableSetting();
   const updateSettings = useUpdateEnvironmentSettings(environmentId);
-  const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
-  const snapshots = serverConfig?.usageLimitSources ?? [];
-  const kindName = (kind: SourceKind) =>
-    kind === "cliproxy"
-      ? CLI_PROXY_NAME
-      : kind === "http"
-        ? gt`HTTP quota source`
-        : gt`Iris gateway`;
-  const [adding, setAdding] = useState(false);
-  const entries = Object.entries(sources);
+  const saveSettings = useSaveEnvironmentSettings(environmentId);
+  const readings = useServerConfigs().get(environmentId)?.usageLimitSources;
+  const [editing, setEditing] = useState<UsageSourceTarget | null>(null);
+  const [removing, setRemoving] = useState<{
+    readonly id: UsageLimitSourceId;
+    readonly name: string;
+  } | null>(null);
+  const kinds: ReadonlyArray<{ readonly kind: UsageSourceKind; readonly description: string }> = [
+    { kind: "cliproxy", description: gt`Limits of every account a hub pools` },
+    { kind: "iris", description: gt`Account and pool limits from your gateway` },
+    { kind: "http", description: gt`Limits your own endpoint reports as JSON` },
+  ];
 
   return (
     <>
       <SettingsSection
         {...searchableSetting("usage-providers")}
+        description={gt`Other places to read subscription limits from. They show in Usage → Limits.`}
         headerAction={
           !readOnly ? (
-            <Button size="xs" variant="outline" onClick={() => setAdding(true)}>
-              <PlusIcon className="size-3" aria-hidden />
-              <T>Add source</T>
-            </Button>
+            <Menu>
+              <MenuTrigger render={<Button size="xs" variant="outline" />}>
+                <PlusIcon className="size-3" aria-hidden />
+                <T>Add source</T>
+              </MenuTrigger>
+              <MenuPopup align="end">
+                {kinds.map(({ kind, description }) => {
+                  const Icon = KIND_ICONS[kind];
+                  return (
+                    <MenuItem key={kind} onClick={() => setEditing({ kind, saved: null })}>
+                      <Icon aria-hidden />
+                      <span className="grid py-0.5">
+                        <span>{usageSourceKindLabel(kind, m)}</span>
+                        <span className="text-xs text-muted-foreground">{description}</span>
+                      </span>
+                    </MenuItem>
+                  );
+                })}
+              </MenuPopup>
+            </Menu>
           ) : null
         }
       >
-        {entries.length === 0 ? (
-          <SettingsRow title={gt`No usage sources configured.`} />
-        ) : (
-          entries.map(([id, source]) => {
-            const label = source.label?.trim() || source.url;
-            const snapshot = snapshots.find((candidate) => candidate.id === id);
-            return (
-              <SettingsRow
-                key={id}
-                title={
-                  <span dir={label === source.url ? undefined : textDirection(label)}>{label}</span>
-                }
-                description={
-                  <span className="break-all">
-                    {source.enabled
-                      ? kindName(source.kind)
-                      : gt`${{ name: kindName(source.kind) }} · Disabled`}
-                    {label !== source.url ? ` · ${source.url}` : ""}
-                    {source.kind === "iris" ? <GatewayAuthStatus snapshot={snapshot} /> : null}
-                  </span>
-                }
-                control={
-                  !readOnly ? (
-                    <span className="flex items-center gap-1">
-                      {source.kind === "iris" ? (
-                        <GatewayAuthButton
-                          environmentId={environmentId}
-                          sourceId={id}
-                          snapshot={snapshot}
-                        />
-                      ) : null}
-                      <RemoveUsageProviderButton
-                        label={label}
-                        kind={source.kind}
-                        onConfirm={() => updateSettings({ usageLimitSources: { [id]: null } })}
-                      />
-                    </span>
-                  ) : null
-                }
-              />
-            );
-          })
-        )}
+        {Object.keys(sources).length === 0 ? (
+          <SettingsRow title={gt`No usage sources yet`} />
+        ) : null}
+        {Object.entries(sources).map(([key, source]) => {
+          const id = UsageLimitSourceId.make(key);
+          const name = usageSourceName(source);
+          const Icon = KIND_ICONS[source.kind];
+          const snapshot = readings?.find((reading) => reading.id === id);
+          return (
+            <SettingsItemRow
+              key={id}
+              environmentId={environmentId}
+              settingPath={`usageLimitSources.${id}`}
+              icon={<Icon aria-hidden />}
+              name={name}
+              detail={
+                <>
+                  {usageSourceKindLabel(source.kind, m)} · <bdi dir="ltr">{source.url}</bdi>
+                </>
+              }
+              menuItems={
+                source.kind === "iris" ? (
+                  <GatewayAuthAction
+                    environmentId={environmentId}
+                    sourceId={id}
+                    snapshot={snapshot}
+                  />
+                ) : null
+              }
+              note={source.kind === "iris" ? <GatewayAuthStatus snapshot={snapshot} /> : null}
+              problem={source.enabled ? snapshot?.error : undefined}
+              enabled={source.enabled}
+              readOnly={readOnly}
+              onEnabledChange={(enabled) =>
+                updateSettings({ usageLimitSources: { [id]: { ...source, enabled } } })
+              }
+              onEdit={() => setEditing({ kind: source.kind, saved: { id, source } })}
+              onRemove={() => setRemoving({ id, name })}
+            />
+          );
+        })}
       </SettingsSection>
-      {adding && !readOnly ? (
-        <AddUsageLimitSourceDialog
-          open
-          onOpenChange={setAdding}
+      {editing !== null && !readOnly ? (
+        <UsageLimitSourceDialog
+          target={editing}
           environmentId={environmentId}
           environmentLabel={environmentLabel}
           sources={sources}
+          // A save that finishes after another dialog opened leaves that one open.
+          onClose={() => setEditing((current) => (current === editing ? null : current))}
+        />
+      ) : null}
+      {removing !== null && !readOnly ? (
+        <RemoveSettingsItemDialog
+          name={removing.name}
+          description={
+            <T>
+              Its limits no longer show in Usage. Any key stored on <Var>{environmentLabel}</Var> is
+              deleted.
+            </T>
+          }
+          onRemove={() => saveSettings({ usageLimitSources: { [removing.id]: null } })}
+          onClose={() => setRemoving((current) => (current === removing ? null : current))}
         />
       ) : null}
     </>
@@ -134,7 +166,6 @@ function GatewayAuthStatus({
   if (auth.state === "signedIn") {
     return (
       <>
-        {" · "}
         <T>Signed in</T>
       </>
     );
@@ -142,7 +173,6 @@ function GatewayAuthStatus({
   if (auth.state === "pending") {
     return (
       <>
-        {" · "}
         <T>
           Confirm device code{" "}
           <code className="font-mono tracking-widest">
@@ -165,30 +195,25 @@ function GatewayAuthStatus({
   }
   return (
     <>
-      {" · "}
       <T>Not signed in</T>
     </>
   );
 }
 
-function GatewayAuthButton({
+function GatewayAuthAction({
   environmentId,
   sourceId,
   snapshot,
 }: {
   readonly environmentId: EnvironmentId;
-  readonly sourceId: string;
+  readonly sourceId: UsageLimitSourceId;
   readonly snapshot: UsageLimitSourceSnapshot | undefined;
 }) {
   const auth = useAtomCommand(serverEnvironment.usageLimitSourceAuth);
   const state = snapshot?.proxy?.auth.state ?? "signedOut";
   const action = state === "signedIn" ? "signOut" : state === "pending" ? "cancel" : "start";
   return (
-    <Button
-      size="xs"
-      variant="ghost"
-      onClick={() => void auth({ environmentId, input: { sourceId: sourceId as never, action } })}
-    >
+    <MenuItem onClick={() => void auth({ environmentId, input: { sourceId, action } })}>
       {state === "signedIn" ? (
         <T>Sign out</T>
       ) : state === "pending" ? (
@@ -196,74 +221,6 @@ function GatewayAuthButton({
       ) : (
         <T>Sign in</T>
       )}
-    </Button>
-  );
-}
-
-/** Removing a source deletes its stored secret, so it requires confirmation. */
-function RemoveUsageProviderButton({
-  label,
-  kind,
-  onConfirm,
-}: {
-  readonly label: string;
-  readonly kind: SourceKind;
-  readonly onConfirm: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button size="xs" variant="ghost" onClick={() => setOpen(true)}>
-        <T>Remove</T>
-      </Button>
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogPopup>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              <T>
-                Remove <Var>{label}</Var>?
-              </T>
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {kind === "cliproxy" ? (
-                <T>
-                  The hub's management key is deleted from this server. Its accounts leave the
-                  Limits view; the hub itself is untouched. Add it again with the URL and key to
-                  bring them back.
-                </T>
-              ) : kind === "iris" ? (
-                <T>
-                  The gateway's client secret and your sign-in session are deleted from this server.
-                  Its accounts leave the Limits view; the gateway itself is untouched. Add it again
-                  to bring them back.
-                </T>
-              ) : (
-                <T>The saved connection and its credentials are removed from this environment.</T>
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
-              <T>Cancel</T>
-            </AlertDialogClose>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                setOpen(false);
-                onConfirm();
-              }}
-            >
-              {kind === "cliproxy" ? (
-                <T>Remove hub</T>
-              ) : kind === "iris" ? (
-                <T>Remove gateway</T>
-              ) : (
-                <T>Remove</T>
-              )}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogPopup>
-      </AlertDialog>
-    </>
+    </MenuItem>
   );
 }

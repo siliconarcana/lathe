@@ -18,6 +18,8 @@ export const LATHE_MCP_BEARER_ENV = "LATHE_MCP_BEARER_TOKEN";
 export const LATHE_PI_RUNTIME_MODE_ENV = "LATHE_PI_RUNTIME_MODE";
 export const LATHE_PI_MCP_EXTENSION_PATH_ENV = "LATHE_PI_MCP_EXTENSION_PATH";
 export const PI_LATHE_SERVICE_TIER_COMMAND = "lathe-service-tier";
+// Tells the extension how much of the next prompt is handed-off history: "<history length> <prompt length>".
+export const PI_LATHE_INLINE_CONTEXT_COMMAND = "lathe-inline-context";
 export const PI_LATHE_PREPARED_COMPACTION_COMMAND = "lathe-prepared-compaction";
 // Pi reports no compaction settings over RPC, so the extension reports its model's compaction
 // point as this status whenever a turn starts or the model changes.
@@ -110,6 +112,7 @@ export const piMcpConfig = {
   DELEGATE_ONLY_INSTRUCTIONS: latheCodeOrchestrationSections(false).join("\n\n"),
   PULL_REQUEST_LINKING_INSTRUCTIONS,
   SERVICE_TIER_COMMAND: PI_LATHE_SERVICE_TIER_COMMAND,
+  INLINE_CONTEXT_COMMAND: PI_LATHE_INLINE_CONTEXT_COMMAND,
   PREPARED_COMPACTION_COMMAND: PI_LATHE_PREPARED_COMPACTION_COMMAND,
   COMPACTION_POINT_STATUS: PI_LATHE_COMPACTION_POINT_STATUS,
   COMPACTION_POINT_COMMAND: PI_LATHE_COMPACTION_POINT_COMMAND,

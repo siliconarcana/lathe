@@ -347,7 +347,8 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
   const path = yield* Path.Path;
   // The server stores an explicit home's state in userdata, which for ~/.lathe is the live
   // install. Left implicit, dev state goes to ~/.lathe/dev.
-  const isLiveHome = resolvedBaseDir === path.join(yield* HostProcess.HomeDirectory, ".lathe");
+  const isLiveHome =
+    path.resolve(resolvedBaseDir) === path.resolve(yield* HostProcess.HomeDirectory, ".lathe");
   if (configuredBaseDir !== undefined && !isLiveHome) {
     output.LATHE_HOME = resolvedBaseDir;
   } else {

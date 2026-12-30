@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { connectionStatusTitle } from "@lathe/client-runtime/connection";
 import type { PeerLinkHealth } from "@lathe/client-runtime/state/peerLinks";
+import { peerLinkStatusText } from "@lathe/client-runtime/link-form";
 import { AuthMcpClientAccess } from "@lathe/contracts/auth";
 import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import { resolveEnvironmentMachineKind } from "@lathe/contracts/server";
@@ -39,7 +40,7 @@ import {
   linkNeedsAttention,
   linkTroubleRank,
 } from "@lathe/client-runtime/environments-map";
-import { peerLinkStatusText, useForgetPeerLink } from "./LinkedEnvironmentsSettings";
+import { useForgetPeerLink } from "./LinkedEnvironmentsSettings";
 import { savedBackendStatus } from "./SavedEnvironmentRows";
 
 type GT = ReturnType<typeof useGT>;
@@ -802,7 +803,11 @@ function NodeDetails({
                 {" · "}
                 {connectionStatusTitle(environment.connection, m)}
                 {environment.serverConfig
-                  ? ` · ${environment.serverConfig.environment.serverVersion}`
+                  ? ` · ${
+                      environment.connection.phase === "connected"
+                        ? environment.serverConfig.environment.serverVersion
+                        : gt`Last known host version ${{ version: environment.serverConfig.environment.serverVersion }}`
+                    }`
                   : ""}
               </>
             }
@@ -922,7 +927,7 @@ function LinkDetails({
           )}
         >
           <HealthGlyph health={health} />
-          {peerLinkStatusText(health, gt)}
+          {peerLinkStatusText(health, m)}
         </dd>
         <dt className={term}>{gt({ context: "label before the date a link expires" })`Expires`}</dt>
         <dd className="text-foreground">{when(link.expiresAt)}</dd>

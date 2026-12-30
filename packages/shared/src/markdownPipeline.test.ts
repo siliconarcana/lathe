@@ -731,7 +731,7 @@ it.each([
   ["/tmp/plan（附（中文））.md", "/tmp/plan（附（中文））.md", ""],
   ["/tmp/plan.md（已更新）", "/tmp/plan.md", "（已更新）"],
   ["/tmp/plan.md（未闭合.md:12", "/tmp/plan.md", "（未闭合.md:12"],
-  ["/tmp/plan（中文）.md\u2014the latest", "/tmp/plan（中文）.md", "\u2014the latest"],
+  ["/tmp/plan（中文）.md—the latest", "/tmp/plan（中文）.md", "—the latest"],
   ["/tmp/plan（中文）.v2（草稿）.md:3，说明", "/tmp/plan（中文）.v2（草稿）.md:3", "，说明"],
 ] as const)("links the file and leaves ordinary prose for %s", (source, url, suffix) => {
   const processor = unified().use(remarkParse).use(CHAT_MARKDOWN_REMARK_PLUGINS);
@@ -772,6 +772,17 @@ it("links each of two absolute paths joined by punctuation without a space", () 
   ]);
   expect(links("/tmp/notes,a:/x.md")).toEqual(["/tmp/notes,a:/x.md"]);
 });
+
+it.each(["see file:///home/u/a.md", "file:///home/u/a.md"])(
+  "links a bare file URL in prose: %s",
+  (markdown) => {
+    const processor = unified().use(remarkParse).use(CHAT_MARKDOWN_REMARK_PLUGINS);
+    const root = processor.runSync(processor.parse(markdown), markdown) as Root;
+    const paragraph = root.children[0];
+    if (paragraph?.type !== "paragraph") throw new Error("Expected a paragraph");
+    expect(paragraph.children.at(-1)?.type).toBe("link");
+  },
+);
 
 // Stored media sizes are keyed on the server from this parse and read back by each client's renderer.
 it("keys image sources by the host path the renderer loads", () => {
