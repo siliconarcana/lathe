@@ -11,6 +11,16 @@ const rename = (path: string, text: string) => renameForkText(path, text).text;
 
 describe("renameForkText", () => {
   it.each<readonly [string, string, string]>([
+    [
+      "apps/web/src/components/settings/LabsSettingsPanel.tsx",
+      "Needs T3 Connect: sign in and link this machine in",
+      "Sign in and link this device to Lathe Connect in",
+    ],
+    [
+      "apps/web/src/i18n/translations/en.json",
+      "Needs T3 Connect: sign in and link this machine in",
+      "Sign in and link this device to Lathe Connect in",
+    ],
     ["AGENTS.md", ".t3/setup-*", ".lathe/setup-*"],
     [
       "apps/mobile/plugins/android-baseline-prof.txt",

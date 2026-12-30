@@ -451,6 +451,20 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     path: /(?:^|\/)forkLegacy[A-Za-z]*(?:\.test)?\.(?:tsx?|js)$/,
   },
   {
+    id: "display-guest-link-description",
+    class: "display",
+    reason:
+      "Keep the guest link description within the Settings row limit after expanding the brand.",
+    path: /^apps\/web\/src\/(?:components\/settings\/LabsSettingsPanel\.tsx|i18n\/translations\/en\.json)$/,
+    test: (o) =>
+      o.line.startsWith("Needs T3 Connect: sign in and link this machine in", o.column - 6),
+    rewrite: () => ({
+      before: 6,
+      length: "T3 Connect: sign in and link this machine in".length,
+      text: "Sign in and link this device to Lathe Connect in",
+    }),
+  },
+  {
     id: "id-android-baseline",
     class: "identifier",
     reason: "ART profiles spell the Android application id as a JVM class descriptor.",
