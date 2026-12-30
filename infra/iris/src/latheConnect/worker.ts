@@ -29,12 +29,14 @@ import * as FcmDeliveryQueueConsumer from "../../../relay/src/agentActivity/FcmD
 import * as LiveActivities from "../../../relay/src/agentActivity/LiveActivities.ts";
 import * as DpopProofs from "../../../relay/src/auth/DpopProofs.ts";
 import * as RelayConfiguration from "../../../relay/src/Config.ts";
+import * as SharedCache from "../../../relay/src/SharedCache.ts";
 import {
   MANAGED_ENDPOINT_ZONE_OWNER_STAGE,
   RELAY_WORKER_OBSERVABILITY,
 } from "../../../relay/src/deploymentConfig.ts";
 import * as EnvironmentCredentials from "../../../relay/src/environments/EnvironmentCredentials.ts";
 import * as EnvironmentLinks from "../../../relay/src/environments/EnvironmentLinks.ts";
+import * as EnvironmentConnector from "../../../relay/src/environments/EnvironmentConnector.ts";
 import * as HostRequests from "../../../relay/src/environments/HostRequests.ts";
 import * as ManagedEndpointProvider from "../../../relay/src/environments/ManagedEndpointProvider.ts";
 import * as ManagedEndpointReleaseQueue from "../../../relay/src/environments/ManagedEndpointReleaseQueue.ts";
@@ -211,6 +213,11 @@ export const layer = LatheConnect.make(
       1005,
       AgentActivityPublisher.AGENT_ACTIVITY_PUBLISH_RATE_LIMIT,
     );
+    const connectProofRateLimit = yield* rateLimit(
+      "CONNECT_PROOF_RATE_LIMIT",
+      1006,
+      EnvironmentConnector.CONNECT_PROOF_RATE_LIMIT,
+    );
     const hookInboxes = yield* HookInboxObject.HookInboxObject;
 
     const alchemyRuntimeContext: Alchemy.BaseRuntimeContext = yield* Cloudflare.Worker;
@@ -278,6 +285,7 @@ export const layer = LatheConnect.make(
         );
 
     const runtime = makeLatheConnectRuntime({
+      sharedCache: SharedCache.layerCloudflare(relayPublicOrigin),
       db,
       settings,
       accountEmail: {
@@ -324,6 +332,7 @@ export const layer = LatheConnect.make(
       },
       fcmDeliveryQueueSender: { send: (body) => inRuntime(fcmDeliveryQueueSender.send(body)) },
       allow: {
+        connectProof: allowWith(connectProofRateLimit, "relay.connect.rate_limiter_failed_open"),
         hook: allowWith(hookRateLimit, "relay.hook.rate_limiter_failed_open"),
         hookEndpoint: allowWith(hookEndpointRateLimit, "relay.hook.rate_limiter_failed_open"),
         hostRequestCreate: allowWith(
