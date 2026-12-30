@@ -451,10 +451,122 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     path: /(?:^|\/)forkLegacy[A-Za-z]*(?:\.test)?\.(?:tsx?|js)$/,
   },
   {
+    id: "id-android-baseline",
+    class: "identifier",
+    reason: "ART profiles spell the Android application id as a JVM class descriptor.",
+    path: /^apps\/mobile\/plugins\/android-baseline-prof\.txt$/,
+    token: /^(?:HSP)?Lcom\/t3tools\/t3code\//,
+    rewrite: () => ({ before: 4, length: "t3tools/t3code".length, text: "us/ainslies/lathe" }),
+  },
+  {
+    id: "display-status-site",
+    class: "display",
+    reason: "Check the fork's landing page and send incident reports to the fork.",
+    path: /^infra\/status\/src\/(?:Checks|publicPage)\.ts$/,
+    token: /^https:\/\/(?:t3\.codes\/download|github\.com\/pingdotgg\/t3code\/issues)$/,
+    rewrite: (o) =>
+      o.token.endsWith("/download")
+        ? { length: "t3.codes/download".length, text: "lathe.codes/" }
+        : { before: "pingdotgg/".length, length: "t3code".length, text: "siliconarcana/lathe" },
+  },
+  {
+    id: "display-copilot-client",
+    class: "display",
+    reason: "The Copilot SDK and OAuth sign-in identify the calling application.",
+    path: /^packages\/provider-copilot\/src\/server\/(?:adapter|sdk)\.ts$/,
+    line: /clientName: "(?:t3-code|T3 Code)"/,
+    token: /^(?:t3-code|T3)$/,
+  },
+  {
+    id: "id-linux-desktop-executable",
+    class: "identifier",
+    reason: "The Wayland restart and Debian install fixtures refer to the desktop executable.",
+    path: /^apps\/desktop\/src\/(?:app\/DesktopWaylandOutputWorker|updates\/(?:updatesTestHarness|DesktopUpdates\.test))\.ts$/,
+    test: (o) =>
+      /^(?:t3code)(?:\\n|$)/.test(o.token.slice(o.offset)) &&
+      (o.token === "t3code" || /\/(?:opt|usr\/share\/doc)\//.test(o.line)),
+  },
+  {
+    id: "display-release-timeout",
+    class: "display",
+    reason: "The CLI names the fork when its release lookup times out.",
+    path: /^apps\/server\/src\/cli\/update\.ts$/,
+    line: /Timed out listing t3 releases/,
+  },
+  {
+    id: "display-fork-instructions",
+    class: "display",
+    reason:
+      "The contributor guide and launch instructions describe this fork. Keep actual skill names, the staging directory and the existing IndexedDB key.",
+    path: /^(?:AGENTS\.md|\.agents\/skills\/launch-video\/SKILL\.md)$/,
+    token:
+      /^(?:T3|t3|(?:app\.)?t3\.codes|\/?\.t3(?:\/userdata|\/setup-(?:running|failed)?)?|t3code(?:-|\/no-unreasoned-state-sync)|T3CODE_(?:ENVIRONMENT_(?:LABEL|MACHINE_KIND)|LINEAR_API_URL)|t3_submit_output|t3code-dev)$/,
+    rewrite: (o) =>
+      o.token === "t3code-dev" ? { length: o.token.length, text: "lathe-mobile-dev" } : undefined,
+  },
+  {
+    id: "id-desktop-thread-notifications",
+    class: "identifier",
+    reason: "Group and activate notifications under the desktop app's own name.",
+    path: /^apps\/desktop\/src\/app\/DesktopThreadNotifications\.ts$/,
+    token: /^t3-thread(?:-v1:|s)$/,
+  },
+  {
+    id: "id-desktop-update-paths",
+    class: "identifier",
+    reason:
+      "The Debian package list and temporary update files use the installed Lathe package name.",
+    path: /^apps\/desktop\/src\/updates\/(?:DesktopUpdates|updatesTestHarness)\.ts$/,
+    token: /^(?:\/var\/lib\/dpkg\/info\/t3code\.list|\.t3\.tmp)$/,
+  },
+  {
+    id: "id-antigravity-shell-shim",
+    class: "identifier",
+    reason: "The shell shim defines and unsets its own local variables.",
+    path: /^apps\/server\/src\/provider\/acp\/AntigravitySessionShell\.ts$/,
+    test: (o) => /^t3_shim_(?:dir|path)\b/.test(o.token.slice(o.offset)),
+  },
+  {
+    id: "id-git-worktree-markers",
+    class: "identifier",
+    reason:
+      "Lathe writes its own worktree markers and capture trailer inside the shared Git namespace.",
+    path: /^apps\/server\/src\/vcs\/(?:GitVcsDriver(?:Core)?|worktreeRemoval)\.ts$/,
+    token: /^(?:T3-Captured-At|t3-early|t3-removing)$/,
+  },
+  {
+    id: "id-status-resources",
+    class: "identifier",
+    reason: "The status feed and database belong to the same site.",
+    path: /^infra\/status\/src\/(?:feed|resources)\.ts$/,
+    token: /^(?:https:\/\/status\.t3\.codes|t3-status\$)$/,
+  },
+  {
+    id: "id-pi-inline-context",
+    class: "identifier",
+    reason: "Pi registers this command for the fork's inline context.",
+    path: /^packages\/provider-pi\/src\/server\/mcpExtensionSource\.ts$/,
+    token: /^t3-inline-context$/,
+  },
+  {
+    id: "id-html-selection",
+    class: "identifier",
+    reason: "The HTML renderer and selection bridge share a query parameter.",
+    path: /^packages\/shared\/src\/htmlRender\.ts$/,
+    token: /^t3-selection$/,
+  },
+  {
+    id: "id-wrapped-client-import",
+    class: "identifier",
+    reason: "The mobile Wrapped bundler matches the workspace package in a regular expression.",
+    path: /^scripts\/generate-mobile-wrapped\.ts$/,
+    token: /^@t3tools\\\/client-runtime\\\/provider-clients/,
+    rewrite: () => ({ length: "t3tools".length, text: "lathe" }),
+  },
+  {
     id: "upstream-agent-artifacts",
     class: "upstream-reference",
-    reason:
-      "Agent instruction files and skills (.agents, .cursor, .claude, AGENTS.md, CLAUDE.md): upstream ships them and the fork never edits them.",
+    reason: "Other upstream instructions, skills and their literal tool and fixture names.",
     path: /^\.(?:agents|cursor|claude|codex)\/|(?:^|\/)(?:AGENTS|CLAUDE|GEMINI)\.md$/,
   },
   {
@@ -1038,7 +1150,7 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     class: "kept",
     reason:
       "refs/t3/ checkpoint refs in users' repos, shared with upstream installs; the previous ref is recomputed from the prefix.",
-    token: /refs\/t3\//,
+    token: /refs\/t3(?:\/|$)/,
   },
   {
     id: "kept-git-branch-config",

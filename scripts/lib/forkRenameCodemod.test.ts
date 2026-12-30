@@ -11,6 +11,95 @@ const rename = (path: string, text: string) => renameForkText(path, text).text;
 
 describe("renameForkText", () => {
   it.each<readonly [string, string, string]>([
+    ["AGENTS.md", ".t3/setup-*", ".lathe/setup-*"],
+    [
+      "apps/mobile/plugins/android-baseline-prof.txt",
+      "HSPLcom/t3tools/t3code/**;",
+      "HSPLus/ainslies/lathe/**;",
+    ],
+    ["infra/status/src/Checks.ts", "https://t3.codes/download", "https://lathe.codes/"],
+    [
+      "infra/status/src/publicPage.ts",
+      "https://github.com/pingdotgg/t3code/issues",
+      "https://github.com/siliconarcana/lathe/issues",
+    ],
+    [
+      "packages/provider-copilot/src/server/adapter.ts",
+      'clientName: "t3-code",',
+      'clientName: "lathe",',
+    ],
+    ["packages/provider-copilot/src/server/sdk.ts", 'clientName: "T3 Code"', 'clientName: "Lathe"'],
+    ["apps/desktop/src/app/DesktopWaylandOutputWorker.ts", '"t3code",', '"lathe",'],
+    [
+      "apps/desktop/src/updates/updatesTestHarness.ts",
+      "/srv/opt/T3 Code/t3code",
+      "/srv/opt/Lathe/lathe",
+    ],
+    [
+      "apps/desktop/src/updates/DesktopUpdates.test.ts",
+      "/usr/share/doc/t3code\\n/opt/T3 Code/t3code\\n",
+      "/usr/share/doc/lathe\\n/opt/Lathe/lathe\\n",
+    ],
+    [
+      "apps/server/src/cli/update.ts",
+      'reason: "Timed out listing t3 releases."',
+      'reason: "Timed out listing lathe releases."',
+    ],
+    [
+      "AGENTS.md",
+      "T3 Code, T3 Connect, app.t3.codes, ~/.t3/userdata",
+      "Lathe, Lathe Connect, app.lathe.codes, ~/.lathe/userdata",
+    ],
+    [
+      "AGENTS.md",
+      "test-t3-app and t3code/no-unreasoned-state-sync",
+      "test-t3-app and lathe/no-unreasoned-state-sync",
+    ],
+    [
+      ".agents/skills/launch-video/SKILL.md",
+      "T3 Code t3code-<slug> t3.codes t3code-dev T3CODE_ENVIRONMENT_LABEL",
+      "Lathe lathe-<slug> lathe.codes lathe-mobile-dev LATHE_ENVIRONMENT_LABEL",
+    ],
+    [
+      ".agents/skills/launch-video/SKILL.md",
+      "t3code:connection-runtime .t3/launch/ test-t3-mobile",
+      "t3code:connection-runtime .t3/launch/ test-t3-mobile",
+    ],
+    [
+      "apps/desktop/src/app/DesktopThreadNotifications.ts",
+      "t3-thread-v1: t3-threads",
+      "lathe-thread-v1: lathe-threads",
+    ],
+    [
+      "apps/desktop/src/updates/DesktopUpdates.ts",
+      "/var/lib/dpkg/info/t3code.list .t3.tmp",
+      "/var/lib/dpkg/info/lathe.list .lathe.tmp",
+    ],
+    [
+      "apps/server/src/provider/acp/AntigravitySessionShell.ts",
+      "$t3_shim_dir/bin:$t3_shim_path",
+      "$lathe_shim_dir/bin:$lathe_shim_path",
+    ],
+    ["apps/server/src/vcs/GitVcsDriver.ts", "T3-Captured-At", "Lathe-Captured-At"],
+    [
+      "apps/server/src/vcs/GitVcsDriverCore.ts",
+      "refs/t3 refs/t3/orchestration-v2 t3-early",
+      "refs/t3 refs/t3/orchestration-v2 lathe-early",
+    ],
+    ["apps/server/src/vcs/worktreeRemoval.ts", "t3-removing", "lathe-removing"],
+    ["infra/status/src/feed.ts", "https://status.t3.codes", "https://status.lathe.codes"],
+    ["infra/status/src/resources.ts", "t3-status${suffix}", "lathe-status${suffix}"],
+    [
+      "packages/provider-pi/src/server/mcpExtensionSource.ts",
+      "t3-inline-context",
+      "lathe-inline-context",
+    ],
+    ["packages/shared/src/htmlRender.ts", "t3-selection", "lathe-selection"],
+    [
+      "scripts/generate-mobile-wrapped.ts",
+      "/^@t3tools\\/client-runtime\\/provider-clients$/",
+      "/^@lathe\\/client-runtime\\/provider-clients$/",
+    ],
     [
       "docs/user/updating.md",
       "systemctl --user stop t3code.service",
