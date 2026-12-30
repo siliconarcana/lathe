@@ -1,3 +1,5 @@
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- prompts are wrapped synchronously; Crypto.digest is effectful.
+import * as NodeCrypto from "node:crypto";
 import type { ProviderInteractionMode } from "@lathe/contracts/providerPolicy";
 import type { McpToolExposureMode } from "./mcpSession.ts";
 import { AGENT_FEEDBACK_INSTRUCTIONS } from "./runtimeInstructions.ts";
@@ -38,11 +40,12 @@ Ordinary coding tasks need no Lathe tools.
 - Fix small findings yourself. Asked for fewer delegates or none: \`task_cancel\` the extras, no replacements.
 - Follow a running delegate's \`next\`. Don't poll it (\`task_status\`, \`sleep\`, watchers, Monitor, ScheduleWakeup). Stop a delegate you replace or no longer need with \`task_cancel\`, never \`lathe_thread_interrupt\` on a \`childThreadId\`.
 - Subagent or child: do the work yourself. No subagents unless your task says to.`,
-  `- \`lathe_thread_launch\` and \`create_threads\` make new top-level threads, only when the user asks for a new thread. "Subagent", "delegate", and "parallel" never mean one. Worktree thread: set \`workspaceStrategy\`. Honor a requested base. Otherwise independent work uses the default branch as \`remote/branch\` with \`startFromOrigin:true\`; with no remote, use the local default. Required unpublished commits and dependent work use their local base. Shell worktrees don't bind it, and no checkout setup in its prompt. No \`workspaceStrategy\`: project root, not your worktree.
-- Given a thread id, \`lathe_thread_read\` it before you answer about it. To look back past a compaction, \`lathe_thread_read\` this thread (id: \`lathe_thread_list\`), never a transcript file, even if the summary names it. Asked to settle a thread, this one too: \`lathe_thread_organize\`.
+  `- \`lathe_thread_launch\` and \`create_threads\` make new top-level threads, only when the user asks for one. "Subagent", "delegate", and "parallel" never mean one. Worktree thread: set \`workspaceStrategy\` (without it: project root). Base: as asked; dependent or unpublished work: its local branch; else the default branch as \`remote/branch\` with \`startFromOrigin:true\`, or the local one with no remote. No setup in its prompt.
+- "Create a new worktree and do X there" moves this thread: \`lathe_worktree_handoff\`, not \`git worktree add\` (only if already in one or for an extra checkout).
+- Given a thread id, \`lathe_thread_read\` it before you answer about it. To look back past a compaction, \`lathe_thread_read\` this thread (id: \`lathe_thread_list\`), never a transcript file, even if the summary names it. To settle a thread, this one too: \`lathe_thread_organize\`.
 - Another machine: \`lathe_environment_links\` lists linked ones. Pass its \`environmentId\` and that machine's \`threadId\` to Lathe tools. Continuing this thread there: \`lathe_thread_handoff\`, not a delegate.
 - Unlinked ("delegate this to my vps"): \`lathe_environment_link\` with a \`hint\` from the user's words, never a pairing code in chat.
-- In your reply, mention a thread by its \`link\`, verbatim, never a plain title or bare id.
+- Link threads with \`[title](link)\` for bare URIs. Copy formatted links verbatim.
 - A login, token, PIN, pairing code or sudo password only the user can give: call \`request_secret\`, not a chat ask or a handoff. Not for access you have. If \`sudo -n\` needs a password, reuse this thread's valid sudo file (<24h, same user@host), else \`delivery: "file"\`. \`sudo -S -p '' <cmd> < "$file"\` (other input: file arg). Asked only to schedule: \`schedule_task\` without running its prompt.
 - Adding or changing an MCP server for Lathe's agents: \`lathe_mcp_server_update\`, never settings.json.
 ${widgetRouting ? WIDGET_ROUTING : ""}${themeRouting ? THEME_ROUTING : ""}- ${
@@ -114,7 +117,40 @@ export interface LatheAcpInstructionState {
   readonly toolExposure?: McpToolExposureMode | undefined;
 }
 
-/** ACP lacks system/developer fields; inject context on first prompt and tool/mode changes. */
+export function latheAcpInstructions(state: LatheAcpInstructionState): string {
+  return [
+    state.interactionMode === "plan"
+      ? LATHE_ACP_PLAN_MODE_INSTRUCTIONS
+      : LATHE_ACP_DEFAULT_MODE_INSTRUCTIONS,
+    ...(state.hasLatheMcp
+      ? [
+          ...(state.hasBrowserTools ? [LATHE_BROWSER_TOOL_INSTRUCTIONS.trim()] : []),
+          ...(state.hasDeviceTools ? [LATHE_DEVICE_TOOL_INSTRUCTIONS] : []),
+          LATHE_ORCHESTRATION_INSTRUCTIONS.trim(),
+          ...(state.toolExposure === "deferred-proxy"
+            ? [LATHE_ACP_DEFERRED_PROXY_INSTRUCTIONS]
+            : []),
+          LATHE_ACP_MCP_FALLBACK_INSTRUCTIONS,
+        ]
+      : []),
+  ].join("\n\n");
+}
+
+const LATHE_REQUEST_OPEN = "<user_request>\n";
+const LATHE_REQUEST_CLOSE = "\n</user_request>\n\n<lathe_instructions>\n";
+const LATHE_INSTRUCTIONS_CLOSE = "\n</lathe_instructions>";
+
+/**
+ * Ends the guidance with its digest. Replay can then tell Lathe's block from one a user pasted and
+ * edited, also after an update changes the guidance.
+ */
+const signed = (guidance: string) =>
+  `${guidance}\n\n[Lathe ${NodeCrypto.createHash("sha256").update(guidance).digest("hex").slice(0, 16)}]`;
+
+/**
+ * ACP lacks system/developer fields; inject context on first prompt and tool/mode changes.
+ * The request goes first: Antigravity's compaction keeps only the start of each user message.
+ */
 export function latheAcpPromptWithInstructions(input: {
   readonly prompt: string;
   readonly state: LatheAcpInstructionState;
@@ -129,28 +165,13 @@ export function latheAcpPromptWithInstructions(input: {
   ) {
     return input.prompt;
   }
-  const instructions = [
-    input.state.interactionMode === "plan"
-      ? LATHE_ACP_PLAN_MODE_INSTRUCTIONS
-      : LATHE_ACP_DEFAULT_MODE_INSTRUCTIONS,
-    ...(input.state.hasLatheMcp
-      ? [
-          ...(input.state.hasBrowserTools ? [LATHE_BROWSER_TOOL_INSTRUCTIONS.trim()] : []),
-          ...(input.state.hasDeviceTools ? [LATHE_DEVICE_TOOL_INSTRUCTIONS] : []),
-          LATHE_ORCHESTRATION_INSTRUCTIONS.trim(),
-          ...(input.state.toolExposure === "deferred-proxy"
-            ? [LATHE_ACP_DEFERRED_PROXY_INSTRUCTIONS]
-            : []),
-          LATHE_ACP_MCP_FALLBACK_INSTRUCTIONS,
-        ]
-      : []),
-  ];
-  return `<lathe_instructions>\n${instructions.join("\n\n")}\n</lathe_instructions>\n\n<user_request>\n${input.prompt}\n</user_request>`;
+  return `${LATHE_REQUEST_OPEN}${input.prompt}${LATHE_REQUEST_CLOSE}${signed(latheAcpInstructions(input.state))}${LATHE_INSTRUCTIONS_CLOSE}`;
 }
 
-const LATHE_PROMPT_START = /^<lathe(?:_orchestration)?_instructions>/;
+const LATHE_PROMPT_START = /^<(?:user_request|lathe(?:_orchestration)?_instructions)>/;
+// Instructions-first: Cursor's envelope, and ACP conversations from before the request went first.
 const LATHE_PROMPT_INSTRUCTIONS_ENVELOPE =
-  /^<lathe(?:_orchestration)?_instructions>[\s\S]*?<\/lathe(?:_orchestration)?_instructions>\s*<user_request>(?:\r?\n([\s\S]*)\r?\n|([\s\S]*))<\/user_request>(?=\s*$|\s*<runtime_info>)/;
+  /^<lathe(?:_orchestration)?_instructions>[\s\S]*?<\/lathe(?:_orchestration)?_instructions>\s*<user_request>(?:\r?\n([\s\S]*)\r?\n|([\s\S]*))<\/user_request>(?=\s*$|\s*<runtime_info>)/d;
 const LATHE_RUNTIME_START = "<runtime_info>In case you're asked: you are running in Lathe";
 const FEEDBACK_LINES = Object.values(AGENT_FEEDBACK_INSTRUCTIONS).filter((line) => line !== "");
 
@@ -163,6 +184,7 @@ const skipSection = (text: string, open: string, close: string): string | null =
 
 /** Whether `text` is exactly a buildRuntimeInstructions block; a quoted one with more text after is not. */
 function isLatheRuntimeBlock(text: string): boolean {
+  if (!text.startsWith(LATHE_RUNTIME_START)) return false;
   const infoEnd = text.indexOf("</runtime_info>");
   if (infoEnd === -1 || /[\r\n]/.test(text.slice(0, infoEnd))) return false;
   const rest = skipSection(
@@ -181,9 +203,20 @@ function isLatheRuntimeBlock(text: string): boolean {
   );
 }
 
-/** Whether text opens like Lathe's prompt envelope, before its end has been seen. */
-export function startsWithLathePromptInstructions(text: string): boolean {
-  return LATHE_PROMPT_START.test(text);
+/** The request in Lathe's request-first envelope; the last close wins because a request can quote an envelope. */
+function requestFirstRange(text: string): readonly [start: number, end: number] | undefined {
+  if (!text.startsWith(LATHE_REQUEST_OPEN)) return undefined;
+  const end = text.lastIndexOf(LATHE_REQUEST_CLOSE);
+  if (end < LATHE_REQUEST_OPEN.length) return undefined;
+  const block = text.slice(end + LATHE_REQUEST_CLOSE.length);
+  const blockEnd = block.indexOf(LATHE_INSTRUCTIONS_CLOSE);
+  if (blockEnd === -1) return undefined;
+  const guidanceEnd = block.lastIndexOf("\n\n[Lathe ", blockEnd);
+  if (guidanceEnd === -1 || block.slice(0, blockEnd) !== signed(block.slice(0, guidanceEnd))) {
+    return undefined;
+  }
+  const rest = block.slice(blockEnd + LATHE_INSTRUCTIONS_CLOSE.length).trimStart();
+  return rest === "" || isLatheRuntimeBlock(rest) ? [LATHE_REQUEST_OPEN.length, end] : undefined;
 }
 
 /** The display cut can split the envelope or a trailing runtime block. */
@@ -191,22 +224,22 @@ export function mayContainLathePromptInstructions(text: string): boolean {
   return LATHE_PROMPT_START.test(text) || text.includes(LATHE_RUNTIME_START);
 }
 
-/** Where the user's text ends before a trailing runtime block, or -1 when the text ends otherwise. */
-export function latheRuntimeSuffixStart(text: string): number {
+/** Where the user's own text sits in an echoed or replayed prompt; all of `text` when Lathe added nothing. */
+export function latheUserTextRange(text: string): readonly [start: number, end: number] {
+  const requestFirst = requestFirstRange(text);
+  if (requestFirst !== undefined) return requestFirst;
+  const instructionsFirst = LATHE_PROMPT_INSTRUCTIONS_ENVELOPE.exec(text)?.indices;
+  const instructionsFirstRequest = instructionsFirst?.[1] ?? instructionsFirst?.[2];
+  if (instructionsFirstRequest !== undefined) return instructionsFirstRequest;
+  // ACP can append changed runtime instructions to a plain follow-up without a separator.
   const start = text.lastIndexOf(LATHE_RUNTIME_START);
-  if (start === -1 || !isLatheRuntimeBlock(text.slice(start))) return -1;
-  return text.slice(0, start).replace(/(?:^\s+|\r?\n)$/, "").length;
+  if (start === -1 || !isLatheRuntimeBlock(text.slice(start))) return [0, text.length];
+  return [0, text.slice(0, start).replace(/(?:^\s+|\r?\n)$/, "").length];
 }
 
 /** Unwraps Lathe's prompt envelope and drops its runtime block when a provider echoes or replays a user prompt. */
 export function stripLathePromptInstructions(text: string): string {
-  if (LATHE_PROMPT_START.test(text)) {
-    const match = LATHE_PROMPT_INSTRUCTIONS_ENVELOPE.exec(text);
-    return match?.[1] ?? match?.[2] ?? text;
-  }
-  // ACP can append changed runtime instructions to a plain follow-up without a separator.
-  const end = latheRuntimeSuffixStart(text);
-  return end === -1 ? text : text.slice(0, end);
+  return text.slice(...latheUserTextRange(text));
 }
 
 const orchestrationInstructions = (hasDeviceTools: boolean, hasBrowserTools: boolean) =>

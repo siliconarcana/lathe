@@ -73,6 +73,9 @@ final class HybridLatheMarkdownView: HybridLatheMarkdownViewSpec {
     }
   }
 
+  var mathJson: String = ""
+  var mathScrollKey: String = ""
+
   var literalMath: Bool = false {
     didSet {
       guard literalMath != oldValue else { return }
@@ -143,7 +146,7 @@ final class HybridLatheMarkdownView: HybridLatheMarkdownViewSpec {
     }
   }
 
-  func prewarm(markdown: String, styleJson: String, linksJson: String, width: Double) throws {
+  func prewarm(markdown: String, styleJson: String, linksJson: String, width: Double, mathJson: String) throws {
     LatheNitroMarkdownView.prewarm(
       markdown: markdown,
       styleJSON: styleJson,

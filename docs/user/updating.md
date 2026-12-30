@@ -9,7 +9,7 @@ On a machine that is always on (up about 22 hours a day for two of the last thre
 Click the **Update** button at the bottom of the sidebar (web or desktop) to update outdated providers, behind servers, and the desktop app in one step.
 
 - Hover to preview what will update; click while running to view per-machine progress or retry failures.
-- Confirmation dialogs show which machines are skipped (offline or manual-only) and how many active threads will pause/resume.
+- Confirmation dialogs show which machines are skipped (offline, manual-only, or already refused by the server's own check) and how many active threads will pause/resume.
 - Choose **Later** on the desktop restart countdown to restart when ready.
 
 ## Switch between Stable and Nightly
@@ -40,13 +40,13 @@ Each server checks npm/Homebrew/pnpm using its own local registry and proxy sett
 
 ## Update providers
 
-Open **Settings → Providers** and click **Update now** on individual providers or **Update all** across connected environments. Running chats keep using their current CLI until they end; new sessions and model catalogs refresh automatically. (Provider update checks in **Settings → Maintenance** must be enabled to fetch model catalog updates.)
+Open **Settings → Providers** and click **Update** on a provider or **Update all** across connected environments. Running chats keep using their current CLI until they end; new sessions and model catalogs refresh automatically. (Provider update checks in **Settings → Maintenance** must be enabled to fetch model catalog updates.)
 
-Turn on **Automatically update provider CLIs** in **Settings → Providers → Advanced** to install compatible updates per environment when no agent is working or waiting for your approval. A new release is installed once it has been out for a day, and a failed update is retried once a day later (requires provider update checks).
+Turn on **Automatically update provider CLIs** (**Automatic updates** on mobile) in **Settings → Providers → Advanced** to install compatible updates per environment when no agent is working or waiting for your approval. A new release is installed once it has been out for a day, and a failed update is retried once a day later (requires provider update checks).
 
 ## Mobile updates
 
-- Update connected environments and providers from **Settings → Environments** on mobile. A provider's own page in **Settings → Providers** can also install a recommended version and copy the update command, and **Update all** at the top of **Providers** updates every provider that is behind on the environments you have selected. It leaves out environments you can only view and installations Lathe can't update itself, and it is hidden while a project is selected.
+- On mobile, **Settings → Environments** says when connected environments are behind and updates them together with **Update all**; open one to update only that one. A provider's own page in **Settings → Providers** can install a recommended version and copy the update command, and **Update all** at the top of **Providers** updates every provider that is behind on the environments you have selected. It leaves out environments you can only view and installations Lathe can't update itself, and it is hidden while a project is selected.
 - Update the mobile app via the App Store or Google Play (background over-the-air updates apply on next app switch and preserve drafts/queued messages).
 - When a newer store release has been out for about half a day and your device has not installed it, the thread list shows **Update available**. Dismissing it hides that release; **Settings → About** keeps the link.
 
@@ -58,7 +58,7 @@ Turn on **Automatically update provider CLIs** in **Settings → Providers → A
   1. Stop the service: `systemctl --user stop lathe`.
   2. Copy the database file that the message names, with any `-wal` and `-shm` files beside it. For the default Lathe home: `mkdir -m 700 ~/lathe-backup && cp ~/.lathe/userdata/statev2.sqlite* ~/lathe-backup/`. Versions before 0.1.0 use `state.sqlite` instead of `statev2.sqlite`.
   3. Run the command from the message (`lathe update --yes --base-dir <Lathe home>`). It returns right away and the service finishes the upgrade; follow "Upgrading database (N of M)" in `userdata/logs/boot-service.log` in that Lathe home. If the upgrade is interrupted, finished steps are kept and only the interrupted one starts over. Later updates can run from the app again, however long the database upgrade takes.
-- **macOS Alpha → Beta**: Open `/Applications/Lathe (Beta).app` manually and re-pin it to the Dock.
+- **macOS app did not reopen after an update**: Older versions renamed the app when its label or track changed. Open Lathe from `/Applications` and re-pin it to the Dock.
 - **Desktop won't start?** If the recovery window reports an incompatible migration history, use the build that last wrote to the database or install a compatible update. Select **Update** if available or **Copy details** for a bug report.
 
 ### Update refused: old service launcher
@@ -79,8 +79,8 @@ First, identify the Lathe home directory (`<Lathe home>`) and database path for 
 
 - The default Lathe home is `~/.lathe` on Linux/macOS and `%USERPROFILE%\.lathe` on Windows (`$HOME\.lathe` in PowerShell).
 - If the service uses a custom home, run `lathe service status` or inspect the installed service definition:
-  - **Linux**: Check `LATHE_HOME` in `systemctl --user cat lathe.service` (`~/.config/systemd/user/lathe.service`).
-  - **macOS**: Check `LATHE_HOME` in `~/Library/LaunchAgents/com.t3tools.t3code.service.plist`.
+  - **Linux**: Check `LATHE_HOME` in `systemctl --user cat t3code-fork.service` (`~/.config/systemd/user/t3code-fork.service`).
+  - **macOS**: Check `LATHE_HOME` in `~/Library/LaunchAgents/us.ainslies.t3code.service.plist`.
   - **Windows**: Check the `--base-dir` argument in the `lathe-<domain>-<user>` task's action in Task Scheduler.
 - The database is `<Lathe home>/userdata/statev2.sqlite` (versions before `0.1.0` use `state.sqlite`).
 
@@ -89,12 +89,12 @@ Then follow these steps in order:
 1. **Disconnect all Lathe SSH environments for this home** on every desktop before stopping the service. Keep them disconnected on every desktop until recovery is complete, so a desktop SSH environment does not reconnect and start another server against the same database while the service is stopped. Regular SSH terminals can stay open.
 2. **Stop the running service** while keeping its service definition installed:
    - If you started `__service-launcher` in the foreground, press `Ctrl-C` in its terminal.
-   - **Linux**: Run `systemctl --user stop lathe.service`. Keep the unit installed.
-   - **macOS**: Run `launchctl bootout gui/$(id -u)/com.t3tools.t3code.service`. Keep the plist (`~/Library/LaunchAgents/com.t3tools.t3code.service.plist`).
+   - **Linux**: Run `systemctl --user stop t3code-fork.service`. Keep the unit installed.
+   - **macOS**: Run `launchctl bootout gui/$(id -u)/us.ainslies.t3code.service`. Keep the plist (`~/Library/LaunchAgents/us.ainslies.t3code.service.plist`).
    - **Windows**: Open Task Scheduler, find the `lathe-<domain>-<user>` task (for `%USERDOMAIN%` and `%USERNAME%`), **disable** it, and then **End** it. Keep the task.
 3. **Wait for both the launcher and server processes to exit completely** before touching the database:
-   - **Linux**: Confirm `systemctl --user status lathe.service` shows the service is inactive with no running processes.
-   - **macOS**: Confirm `launchctl print gui/$(id -u)/com.t3tools.t3code.service` reports that the service could not be found (plain `bootout` can return before shutdown finishes).
+   - **Linux**: Confirm `systemctl --user status t3code-fork.service` shows the service is inactive with no running processes.
+   - **macOS**: Confirm `launchctl print gui/$(id -u)/us.ainslies.t3code.service` reports that the service could not be found (plain `bootout` can return before shutdown finishes).
    - **Windows**: Confirm the task shows Ready/Disabled in Task Scheduler and no `lathe.exe` process for this home is still running.
 4. **Copy the database with its `-wal` and `-shm` files** (this path makes no automatic backup):
    - **Linux / macOS** (replace `~/.lathe` with your `<Lathe home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
@@ -103,8 +103,8 @@ Then follow these steps in order:
      ```
    - **Windows (PowerShell)** (replace `$HOME\.lathe` with your `<Lathe home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
      ```powershell
-     New-Item -ItemType Directory "$HOME\t3-backup" -ErrorAction Stop | Out-Null
-     Copy-Item "$HOME\.lathe\userdata\statev2.sqlite*" "$HOME\t3-backup\" -ErrorAction Stop
+     New-Item -ItemType Directory "$HOME\lathe-backup" -ErrorAction Stop | Out-Null
+     Copy-Item "$HOME\.lathe\userdata\statev2.sqlite*" "$HOME\lathe-backup\" -ErrorAction Stop
      ```
    Use a new backup directory name if `lathe-backup` already exists so you never overwrite an earlier backup or mix `-wal` files from different runs. Verify that the main database file and any `-wal` and `-shm` files beside it were copied.
 5. **Run the update in a fresh terminal outside Lathe** (a fresh PowerShell window on Windows):

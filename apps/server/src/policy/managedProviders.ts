@@ -20,6 +20,7 @@ import {
   type ServerSettings,
 } from "@lathe/contracts/settings";
 import { acpRegistryClient } from "@lathe/provider-acp-registry/client";
+import { copilotClient } from "@lathe/provider-copilot/client";
 import { cursorClient } from "@lathe/provider-cursor/client";
 import { fxClient } from "@lathe/provider-fx/client";
 import { kiroClient } from "@lathe/provider-kiro/client";
@@ -46,6 +47,7 @@ const known = (
   ] as const;
 
 const PACKAGED_CLIENTS: ReadonlyArray<ProviderClientDefinition> = [
+  copilotClient,
   cursorClient,
   fxClient,
   kiroClient,

@@ -21,7 +21,12 @@ export function useLatheProjectFileState(
   environmentId: EnvironmentId,
   cwd: string | null,
 ): LatheProjectFileState {
-  const query = useProjectFileQuery(environmentId, cwd ?? "", LATHE_PROJECT_FILE_NAME, cwd !== null);
+  const query = useProjectFileQuery(
+    environmentId,
+    cwd ?? "",
+    LATHE_PROJECT_FILE_NAME,
+    cwd !== null,
+  );
   const contents = query.data && !query.data.truncated ? query.data.contents : null;
   const isPending = query.isPending;
   const refresh = query.refresh;

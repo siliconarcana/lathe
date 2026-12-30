@@ -2,6 +2,7 @@ import { CommandId, MessageId, ThreadId, type ProjectId } from "@lathe/contracts
 import type { ChatAttachment } from "@lathe/contracts/chatAttachment";
 import type { OrchestrationMessageContext } from "@lathe/contracts/composerContext";
 import type { ModelSelection } from "@lathe/contracts/modelSelection";
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
 import type { ProviderInteractionMode, RuntimeMode } from "@lathe/contracts/providerPolicy";
 import { deriveThreadTitleSeed, threadTitleTextFromPrompt } from "@lathe/client-runtime/operations";
 import { splitsSurrogatePair } from "@lathe/shared/assistantCitations";
@@ -31,6 +32,8 @@ export interface ProjectThreadStartTurnSpec {
   readonly startFromOrigin: boolean;
   /** Tracked repositories a new worktree takes, by path; absent leaves the choice to the server. */
   readonly worktreeRepositories?: ReadonlyArray<string>;
+  /** The group the new thread starts in. */
+  readonly group?: ThreadGroup;
 }
 
 export function buildProjectThreadStartTurnInput(
@@ -67,6 +70,7 @@ export function buildProjectThreadStartTurnInput(
         branch: spec.branch,
         worktreePath: isWorktree ? null : spec.worktreePath,
         createdAt: spec.createdAt,
+        ...(spec.group ? { group: spec.group } : {}),
       },
       ...(isWorktree
         ? {

@@ -121,7 +121,7 @@ export function useProviderInstanceEditor(
   /** For a control without a place of its own for an error. */
   async function saveNow(next: ProviderInstanceConfig) {
     const { saved, error } = await save(next);
-    if (error !== null) alert(m(msg("Could not update provider instance")), error);
+    if (error !== null) alert(m(msg("Could not save provider settings")), error);
     return saved;
   }
 
@@ -146,8 +146,8 @@ export function useProviderInstanceEditor(
         if (error !== null) {
           alert(
             row.isDefault
-              ? m(msg("Could not reset provider instance"))
-              : m(msg("Could not delete provider instance")),
+              ? m(msg("Could not reset provider"))
+              : m(msg("Could not remove provider")),
             error,
           );
         }
@@ -166,7 +166,8 @@ export function useProviderInstanceEditor(
       );
       if (cleanup._tag === "Failure") {
         const error = providerInstanceFailureText(cleanup, m);
-        if (error !== null) alert(m(msg("Provider deleted, but managed files remain")), error);
+        if (error !== null)
+          alert(m(msg("Provider removed, but its installed files remain")), error);
       }
       return true;
     }, false);

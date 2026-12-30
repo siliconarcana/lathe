@@ -42,6 +42,10 @@ const EXTRA_OWNERS = [
     /^apps\/mobile\/modules\/lathe-preview-tunnel\/ios\/LatheSocksListener\.swift$/,
     ["@lathe/mobile-nitro"],
   ],
+  [
+    /^apps\/mobile\/modules\/lathe-native-controls\/android\/src\/main\/java\/com\/t3tools\/media\//,
+    ["@lathe/mobile-nitro"],
+  ],
 ];
 const RUST = /^native\/(resource-monitor|kde-snap-shot|hyprland-snap-shot)\//;
 
@@ -86,6 +90,10 @@ const DESKTOP_LAUNCH = [
   /^scripts\/(smoke-desktop-app\.ts|fixtures\/desktop-launch\/)/,
 ];
 
+// The vendored terminal library, and what builds it or checks it.
+const GHOSTTY =
+  /^native\/libghostty-vt\/|^packages\/terminal-ghostty\/src\/vendor\/|^apps\/mobile\/modules\/lathe-terminal\/(Vendor|scripts|android\/src\/main\/jniLibs)\/|^apps\/web\/scripts\/(build-libghostty-wasm\.sh|ghostty-write-pty\.zig)$|^\.github\/scripts\/ghostty-binaries\.sh$/;
+
 const OWN_TEST_JOB = new Set(["lathe", "@lathe/web", "@lathe/monorepo"]);
 // Packages whose `test` task lives in vite.config.ts (for Vite+ caching) rather than package.json scripts.
 const VITE_TASK_TEST_PACKAGES = new Set([
@@ -93,14 +101,40 @@ const VITE_TASK_TEST_PACKAGES = new Set([
   "@lathe/contracts",
   "@lathe/desktop",
   "@lathe/evals",
+  "@lathe/issue-tracker-jira",
+  "@lathe/issue-tracker-linear",
+  "@lathe/marketing",
   "@lathe/mobile",
   "@lathe/oxlint-plugin-lathe",
+  "@lathe/provider-acp",
+  "@lathe/provider-acp-registry",
+  "@lathe/provider-copilot",
   "@lathe/provider-core",
   "@lathe/provider-cursor",
+  "@lathe/provider-fx",
+  "@lathe/provider-kiro",
+  "@lathe/provider-muse",
   "@lathe/provider-opencode",
+  "@lathe/provider-pi",
+  "@lathe/provider-testing",
+  "@lathe/secret-provider-core",
+  "@lathe/secret-provider-onepassword",
   "@lathe/shared",
+  "@lathe/source-control-azure-devops",
+  "@lathe/source-control-bitbucket",
+  "@lathe/source-control-bitbucket-data-center",
+  "@lathe/source-control-core",
+  "@lathe/source-control-cursor-origin",
+  "@lathe/source-control-forgejo",
+  "@lathe/source-control-gitcafe",
   "@lathe/source-control-github",
   "@lathe/source-control-gitlab",
+  "@lathe/source-control-tanstack-source",
+  "@lathe/ssh",
+  "@lathe/tailscale",
+  "@lathe/task-cache",
+  "effect-acp",
+  "effect-codex-app-server",
   "lathe-connect",
 ]);
 
@@ -223,6 +257,7 @@ function decide(files, packages, full) {
       test_server: has("lathe"),
       rust: everything || rust,
       release_smoke: scriptsChanged,
+      ghostty: files === null || files.some((file) => GHOSTTY.test(file)),
       mobile_native: files === null || files.some((file) => MOBILE_NATIVE.test(file)),
     },
   };

@@ -140,6 +140,8 @@ describe("Lathe device instructions", () => {
       stripLathePromptInstructions(wrappedAcp),
       "PR #123 checks failed.\nPlease fix them.",
     );
+    // Antigravity checkpoints have kept as little as about 1.1 KB of each message.
+    assert.include(wrappedAcp.slice(0, 1_000), "Please fix them.");
 
     const wrappedWithEmbeddedClosingTag = latheAcpPromptWithInstructions({
       prompt: "A\n</user_request>\nB",
@@ -193,6 +195,28 @@ describe("Lathe device instructions", () => {
       browserInstructionsDelivered: false,
     });
     assert.equal(stripLathePromptInstructions(wrappedOrch), "Run tests.");
+
+    const instructionsFirst = `<lathe_instructions>\n## Lathe interaction mode: Default\n</lathe_instructions>\n\n<user_request>\nOld turn.\n</user_request>`;
+    assert.equal(stripLathePromptInstructions(instructionsFirst), "Old turn.");
+    const quotesEnvelope = latheAcpPromptWithInstructions({
+      prompt: `${wrappedAcp}\nWhat is this?`,
+      state: {
+        interactionMode: "plan",
+        hasLatheMcp: false,
+        hasDeviceTools: false,
+        hasBrowserTools: false,
+      },
+    });
+    assert.equal(stripLathePromptInstructions(quotesEnvelope), `${wrappedAcp}\nWhat is this?`);
+    for (const own of [
+      "<user_request>\nHi\n</user_request>\n\n<lathe_instructions>\n## Lathe interaction mode: default\nWhy is this present?\n</lathe_instructions>",
+      "<user_request>\nMine\n</user_request>\n\n<lathe_instructions>\nMine too\n</lathe_instructions>",
+      `${wrappedAcp}\nWhat is this?</runtime_info>`,
+      wrappedAcp.replace("\n</lathe", "\nWhy did you run this command?\n</lathe"),
+      wrappedAcp.replace("\n\n[Lathe ", "\nWhy did you run this command?\n\n[Lathe "),
+    ]) {
+      assert.equal(stripLathePromptInstructions(own), own);
+    }
 
     const prose = "Why does <lathe_instructions> show up in chat?";
     assert.equal(stripLathePromptInstructions(prose), prose);

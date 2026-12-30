@@ -265,8 +265,7 @@ index 47367741632726ba0886ac516461dbe98b7aea58..4b556c1d6666e63c8fca57b25df98ae5
 +        StrCpy $R0 0
 +        Return
 +      ${endIf}
--
-+
+ 
      Sleep 1000
      Goto UninstallLoop
 diff --git a/templates/nsis/include/installer.nsh b/templates/nsis/include/installer.nsh
@@ -276,8 +275,7 @@ index 300ef3dd699d0f5a081b1934fcc22dbe12025bdb..a84e560871afa7559c9ae13bc57d3b2e
 @@ -14,7 +14,7 @@
        Var /GLOBAL packageFile
        Var /GLOBAL isPackageFileExplicitlySpecified
--
-+
+ 
 -      ${StdUtils.GetParameter} $packageFile "package-file" ""
 +      !insertmacro GetCommandLineParameter $packageFile "package-file" ""
        ${if} $packageFile == ""

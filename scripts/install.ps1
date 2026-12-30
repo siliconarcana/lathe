@@ -20,6 +20,8 @@ $repo = "pingdotgg/t3code"
 $baseUrl = if ($env:LATHE_RELEASE_BASE_URL) { $env:LATHE_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases/download" }
 $latheHome = if ($env:LATHE_HOME) { $env:LATHE_HOME } else { Join-Path $HOME ".lathe" }
 $binDir = if ($env:LATHE_INSTALL_BIN_DIR) { $env:LATHE_INSTALL_BIN_DIR } else { Join-Path $HOME ".local\bin" }
+# Expands `~` and makes the path absolute: .NET calls and lathe.cmd take it literally, cmdlets do not.
+$latheHome = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($latheHome)
 # Absolute, so PATH never gets a folder that changes with the working directory.
 $binDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($binDir)
 

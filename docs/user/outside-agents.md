@@ -38,6 +38,7 @@ The first time an outside agent connects, approve its sign-in page (via your Lat
 Tools that act as a running Lathe thread (`delegate_task`, `create_threads`, `request_secret`, `html_render`, `preview_*`, `device_*`, `lathe_worktree_handoff`) only work for agents running **inside** Lathe.
 
 - Use `lathe_thread_launch` + `lathe_thread_wait` / `lathe_thread_read` to run and follow work.
+- Lathe can't wake an outside agent when a run ends. The launch reply tells the agent how to wait for the run and any work it delegated. If you only want the thread started, or want the agent to stop waiting after a set time, say so.
 - If a launch reply is lost, call `lathe_thread_list` from the same session with the original `clientRequestId`, project and environment. Use `allProjects: true` for Scratch. An empty list can mean the launch is still in flight. Retrying `lathe_thread_launch` can start work if the first request never arrived.
 - Pass `projectId` or `threadId` explicitly (or `allProjects: true` on `lathe_thread_list`).
 - **MCP Events (`io.modelcontextprotocol/events`)**: Bots can poll, stream, or subscribe via HTTPS webhooks (up to 1-hour leases; latest 1,000 milestones buffered in memory) for turn, approval, guest, PR watch, and workflow events. For local webhook testing, set `LATHE_MCP_WEBHOOK_ALLOWED_HOSTS=localhost,127.0.0.1` on the server.
@@ -57,6 +58,7 @@ lathe thread list
 ```
 
 - Pass `--worktree <base-branch>`, `--title` / `--generate-title`, `--provider <id> --model <slug>`, `--option id=value` (e.g. `reasoningEffort=high` for Codex, `effort=high` for Claude), or `-` to read the prompt from stdin.
+- Without `--worktree`, a thread starts where the project's new threads do by default. Pass `--local` to start it in the project folder even when that default is a new worktree.
 - `--wait` prints the reply and exits `1` on failure/stop or `2` when waiting for user input. Add `--json` for structured output including the thread ID.
 - `lathe thread configure` prints a thread's provider and model. With `--provider` and `--model` (and `--option`), it saves them right away, as the `lathe_thread_configure` tool does. A running turn keeps its model, and the next turn uses the new one. A running turn blocks a provider change.
 - To start a fresh provider session in the same thread, pass `--fresh` to `lathe thread send`. The composer's `/clear` does not work here: `lathe thread send` passes it to the provider as ordinary message text.

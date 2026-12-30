@@ -11,6 +11,7 @@ import {
   type TurnItemId,
   ThreadId,
 } from "@lathe/contracts/baseSchemas";
+import type { AssistantCitation } from "@lathe/contracts/assistantCitations";
 import type { ResponseContextRecord } from "@lathe/contracts/composerContext";
 import type { ScopedThreadRef } from "@lathe/contracts/environment";
 import type { OrchestrationV2TurnItem } from "@lathe/contracts/orchestrationV2";
@@ -20,6 +21,7 @@ import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import type * as Atom from "effect/reactivity/Atom";
 import type { CommandOutputView } from "@lathe/client-runtime/state/command-output";
 import type { WorkflowOpening } from "@lathe/client-runtime/state/subagentRuntime";
+import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
 import { createContext, type MouseEvent, type ReactNode } from "react";
 import { type LegendListRef } from "@legendapp/list/react";
 import type { CodexArtifactTemplate } from "@lathe/shared/codexArtifactTemplates";
@@ -52,6 +54,10 @@ export interface TimelineRowSharedState {
   onRespondToApproval:
     | ((requestId: RuntimeRequestId, decision: ProviderApprovalDecision) => Promise<unknown>)
     | undefined;
+  onCiteAssistantText:
+    | ((citation: AssistantCitation, sourceAnchor?: AssistantCitationSourceAnchor) => boolean)
+    | undefined;
+  onAskAssistantTextInSideChat: ((citation: AssistantCitation) => boolean) | undefined;
   citationRequest: AssistantCitationTarget | null;
   /** Absent hides "Reply", as in the guest view. */
   onReplyToResponse: ((response: ResponseContextRecord) => boolean) | undefined;
