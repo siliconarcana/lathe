@@ -554,6 +554,20 @@
       }
     },
     {
+      "repositoryUrl": "https://github.com/meta/flow",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) Meta Platforms, Inc. and affiliates."]
+      }
+    },
+    {
+      "name": "hermes-compiler",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) Meta Platforms, Inc. and affiliates."]
+      }
+    },
+    {
       "repositoryUrl": "https://github.com/facebook/metro",
       "generatedNotice": {
         "licenseId": "MIT",
