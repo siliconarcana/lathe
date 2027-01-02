@@ -91,7 +91,9 @@ On web and desktop, set **Settings → General → Project order** to **Manual**
 
 > Tip: If a scheduled task targets a thread, settle it instead of archiving—archiving causes scheduled runs to fail.
 
-On web and desktop, choose **Settle if ready** beside the paperclip to ask the agent to check for unfinished work. If everything is complete, the agent settles the thread at the end of its turn. Otherwise, it leaves the thread open and explains what remains. The check sends a separate message and leaves your draft untouched.
+Choose **Settle if ready** to ask the agent to check for unfinished work: beside the paperclip on web and desktop, or under the latest reply on mobile. If everything is complete, the agent settles the thread at the end of its turn. Otherwise, it leaves the thread open and explains what remains. The check sends a separate message and leaves your draft untouched.
+
+To change what the check does, install a skill named `settle` for the thread's agent. **Settle if ready** then sends `$settle` and the skill decides what happens. Otherwise, it sends the message saved in **Settings → Threads → Advanced → Settle if ready prompt** (global or per-project, on web and desktop), or Lathe's own message if that is empty. The skill takes priority over the saved prompt whenever it appears in the composer's `$` menu for that thread and is not turned off in Lathe. Muse Code skills do not appear there, so Muse Code threads always use the prompt.
 
 ### Settlement rules and hooks
 
