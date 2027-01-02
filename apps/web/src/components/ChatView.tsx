@@ -76,7 +76,7 @@ import {
   deriveProactiveSubagentsKey,
   hasActiveFamilySubagents,
 } from "./chat/threadSubagentsPanel.logic";
-import { ASK_TO_SETTLE_PROMPT } from "@lathe/client-runtime/state/thread-settled";
+import { resolveAskToSettleMessage } from "@lathe/client-runtime/ask-to-settle";
 import { subagentRequest } from "@lathe/client-runtime/state/threads";
 import { usePendingThreadRequests } from "./chat/usePendingThreadRequests";
 import { createWorktreeWhileTyping } from "@lathe/client-runtime/state/vcs";
@@ -4017,7 +4017,14 @@ export default function ChatView(props: ChatViewProps) {
   const askToSettle = useStableCallback(() => {
     if (!canAskToSettle || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
       return;
-    void sendStandaloneCommand(ASK_TO_SETTLE_PROMPT, gt`Failed to send message.`);
+    const message = resolveAskToSettleMessage({
+      providers: providerStatuses,
+      settings: serverConfig?.settings,
+      instanceId: activeProviderInstanceId,
+      projectId: activeThread?.projectId ?? null,
+      cwd: gitCwd,
+    });
+    void sendStandaloneCommand(message, gt`Failed to send message.`);
   });
   const threadOwesWorkStable = useStableCallback(
     () => hasQueuedTurns || backgroundWorkHoldsCompletion(pendingBackgroundTasks),

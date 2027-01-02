@@ -1,7 +1,5 @@
-import {
-  ASK_TO_SETTLE_PROMPT,
-  canAskToSettleReply,
-} from "@lathe/client-runtime/state/thread-settled";
+import { resolveAskToSettleMessage } from "@lathe/client-runtime/ask-to-settle";
+import { canAskToSettleReply } from "@lathe/client-runtime/state/thread-settled";
 import { resolveThreadRequest } from "@lathe/client-runtime/state/thread-status";
 import { cutOffRun } from "@lathe/client-runtime/state/thread-history-merge";
 import { hasPendingMergeBack } from "@lathe/client-runtime/state/thread-workflows";
@@ -1330,9 +1328,16 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
     if (!canAskToSettle || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
       return;
     setAskingToSettle(true);
+    const serverConfig = appAtomRegistry.get(serverEnvironment.configValueAtom(environmentId));
     const result = await sendMessage({
       ...threadRef,
-      text: ASK_TO_SETTLE_PROMPT,
+      text: resolveAskToSettleMessage({
+        providers: serverConfig?.providers,
+        settings: serverConfig?.settings,
+        instanceId: shell?.modelSelection.instanceId ?? null,
+        projectId: shell?.projectId ?? null,
+        cwd,
+      }),
       standalone: true,
       followUp: "queue",
     });

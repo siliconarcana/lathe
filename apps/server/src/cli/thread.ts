@@ -1125,6 +1125,10 @@ const threadListCommand = Command.make("list", {
     Flag.withDescription("Project id or a path inside the project. Defaults to this directory."),
     Flag.withDefault("."),
   ),
+  includeSubagents: Flag.Boolean("include-subagents").pipe(
+    Flag.withDescription("Also list subagent threads, which can have worktrees of their own."),
+    Flag.withDefault(false),
+  ),
   json: jsonFlag,
 }).pipe(
   Command.withDescription("List a project's threads, newest first."),
@@ -1146,7 +1150,7 @@ const threadListCommand = Command.make("list", {
             },
             OrchestratorMcpThreadListResult,
           );
-        let excludeLocalSubagents = true;
+        let excludeLocalSubagents = !flags.includeSubagents;
         let cursor: number | null = 0;
         while (cursor !== null) {
           const pageCursor: number = cursor;
@@ -1161,7 +1165,9 @@ const threadListCommand = Command.make("list", {
           );
           // Servers without excludeLocalSubagents still return local subagents.
           threads.push(
-            ...page.threads.filter((thread) => thread.relationshipToParent !== "subagent"),
+            ...page.threads.filter(
+              (thread) => flags.includeSubagents || thread.relationshipToParent !== "subagent",
+            ),
           );
           cursor = page.nextCursor;
         }

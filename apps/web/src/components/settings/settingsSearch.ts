@@ -1396,6 +1396,13 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("generated thread titles prompt custom style naming rename regenerate")],
   },
   {
+    id: "settle-prompt",
+    title: msg("Settle if ready prompt"),
+    to: "/settings/threads",
+    scope: "project-defaults",
+    searchTerms: [msg("settle button message skill custom finished done cleanup")],
+  },
+  {
     id: "app-version",
     title: msg("Version"),
     to: "/settings/about",

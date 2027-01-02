@@ -58,6 +58,7 @@ import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
+import { ASK_TO_SETTLE_PROMPT } from "../../packages/client-runtime/src/askToSettle.ts";
 import { SourceControlRateLimitPausedError } from "../../packages/source-control-core/src/server/SourceControlRateLimit.ts";
 import { remoteQuestionNotice } from "../../apps/server/src/peer/remoteQuestion.ts";
 import { taskPrompt } from "../../apps/server/src/mcp/delegatedTaskModes.ts";
@@ -444,6 +445,8 @@ export const McpToolUseCase = Schema.Struct({
     linkedSender: Schema.optional(OrchestrationV2LinkedSender),
     context: Schema.optional(Schema.String),
     precedingScheduledResponse: Schema.optional(Schema.String),
+    /** The user pressed "Settle if ready": Lathe's built-in message replaces `prompt`. */
+    settleIfReady: Schema.optional(Schema.Boolean),
     remoteQuestion: Schema.optional(
       Schema.Struct({
         taskId: Schema.String,
@@ -3939,7 +3942,9 @@ const main = Effect.gen(function* () {
         ...testCase,
         prompt:
           question === undefined
-            ? testCase.prompt
+            ? testCase.setup.settleIfReady === true
+              ? ASK_TO_SETTLE_PROMPT
+              : testCase.prompt
             : remoteQuestionNotice(
                 question.taskId,
                 question.environmentId,

@@ -1,4 +1,4 @@
-import { ASK_TO_SETTLE_PROMPT } from "@lathe/client-runtime/state/thread-settled";
+import { ASK_TO_SETTLE_PROMPT } from "@lathe/client-runtime/ask-to-settle";
 import { AuthOrchestrationOperateScope } from "@lathe/contracts/auth";
 import {
   EnvironmentId,

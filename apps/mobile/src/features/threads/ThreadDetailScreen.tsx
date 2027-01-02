@@ -35,7 +35,6 @@ import { isModelSelectionUnavailable } from "../../lib/modelOptions";
 import { useStableCallback } from "../../lib/useStableCallback";
 import { useAppActive } from "../../lib/appState";
 import {
-  ASK_TO_SETTLE_PROMPT,
   canAskToSettleReply,
   effectiveSnoozed,
   threadWokeAt,
@@ -56,6 +55,7 @@ import {
   resolveLatestForkTarget,
 } from "@lathe/client-runtime/state/threads";
 import { useKeyboardScrollToEnd } from "@legendapp/list/keyboard";
+import { resolveAskToSettleMessage } from "@lathe/client-runtime/ask-to-settle";
 import { resolveProviderMentionSkillsForCwd } from "@lathe/client-runtime/providerSkills";
 import type { LegendListRef } from "@legendapp/list/react-native";
 import { NativeLayoutObserver } from "../../native/NativeLayoutObserver";
@@ -1768,7 +1768,15 @@ function ThreadDetailBody(
       props.selectedThread.projectId,
     );
   const askToSettle = useStableCallback(() => {
-    if (canAskToSettle) void runThreadCommand(ASK_TO_SETTLE_PROMPT, gt`Failed to send message.`);
+    if (!canAskToSettle) return;
+    const message = resolveAskToSettleMessage({
+      providers: props.serverConfig?.providers,
+      settings: props.serverConfig?.settings,
+      instanceId: selectedInstanceId,
+      projectId: props.selectedThread.projectId,
+      cwd: props.threadCwd ?? props.projectWorkspaceRoot,
+    });
+    void runThreadCommand(message, gt`Failed to send message.`);
   });
   const handleCiteAssistantText = useStableCallback((citation: AssistantCitation) => {
     if (!canCiteAssistantText || props.composerDraftKey === null) return false;
