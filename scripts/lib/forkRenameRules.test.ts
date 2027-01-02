@@ -43,6 +43,16 @@ describe("FORK_RENAME_RULES", () => {
   });
   it.each<readonly [string, string, RenameClass]>([
     [
+      "apps/server/src/provider/antigravityAuthSupport.ts",
+      "if (/^T3(?:CODE)?_/.test(name) && value !== instanceEnvironment[name]) {",
+      "identifier",
+    ],
+    [
+      "apps/server/src/cloud/bootService.test.ts",
+      'path.join(home, "Library", "Logs", "T3Code", "boot-service.log")',
+      "identifier",
+    ],
+    [
       "apps/server/src/cloud/servicePreflight.ts",
       "program?.match(/[\\\\/]versions[\\\\/]([^\\\\/]+)[\\\\/]t3(?:\\.exe)?/i)",
       "identifier",

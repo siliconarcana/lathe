@@ -4,6 +4,7 @@ import * as NodeFSP from "node:fs/promises";
 import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import type { AntigravityAuthMethod } from "@lathe/contracts/settings";
 import { writeFileStringAtomically } from "@lathe/shared/atomicWrite";
+import { isLegacyThreadEnvName } from "@lathe/shared/forkLegacyEnv";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@lathe/shared/nodeRuntime";
 import * as Digest from "effect/crypto/Digest";
@@ -305,7 +306,10 @@ export const splitSessionEnvironment = (
   const session: Record<string, string> = {};
   const process: NodeJS.ProcessEnv = {};
   for (const [name, value] of Object.entries(environment)) {
-    if (/^Lathe(?:CODE)?_/.test(name) && value !== instanceEnvironment[name]) {
+    if (
+      (/^LATHE_/.test(name) || isLegacyThreadEnvName(name)) &&
+      value !== instanceEnvironment[name]
+    ) {
       if (value !== undefined) session[name] = value;
     } else process[name] = value;
   }

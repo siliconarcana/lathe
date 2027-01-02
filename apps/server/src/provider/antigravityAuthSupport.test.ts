@@ -1,3 +1,4 @@
+import { withLegacyExportedNames } from "@lathe/shared/forkLegacyEnv";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { describe, expect, it } from "@effect/vitest";
@@ -194,7 +195,7 @@ describe("Antigravity process environment", () => {
         {
           ...instance,
           PROJECT_VARIABLE: "same for the project",
-          LATHE_THREAD_ID: thread,
+          ...withLegacyExportedNames({ LATHE_THREAD_ID: thread }),
           LATHE_ADDED_LATER: `owner ${thread}`,
           LATHE_ACP_MCP_AUTHORIZATION: `Bearer ${thread}`,
         },
@@ -203,7 +204,7 @@ describe("Antigravity process environment", () => {
     expect(split("one").process).toEqual(split("two").process);
     expect(split("one")).toEqual({
       session: {
-        LATHE_THREAD_ID: "one",
+        ...withLegacyExportedNames({ LATHE_THREAD_ID: "one" }),
         LATHE_ADDED_LATER: "owner one",
         LATHE_ACP_MCP_AUTHORIZATION: "Bearer one",
       },

@@ -1035,11 +1035,11 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       const { makeService, fs, home } = yield* makeHarness("darwin");
       const path = yield* Path.Path;
       const volume = yield* fs.makeTempDirectoryScoped({ prefix: "lathe-external-home-" });
-      const baseDir = path.join(volume, "T3Code");
+      const baseDir = path.join(volume, "Lathe");
       const service = yield* makeService(undefined, "1.2.3", baseDir);
 
       const plan = yield* service.install();
-      const logDir = path.join(home, "Library", "Logs", "T3Code");
+      const logDir = path.join(home, "Library", "Logs", "Lathe");
       const logPath = path.join(logDir, "boot-service.log");
       expect(plan.logPath).toBe(logPath);
       expect(yield* fs.exists(logDir)).toBe(true);
@@ -1053,7 +1053,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
     Effect.gen(function* () {
       const { service, fs, home, baseDir } = yield* makeHarness("darwin");
       const path = yield* Path.Path;
-      const logPath = path.join(home, "Library", "Logs", "T3Code", "boot-service.log");
+      const logPath = path.join(home, "Library", "Logs", "Lathe", "boot-service.log");
       const plan = yield* service.install();
       const plist = yield* fs.readFileString(plan.unitPath);
       const legacyLogPath = path.join(baseDir, "userdata", "logs", "boot-service.log");

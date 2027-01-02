@@ -27,6 +27,7 @@ const upToDateNightly: DesktopUpdateState = {
 it("reports the running Nightly app, not the custom frontend's Stable build version", async () => {
   using _bridge = stubGlobal("desktopBridge", {
     getAppBranding: () => null,
+    getClientSettings: async () => null,
     getLocalEnvironmentBootstraps: () => [],
     getLocalEnvironmentEnabled: () => false,
     getRelayTelemetryEnabled: () => false,
@@ -35,7 +36,12 @@ it("reports the running Nightly app, not the custom frontend's Stable build vers
   } satisfies Partial<DesktopBridge>);
   // The app decides whether it runs on desktop when its modules load.
   const { AboutSettingsPanel } = await import("./SettingsPanels");
-  await using screen = await render(<AboutSettingsPanel />);
+  const { SettingsScopeProvider } = await import("./SettingsScopeContext");
+  await using screen = await render(
+    <SettingsScopeProvider search={{}} onChange={() => {}}>
+      <AboutSettingsPanel />
+    </SettingsScopeProvider>,
+  );
 
   await expect
     .element(screen.getByRole("combobox", { name: "Update track" }))

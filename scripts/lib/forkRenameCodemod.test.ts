@@ -12,6 +12,16 @@ const rename = (path: string, text: string) => renameForkText(path, text).text;
 describe("renameForkText", () => {
   it.each<readonly [string, string, string]>([
     [
+      "apps/server/src/provider/antigravityAuthSupport.ts",
+      "if (/^T3(?:CODE)?_/.test(name) && value !== instanceEnvironment[name]) {",
+      "if (/^LATHE_/.test(name) && value !== instanceEnvironment[name]) {",
+    ],
+    [
+      "apps/server/src/cloud/bootService.test.ts",
+      'path.join(home, "Library", "Logs", "T3Code", "boot-service.log")',
+      'path.join(home, "Library", "Logs", "Lathe", "boot-service.log")',
+    ],
+    [
       "evals/mcp-tool-use/cases/visual-preview.ndjson",
       "Read .agents/skills/test-t3-app/SKILL.md to verify T3 Code",
       "Read .agents/skills/test-t3-app/SKILL.md to verify Lathe",

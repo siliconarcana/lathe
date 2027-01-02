@@ -309,11 +309,15 @@ it("keeps keyboard focus on the options when an answer moves to the next questio
 });
 
 it("stays on the question when an own answer is typed right after picking an option", async () => {
+  const projection = questionProjection(threadRef.threadId);
   await using screen = await render(
-    <PanelProbe
-      environmentId={EnvironmentId.make("typed-after-pick-environment")}
-      projection={questionProjection(threadRef.threadId)}
-    />,
+    withProjection(
+      projection,
+      <PanelProbe
+        environmentId={EnvironmentId.make("typed-after-pick-environment")}
+        projection={projection}
+      />,
+    ),
   );
   using _timers = fakeTimers();
   // userEvent.click and type advance fake timers while they run; keyboard does not.

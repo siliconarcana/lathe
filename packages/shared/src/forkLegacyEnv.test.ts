@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { adoptLegacyEnv, legacyEnvWarning, withLegacyExportedNames } from "./forkLegacyEnv.ts";
+import {
+  adoptLegacyEnv,
+  isLegacyThreadEnvName,
+  legacyEnvWarning,
+  withLegacyExportedNames,
+} from "./forkLegacyEnv.ts";
 
 describe("adoptLegacyEnv", () => {
   it("moves pre-rename variables to their Lathe names", () => {
@@ -47,5 +52,8 @@ describe("withLegacyExportedNames", () => {
       T3CODE_PROJECT_ROOT: "/repo",
       OTHER: "x",
     });
+    expect(isLegacyThreadEnvName("T3CODE_PROJECT_ROOT")).toBe(true);
+    expect(isLegacyThreadEnvName("T3_WORKTREE_BRANCH")).toBe(true);
+    expect(isLegacyThreadEnvName("OTHER_T3_PROJECT_ROOT")).toBe(false);
   });
 });

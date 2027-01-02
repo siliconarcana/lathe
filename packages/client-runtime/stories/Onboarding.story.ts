@@ -176,7 +176,10 @@ describe("Spec: Onboarding, Pairing, SSH, and Direct Pairing", () => {
     });
 
     const expectFallback = () => [
-      Story.advance("30 seconds"),
+      // Lathe budgets 60 seconds for a cold SSH start and 15 for the relay.
+      Story.advance("74 seconds"),
+      Connection.expectState(host, { phase: "connecting", failure: null }),
+      Story.advance("1 second"),
       Connection.expectState(host, { failure: { reason: "timeout" } }),
       // Keep SSH stalled for the retry too.
       Onboarding.configureSsh(host, { prepare: { firstAttemptDelay: "4 minutes" } }),

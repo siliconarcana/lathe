@@ -534,6 +534,24 @@ export const FORK_RENAME_RULES: ReadonlyArray<RenameRule> = [
     token: /^(?:\/var\/lib\/dpkg\/info\/t3code\.list|\.t3\.tmp)$/,
   },
   {
+    id: "id-macos-boot-service-test-paths",
+    class: "identifier",
+    reason:
+      "The boot service tests must name the same macOS home and log directory as the installed app.",
+    path: /^apps\/server\/src\/cloud\/bootService\.test\.ts$/,
+    token: /^T3Code$/,
+    line: /path\.join\((?:volume|home, "Library", "Logs"), "T3Code"/,
+  },
+  {
+    id: "id-antigravity-thread-env-prefix",
+    class: "identifier",
+    reason:
+      "Thread variables use the uppercase Lathe prefix, including in the shared process filter.",
+    path: /^apps\/server\/src\/provider\/antigravityAuthSupport\.ts$/,
+    test: (o) => o.line.slice(o.column - 2).startsWith("/^T3(?:CODE)?_/.test(name)"),
+    rewrite: () => ({ length: "T3(?:CODE)?_".length, text: "LATHE_" }),
+  },
+  {
     id: "id-antigravity-shell-shim",
     class: "identifier",
     reason: "The shell shim defines and unsets its own local variables.",

@@ -1,3 +1,4 @@
+import appCss from "../index.css?inline";
 import { recordServerClock } from "@lathe/client-runtime/clock";
 import {
   scopeProjectRef,
@@ -1704,7 +1705,13 @@ it("the context meter drops Claude's limit when Codex is picked, before any mess
     acceptCommands: true,
     providers: [CLAUDE_PROVIDER, CODEX_PROVIDER],
   });
-  await page.viewport(1400, 900);
+  // The canvas measures the chat lane's CSS minimum width to choose the details popover.
+  using stack = new DisposableStack();
+  const style = document.createElement("style");
+  style.textContent = appCss;
+  document.head.append(style);
+  stack.defer(() => style.remove());
+  await page.viewport(820, 900);
   await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`, () =>
     __setClientSettingsForTests({
       ...DEFAULT_CLIENT_SETTINGS,
@@ -1713,6 +1720,7 @@ it("the context meter drops Claude's limit when Codex is picked, before any mess
     }),
   );
   const toggleDetails = page.getByRole("button", { name: "Toggle thread details panel" });
+  await expect.element(toggleDetails).toHaveAttribute("aria-pressed", "false");
   await toggleDetails.click();
   const claudeContext = page.getByText("250k / 1m", { exact: true });
   await expect.element(claudeContext).toBeVisible();
