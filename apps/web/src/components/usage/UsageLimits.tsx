@@ -280,11 +280,11 @@ const OUTCOME_TEXT: Record<ProviderConsumeResetCreditOutcome, string> = {
 
 /** A redemption's progress and its answer, once there is one. */
 export interface ResetCreditRedeemState {
-  readonly busy: boolean;
+  readonly busyKey: string | null;
   readonly status: string | null;
 }
 
-const IDLE_REDEEM: ResetCreditRedeemState = { busy: false, status: null };
+const IDLE_REDEEM: ResetCreditRedeemState = { busyKey: null, status: null };
 
 /**
  * Where a redemption's progress lives when it must outlast the component
@@ -303,22 +303,22 @@ export function useResetCredit(environmentId: EnvironmentId, store?: ResetCredit
   const [choice, setChoice] = useState<ResetCreditChoice | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [own, setOwn] = useState<ResetCreditRedeemState>(IDLE_REDEEM);
-  const { busy, status } = store ? (store.state ?? IDLE_REDEEM) : own;
+  const { busyKey, status } = store ? (store.state ?? IDLE_REDEEM) : own;
   const update = store ? store.onChange : setOwn;
 
   const redeem = async () => {
     setConfirming(false);
     if (!choice || !readEnvironmentScope(environmentId, AuthProvidersManageScope)) return;
-    update({ busy: true, status: null });
+    update({ busyKey: choice.key, status: null });
     const result = await consume({ environmentId, input: choice.input });
     if (result._tag === "Success") {
       update({
-        busy: false,
+        busyKey: null,
         status: result.value.warning ?? m(OUTCOME_TEXT[result.value.outcome]),
       });
       return;
     }
-    update({ busy: false, status: resetCreditFailureText(result, m) });
+    update({ busyKey: null, status: resetCreditFailureText(result, m) });
   };
 
   const confirm = (next: ResetCreditChoice) => {
@@ -327,7 +327,16 @@ export function useResetCredit(environmentId: EnvironmentId, store?: ResetCredit
     setConfirming(true);
   };
 
-  return { canManageProviders, choice, confirming, setConfirming, confirm, busy, status, redeem };
+  return {
+    canManageProviders,
+    choice,
+    confirming,
+    setConfirming,
+    confirm,
+    busyKey,
+    status,
+    redeem,
+  };
 }
 
 /** Require confirmation because redemption spends credits. Mount outside popovers, which stack above
@@ -384,11 +393,19 @@ export function ResetCredits({
   /** Why redeeming now would be wasted; disables the button and says so. */
   readonly blocked?: string | null;
 }) {
-  const { canManageProviders, choice, confirming, setConfirming, confirm, busy, status, redeem } =
-    useResetCredit(environmentId, store);
+  const {
+    canManageProviders,
+    choice,
+    confirming,
+    setConfirming,
+    confirm,
+    busyKey,
+    status,
+    redeem,
+  } = useResetCredit(environmentId, store);
   const gt = useGT();
   const m = useMessages();
-  if (credits.availableCount === 0 && status === null && !busy) return null;
+  if (credits.availableCount === 0 && status === null && busyKey === null) return null;
   return (
     <div className="flex flex-col gap-1 text-xs text-muted-foreground">
       {resetCreditChoices(credits, input, now, false, m).map((choice) => (
@@ -398,15 +415,17 @@ export function ResetCredits({
             <Button
               size="xs"
               variant="outline"
-              disabled={busy || !canManageProviders || blocked !== null}
+              disabled={busyKey !== null || !canManageProviders || blocked !== null}
               onClick={() => confirm(choice)}
             >
-              {busy ? gt`Using…` : choice.actionLabel}
+              {busyKey === choice.key ? gt`Using…` : choice.actionLabel}
             </Button>
           ) : null}
         </div>
       ))}
-      {blocked !== null && credits.availableCount > 0 && !busy ? <span>{blocked}</span> : null}
+      {blocked !== null && credits.availableCount > 0 && busyKey === null ? (
+        <span>{blocked}</span>
+      ) : null}
       {status ? <span className="text-foreground">{status}</span> : null}
       <ResetCreditDialog
         open={confirming}

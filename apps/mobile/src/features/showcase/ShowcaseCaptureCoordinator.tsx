@@ -285,7 +285,10 @@ export function installShowcaseCapture(
 
     const preferences = appAtomRegistry.get(mobilePreferencesAtom);
     const storedPreferences = AsyncResult.isSuccess(preferences) ? preferences.value : null;
-    const themeIds = resolveMobileThemeIds(storedPreferences ?? {});
+    const themeIds = resolveMobileThemeIds({
+      ...storedPreferences,
+      customThemes: storedPreferences?.importedThemes ?? [],
+    });
     const themeApplied = isShowcaseThemeApplied({ launchRequestRead, requestedTheme, themeIds });
     // The write patches preferences optimistically, so the step it triggers
     // already sees the theme applied. A failed save rolls the patch back, and

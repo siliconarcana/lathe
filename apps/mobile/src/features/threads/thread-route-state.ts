@@ -1,3 +1,5 @@
+import type { ThreadGroup } from "@lathe/contracts/orchestrationV2";
+
 export type NewTaskDraftRouteParams = {
   readonly requestId?: string;
   readonly environmentId?: string | string[];
@@ -12,6 +14,8 @@ export type NewTaskDraftRouteParams = {
   readonly unblocksThreadId?: string | string[];
   /** "Continue in new thread": the thread whose work this draft picks up. */
   readonly continuedFromThreadId?: string | string[];
+  /** The group the new thread joins, when the draft starts from a group heading. */
+  readonly group?: ThreadGroup;
 };
 
 export function isDraftThreadRoute(
@@ -41,5 +45,6 @@ export function draftRouteIdentity(draft: NewTaskDraftRouteParams): string {
     draft.branch ?? null,
     draft.worktreePath ?? null,
     first(draft.incomingShareId),
+    draft.group?.id ?? null,
   ]);
 }

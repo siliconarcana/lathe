@@ -71,6 +71,8 @@ Sidebars, the right panel, and the terminal drawer open immediately by default. 
 
 On web and desktop, choose **Create theme** in **Settings → Appearance** to edit a palette, import a Lathe or VS Code theme, or export your theme as JSON. An imported VS Code theme also colors code with its syntax colors.
 
+On mobile, choose **Add theme** in **Settings → Appearance** to create a theme, or to add a Lathe or VS Code theme from a file or copied JSON. It stays on that device. Custom CSS and syntax colors do not apply on mobile.
+
 On iPhone, tap **New theme** in **Settings → Appearance**. Set the canvas, accent, and message colors for light and dark mode. Tap the pencil on a custom theme to edit or delete it.
 
 ### Sync custom themes

@@ -259,6 +259,15 @@ describe("ClaudeSettings gateway routed models", () => {
   });
 });
 
+it("keeps Labs changes when decoding a client settings patch", () => {
+  const patch = {
+    keepRunningInTray: true,
+    hiddenSettingsUnlocked: true,
+    foldBackgroundUpdates: true,
+  };
+  expect(decodeClientSettingsPatch(patch)).toEqual(patch);
+});
+
 it("keeps broadcast mode and panel width changes in client patches", () => {
   const patch = { broadcastMode: true, sharedPanelWidth: true };
   expect(decodeClientSettingsPatch(patch)).toEqual(patch);

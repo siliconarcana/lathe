@@ -66,7 +66,7 @@ test(
       } as typeof WebSocket.prototype.addEventListener;
     }, project);
 
-    await lathe.open("/settings/labs");
+    await lathe.open("/settings/general");
     await screen.getByLabel("Boring sidebar (group by project)", { exact: true }).tap();
     await screen.getByLabel("Two-line folder rows", { exact: true }).waitFor();
 

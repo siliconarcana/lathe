@@ -1,11 +1,22 @@
-import { isUsageSourceUrl, usageSourceId } from "@lathe/client-runtime/usage-sources";
+import { secretForUrl } from "@lathe/client-runtime/secret-request";
+import {
+  type UsageSourceKind,
+  usageSourceId,
+  usageSourceKeyNote,
+  usageSourceKeyProblem,
+  usageSourceName,
+  usageSourceUrlProblem,
+  usageSourceUrlTaken,
+  usageSourceWithUrl,
+} from "@lathe/client-runtime/usage-sources";
 import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import type { SecretReference } from "@lathe/contracts/secretReference";
-import type { UnifiedSettings } from "@lathe/contracts/settings";
-import { T, useGT } from "gt-react";
+import type { UnifiedSettings, UsageLimitSourceConfig } from "@lathe/contracts/settings";
+import { isSecretReference } from "@lathe/contracts/settingsSecretValue";
+import type { UsageLimitSourceId } from "@lathe/contracts/usageLimitSourceId";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { useId, useState } from "react";
 
-import { useUpdateEnvironmentSettings } from "../../hooks/useSettings";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -17,255 +28,293 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Spinner } from "../ui/spinner";
+import { toastManager } from "../ui/toast";
 import { SecretInput } from "./SecretInput";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
-import { Label } from "../ui/label";
+import { FieldProblem, useSaveEnvironmentSettings } from "./SettingsItemRow";
 
-type SourceKind = "cliproxy" | "http" | "iris";
+/** What the dialog is open for: a new source of a kind, or a saved one. */
+export interface UsageSourceTarget {
+  readonly kind: UsageSourceKind;
+  readonly saved: {
+    readonly id: UsageLimitSourceId;
+    readonly source: UsageLimitSourceConfig;
+  } | null;
+}
 
-/** Send the secret once to server secret storage; settings retain only a redaction marker. */
-export function AddUsageLimitSourceDialog({
-  open,
-  onOpenChange,
+/**
+ * Adds or edits a usage source. The key goes once to the environment's secret storage; settings
+ * keep only a redaction marker.
+ */
+export function UsageLimitSourceDialog({
+  target: { kind, saved },
   environmentId,
   environmentLabel,
   sources,
+  onClose,
 }: {
-  readonly open: boolean;
-  readonly onOpenChange: (open: boolean) => void;
+  readonly target: UsageSourceTarget;
   readonly environmentId: EnvironmentId;
   readonly environmentLabel: string;
   readonly sources: UnifiedSettings["usageLimitSources"];
+  readonly onClose: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const formId = useId();
-  const updateSettings = useUpdateEnvironmentSettings(environmentId);
-  const [kind, setKind] = useState<SourceKind>("cliproxy");
-  const [label, setLabel] = useState("");
-  const [url, setUrl] = useState("");
+  const saveSettings = useSaveEnvironmentSettings(environmentId);
   const secretSources = useSecretSources(environmentId);
-  const [keyDraft, setKeyDraft] = useState<string | SecretReference>("");
+  const [label, setLabel] = useState(saved?.source.label ?? "");
+  const [urlDraft, setUrlDraft] = useState(saved?.source.url ?? "");
+  const iris = kind === "iris";
+  const gateway = saved?.source.kind === "iris" ? saved.source : null;
+  const [issuer, setIssuer] = useState(gateway?.issuer ?? "");
+  const [clientId, setClientId] = useState(gateway?.clientId ?? "");
+  const savedKey =
+    saved?.source.kind === "iris" ? saved.source.clientSecret : saved?.source.managementKey;
+  const [keyDraft, setKeyDraft] = useState<string | SecretReference>(
+    isSecretReference(savedKey) ? savedKey : "",
+  );
   const [keyValid, setKeyValid] = useState(true);
-  const managementKey = typeof keyDraft === "string" ? keyDraft.trim() : keyDraft;
-  const [secret, setSecret] = useState("");
-  const [issuer, setIssuer] = useState("");
-  const [clientId, setClientId] = useState("");
-  const trimmedUrl = url.trim();
+  const [attempted, setAttempted] = useState(false);
+  const [saving, setSaving] = useState(false);
+
   const http = kind === "http";
-  const canSave =
-    isUsageSourceUrl(kind, trimmedUrl) &&
-    (kind === "iris"
-      ? secret.trim().length > 0 && issuer.trim().length > 0 && clientId.trim().length > 0
-      : keyValid && (http || managementKey !== ""));
+  const url = urlDraft.trim();
+  // The live entry: another client can change or remove it while this is open.
+  const live = saved !== null && Object.hasOwn(sources, saved.id) ? sources[saved.id] : undefined;
+  const current = live?.kind === kind ? live : undefined;
+  const removed = saved !== null && !saving && current === undefined;
+  const identity = (address: string, issuer: string, client: string) =>
+    JSON.stringify([address, issuer, client]);
+  const key = secretForUrl(
+    current === undefined
+      ? null
+      : current.kind === "iris"
+        ? {
+            url: identity(current.url, current.issuer, current.clientId),
+            secret: current.clientSecret,
+          }
+        : { url: current.url, secret: current.managementKey },
+    iris ? identity(url, issuer.trim(), clientId.trim()) : url,
+    typeof keyDraft === "string" ? keyDraft.trim() : keyDraft,
+  );
+  const duplicate = usageSourceWithUrl(sources, { kind, url }, saved?.id);
+  const urlProblem =
+    usageSourceUrlProblem(url, m) ?? (duplicate ? usageSourceUrlTaken(duplicate, m) : null);
+  const gatewayProblem =
+    iris && (usageSourceUrlProblem(issuer.trim(), m) !== null || !clientId.trim())
+      ? gt`Enter the OIDC issuer URL and client ID.`
+      : null;
+  const keyProblem =
+    iris && (typeof key.value !== "string" || !key.value)
+      ? gt`Enter the client secret.`
+      : !keyValid
+        ? gt`Enter a valid secret reference.`
+        : usageSourceKeyProblem(kind, key, m);
 
-  const reset = () => {
-    setKind("cliproxy");
-    setLabel("");
-    setUrl("");
-    setKeyDraft("");
-    setKeyValid(true);
-    setSecret("");
-    setIssuer("");
-    setClientId("");
-  };
-
-  const save = () => {
-    if (!canSave) return;
-    const id = usageSourceId(trimmedUrl, sources, kind);
+  const save = async () => {
+    setAttempted(true);
+    if (saving || removed || gatewayProblem !== null || urlProblem !== null || keyProblem !== null)
+      return;
     const common = {
       ...(label.trim() ? { label: label.trim() } : {}),
-      url: trimmedUrl,
-      enabled: true,
+      url,
+
+      enabled: current?.enabled ?? true,
     };
-    // The patch names only this entry; the server merges it into its map.
-    updateSettings({
-      usageLimitSources: {
-        [id]:
-          kind === "iris"
-            ? {
-                kind,
-                ...common,
-                issuer: issuer.trim(),
-                clientId: clientId.trim(),
-                clientSecret: secret.trim(),
-              }
-            : { kind, ...common, managementKey },
-      },
+    const source: UsageLimitSourceConfig = iris
+      ? {
+          ...common,
+          kind,
+          issuer: issuer.trim(),
+          clientId: clientId.trim(),
+          clientSecret: typeof key.value === "string" ? key.value : "",
+        }
+      : { ...common, kind, managementKey: key.value };
+    setSaving(true);
+    const done = await saveSettings({
+      usageLimitSources: { [saved?.id ?? usageSourceId(url, sources, kind)]: source },
     });
-    reset();
-    onOpenChange(false);
+    setSaving(false);
+    if (!done) return;
+    onClose();
+    const name = usageSourceName(source);
+    toastManager.add({
+      type: "success",
+      title: saved === null ? gt`Added ${{ name }}` : gt`Saved ${{ name }}`,
+      ...(saved === null ? { description: gt`Its limits show in Usage → Limits.` } : {}),
+    });
   };
 
-  const kindTitle: Record<SourceKind, string> = {
-    cliproxy: gt`CLIProxyAPI hub`,
-    http: gt`HTTP quota source`,
-    iris: gt`Iris gateway`,
-  };
-  const copy = {
-    cliproxy: {
-      title: gt`Add a CLIProxyAPI hub`,
-      description: gt`Show the quota of every Codex, Claude, and Grok account the hub pools. The management key stays on ${{ environment: environmentLabel }}.`,
-      action: gt`Add hub`,
-    },
-    http: {
-      title: gt`Add an HTTP quota source`,
-      description: gt`Read quotas from an endpoint on ${{ environment: environmentLabel }}.`,
-      action: gt`Add source`,
-    },
-    iris: {
-      title: gt`Add an Iris gateway`,
-      description: gt`Show which account the gateway is serving and how much headroom the pool has. You sign in as yourself; the client secret and your session stay on ${{ environment: environmentLabel }}.`,
-      action: gt`Add gateway`,
-    },
-  }[kind];
-
+  const keyLabel = iris
+    ? gt`Client secret`
+    : http
+      ? gt`Bearer token (optional)`
+      : gt`Management key`;
   return (
     <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) reset();
-        onOpenChange(next);
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
       }}
     >
       <DialogPopup className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{copy.title}</DialogTitle>
-          <DialogDescription>{copy.description}</DialogDescription>
+          <DialogTitle>
+            {saved !== null
+              ? gt`Edit ${{ name: usageSourceName(saved.source) }}`
+              : iris
+                ? gt`Add an Iris gateway`
+                : http
+                  ? gt`Add an HTTP quota source`
+                  : gt`Add a CLIProxyAPI hub`}
+          </DialogTitle>
+          <DialogDescription>
+            {iris ? (
+              <T>
+                Sign in to see the active account and remaining pool capacity. The client secret and
+                session stay on <Var>{environmentLabel}</Var>.
+              </T>
+            ) : http ? (
+              <T>
+                Shows the limits an endpoint reports. <Var>{environmentLabel}</Var> reads it and
+                stores the token.
+              </T>
+            ) : (
+              <T>
+                Shows the limits of every Codex, Claude, and Grok account the hub pools.{" "}
+                <Var>{environmentLabel}</Var> reads it and stores the key.
+              </T>
+            )}
+          </DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <form
             id={formId}
             className="grid gap-4"
+            noValidate
             onSubmit={(event) => {
               event.preventDefault();
-              save();
+              void save();
             }}
           >
-            <div className="grid gap-1.5">
-              <Label>
-                <T>Kind</T>
-              </Label>
-              <div className="flex gap-1" role="radiogroup" aria-label={gt`Source kind`}>
-                {(["cliproxy", "http", "iris"] as const).map((option) => (
-                  <Button
-                    key={option}
-                    type="button"
-                    size="xs"
-                    role="radio"
-                    aria-checked={kind === option}
-                    variant={kind === option ? "default" : "outline"}
-                    onClick={() => setKind(option)}
-                  >
-                    {kindTitle[option]}
-                  </Button>
-                ))}
+            <fieldset disabled={saving} className="contents">
+              <div className="grid gap-1.5">
+                <Label htmlFor="usage-source-url">
+                  {iris ? <T>Gateway URL</T> : http ? <T>Endpoint URL</T> : <T>Hub URL</T>}
+                </Label>
+                <Input
+                  id="usage-source-url"
+                  dir="ltr"
+                  inputMode="url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={
+                    iris
+                      ? "https://iris.example.com"
+                      : http
+                        ? "https://example.com/quota.json"
+                        : "https://hub.example.ts.net:8318"
+                  }
+                  value={urlDraft}
+                  aria-invalid={attempted && urlProblem !== null}
+                  onChange={(event) => setUrlDraft(event.target.value)}
+                  autoFocus
+                />
+                <FieldProblem>{attempted ? urlProblem : null}</FieldProblem>
               </div>
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="usage-source-url">
-                {kind === "cliproxy" ? (
-                  <T>Hub URL</T>
-                ) : http ? (
-                  <T>Endpoint URL</T>
-                ) : (
-                  <T>Gateway URL</T>
-                )}
-              </Label>
-              <Input
-                id="usage-source-url"
-                placeholder={
-                  kind === "cliproxy"
-                    ? "https://hub.example.ts.net:8318"
-                    : http
-                      ? "https://quota.example.com/v1"
-                      : "https://iris.example.com"
-                }
-                value={url}
-                onChange={(event) => setUrl(event.target.value)}
-                autoFocus
-              />
-            </div>
-            {kind === "iris" ? (
-              <>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="usage-source-issuer">
-                    <T>OIDC issuer</T>
-                  </Label>
-                  <Input
-                    id="usage-source-issuer"
-                    placeholder="https://auth.example.com/realms/main"
-                    value={issuer}
-                    onChange={(event) => setIssuer(event.target.value)}
-                  />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="usage-source-client-id">
-                    <T>Client ID</T>
-                  </Label>
-                  <Input
-                    id="usage-source-client-id"
-                    placeholder="lathe"
-                    value={clientId}
-                    onChange={(event) => setClientId(event.target.value)}
-                  />
-                </div>
-              </>
-            ) : null}
-            <div className="grid gap-1.5">
-              <Label htmlFor="usage-source-key">
-                {kind === "cliproxy" ? (
-                  <T>Management key</T>
-                ) : http ? (
-                  <T>Bearer token (optional)</T>
-                ) : (
-                  <T>Client secret</T>
-                )}
-              </Label>
               {kind === "iris" ? (
-                <SecretInput
-                  id="usage-source-key"
-                  value={secret}
-                  onChange={(event) => setSecret(event.target.value)}
+                <>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="usage-source-issuer">
+                      <T>OIDC issuer</T>
+                    </Label>
+                    <Input
+                      id="usage-source-issuer"
+                      placeholder="https://auth.example.com/realms/main"
+                      value={issuer}
+                      onChange={(event) => setIssuer(event.target.value)}
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="usage-source-client-id">
+                      <T>Client ID</T>
+                    </Label>
+                    <Input
+                      id="usage-source-client-id"
+                      placeholder="lathe"
+                      value={clientId}
+                      onChange={(event) => setClientId(event.target.value)}
+                    />
+                  </div>
+                </>
+              ) : null}
+              <FieldProblem>{attempted ? gatewayProblem : null}</FieldProblem>
+              <div className="grid gap-1.5">
+                <Label htmlFor="usage-source-key">{keyLabel}</Label>
+                {iris ? (
+                  <SecretInput
+                    id="usage-source-key"
+                    value={typeof keyDraft === "string" ? keyDraft : ""}
+                    onChange={(event) => setKeyDraft(event.target.value)}
+                  />
+                ) : (
+                  <SecretSourceInput
+                    id="usage-source-key"
+                    aria-label={keyLabel}
+                    aria-invalid={attempted && keyProblem !== null}
+                    value={keyDraft}
+                    configured={key.stored}
+                    sources={secretSources}
+                    environmentId={environmentId}
+                    onChange={(event) => setKeyDraft(event.target.value)}
+                    onSecretChange={(secret) => setKeyDraft(secret ?? "")}
+                    onValidityChange={setKeyValid}
+                  />
+                )}
+                {attempted && keyProblem !== null ? (
+                  <FieldProblem>{keyProblem}</FieldProblem>
+                ) : key.leftBehind && keyDraft === "" ? (
+                  <p className="text-xs text-muted-foreground">{usageSourceKeyNote(kind, m)}</p>
+                ) : null}
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="usage-source-label">
+                  <T>Name (optional)</T>
+                </Label>
+                <Input
+                  id="usage-source-label"
+                  placeholder={
+                    usageSourceUrlProblem(url) === null
+                      ? usageSourceName({ url })
+                      : gt`If empty, uses the host name`
+                  }
+                  value={label}
+                  onChange={(event) => setLabel(event.target.value)}
                 />
-              ) : (
-                <SecretSourceInput
-                  id="usage-source-key"
-                  aria-label={http ? gt`Bearer token (optional)` : gt`Management key`}
-                  value={keyDraft}
-                  sources={secretSources}
-                  environmentId={environmentId}
-                  onChange={(event) => setKeyDraft(event.target.value)}
-                  onSecretChange={(reference) => setKeyDraft(reference ?? "")}
-                  onValidityChange={setKeyValid}
-                />
-              )}
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="usage-source-label">
-                <T>Label (optional)</T>
-              </Label>
-              <Input
-                id="usage-source-label"
-                dir="auto"
-                placeholder={gt`Defaults to the hub's host name`}
-                value={label}
-                onChange={(event) => setLabel(event.target.value)}
-              />
-            </div>
+              </div>
+              <FieldProblem>
+                {removed ? gt`This usage source no longer exists.` : null}
+              </FieldProblem>
+            </fieldset>
           </form>
         </DialogPanel>
         <DialogFooter variant="bare">
-          <Button
-            variant="outline"
-            onClick={() => {
-              reset();
-              onOpenChange(false);
-            }}
-          >
+          <Button variant="ghost" onClick={onClose}>
             <T>Cancel</T>
           </Button>
-          <Button type="submit" form={formId} disabled={!canSave}>
-            {copy.action}
+          <Button type="submit" form={formId} aria-busy={saving} disabled={saving || removed}>
+            {saving ? <Spinner /> : null}
+            {saved === null
+              ? saving
+                ? gt`Adding`
+                : gt`Add source`
+              : saving
+                ? gt`Saving`
+                : gt`Save`}
           </Button>
         </DialogFooter>
       </DialogPopup>

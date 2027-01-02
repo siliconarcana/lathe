@@ -1,6 +1,8 @@
 import { LATHE_APPLE_COLORS, type ThemeColors } from "@lathe/shared/themePalettes";
+import type { ThemeDefinition } from "@lathe/shared/themePalettes";
 import defaultThemeVariables from "../../generated-uniwind-default-theme-variables.json";
 import {
+  iconTileColor,
   DEFAULT_MOBILE_THEME_ID,
   createMobileThemeVariables,
   flattenThemeColor,
@@ -49,6 +51,7 @@ export function getMobileThemeRuntimeVariables(
   appearance: MobileThemeAppearance,
   platform: string,
   custom?: ThemeColors | undefined,
+  customThemes?: ReadonlyArray<ThemeDefinition>,
 ): MobileThemeVariables {
   if (custom) {
     return withVisibleSelection(
@@ -58,13 +61,14 @@ export function getMobileThemeRuntimeVariables(
       ]),
     );
   }
-  return withVisibleSelection(platformThemeVariables(themeId, appearance, platform));
+  return withVisibleSelection(platformThemeVariables(themeId, appearance, platform, customThemes));
 }
 
 function platformThemeVariables(
   themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
   platform: string,
+  customThemes: ReadonlyArray<ThemeDefinition> | undefined,
 ): MobileThemeVariables {
   if (platform === "ios" && themeId === DEFAULT_MOBILE_THEME_ID) {
     const colors = LATHE_APPLE_COLORS[appearance];
@@ -76,7 +80,7 @@ function platformThemeVariables(
   const usesDefaultPalette = themeId === DEFAULT_MOBILE_THEME_ID || themeId === "material-you";
   const variables = usesDefaultPalette
     ? defaults[appearance]
-    : getMobileThemeVariables(themeId, appearance);
+    : getMobileThemeVariables(themeId, appearance, customThemes);
   const frame = themeColorWithAlpha(
     variables[usesDefaultPalette ? "--color-row-hover" : "--color-drawer"],
     1,
@@ -111,5 +115,6 @@ function platformThemeVariables(
     "--color-header-foreground": variables["--color-drawer-foreground"],
     "--color-drawer": screen,
     "--color-grouped-card": groupedCard,
+    "--color-icon-tile": iconTileColor(groupedCard, variables["--color-subtle-strong"]),
   };
 }

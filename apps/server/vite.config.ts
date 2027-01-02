@@ -22,14 +22,17 @@ import {
 export { shouldBundleCliDependency };
 
 const sourceDir = NodePath.join(import.meta.dirname, "src");
-const serverAssets = Object.fromEntries(
-  NodeFS.globSync("**/*.raw.{html,js,mjs,cjs}", { cwd: sourceDir })
-    .sort()
-    .map((file) => [
-      file.replaceAll("\\", "/"),
-      NodeFS.readFileSync(NodePath.join(sourceDir, file), "utf8"),
-    ]),
-);
+// Vitest also loads this config. Walking src here makes every cached test task
+// depend on unrelated files. Read the embedded assets only when packing the CLI.
+const readServerAssets = () =>
+  Object.fromEntries(
+    NodeFS.globSync("**/*.raw.{html,js,mjs,cjs}", { cwd: sourceDir })
+      .sort()
+      .map((file) => [
+        file.replaceAll("\\", "/"),
+        NodeFS.readFileSync(NodePath.join(sourceDir, file), "utf8"),
+      ]),
+  );
 
 const repoEnv = loadRepoEnv();
 const serverManifestPath = NodePath.join(import.meta.dirname, "package.json");
@@ -115,6 +118,15 @@ export default mergeConfig(
           },
         },
         {
+          // Lathe always launches the user's Copilot CLI. The SDK's in-process runtime is unused, and
+          // it imports koffi, which a single executable cannot load.
+          name: "lathe:copilot-in-process-runtime",
+          load: {
+            filter: { id: /copilot-sdk[\\/]dist[\\/]ffiRuntimeHost\.js$/ },
+            handler: () => ({ code: "export const FfiRuntimeHost = undefined;", moduleType: "js" }),
+          },
+        },
+        {
           // The web client beside the bundle already ships these engines.
           name: "lathe:office-engines",
           transform: {
@@ -185,13 +197,17 @@ export default mergeConfig(
         js: "#!/usr/bin/env node\n",
       },
       define: {
-        __LATHE_SERVER_ASSETS__: JSON.stringify(serverAssets),
-        __LATHE_PI_MCP_EXTENSION__: JSON.stringify(
-          NodeFS.readFileSync(
-            new URL("../../packages/provider-pi/src/server/mcpExtension.ts", import.meta.url),
-            "utf8",
-          ),
-        ),
+        get __LATHE_SERVER_ASSETS__() {
+          return JSON.stringify(readServerAssets());
+        },
+        get __LATHE_PI_MCP_EXTENSION__() {
+          return JSON.stringify(
+            NodeFS.readFileSync(
+              new URL("../../packages/provider-pi/src/server/mcpExtension.ts", import.meta.url),
+              "utf8",
+            ),
+          );
+        },
         __LATHE_BUILD_CHANNEL__: JSON.stringify(cliBuildChannel),
         __LATHE_TELEMETRY_CHANNEL__: JSON.stringify(telemetryChannel),
         __LATHE_BUILD_RELAY_URL__: JSON.stringify(repoEnv.LATHE_RELAY_URL?.trim() ?? ""),

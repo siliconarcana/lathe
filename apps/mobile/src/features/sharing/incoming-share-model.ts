@@ -14,7 +14,7 @@ import type { ResolvedSharePayload, SharePayload } from "expo-sharing";
 import { type M, mSource, getMessages, msg, plural, part } from "gt-react-native";
 
 import { DraftComposerAttachmentSchema } from "../../lib/composer-image-schema";
-import { fitComposerImage, renderPhoto } from "../../lib/composerImageFit";
+import { fitComposerImage, renderPhoto, removePhotoRender } from "../../lib/composerImageFit";
 import type { DraftComposerAttachment } from "../../lib/composerImages";
 import { estimateBase64ByteSize } from "../../lib/base64";
 
@@ -523,9 +523,11 @@ export async function buildIncomingShareDraft(input: {
     } catch {
       warnings.push(m(msg`Could not read '${{ name }}'.`));
     } finally {
+      if (renderedUri !== undefined && renderedUri !== retainedImageUri)
+        await removePhotoRender(renderedUri);
       await releaseOwnedFiles(
         input.fileReader,
-        [uri, payload.value, renderedUri, persistedImageUri].filter(
+        [uri, payload.value, persistedImageUri].filter(
           (candidate) => candidate !== retainedImageUri,
         ),
       );

@@ -1,3 +1,4 @@
+import { scopedSettingsAreMixed } from "@lathe/client-runtime/scoped-settings";
 import { EnvironmentAuthorizationError } from "@lathe/contracts/auth";
 import { EnvironmentId, ProjectId } from "@lathe/contracts/baseSchemas";
 import { ProviderInstanceId } from "@lathe/contracts/providerInstance";
@@ -24,7 +25,6 @@ import {
   planScopedSettingsClear,
   planScopedSettingsPatch,
   resolveScopedSettingsTargets,
-  scopedSettingsAreMixed,
   scopedSettingsSource,
   selectScopedSettingsEnvironments,
 } from "./scopedSettings";

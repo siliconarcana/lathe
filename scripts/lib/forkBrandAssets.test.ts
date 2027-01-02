@@ -16,6 +16,17 @@ import { forkBrandAssetPaths } from "./forkBrandAssets.ts";
 const repoRoot = NodePath.resolve(import.meta.dirname, "..", "..");
 
 describe("forkBrandAssetPaths", () => {
+  it.each([
+    "apps/web/src/components/wrapped/scene.ts",
+    "apps/mobile/src/features/wrapped/WrappedHorizonVisuals.tsx",
+    "apps/mobile-nitro/src/features/wrapped/WrappedScreen.tsx",
+    "infra/status/src/html.ts",
+  ])("draws the shared Lathe mark in %s", (file) => {
+    const source = NodeFS.readFileSync(NodePath.join(repoRoot, file), "utf8");
+    expect(source).toContain("forkBrandMark");
+    expect(source).not.toContain("M33.4509 93V47.56");
+  });
+
   it("moves upstream asset paths under the fork's icon directory", () => {
     expect(
       forkBrandAssetPaths({

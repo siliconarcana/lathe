@@ -67,6 +67,7 @@ vi.mock("./useUpdateEverything", async () => {
         rows: mocks.rows,
         machines: [],
         restarts: [],
+        uncheckedProvidersNote: null,
       };
     },
   };
@@ -222,9 +223,9 @@ describe("SidebarUpdatePill install", () => {
 
 describe("SidebarChromeFooter at the narrowest sidebar", () => {
   it.each([
-    ["one update button", "up-to-date", false, 5],
-    ["the manual update notice and Update everything", "manual", false, 6],
-    ["Roadmap and both update buttons", "manual", true, 7],
+    ["one update button", "up-to-date", false, 6],
+    ["the manual update notice and Update everything", "manual", false, 7],
+    ["Roadmap and both update buttons", "manual", true, 8],
   ] as const)("keeps every button inside with %s", async (_, status, roadmap, count) => {
     await page.viewport(1280, 800);
     mocks.roadmap = roadmap;

@@ -38,6 +38,7 @@ import { GatewayScreen } from "./features/gateway/GatewayScreen.tsx";
 import { GATEWAY_SCREEN_OPTIONS } from "./features/gateway/useGateway.ts";
 import { UsageAccountScreen } from "./features/usage/UsageAccountScreen.tsx";
 import { UsageScreen } from "./features/usage/UsageScreen.tsx";
+import { WrappedScreen } from "./features/wrapped/WrappedScreen.tsx";
 import { WidgetSyncCoordinator } from "./widgets/WidgetSyncCoordinator.tsx";
 import { useMessages } from "./i18n/messages.ts";
 import { createSheetSplitNavigator } from "./navigation/createSheetSplitNavigator.tsx";
@@ -163,6 +164,11 @@ function UsageTab() {
         name="GatewayAccount"
         component={GatewayAccountScreen}
         options={{ title: m(msg({ context: "screen title" })`Account`) }}
+      />
+      <UsageStack.Screen
+        name="Wrapped"
+        component={WrappedScreen}
+        options={{ title: m(msg("Wrapped 2026")) }}
       />
     </UsageStack.Navigator>
   );

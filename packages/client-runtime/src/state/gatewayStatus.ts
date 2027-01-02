@@ -14,7 +14,7 @@ import { formatDuration } from "@lathe/shared/usageLimitsCopy";
 
 /** Where one redemption stands: in flight, or answered with `status`. */
 interface ResetCreditRedeemState {
-  readonly busy: boolean;
+  readonly busyKey: string | null;
   readonly status: string | null;
 }
 
@@ -352,7 +352,7 @@ export function resetCreditSlots(
   return (["weekly", "fable"] as const).flatMap((kind) => {
     const bucket = account.resetCredits?.[kind] ?? null;
     const held = redeems.get(resetRedeemKey(account.id, kind)) ?? null;
-    const redeem = held && (held.busy || held.status !== null) ? held : null;
+    const redeem = held && (held.busyKey !== null || held.status !== null) ? held : null;
     if (bucket === null && redeem === null) return [];
     const blocked = kind === "fable" ? (account.resetCredits?.fableBlocked ?? null) : null;
     return [{ kind, credits: bucket ?? { availableCount: 0 }, redeem, blocked }];

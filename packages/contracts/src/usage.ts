@@ -22,6 +22,7 @@ export const UsageProviderKind = Schema.Literals([
   "antigravity",
   "pi",
   "muse",
+  "githubCopilot",
 ]);
 export type UsageProviderKind = typeof UsageProviderKind.Type;
 
@@ -66,6 +67,8 @@ export const UsageBucket = Schema.Struct({
   purpose: Schema.optional(TrimmedNonEmptyString),
   totals: UsageTokenTotals,
   costUsd: Schema.Number,
+  /** The part of `costUsd` from sessions Lathe is known to have run. Absent when there is none. */
+  latheCostUsd: Schema.optional(Schema.Number),
   cacheSavingsUsd: Schema.Number,
   /** Cached input with a known rate, even when the provider supplies the total. Absent on older servers. */
   pricedCachedInputTokens: Schema.optional(NonNegativeInt),

@@ -10,6 +10,7 @@ import { LATHE_PROJECT_FILE_NAME, type LatheProjectFile } from "@lathe/contracts
 import { LatheProjectFileFromJson } from "@lathe/shared/latheProjectFile";
 
 import { projectFilePath } from "./forkLegacyProjectFile.ts";
+import { projectFileProbe } from "../workspace/WorkspacePaths.ts";
 
 const decodeLatheProjectFileJson = Schema.decodeEffect(LatheProjectFileFromJson);
 
@@ -30,8 +31,13 @@ export class LatheProjectFileLoadError extends Schema.TaggedError<LatheProjectFi
 export class LatheProjectFileLoader extends Context.Service<
   LatheProjectFileLoader,
   {
-    /** Never fails; missing/unreadable/invalid files return none, with warnings for invalid files. */
-    readonly load: (workspaceRoot: string) => Effect.Effect<Option.Option<LatheProjectFile>>;
+    /**
+     * Missing/unreadable/invalid files return none, with warnings for invalid files. Fails only when
+     * the read timed out, because then the file may exist and callers must not cache its absence.
+     */
+    readonly load: (
+      workspaceRoot: string,
+    ) => Effect.Effect<Option.Option<LatheProjectFile>, LatheProjectFileLoadError>;
   }
 >()("lathe/project/LatheProjectFileLoader") {}
 
@@ -53,20 +59,21 @@ export const make = Effect.gen(function* () {
   const load: LatheProjectFileLoader["Service"]["load"] = Effect.fn("LatheProjectFileLoader.load")(
     function* (workspaceRoot) {
       const filePath = yield* projectFilePath(fileSystem, path, workspaceRoot);
-      const raw = yield* fileSystem.readFileString(filePath).pipe(
+      const raw = yield* projectFileProbe(fileSystem.readFileString(filePath)).pipe(
         Effect.asSome,
         Effect.catchTags({
-          PlatformError: (error) =>
-            error.reason._tag === "NotFound"
-              ? Effect.succeed(Option.none<string>())
-              : logLatheProjectFileLoadError(
-                  new LatheProjectFileLoadError({
-                    operation: "read",
-                    workspaceRoot,
-                    filePath,
-                    cause: error,
-                  }),
-                ).pipe(Effect.as(Option.none<string>())),
+          PlatformError: (error) => {
+            if (error.reason._tag === "NotFound") return Effect.succeed(Option.none<string>());
+            const failure = new LatheProjectFileLoadError({
+              operation: "read",
+              workspaceRoot,
+              filePath,
+              cause: error,
+            });
+            return error.reason._tag === "TimedOut"
+              ? Effect.fail(failure)
+              : logLatheProjectFileLoadError(failure).pipe(Effect.as(Option.none<string>()));
+          },
         }),
       );
       if (Option.isNone(raw)) {

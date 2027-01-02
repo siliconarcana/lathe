@@ -91,8 +91,10 @@ const FallbackTerminalSurface = memo(function FallbackTerminalSurface({
   const fontSize = props.fontSize ?? MOBILE_TYPOGRAPHY.label.fontSize;
   const gt = useGT();
   const inputRef = useRef<TextInputInstance>(null);
-  const { themeAppearance, customColors, themeId, monoFontFamily } = useAppearancePreferences();
-  const theme = props.theme ?? getMobileTerminalTheme(themeId, themeAppearance, customColors);
+  const { themeAppearance, customColors, importedThemes, themeId, monoFontFamily } =
+    useAppearancePreferences();
+  const theme =
+    props.theme ?? getMobileTerminalTheme(themeId, themeAppearance, customColors, importedThemes);
   const statusLabel = props.readOnly
     ? gt`Viewing terminal output.`
     : props.isRunning
@@ -220,8 +222,10 @@ const ReadyTerminalSurface = memo(function ReadyTerminalSurface({
   ...props
 }: ReadyTerminalSurfaceProps) {
   const fontSize = props.fontSize ?? MOBILE_TYPOGRAPHY.label.fontSize;
-  const { themeAppearance, customColors, themeId, monoFontFamily } = useAppearancePreferences();
-  const theme = props.theme ?? getMobileTerminalTheme(themeId, themeAppearance, customColors);
+  const { themeAppearance, customColors, importedThemes, themeId, monoFontFamily } =
+    useAppearancePreferences();
+  const theme =
+    props.theme ?? getMobileTerminalTheme(themeId, themeAppearance, customColors, importedThemes);
   const { onInput, onResize } = props;
   const NativeTerminalSurfaceView = resolveNativeTerminalSurfaceView();
   const gridCols = grid?.cols;
@@ -283,6 +287,7 @@ const ReadyTerminalSurface = memo(function ReadyTerminalSurface({
   if (NativeTerminalSurfaceView) {
     return (
       <View style={props.style}>
+        {/* oxlint-disable-next-line react/static-components -- resolves to one native view for the app's lifetime */}
         <NativeTerminalSurfaceView
           ref={nativeRef}
           appearanceScheme={themeAppearance}

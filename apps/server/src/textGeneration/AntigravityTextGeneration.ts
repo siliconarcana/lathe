@@ -1,5 +1,6 @@
 import { TextGenerationError } from "@lathe/contracts/git";
 import { ProviderSetupError } from "@lathe/contracts/providerSetup";
+import type { ServerProviderModel } from "@lathe/contracts/server";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -13,8 +14,8 @@ import * as Stream from "effect/Stream";
 import { type AcpError, AcpRequestError } from "effect-acp/errors";
 
 import {
-  antigravityThinkingConfig,
   applyAntigravityAcpModelSelection,
+  applyAntigravityThinkingLevel,
 } from "../provider/acp/AntigravityAcpSupport.ts";
 import { removeAntigravitySessionFiles } from "../provider/acp/AntigravitySessionFiles.ts";
 import {
@@ -22,7 +23,6 @@ import {
   isAntigravitySignInRequiredError,
 } from "../provider/antigravityAuthSupport.ts";
 import type * as AcpSessionRuntime from "@lathe/provider-acp/server/AcpSessionRuntime";
-import { collectSessionConfigOptionValues } from "@lathe/provider-acp/server/runtimeModel";
 import * as TextGenerationOperations from "@lathe/provider-core/server/textGenerationOperations";
 import { reportTextGenerationUsage } from "@lathe/provider-core/server/textGenerationUsageFork";
 import { antigravityPromptTotals, antigravityReportedModel } from "./antigravityUsageFork.ts";
@@ -61,6 +61,7 @@ type AntigravityTextRuntime = Pick<
 export interface AntigravityTextGenerationOptions {
   readonly profileDirectory: string;
   readonly defaultModel?: Effect.Effect<string | undefined>;
+  readonly models?: Effect.Effect<ReadonlyArray<ServerProviderModel>>;
   readonly makeRuntime: (
     cwd: string,
   ) => Effect.Effect<AntigravityTextRuntime, AcpError | ProviderSetupError, Scope.Scope>;
@@ -219,7 +220,7 @@ export const makeAntigravityTextGeneration = Effect.fn("makeAntigravityTextGener
               });
             }
             yield* runtime.setMode("default");
-            const selectedModel = yield* applyAntigravityAcpModelSelection({
+            const appliedModel = yield* applyAntigravityAcpModelSelection({
               runtime,
               model: input.modelSelection.model,
               defaultModel: yield* options.defaultModel ?? Effect.undefined,
@@ -230,29 +231,12 @@ export const makeAntigravityTextGeneration = Effect.fn("makeAntigravityTextGener
                   cause,
                 }),
             });
-            const savedOptions = input.modelSelection.options;
-            if (savedOptions?.length) {
-              const thinking = antigravityThinkingConfig(yield* runtime.getConfigOptions);
-              const selected = savedOptions.find((option) => option.id === thinking?.id)?.value;
-              if (
-                thinking !== undefined &&
-                typeof selected === "string" &&
-                selected !== thinking.currentValue &&
-                collectSessionConfigOptionValues(thinking).includes(selected)
-              ) {
-                yield* runtime.setConfigOption(thinking.id, selected).pipe(
-                  Effect.catchTags({
-                    AcpRequestError: (error) =>
-                      error.code === -32602
-                        ? Effect.logDebug("Antigravity rejected the saved thinking level", {
-                            optionId: thinking.id,
-                            value: selected,
-                          })
-                        : Effect.fail(error),
-                  }),
-                );
-              }
-            }
+            yield* applyAntigravityThinkingLevel({
+              runtime,
+              modelSelection: input.modelSelection,
+              appliedModel,
+              models: yield* options.models ?? Effect.succeed([]),
+            });
 
             const prompt = runtime.prompt({
               prompt: [
@@ -282,7 +266,7 @@ export const makeAntigravityTextGeneration = Effect.fn("makeAntigravityTextGener
                 sessionId: started.sessionId,
                 model: antigravityReportedModel(
                   yield* runtime.getConfigOptions,
-                  selectedModel ?? input.modelSelection.model,
+                  appliedModel ?? input.modelSelection.model,
                 ),
                 usage: { totals, reportedCostUsd: null },
               });

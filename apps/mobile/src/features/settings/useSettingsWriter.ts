@@ -1,95 +1,67 @@
-import { useGT } from "gt-react-native";
-import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
-import type { ServerSettingsPatch, ServerSettings } from "@lathe/contracts/settings";
+import { useGT, useMessages } from "gt-react-native";
+import { environmentWriteFailure } from "@lathe/client-runtime/environment-matrix";
 import {
-  isAtomCommandInterrupted,
-  squashAtomCommandFailure,
-} from "@lathe/client-runtime/state/runtime";
-import * as Equal from "effect/Equal";
+  createSettingsSaveQueue,
+  saveScopedWrites,
+} from "@lathe/client-runtime/settings-save-queue";
+import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
+import type { ServerSettingsPatch } from "@lathe/contracts/settings";
 
+import { appAtomRegistry } from "../../state/atom-registry";
 import * as Dialog from "../../components/ui/Dialog";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import type { ScopedMobileSettingsTarget } from "./settings-scoped-server";
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
+/** Every save that sends a setting whole goes through this, so none is built from older settings. */
+export const queueSettingsSave = createSettingsSaveQueue((environmentId) =>
+  appAtomRegistry.get(serverEnvironment.settingsValueAtom(environmentId)),
+);
 
-function writeWasDropped(value: unknown, before: unknown, saved: unknown): boolean {
-  if (value === undefined) return false;
-  if (value === null) return before != null && Equal.equals(saved, before);
-  if (isPlainObject(value) && !Array.isArray(before) && !Array.isArray(saved)) {
-    const field = (source: unknown, key: string) =>
-      isPlainObject(source) ? source[key] : undefined;
-    return Object.entries(value).some(([key, next]) =>
-      writeWasDropped(next, field(before, key), field(saved, key)),
-    );
-  }
-  const unchanged =
-    typeof value === "string" && typeof before === "string"
-      ? value.trim() === before
-      : Equal.equals(value, before);
-  return !unchanged && Equal.equals(saved, before);
-}
+type SettingsPlan = (targets: readonly ScopedMobileSettingsTarget[]) => readonly {
+  readonly environmentId: EnvironmentId;
+  readonly patch: ServerSettingsPatch;
+}[];
 
-/** Older servers silently strip unknown keys from a settings patch; detect them from the returned snapshot. */
-export function droppedMobileSettingsKeys(
-  patch: ServerSettingsPatch,
-  before: ServerSettings | undefined,
-  saved: ServerSettings | undefined,
-): ReadonlyArray<string> {
-  if (before === undefined || saved === undefined) return [];
-  return Object.entries(patch).flatMap(([key, value]) =>
-    writeWasDropped(value, before[key as keyof ServerSettings], saved[key as keyof ServerSettings])
-      ? [key]
-      : [],
-  );
-}
-
-export function useSettingsWriter() {
-  const gt = useGT();
+function useSaveWrites() {
   const updateSettings = useAtomCommand(serverEnvironment.updateSettings, {
     label: "environment settings update",
     reportFailure: true,
   });
-
-  return async (
-    targets: readonly ScopedMobileSettingsTarget[],
-    writes: readonly {
-      readonly environmentId: EnvironmentId;
-      readonly patch: ServerSettingsPatch;
-    }[],
-  ) => {
-    const outcomes = await Promise.all(
-      writes.map(async (entry) => {
-        const target = targets.find(
-          (candidate) => candidate.environment.environmentId === entry.environmentId,
-        );
-        const label = target?.environment.label ?? entry.environmentId;
-        const result = await updateSettings({
-          environmentId: entry.environmentId,
-          input: { patch: entry.patch },
-        });
-        if (result._tag === "Failure") {
-          if (isAtomCommandInterrupted(result)) return null;
-          const error = squashAtomCommandFailure(result);
-          return gt`${{ environment: label }}: ${{ error: error instanceof Error ? error.message : String(error) }}`;
-        }
-        const dropped = droppedMobileSettingsKeys(
-          entry.patch,
-          target?.environment.serverConfig.settings,
-          result.value,
-        );
-        if (dropped.length > 0) {
-          return gt`${{ environment: label }}: Update Lathe on this environment to save this setting.`;
-        }
-        return null;
-      }),
+  return (targets: readonly ScopedMobileSettingsTarget[], plan: SettingsPlan) =>
+    saveScopedWrites(targets, plan, queueSettingsSave, (environmentId, patch) =>
+      updateSettings({ environmentId, input: { patch } }),
     );
-    const failures = outcomes.filter((outcome) => outcome !== null);
+}
+
+/** For a form: resolves what to show when a write did not land, or null once all did. */
+export function useSettingsSave() {
+  const m = useMessages();
+  const saveWrites = useSaveWrites();
+  return async (targets: readonly ScopedMobileSettingsTarget[], plan: SettingsPlan) =>
+    environmentWriteFailure(await saveWrites(targets, plan), m)?.message ?? null;
+}
+
+/** Saves to each environment and resolves to whether all of them took it. */
+export function useSettingsWriter() {
+  const gt = useGT();
+  const m = useMessages();
+  const saveWrites = useSaveWrites();
+  return async (targets: readonly ScopedMobileSettingsTarget[], plan: SettingsPlan) => {
+    const { failed } = await saveWrites(targets, plan);
+    // An interrupted write has neither; the lost connection already shows.
+    const failures = failed.filter(({ error, refused }) => refused || error !== undefined);
     if (failures.length > 0) {
-      Dialog.alert(gt`Could not save settings`, failures.join("\n\n"));
+      Dialog.alert(
+        gt`Could not save settings`,
+        failures
+          .map(
+            ({ environment, reason }) =>
+              gt`${{ environment: environment.label }}: ${{ error: reason(m) }}`,
+          )
+          .join("\n\n"),
+      );
     }
+    return failed.length === 0;
   };
 }

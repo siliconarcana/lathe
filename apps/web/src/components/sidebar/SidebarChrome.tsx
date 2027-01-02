@@ -5,6 +5,7 @@ import {
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
   MapIcon,
+  GiftIcon,
   SettingsIcon,
 } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
@@ -27,6 +28,7 @@ import {
 } from "../../navigationHistory";
 import { hasMcpFailuresAtom } from "../../state/presentation";
 import { primaryServerKeybindingsAtom } from "../../state/server";
+import { useWrappedUnopened } from "../../state/wrappedNotice";
 import { cn } from "../../lib/utils";
 import { readLocalApi } from "../../localApi";
 // Fork: roadmap.
@@ -370,6 +372,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     select: (location) => isSidebarUtilityPage(location.pathname),
   });
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
+  const isWrappedUnopened = useWrappedUnopened();
   const pullRequestsSupported = usePullRequestsSupported();
   // Fork: roadmap.
   const roadmapSupported = useRoadmapSupported(useRoadmapHome());
@@ -423,6 +426,10 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
         openAppWindow(router, "/roadmap");
       });
   };
+  const handleWrappedClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/wrapped" });
+  };
 
   const handleBackClick = () => {
     closeMobileSidebar();
@@ -431,7 +438,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
 
   return (
     // Keep room for undo and updates at the minimum sidebar width.
-    <SidebarMenu className="flex-row flex-wrap items-center @max-[14.5rem]:[&_[data-size=icon]]:max-w-6">
+    <SidebarMenu className="flex-row flex-wrap items-center @max-[14.5rem]:-mx-1.5 @max-[14.5rem]:w-auto @max-[14.5rem]:[&_[data-sidebar-update]_button]:max-w-6 @max-[14.5rem]:[&_[data-size=icon]]:max-w-6">
       {isOnUtilityPage ? (
         <SidebarMenuItem className="min-w-0 flex-1">
           <SidebarMenuButton onClick={handleBackClick}>
@@ -489,6 +496,21 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               onContextMenu={handleRoadmapContextMenu}
             />
           ) : null}
+          <SidebarUtilityItem
+            icon={
+              <>
+                <GiftIcon />
+                {isWrappedUnopened ? (
+                  <span
+                    aria-hidden
+                    className="absolute right-1 top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar"
+                  />
+                ) : null}
+              </>
+            }
+            label={gt`Wrapped 2026`}
+            onClick={handleWrappedClick}
+          />
         </>
       )}
       <SidebarThreadUndoNotice />

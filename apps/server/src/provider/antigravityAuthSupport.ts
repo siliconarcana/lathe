@@ -4,6 +4,7 @@ import * as NodeFSP from "node:fs/promises";
 import type { ProviderInstanceId } from "@lathe/contracts/providerInstance";
 import type { AntigravityAuthMethod } from "@lathe/contracts/settings";
 import { writeFileStringAtomically } from "@lathe/shared/atomicWrite";
+import { isLegacyThreadEnvName } from "@lathe/shared/forkLegacyEnv";
 import * as HostProcess from "@lathe/shared/HostProcess";
 import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@lathe/shared/nodeRuntime";
 import * as Digest from "effect/crypto/Digest";
@@ -165,13 +166,13 @@ export function antigravityAuthConfigIssue(auth: AntigravityAuthConfig): string 
     case "oauth-business":
       return auth.gcpProject && auth.gcpLocation
         ? null
-        : "Gemini Enterprise needs a GCP project and location in the Antigravity provider settings.";
+        : "Gemini Enterprise needs a Google Cloud project and region in the Antigravity provider settings.";
     case "gemini-api-key":
       return auth.apiKey ? null : "Enter a Gemini API key in the Antigravity provider settings.";
     case "agent-platform":
       return auth.apiKey || (auth.gcpProject && auth.gcpLocation)
         ? null
-        : "Agent Platform needs an API key, or a GCP project and location, in the Antigravity provider settings.";
+        : "Agent Platform needs an API key, or a Google Cloud project and region, in the Antigravity provider settings.";
   }
 }
 
@@ -232,6 +233,8 @@ export interface AntigravityInstanceDirectories {
   readonly profile: string;
   /** Per-process temp folders from earlier releases; the driver only sweeps leftovers here. */
   readonly runtimeTemp: string;
+  /** Shell shims of running shared processes. */
+  readonly shells: string;
 }
 
 /** Hashes the instance ID so case-only differences stay separate on case-insensitive filesystems. */
@@ -244,6 +247,7 @@ export const resolveAntigravityInstanceDirectories = Effect.fn(
   return {
     profile: path.join(stateDir, "providers", "antigravity", key),
     runtimeTemp: path.join(stateDir, "antigravity-tmp", key.slice(0, 12)),
+    shells: path.join(stateDir, "antigravity-shells"),
   } satisfies AntigravityInstanceDirectories;
 });
 
@@ -290,6 +294,27 @@ function antigravityEnvironment(
     ELECTRON_RUN_AS_NODE: "1",
   };
 }
+
+/**
+ * Separates what belongs to one thread, which a process that serves several must not carry. That is
+ * every Lathe variable the thread adds: one left in would also keep each thread from sharing.
+ */
+export const splitSessionEnvironment = (
+  environment: NodeJS.ProcessEnv,
+  instanceEnvironment: NodeJS.ProcessEnv,
+) => {
+  const session: Record<string, string> = {};
+  const process: NodeJS.ProcessEnv = {};
+  for (const [name, value] of Object.entries(environment)) {
+    if (
+      (/^LATHE_/.test(name) || isLegacyThreadEnvName(name)) &&
+      value !== instanceEnvironment[name]
+    ) {
+      if (value !== undefined) session[name] = value;
+    } else process[name] = value;
+  }
+  return { session, process };
+};
 
 /** Bundled Python may look for certificates at paths absent on this Linux distribution. */
 export const resolveAntigravityCaBundle = Effect.fn("resolveAntigravityCaBundle")(function* (

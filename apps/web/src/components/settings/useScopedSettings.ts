@@ -1,3 +1,4 @@
+import { scopedSettingsAreMixed } from "@lathe/client-runtime/scoped-settings";
 import { AuthSettingsWriteScope, EnvironmentAuthorizationError } from "@lathe/contracts/auth";
 import type { EnvironmentId } from "@lathe/contracts/baseSchemas";
 import {
@@ -28,7 +29,6 @@ import {
   planProjectOverridesClear,
   planScopedSettingsClear,
   planScopedSettingsPatch,
-  scopedSettingsAreMixed,
   scopedSettingsSource,
   settlePendingScopedWrites,
   type ProjectOverrideEntry,

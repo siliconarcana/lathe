@@ -1,0 +1,19 @@
+diff --git a/expo-dev-launcher.podspec b/expo-dev-launcher.podspec
+--- a/expo-dev-launcher.podspec
++++ b/expo-dev-launcher.podspec
+@@ -86,2 +86,5 @@ Pod::Spec.new do |s|
+     'DEFINES_MODULE' => 'YES',
++    # Xcode 27.0 and 27.1 ship the same Swift compiler, but only the latter SDK has axisBehavior.
++    'SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphoneos27.0*]' => '$(inherited) EX_DEV_LAUNCHER_SDK_27_0',
++    'SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphonesimulator27.0*]' => '$(inherited) EX_DEV_LAUNCHER_SDK_27_0',
+     'OTHER_CFLAGS[config=*Debug*]' => other_c_flags,
+diff --git a/ios/SwiftUI/Navigation/DevLauncherToolbar.swift b/ios/SwiftUI/Navigation/DevLauncherToolbar.swift
+--- a/ios/SwiftUI/Navigation/DevLauncherToolbar.swift
++++ b/ios/SwiftUI/Navigation/DevLauncherToolbar.swift
+@@ -17,5 +17,5 @@ extension ToolbarContent {
+   @ToolbarContentBuilder
+   func verticalBarPreferred() -> some ToolbarContent {
+-#if os(iOS) && compiler(>=6.4)
++#if os(iOS) && compiler(>=6.4) && !EX_DEV_LAUNCHER_SDK_27_0
+     if #available(iOS 27.1, *) {
+       axisBehavior(.verticalPreferred)

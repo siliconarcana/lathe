@@ -39,6 +39,7 @@ import * as CloudMintSigner from "../../../relay/src/auth/CloudMintSigner.ts";
 import * as DpopProofs from "../../../relay/src/auth/DpopProofs.ts";
 import * as RelayTokens from "../../../relay/src/auth/RelayTokens.ts";
 import * as RelayConfiguration from "../../../relay/src/Config.ts";
+import type * as SharedCache from "../../../relay/src/SharedCache.ts";
 import * as RelayDb from "../../../relay/src/db.ts";
 import * as ClerkHttpClient from "../../../relay/src/auth/ClerkHttpClient.ts";
 import * as IdentityProvider from "../../../relay/src/auth/IdentityProvider.ts";
@@ -65,6 +66,7 @@ import * as WebCrypto from "../../../relay/src/WebCrypto.ts";
 /** Platform pieces that differ between the Worker and tests. */
 export interface LatheConnectPlatform<EP, RP, EA, RA> {
   readonly db: RelayDb.RelayDb["Service"];
+  readonly sharedCache: Layer.Layer<SharedCache.SharedCache>;
   readonly settings: Effect.Effect<RelayConfiguration.RelayConfiguration["Service"]>;
   readonly accountEmail: Parameters<typeof AccountEmails.layer>[0];
   readonly hookInbox: HookInbox.HookInbox["Service"];
@@ -83,6 +85,7 @@ export interface LatheConnectPlatform<EP, RP, EA, RA> {
     readonly hook: (key: string) => Effect.Effect<boolean>;
     readonly hookEndpoint: (key: string) => Effect.Effect<boolean>;
     readonly hostRequestCreate: (key: string) => Effect.Effect<boolean>;
+    readonly connectProof: (key: string) => Effect.Effect<boolean>;
     readonly agentActivityPublish: (key: string) => Effect.Effect<boolean>;
   };
 }
@@ -150,6 +153,7 @@ export const makeLatheConnectRuntime = <EP, RP, EA, RA>(
         ),
       ),
       Layer.provideMerge(platform.managedEndpointProvider),
+      Layer.provideMerge(platform.sharedCache),
       Layer.provideMerge(DpopProofs.layer),
       Layer.provideMerge(ApnsDeliveries.layer),
       Layer.provideMerge(
@@ -218,6 +222,11 @@ export const makeLatheConnectRuntime = <EP, RP, EA, RA>(
       Layer.provide(
         Layer.succeed(HostRequests.HostRequestRateLimiter, {
           allowCreate: platform.allow.hostRequestCreate,
+        }),
+      ),
+      Layer.provide(
+        Layer.succeed(EnvironmentConnector.ConnectProofRateLimiter, {
+          allow: platform.allow.connectProof,
         }),
       ),
       Layer.provide(

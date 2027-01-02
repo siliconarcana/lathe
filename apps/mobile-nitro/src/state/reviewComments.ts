@@ -20,6 +20,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as Schema from "effect/Schema";
 
 import { clearWhenEnvironmentRemoved } from "../connection/environmentOwnedData.ts";
+import { readDocumentFileMovedFromCache } from "../platform/documentFile.ts";
 import { randomUUID, lathePlatform } from "../platform/native.ts";
 import { appAtomRegistry } from "./registry.ts";
 
@@ -100,7 +101,7 @@ function mergePendingComments(
 
 function load(): Promise<void> {
   loading ??= Promise.resolve()
-    .then(() => lathePlatform().readCacheFile(COMMENTS_FILE))
+    .then(() => readDocumentFileMovedFromCache(lathePlatform(), COMMENTS_FILE))
     .catch(() => undefined)
     .then((raw) => {
       const document = raw === undefined ? undefined : decodeDocument(raw);
@@ -138,7 +139,7 @@ function save(): Promise<void> {
           items.length === 0 ? [] : [[key, items.map((item) => item.record)] as const],
         ),
       );
-      return lathePlatform().writeCacheFile(
+      return lathePlatform().writeDocumentFile(
         COMMENTS_FILE,
         encodeDocument({ version: 1, comments }),
       );

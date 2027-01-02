@@ -253,10 +253,7 @@ diff --git a/templates/nsis/include/installUtil.nsh b/templates/nsis/include/ins
 index 47367741632726ba0886ac516461dbe98b7aea58..4b556c1d6666e63c8fca57b25df98ae527776030 100644
 --- a/templates/nsis/include/installUtil.nsh
 +++ b/templates/nsis/include/installUtil.nsh
-@@ -234,6 +234,14 @@ Function uninstallOldVersion
-       ${if} $R0 == 0
-         Return
-       ${endIf}
+@@ -236,0 +237,8 @@ Function uninstallOldVersion
 +      # Uninstallers built with StdUtils 1.14 argument parsing can finish, then die at exit with
 +      # 0xC0000374. A missing app exe means the uninstall itself completed.
 +      ${if} $R0 == -1073740940
@@ -265,24 +262,13 @@ index 47367741632726ba0886ac516461dbe98b7aea58..4b556c1d6666e63c8fca57b25df98ae5
 +        StrCpy $R0 0
 +        Return
 +      ${endIf}
--
-+
-     Sleep 1000
-     Goto UninstallLoop
 diff --git a/templates/nsis/include/installer.nsh b/templates/nsis/include/installer.nsh
 index 300ef3dd699d0f5a081b1934fcc22dbe12025bdb..a84e560871afa7559c9ae13bc57d3b2e002e886d 100644
 --- a/templates/nsis/include/installer.nsh
 +++ b/templates/nsis/include/installer.nsh
-@@ -14,7 +14,7 @@
-       Var /GLOBAL packageFile
-       Var /GLOBAL isPackageFileExplicitlySpecified
--
-+
+@@ -17 +17 @@
 -      ${StdUtils.GetParameter} $packageFile "package-file" ""
 +      !insertmacro GetCommandLineParameter $packageFile "package-file" ""
-       ${if} $packageFile == ""
-         !ifdef APP_64_NAME
-           !ifdef APP_32_NAME
 diff --git a/templates/nsis/installSection.nsh b/templates/nsis/installSection.nsh
 index 053772f55ca6ece52f0a34c4fa0f05c9a5f07bd2..3f603a3719be36ed3a9fb96bb2f3aacea54352ff 100644
 --- a/templates/nsis/installSection.nsh

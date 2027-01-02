@@ -288,7 +288,8 @@ function normalizeThreadRequest(frame: unknown, ignoredConfigKeys: ReadonlySet<s
         !key.startsWith("mcp_servers.") &&
         key !== "shell_environment_policy.set.LATHE_THREAD_ID" &&
         // Fork: readouts.
-        !key.startsWith("shell_environment_policy.set.LATHE_READOUT_"),
+        !key.startsWith("shell_environment_policy.set.LATHE_READOUT_") &&
+        key !== "shell_environment_policy.set.LATHE_LISTENER_OWNER",
     ),
   );
   for (const key of ignoredConfigKeys) delete owned[key];

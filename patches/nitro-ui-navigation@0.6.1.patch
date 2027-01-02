@@ -2,37 +2,19 @@ diff --git a/Sources/NitroUINavigation/HybridNavigationScreen.swift b/Sources/Ni
 index 4f57d30cf4068244b6e737486e198e021a1b5325..1cb27e23e72fced648035a3b6c324a3d8514d3ab 100644
 --- a/Sources/NitroUINavigation/HybridNavigationScreen.swift
 +++ b/Sources/NitroUINavigation/HybridNavigationScreen.swift
-@@ -15,6 +15,10 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
-     viewController = try HybridViewController()
-     try super.init()
-     view.backgroundColor = .systemBackground
+@@ -17,0 +18,4 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 +    // apps/mobile's iOS 26 headers: leading titles and a chevron-only back button.
 +    let item = viewController.viewController.navigationItem
 +    item.backButtonDisplayMode = .minimal
 +    if #available(iOS 26.0, *) { item.style = .editor }
-   }
--
-+
-   var onAndroidBackPress: (any Callback<(), Void>)? {
-@@ -65,6 +69,10 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
-     didSet { needsTabBarIconUpdate = true }
-   }
--
-+
+@@ -67,0 +72,4 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 +  var tabBarSelectedImage: TabBarImage? {
 +    didSet { needsTabBarIconUpdate = true }
 +  }
 +
-   var tabBarSFSymbol: String? {
-     didSet { needsTabBarIconUpdate = true }
-   }
-@@ -185,40 +193,49 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
-         throw RuntimeError("No SF Symbol named \"\(symbol)\" found.")
-       }
-       item.image = image
+@@ -187,0 +196 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 +      item.selectedImage = nil
-       return
-     }
+@@ -190,8 +199,2 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 -    switch tabBarImage {
 -    case .first(let image):
 -      item.image = image.uiImage
@@ -43,9 +25,7 @@ index 4f57d30cf4068244b6e737486e198e021a1b5325..1cb27e23e72fced648035a3b6c324a3d
 -    }
 +    try applyTabBarImage(tabBarImage, to: \.image, of: item, current: \.tabBarImage)
 +    try applyTabBarImage(tabBarSelectedImage, to: \.selectedImage, of: item, current: \.tabBarSelectedImage)
-   }
--
-+
+@@ -200,9 +203,20 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 -  private func loadTabBarIcon(from loader: any HybridImageLoaderSpec, into item: UITabBarItem) throws {
 -    let promise = try loader.loadImage()
 -    Task { @MainActor [weak self] in
@@ -75,13 +55,10 @@ index 4f57d30cf4068244b6e737486e198e021a1b5325..1cb27e23e72fced648035a3b6c324a3d
 +        } catch {
 +          UIErrorHandler.report(error)
 +        }
-       }
+@@ -209,0 +224,2 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 +    case nil:
 +      item[keyPath: slot] = nil
-     }
-   }
--
-+
+@@ -213,9 +229,10 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 -  // The icon can change while an earlier one is still loading, and that load must not replace it.
 -  private func isTabBarIcon(_ loader: any HybridImageLoaderSpec) -> Bool {
 -    guard tabBarSFSymbol == nil else { return false }
@@ -101,10 +78,6 @@ index 4f57d30cf4068244b6e737486e198e021a1b5325..1cb27e23e72fced648035a3b6c324a3d
 +    return UIGraphicsImageRenderer(size: size).image { _ in
 +      image.draw(in: CGRect(origin: .zero, size: size))
 +    }.withRenderingMode(.alwaysTemplate)
-   }
--
-+
-   @available(iOS 18, *)
 diff --git a/Sources/NitroUINavigation/HybridNavigationSplit.swift b/Sources/NitroUINavigation/HybridNavigationSplit.swift
 index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40aec9179f44 100644
 --- a/Sources/NitroUINavigation/HybridNavigationSplit.swift
@@ -117,13 +90,9 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
    private var collapsedListeners: [UUID: any Callback<Bool, Void>] = [:]
    private var displayModeListeners: [UUID: any Callback<SplitDisplayMode, Void>] = [:]
    private var inspectorHiddenListeners: [UUID: any Callback<(), Void>] = [:]
-@@ -55,8 +56,26 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
-   private var reportsDisplayModeSoon = false
-   private var updatesControllersSoon = false
-   private var updatesInspectorSoon = false
+@@ -57,0 +59 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +  private var coverFallback = 0
-   // UIKit tells of no change for a split's first layout as it appears, and the window can have another width than the split last had.
-   private var checksCollapsedOnLayout = true
+@@ -59,0 +62,17 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +  // apps/mobile's leading detail sidebar toggle: placed in every detail screen's left bar instead of UIKit's sidebar button.
 +  private let sidebarToggleItems = NSMapTable<UIViewController, UIBarButtonItem>.weakToStrongObjects()
 +  private var hidSidebarForInspector = false
@@ -141,40 +110,20 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +  // 0 = unset, 1 = portrait overlay, 2 = landscape tile
 +  private var appliedDuoOrientation = 0
 +  private var appliedDuoSidebarWidth: CGFloat = -1
--
-+
-   private(set) var isCollapsed: Bool
--
-+
-@@ -79,7 +98,10 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
-   }
--
-+
-   var showsSidebarToggle = true {
+@@ -82 +101,4 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 -    didSet { splitController.displayModeButtonVisibility = showsSidebarToggle ? .automatic : .never }
 +    didSet {
 +      splitController.displayModeButtonVisibility = .never
 +      syncSidebarToggle()
 +    }
-   }
--
-+
-   var preferredSidebarWidth: Double? {
-@@ -95,24 +117,22 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
-   }
--
-+
-   var inspectorVisible = false {
+@@ -98 +120,5 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 -    didSet { updateInspectorSoon() }
 +    didSet {
 +      if oldValue, !inspectorVisible { coverColumnsWhileInspectorCloses() }
 +      if !oldValue, inspectorVisible { coverDetailWhileInspectorOpens() }
 +      updateInspectorSoon()
 +    }
-   }
--
-+
-   var preferredInspectorWidth: Double? {
+@@ -102,8 +128 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 -    didSet {
 -      guard #available(iOS 26.0, *) else { return }
 -      // UIKit sizes the column anywhere between its limits, so all three hold it at the width asked for.
@@ -184,18 +133,8 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 -      splitController.maximumInspectorColumnWidth = width
 -    }
 +    didSet { syncInspectorWidth() }
-   }
--
-+
-   var minimumDetailWidth: Double? {
-     didSet {
-       guard #available(iOS 26.0, *) else { return }
-       splitController.minimumSecondaryColumnWidth = columnWidth(minimumDetailWidth)
+@@ -115,0 +135 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +      syncInspectorWidth()
-     }
-   }
--
-+
 @@ -120,6 +140,19 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
      isCollapsed = splitController.traitCollection.horizontalSizeClass == .compact
      try super.init()
@@ -249,11 +188,7 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
        }
      }
    }
-@@ -221,6 +267,15 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
-     return ListenerSubscription(remove: remove)
-   }
--
-+
+@@ -223,0 +270,9 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +  func addOnPopStartListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
 +    let id = UUID()
 +    popStartListeners[id] = listener
@@ -263,31 +198,15 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +    return ListenerSubscription(remove: remove)
 +  }
 +
-   func restoreScreens() throws {
-     updateControllersSoon()
-   }
-@@ -245,11 +300,18 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
--
-+
-   func showSidebar() throws {
-     if isCollapsed { return }
+@@ -247,0 +303,6 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +    if #available(iOS 26.0, *), showsInspectorColumn, !fitsThreeColumns() {
 +      hidSidebarForInspector = false
 +      coverColumnsWhileInspectorCloses()
 +      hideInspectorColumn()
 +      didCloseInspector()
 +    }
-     splitController.show(.primary)
-   }
--
-+
-   func hideSidebar() throws {
-     if isCollapsed { return }
+@@ -252,0 +314 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +    hidSidebarForInspector = false
-     splitController.hide(.primary)
-   }
--
-+
 @@ -313,8 +375,13 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
    private func setCollapsed(_ collapsed: Bool) {
      guard isCollapsed != collapsed else { return }
@@ -302,20 +221,9 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
      let currentListeners = Array(collapsedListeners.values)
      for listener in currentListeners {
        do {
-@@ -374,6 +441,7 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
-     if animated, !isCollapsed, !details.isEmpty, detail.last !== shownDetail, splitController.displayMode == .oneOverSecondary {
-       splitController.hide(.primary)
-     }
+@@ -376,0 +444 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +    syncSidebarToggle()
-   }
--
-+
-   private func setControllers(_ controllers: [UIViewController], in column: SplitColumn, animated: Bool) {
-@@ -384,6 +452,35 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
-     column.navigation.setViewControllers(controllers, animated: animated)
-   }
--
-+
+@@ -386,0 +455,29 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +  // A back action has started when the stack already holds fewer screens than it last showed.
 +  private func willShow(in column: SplitColumn) {
 +    let removedCount = column.expectedCount - column.navigation.viewControllers.count
@@ -345,14 +253,7 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +    }
 +  }
 +
-   private func didShow(in column: SplitColumn) {
-     let count = column.navigation.viewControllers.count
-     let removedCount = column.expectedCount - count
-@@ -413,15 +510,62 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
-     }
-   }
--
-+
+@@ -416 +513,17 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 -  private func updateInspector() {
 +  private func fitsThreeColumns() -> Bool {
 +    guard !isCollapsed else { return false }
@@ -371,7 +272,7 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +  }
 +
 +  private func updateInspector(joiningBackAction: Bool = false) {
-     if #available(iOS 26.0, *) {
+@@ -418 +531,19 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 -      if inspectorVisible == showsInspectorColumn { return }
 +      if inspectorVisible == showsInspectorColumn {
 +        // React reversed the change within the turn, so there is no slide to cover.
@@ -392,16 +293,14 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +        coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.updateInspectorSoon() }
 +        return
 +      }
-       showsInspectorColumn = inspectorVisible
-       // UIKit shows the column as a sheet by itself where it doesn't fit.
-       if inspectorVisible {
+@@ -421,0 +553,4 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +        if !fitsThreeColumns(), splitController.displayMode == .oneBesideSecondary {
 +          hidSidebarForInspector = true
 +          splitController.hide(.primary)
 +        }
-         splitController.show(.inspector)
+@@ -422,0 +558 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +        uncoverAfterTransition()
-       } else {
+@@ -424 +560,9 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 -        splitController.hide(.inspector)
 +        hideInspectorColumn()
 +        if hidSidebarForInspector {
@@ -412,14 +311,7 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +            splitController.show(.primary)
 +          }
 +        }
-       }
-       return
-     }
-@@ -437,12 +581,122 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
-   }
--
-+
-   private func didHideInspector() {
+@@ -440,3 +584,8 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 -    // UIKit reports this as soon as a finger starts pulling the sheet down, and the user can still let go of it.
 -    // Only once the inspector has left the window is it closed.
 -    guard showsInspectorColumn, inspector.navigation.viewIfLoaded?.window == nil else { return }
@@ -431,10 +323,7 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +      boundsWidth >= Self.minInspectorColumnViewportWidth,
 +      inspector.navigation.viewIfLoaded?.window == nil
 +    else { return }
-     didCloseInspector()
-   }
--
-+
+@@ -445,0 +595,105 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +  // React empties the inspector and relays out the detail (the sidebar returns and moves its safe area) in the
 +  // same commit that closes the column, so both would flash while UIKit slides. Show them as they were until it's done.
 +  private func coverColumnsWhileInspectorCloses() {
@@ -540,14 +429,7 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +    }
 +  }
 +
-   // The user closed the inspector. React hears of it here and hides it as well.
-   private func didCloseInspector() {
-     showsInspectorColumn = false
-@@ -457,14 +711,203 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
-     }
-   }
--
-+
+@@ -459,0 +714,115 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +  private var isDuoDevice: Bool {
 +    guard UIDevice.current.userInterfaceIdiom != .pad else { return false }
 +    #if canImport(UIKit, _version: 9127.0.85)
@@ -663,11 +545,7 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +  }
 +
 +
-   private func didLayout() {
-     if checksCollapsedOnLayout, isInWindow {
-       checksCollapsedOnLayout = false
-       setCollapsed(splitController.isCollapsed)
-     }
+@@ -464,0 +834,21 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +    syncDuoSplitBehavior()
 +    syncInspectorWidth()
 +    if #available(iOS 26.0, *), showsInspectorColumn, !isCollapsed, isInWindow {
@@ -689,10 +567,7 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +      NotificationCenter.default.post(
 +        name: Notification.Name("LatheSplitDisplayModeChanged"), object: splitController)
 +    }
-     reportDisplayModeSoon()
-   }
--
-+
+@@ -467,0 +858,53 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +  /// Installs or updates apps/mobile's leading sidebar toggle in every detail screen's bar
 +  /// (including pushed screens beside the back button), reusing one UIBarButtonItem per screen.
 +  private func syncSidebarToggle() {
@@ -746,51 +621,28 @@ index c226d16550bdb66acfe23c318cd2719a58445beb..b548d9fc2452acb32e8ec639836d40ae
 +    }
 +  }
 +
-   // A layout can be one of several in a row, and React must not change the split in the middle of one.
-   private func reportDisplayModeSoon() {
-     if reportsDisplayModeSoon { return }
-@@ -477,9 +920,12 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
-   }
--
-+
-   private func reportDisplayMode() {
+@@ -479,0 +923 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +    syncSidebarToggle()
-     // The mode UIKit has while collapsed isn't an arrangement of the sidebar and detail.
-     guard !isCollapsed, let mode = SplitDisplayMode(splitController.displayMode), mode != displayMode else { return }
-     displayMode = mode
+@@ -482,0 +927,2 @@ final class HybridNavigationSplit: HybridNavigationSplitSpec {
 +    NotificationCenter.default.post(
 +      name: Notification.Name("LatheSplitDisplayModeChanged"), object: splitController)
-     let currentListeners = Array(displayModeListeners.values)
-     for listener in currentListeners {
-       do {
 diff --git a/Sources/NitroUINavigation/HybridNavigationStack.swift b/Sources/NitroUINavigation/HybridNavigationStack.swift
 index ebde9e1afb3a217d4339282ce32030e091ed6e32..f4cbc24f0eb425c84aba0db101ef30f63256f5f4 100644
 --- a/Sources/NitroUINavigation/HybridNavigationStack.swift
 +++ b/Sources/NitroUINavigation/HybridNavigationStack.swift
-@@ -18,7 +18,9 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
-   // Each presented modal sits in its own navigation controller, which shows its title bar.
-   private var presentedModals: [(screen: HybridNavigationScreen, controller: UINavigationController)] = []
-   private var isClosingModals = false
+@@ -21 +21,3 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 -  private var expectedCount = 0
 +  /// How many screens UIKit holds after this stack's last update, so a drop below it on didShow is
 +  /// a pop the user made (back button or swipe), not a change JS is still applying.
 +  private var appliedCount = 0
-   private var listeners: [UUID: any Callback<Double, Void>] = [:]
--
-+
-   override init() throws {
-@@ -112,13 +114,35 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
-     navigationController.applyHeaderTint(tint, for: controller)
-   }
--
-+
+@@ -114,0 +117,6 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 +  private var updateScheduled = false
 +
 +  // One React commit can remove and add screens (a replace). Applying each change as its own
 +  // animated setViewControllers overlaps the transitions, and didShow then reports a pop that
 +  // removes the new screen. Coalesce the commit's changes into one update, and apply it only
 +  // once a running transition (a push, or the user's back swipe) has finished and reported.
-   private func updateControllers() {
+@@ -115,0 +124,14 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 +    guard !updateScheduled else { return }
 +    updateScheduled = true
 +    DispatchQueue.main.async { [weak self] in self?.applyControllers() }
@@ -805,66 +657,62 @@ index ebde9e1afb3a217d4339282ce32030e091ed6e32..f4cbc24f0eb425c84aba0db101ef30f6
 +      return
 +    }
 +    updateScheduled = false
-     // The first screen is always pushed, so a modal always has a screen to cover.
-     let cards = screens.filter { $0 === screens.first || $0.presentation == .card }
-     let controllers = cards.map { $0.viewController.viewController }
+@@ -119 +141 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 -    expectedCount = controllers.count
 +    appliedCount = controllers.count
-     let animated = navigationController.view.window != nil
+@@ -121 +143,3 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 -    navigationController.setViewControllers(controllers, animated: animated)
 +    if navigationController.viewControllers != controllers {
 +      navigationController.setViewControllers(controllers, animated: animated)
 +    }
-     updateModals(animated: animated)
-   }
--
-+
-@@ -173,8 +197,8 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
--
-+
-   private func didShow() {
-     let count = navigationController.viewControllers.count
+@@ -176,2 +200,2 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 -    let removedCount = expectedCount - count
 -    expectedCount = count
 +    let removedCount = appliedCount - count
 +    appliedCount = count
-     guard removedCount > 0 else { return }
-     notifyPop(removedCount)
-   }
 diff --git a/Sources/NitroUINavigation/HybridNavigationTabs.swift b/Sources/NitroUINavigation/HybridNavigationTabs.swift
 index 261bc62209f17ba4ab25d13182aa0fde731b2ac1..45b05c36a1fb943c33f4b8358cdd56d82b6173b6 100644
 --- a/Sources/NitroUINavigation/HybridNavigationTabs.swift
 +++ b/Sources/NitroUINavigation/HybridNavigationTabs.swift
-@@ -28,6 +28,12 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
--
-+
-   func attachTo(parent: any HybridViewControllerSpec) throws {
-     let parentController = parent.viewController
+@@ -30,0 +31,6 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
 +    // Lathe draws its own tab bar on iPad (LatheUIKit's ComposeTab) and hides this one, but only
 +    // once it finds the controller. A split view that appears under the bar first keeps the bar's
 +    // height in its columns' safe area, and tabs remounted on screen appear before that.
 +    if #available(iOS 18.0, *), UIDevice.current.userInterfaceIdiom == .pad {
 +      tabBarController.setTabBarHidden(true, animated: false)
 +    }
-     parentController.addChild(tabBarController)
-     tabBarController.view.frame = view.bounds
-     tabBarController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 diff --git a/android/src/main/java/com/margelo/nitro/navigation/AndroidNavigationChrome.kt b/android/src/main/java/com/margelo/nitro/navigation/AndroidNavigationChrome.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..fb2f48b4b0fbce4379b35fe084d112698b02fd35
+index 0000000000000000000000000000000000000000..0fb4651c1a3ce7a2d2239d5f7622f56464525391
 --- /dev/null
 +++ b/android/src/main/java/com/margelo/nitro/navigation/AndroidNavigationChrome.kt
-@@ -0,0 +1,389 @@
+@@ -0,0 +1,541 @@
 +package com.margelo.nitro.navigation
 +
 +import android.content.Context
 +import android.content.res.Configuration
 +import android.graphics.Color
++import android.graphics.Outline
++import android.graphics.Typeface
 +import android.os.Handler
 +import android.os.Looper
++import android.os.SystemClock
++import android.text.TextUtils
++import android.util.TypedValue
++import android.view.Gravity
 +import android.view.View
++import android.view.ViewGroup
++import android.view.ViewOutlineProvider
 +import android.content.res.ColorStateList
++import com.google.android.material.bottomsheet.BottomSheetBehavior
 +import com.google.android.material.shape.MaterialShapeDrawable
++import android.widget.FrameLayout
++import android.widget.ImageButton
++import android.widget.LinearLayout
++import android.widget.TextView
++import androidx.core.view.ViewCompat
++import androidx.core.view.WindowInsetsCompat
++import androidx.core.view.doOnNextLayout
 +import androidx.core.view.WindowInsetsControllerCompat
 +import androidx.fragment.app.FragmentActivity
 +import org.json.JSONObject
@@ -996,8 +844,25 @@ index 0000000000000000000000000000000000000000..fb2f48b4b0fbce4379b35fe084d11269
 +   */
 +  const val SHEET_CONTENT_TAG = "nitro_sheet_content"
 +
-+  /** How far a sheet's header tucks under its drag handle's 48dp touch target. */
-+  const val SHEET_HANDLE_OVERLAP_DP = 16
++  private const val SHEET_CORNER_DP = 36f
++  private val sheetClosers = WeakHashMap<View, () -> Unit>()
++
++  /**
++   * What the X does that a sheet's first screen shows; [content] has the [SHEET_CONTENT_TAG]. Clear it
++   * with the sheet's view: the callback holds the sheet, which holds [content], so the map never lets go.
++   */
++  fun setSheetCloser(content: View, close: (() -> Unit)?) {
++    if (close == null) sheetClosers.remove(content) else sheetClosers[content] = close
++  }
++
++  internal fun sheetCloser(view: View): (() -> Unit)? {
++    var parent = view.parent
++    while (parent is View) {
++      if (parent.tag == SHEET_CONTENT_TAG) return sheetClosers[parent]
++      parent = parent.parent
++    }
++    return null
++  }
 +
 +  fun isInSheet(view: View): Boolean {
 +    var parent = view.parent
@@ -1024,6 +889,125 @@ index 0000000000000000000000000000000000000000..fb2f48b4b0fbce4379b35fe084d11269
 +      elevation = 0f
 +    }
 +    sheet.elevation = 0f
++    // Material squares the corners of a sheet that reaches its full height, and draws them behind
++    // the content; the outline cuts both.
++    val radius = SHEET_CORNER_DP * sheet.resources.displayMetrics.density
++    sheet.outlineProvider = object : ViewOutlineProvider() {
++      override fun getOutline(view: View, outline: Outline) {
++        outline.setRoundRect(0, 0, view.width, view.height + radius.toInt(), radius)
++      }
++    }
++    sheet.clipToOutline = true
++  }
++
++  /** The tallest a sheet gets: just short of the status bar, so what is under it still shows. */
++  fun fullSheetHeight(activity: android.app.Activity): Int {
++    val window = activity.window.decorView
++    val statusBar = ViewCompat.getRootWindowInsets(window)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
++    return window.height - statusBar - (12 * window.resources.displayMetrics.density).toInt()
++  }
++
++  /** Every sheet's header: an X, the title in the middle, and [trailing] at the end. Add it with [sheetHeaderLayout]. */
++  fun sheetHeader(context: Context, title: String, trailing: View?, onClose: () -> Unit): FrameLayout {
++    val palette = paletteFor(context)
++    val dp = { value: Int -> (value * context.resources.displayMetrics.density).toInt() }
++    val close = ImageButton(context).apply {
++      val pressed = TypedValue()
++      context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, pressed, true)
++      setBackgroundResource(pressed.resourceId)
++      contentDescription = context.getString(android.R.string.cancel)
++      val icon = context.resources.getIdentifier("ic_lathe_close", "drawable", context.packageName)
++      if (icon != 0) setImageDrawable(context.getDrawable(icon)?.mutate()?.apply { setTint(palette.headerFg) })
++      setOnClickListener { onClose() }
++    }
++    val label = TextView(context).apply {
++      text = title
++      gravity = Gravity.CENTER
++      maxLines = 1
++      ellipsize = TextUtils.TruncateAt.END
++      setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
++      typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
++      setTextColor(palette.headerFg)
++    }
++    val wide = ViewGroup.LayoutParams.MATCH_PARENT
++    return FrameLayout(context).apply {
++      addView(
++        label,
++        FrameLayout.LayoutParams(wide, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
++          .apply { setMargins(dp(60), 0, dp(60), 0) },
++      )
++      addView(
++        close,
++        FrameLayout.LayoutParams(dp(48), dp(48), Gravity.START or Gravity.CENTER_VERTICAL).apply { marginStart = dp(4) },
++      )
++      if (trailing != null) {
++        addView(
++          trailing,
++          FrameLayout.LayoutParams(dp(40), dp(40), Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(12) },
++        )
++      }
++    }
++  }
++
++  fun sheetHeaderLayout(context: Context): LinearLayout.LayoutParams {
++    val dp = { value: Int -> (value * context.resources.displayMetrics.density).toInt() }
++    return LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)).apply {
++      topMargin = dp(12)
++      bottomMargin = dp(7)
++    }
++  }
++
++  /**
++   * One flick down closes a sheet from any height, on its header or its page. A slow drag needs 200 dp,
++   * or half of a shorter sheet. Call it once the sheet's height and state are set.
++   */
++  fun easeSheetDismissal(sheet: View, behavior: BottomSheetBehavior<*>) {
++    behavior.isHideable = true
++    // An open sheet would stop at its lower height first, so that goes once it is open. Not with
++    // skipCollapsed: that closes it on the slightest drag down the page at its top.
++    behavior.skipCollapsed = false
++    if (behavior.state == BottomSheetBehavior.STATE_EXPANDED) {
++      sheet.doOnNextLayout { behavior.peekHeight = it.height }
++    }
++    val slowDrag = 200 * sheet.resources.displayMetrics.density
++    behavior.addBottomSheetCallback(
++      object : BottomSheetBehavior.BottomSheetCallback() {
++        private var dragging = false
++        private var startTop = 0
++        private var speed = 0f
++        private var lastTop = 0
++        private var lastTime = 0L
++
++        override fun onStateChanged(bottomSheet: View, newState: Int) {
++          if (newState == BottomSheetBehavior.STATE_EXPANDED) behavior.peekHeight = bottomSheet.height
++          if (newState == BottomSheetBehavior.STATE_DRAGGING) {
++            startTop = bottomSheet.top
++            speed = 0f
++            lastTop = bottomSheet.top
++            lastTime = SystemClock.uptimeMillis()
++          } else if (dragging && newState == BottomSheetBehavior.STATE_SETTLING) {
++            // Material forgets how fast the finger was once the page has taken the touch.
++            val pace = if (SystemClock.uptimeMillis() - lastTime < 60) speed else 0f
++            val travelled = bottomSheet.top - startTop + pace * 200
++            if (travelled > minOf(slowDrag, bottomSheet.height / 2f)) {
++              // Not now: Material is still starting its own settling.
++              bottomSheet.post { behavior.state = BottomSheetBehavior.STATE_HIDDEN }
++            }
++          }
++          dragging = newState == BottomSheetBehavior.STATE_DRAGGING
++        }
++
++        override fun onSlide(bottomSheet: View, slideOffset: Float) {
++          if (!dragging) return
++          val now = SystemClock.uptimeMillis()
++          if (now == lastTime) return
++          // Pixels per millisecond, leaning on the latest move.
++          speed = speed * 0.4f + 0.6f * (bottomSheet.top - lastTop) / (now - lastTime)
++          lastTop = bottomSheet.top
++          lastTime = now
++        }
++      },
++    )
 +  }
 +
 +  fun paletteFor(context: Context): Palette {
@@ -1880,36 +1864,18 @@ diff --git a/android/src/main/java/com/margelo/nitro/navigation/HybridNavigation
 index 2a0023b4dd77ffa14bec59ab2cd2d76bc5f9a027..784e7767567bf969d171838ca2e565e5046d6e6b 100644
 --- a/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationScreen.kt
 +++ b/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationScreen.kt
-@@ -70,6 +70,12 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
-       needsTabBarIconUpdate = true
-     }
--
-+
+@@ -72,0 +73,6 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 +  override var tabBarSelectedImage: TabBarImage? = null
 +    set(value) {
 +      field = value
 +      needsTabBarIconUpdate = true
 +    }
 +
-   override var tabBarSFSymbol: String? = null
-     set(value) {
-       require(value == null) { "SF Symbols are only available on iOS. Use Platform.select to pass an image on Android." }
-@@ -79,6 +85,9 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
-   internal var tabBarIconDrawable: Drawable? = null
-     private set
--
-+
+@@ -81,0 +88,3 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 +  internal var tabBarSelectedIconDrawable: Drawable? = null
 +    private set
 +
-   override var tabBarBadge: String? = null
-     set(value) {
-       field = value
-@@ -165,24 +174,21 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
-   }
--
-+
-   private fun updateTabBarIcon() {
+@@ -168,11 +177,2 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 -    when (val image = tabBarImage) {
 -      is TabBarImage.First -> setTabBarIcon(image.value)
 -      is TabBarImage.Second -> loadTabBarIcon(image.value)
@@ -1923,9 +1889,7 @@ index 2a0023b4dd77ffa14bec59ab2cd2d76bc5f9a027..784e7767567bf969d171838ca2e565e5
 -    result.catch { error -> onMain { GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error) } }
 +    applyTabBarImage(tabBarImage, { tabBarImage }) { tabBarIconDrawable = it }
 +    applyTabBarImage(tabBarSelectedImage, { tabBarSelectedImage }) { tabBarSelectedIconDrawable = it }
-   }
--
-+
+@@ -181,5 +181,11 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 -  // The icon can change while an earlier one is still loading, and that load must not replace it.
 -  private fun isTabBarIcon(loader: HybridImageLoaderSpec): Boolean {
 -    return when (val image = tabBarImage) {
@@ -1942,15 +1906,7 @@ index 2a0023b4dd77ffa14bec59ab2cd2d76bc5f9a027..784e7767567bf969d171838ca2e565e5
 +        result.catch { error -> onMain { GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error) } }
 +      }
 +      null -> setTabBarIcon(null, apply)
-     }
-   }
--
-+
-@@ -190,11 +196,8 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
-     handler.post { RuntimeResources.whenActive(action) }
-   }
--
-+
+@@ -193,5 +199,2 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 -  private fun setTabBarIcon(image: HybridImageSpec?) {
 -    if (image == null) tabBarIconDrawable = null
 -    else {
@@ -1958,42 +1914,25 @@ index 2a0023b4dd77ffa14bec59ab2cd2d76bc5f9a027..784e7767567bf969d171838ca2e565e5
 -    }
 +  private fun setTabBarIcon(image: HybridImageSpec?, apply: (Drawable?) -> Unit) {
 +    apply(image?.makeDrawable())
-     onTabBarItemChanged?.invoke()
-   }
--
-+
 diff --git a/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationSplit.kt b/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationSplit.kt
 index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f3246b29806 100644
 --- a/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationSplit.kt
 +++ b/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationSplit.kt
-@@ -1,9 +1,14 @@
- package com.margelo.nitro.navigation
--
-+
+@@ -2,0 +3,5 @@
 +import android.content.Context
 +import android.graphics.Rect
 +import android.os.Build
 +import android.os.Handler
 +import android.os.Looper
- import android.view.View
- import android.view.ViewGroup
+@@ -5,2 +10,2 @@
 -import android.view.animation.AnimationUtils
 -import android.widget.LinearLayout
 +import androidx.core.view.ViewCompat
 +import androidx.core.view.WindowInsetsCompat
- import androidx.fragment.app.FragmentActivity
- import androidx.lifecycle.DefaultLifecycleObserver
- import androidx.lifecycle.Lifecycle
-@@ -24,10 +29,25 @@ private const val COLUMNS_MIN_HEIGHT = 480
- private const val DEFAULT_SIDEBAR_WIDTH = 320.0
--
-+
- /** The inspector's width when the navigator sets none. */
+@@ -27 +32 @@ private const val COLUMNS_MIN_HEIGHT = 480
 -private const val DEFAULT_INSPECTOR_WIDTH = 320.0
 +private const val DEFAULT_INSPECTOR_WIDTH = 380.0
--
-+
- /** The least width the detail keeps beside the inspector's column when the navigator sets none. */
+@@ -30 +35,16 @@ private const val COLUMNS_MIN_HEIGHT = 480
 -private const val DEFAULT_MINIMUM_DETAIL_WIDTH = 320.0
 +private const val DEFAULT_MINIMUM_DETAIL_WIDTH = 360.0
 +
@@ -2011,15 +1950,7 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
 +
 +/** One step of the divider for accessibility services. */
 +private const val DIVIDER_STEP_DP = 24
--
-+
- /** One of the split's stacks, with the screens the split has put in it. */
- private class SplitColumn(val stack: HybridNavigationStack) {
-@@ -36,24 +56,205 @@ private class SplitColumn(val stack: HybridNavigationStack) {
-     get() = stack.nativeState.view
- }
--
-+
+@@ -38,0 +59,169 @@ private class SplitColumn(val stack: HybridNavigationStack) {
 +/**
 + * Stacks visible columns full-bleed in Z order when collapsed (so predictive back can reveal
 + * the sidebar behind the shrinking detail screen), and tiles them horizontally when expanded.
@@ -2189,44 +2120,26 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
 +  }
 +}
 +
- // The split is a row of stacks: the sidebar's, the one for the screens opened from it, and the inspector's.
- // Side by side they are its columns. When the first two don't fit, it shows the second while that has screens, and the sidebar's otherwise.
- // A route stays in its stack through both, so folding and unfolding leave its fragment alone.
- class HybridNavigationSplit
- private constructor(
+@@ -44 +233 @@ private class SplitColumn(val stack: HybridNavigationStack) {
 -  private val container: LinearLayout,
 +  private val container: SplitLayout,
-   private val sidebar: SplitColumn,
-   private val detail: SplitColumn,
-   private val inspector: SplitColumn,
+@@ -47,0 +237 @@ private class SplitColumn(val stack: HybridNavigationStack) {
 +  private val divider: SplitDivider,
-   override val nativeState: ViewState,
- ) : HybridNavigationSplitSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
-   // The first screen is shown in place of a detail and the second is the inspector. The rest are the routes, starting with the sidebar.
-   private val screens = mutableListOf<HybridNavigationScreen>()
-   private val popListeners = mutableSetOf<Callback<(Double) -> Unit>>()
+@@ -52,0 +243 @@ private class SplitColumn(val stack: HybridNavigationStack) {
 +  private val popStartListeners = mutableSetOf<Callback<(Double) -> Unit>>()
-   private val collapsedListeners = mutableSetOf<Callback<(Boolean) -> Unit>>()
-   private val displayModeListeners = mutableSetOf<Callback<(SplitDisplayMode) -> Unit>>()
-   private val inspectorHiddenListeners = mutableSetOf<Callback<() -> Unit>>()
+@@ -55,0 +247,5 @@ private class SplitColumn(val stack: HybridNavigationStack) {
 +  // Async main handler so coalesced React split updates run immediately after the commit instead
 +  // of being stalled behind Choreographer's vsync sync barrier for an entire extra frame.
 +  private val updateHandler =
 +    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Handler.createAsync(Looper.getMainLooper())
 +    else Handler(Looper.getMainLooper())
-   private var updateScheduled = false
+@@ -56,0 +253,5 @@ private class SplitColumn(val stack: HybridNavigationStack) {
 +  private val updateRunnable = Runnable {
 +    updateScheduled = false
 +    update()
 +  }
 +  private var transition: ScreenAxisTransition? = null
-   private var waitsForStart = false
-   // Whether the inspector fits as a column. Where it doesn't, it is a sheet.
-   private var inspectorFits = false
-@@ -61,6 +262,18 @@ private constructor(
-   private var sidebarFits = false
-   // What showSidebar and hideSidebar last asked for, until the navigator next sets the mode it prefers.
-   private var sidebarShown: Boolean? = null
+@@ -63,0 +265,12 @@ private constructor(
 +  private val chromeListener: () -> Unit = { scheduleUpdate() }
 +  // While the divider is dragged, the width in px it would give the sidebar's screens.
 +  private var draggedSidebarPx: Int? = null
@@ -2239,10 +2152,6 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
 +  private val toggleSidebarClick = View.OnClickListener {
 +    if (displayMode == SplitDisplayMode.DETAILONLY) showSidebar() else hideSidebar()
 +  }
--
-+
-   override var isCollapsed: Boolean = true
-     private set
 @@ -128,6 +341,41 @@ private constructor(
      for (column in listOf(sidebar, detail, inspector)) column.stack.nativeState.parentReference = this
      inspector.stack.handlesBack = false
@@ -2285,10 +2194,7 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
      // The sidebar's stack keeps its one screen, so all it pops is the inspector's sheet when the user closes that.
      val closed: Callback<(Double) -> Unit> = Callback.native { _: Double -> didCloseSheet() }
      sidebar.stack.addOnPopListener(closed)
-@@ -137,6 +385,26 @@ private constructor(
-       val resized = right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop
-       if (resized) scheduleUpdate()
-     }
+@@ -139,0 +388,20 @@ private constructor(
 +    container.addOnAttachStateChangeListener(
 +      object : View.OnAttachStateChangeListener {
 +        override fun onViewAttachedToWindow(v: View) {
@@ -2309,15 +2215,7 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
 +        }
 +      },
 +    )
-     update()
-   }
--
-+
-@@ -155,6 +423,23 @@ private constructor(
-     for (column in listOf(sidebar, detail, inspector)) column.stack.removeFromParent()
-   }
--
-+
+@@ -157,0 +426,17 @@ private constructor(
 +  // Live while dragging: only the columns and the tabs' bar follow, React hears nothing until the
 +  // width is kept.
 +  private fun resizeSidebar(widthPx: Int) {
@@ -2335,9 +2233,6 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
 +    AndroidNavigationChrome.setUserSidebarWidthDp(container.context, px / nativeState.density.toDouble())
 +  }
 +
-   override fun showSidebar() {
-     if (isCollapsed) return
-     sidebarShown = true
 @@ -205,6 +490,8 @@ private constructor(
      // React can have removed a screen that the stack keeps until the split next changes. Then there is nothing left to tell it.
      val known = detail.screens.takeLast(count).count { it in screens }
@@ -2347,10 +2242,7 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
      val current = popListeners.toList()
      for (listener in current) listener.callOnUI(known.toDouble())
    }
-@@ -235,10 +522,14 @@ private constructor(
-     }
-     if (updateScheduled) return
-     updateScheduled = true
+@@ -238,4 +525,8 @@ private constructor(
 -    container.post {
 -      updateScheduled = false
 -      update()
@@ -2363,10 +2255,6 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
 +    updateHandler.removeCallbacks(updateRunnable)
 +    updateScheduled = false
 +    update()
-   }
--
-+
-   // The stacks can't change while the Activity is stopped, and each catches up on its own as it starts.
 @@ -272,17 +563,44 @@ private constructor(
      val width = if (container.isLaidOut) container.width / density else configuration.screenWidthDp.toFloat()
      val fits = width >= COLUMNS_MIN_WIDTH && configuration.screenHeightDp >= COLUMNS_MIN_HEIGHT
@@ -2495,18 +2383,12 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
      if (changed) {
        val current = collapsedListeners.toList()
        for (listener in current) listener.callOnUI(collapsed)
-@@ -348,25 +718,16 @@ private constructor(
-     column.stack.setScreens(next, animated)
-   }
--
-+
+@@ -351 +721,3 @@ private constructor(
 -  private fun show(column: View, shown: Boolean, fades: Boolean) {
 +  // Columns switch at once, like Claude's app opening a chat. A column fading out after GONE would
 +  // already have dropped its toolbar and images.
 +  private fun show(column: View, shown: Boolean) {
-     val visibility = if (shown) View.VISIBLE else View.GONE
-     if (column.visibility == visibility) return
-     column.visibility = visibility
+@@ -355,15 +727,4 @@ private constructor(
 -    if (!fades) {
 -      column.clearAnimation()
 -      return
@@ -2526,15 +2408,7 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
 +    // hidden and would replay both on return, so settle every drawable state now and once drawn.
 +    column.jumpDrawablesToCurrentState()
 +    if (shown) column.afterNextDraw { column.jumpDrawablesToCurrentState() }
-   }
--
-+
-   override fun addOnPopListener(listener: Callback<(Double) -> Unit>): ListenerSubscription {
-@@ -379,8 +740,18 @@ private constructor(
-     return ListenerSubscription(remove)
-   }
--
-+
+@@ -382,2 +743,12 @@ private constructor(
 -  // The stacks keep a screen until React removes it, so Back leaves nothing to put back.
 -  override fun restoreScreens() = Unit
 +  // The stacks keep a screen until React removes it, so Back leaves nothing to put back,
@@ -2549,15 +2423,7 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
 +      show(detail.view, true)
 +    }
 +  }
--
-+
-   override fun addOnCollapsedChangedListener(listener: Callback<(Boolean) -> Unit>): ListenerSubscription {
-     collapsedListeners.add(listener)
-@@ -402,6 +773,16 @@ private constructor(
-     return ListenerSubscription(remove)
-   }
--
-+
+@@ -404,0 +776,10 @@ private constructor(
 +  override fun addOnPopStartListener(listener: Callback<(Double) -> Unit>): ListenerSubscription {
 +    popStartListeners.add(listener)
 +    val remove: Callback<() -> Unit> =
@@ -2568,9 +2434,6 @@ index 966099e5009c7ce54400ac0f9667ba36beb393a3..87157d1cc0d2effbb6b7bbba46162f32
 +    return ListenerSubscription(remove)
 +  }
 +
-   override fun addOnInspectorHiddenListener(listener: Callback<() -> Unit>): ListenerSubscription {
-     inspectorHiddenListeners.add(listener)
-     val remove: Callback<() -> Unit> =
 @@ -415,18 +796,18 @@ private constructor(
    companion object : HybridNavigationSplitSpec.Companion {
      override fun constructor(): HybridNavigationSplit {
@@ -2602,16 +2465,9 @@ diff --git a/android/src/main/java/com/margelo/nitro/navigation/HybridNavigation
 index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c8fe433d0 100644
 --- a/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationStack.kt
 +++ b/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationStack.kt
-@@ -1,6 +1,8 @@
- package com.margelo.nitro.navigation
--
-+
- import android.view.View
+@@ -3,0 +4,2 @@
 +import android.view.ViewGroup
 +import android.view.ViewTreeObserver
- import android.widget.ImageView
- import androidx.activity.BackEventCompat
- import androidx.activity.OnBackPressedCallback
 @@ -14,6 +16,10 @@ import androidx.lifecycle.LifecycleEventObserver
  import androidx.transition.ChangeImageTransform
  import androidx.transition.ChangeTransform
@@ -2623,10 +2479,7 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
  import com.margelo.nitro.core.Callback
  import com.margelo.nitro.core.callOnUI
  import com.margelo.nitro.renderer.*
-@@ -32,8 +38,42 @@ private constructor(
-   // A sheet sliding away still holds its screen's fragment until it is gone.
-   private val closingModals = mutableListOf<ModalSheet>()
-   private var displayedScreen: HybridNavigationScreen? = null
+@@ -34,0 +41,13 @@ private constructor(
 +  private var transition: ScreenAxisTransition? = null
 +  // Back captures the leaving screen asynchronously before React tears it down.
 +  private var poppedSnapshot: PendingSnapshot? = null
@@ -2640,8 +2493,7 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +  private var vetoRecovery: (() -> Unit)? = null
 +  private var poppedCoverListener: ViewTreeObserver.OnPreDrawListener? = null
 +  private var skipNextAxisTransition = false
-   private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
-   private var backGesture: BackGesture? = null
+@@ -36,0 +56,21 @@ private constructor(
 +
 +  internal data class BackPreviewTarget(
 +    val outgoing: View,
@@ -2663,15 +2515,7 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +    clearBackGesture()
 +  }
 +
-   private val onToolbarBack = View.OnClickListener { popTopScreen() }
--
-+
-   // Back pops down to this many screens. A split in one column has its sidebar under this stack, so there Back pops them all.
-@@ -64,12 +104,25 @@ private constructor(
-       updateScreens()
-     }
--
-+
+@@ -66,0 +107,12 @@ private constructor(
 +  internal var screenRole: ScreenColumnRole = ScreenColumnRole.SINGLE
 +  internal var inExpandedSplit: Boolean = false
 +  internal var placeholderScreen: HybridNavigationScreen? = null
@@ -2684,33 +2528,17 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +    updateScreenHeaders(cards())
 +  }
 +
-   private enum class BackGesturePhase { TRACKING, CANCELLING, COMMITTING }
--
-+
-   private class BackGesture(
-     val outgoing: HybridNavigationScreen,
-     val incoming: HybridNavigationScreen?,
+@@ -72 +124,2 @@ private constructor(
 -    var preview: PredictiveBackPreview?,
 +    var preview: BackPreviewSession?,
 +    val target: BackPreviewTarget? = null,
-     var phase: BackGesturePhase = BackGesturePhase.TRACKING,
-   )
--
-+
-@@ -80,8 +133,10 @@ private constructor(
-         clearBackGesture()
-         val outgoing = screens.lastOrNull() ?: return
-         val incoming = screens.getOrNull(screens.lastIndex - 1)
+@@ -83,2 +136,4 @@ private constructor(
 -        val preview = startBackPreview(outgoing, incoming, backEvent)
 -        backGesture = BackGesture(outgoing, incoming, preview)
 +        // The preview starts from the screen's resting state, not halfway through its slide in.
 +        finishTransition()
 +        val (preview, target) = startBackPreview(outgoing, incoming, backEvent)
 +        backGesture = BackGesture(outgoing, incoming, preview, target)
-         preview?.track(backEvent)
-       }
--
-+
 @@ -96,7 +151,7 @@ private constructor(
          val gesture = backGesture ?: return
          if (gesture.phase != BackGesturePhase.TRACKING) return
@@ -2729,10 +2557,7 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
              gesture.phase = BackGesturePhase.COMMITTING
              updateBackEnabled(cards())
              preview.commit { finishBackGesture(gesture) }
-@@ -135,23 +190,44 @@ private constructor(
-     outgoing: HybridNavigationScreen,
-     incoming: HybridNavigationScreen?,
-     backEvent: BackEventCompat,
+@@ -138,4 +193,4 @@ private constructor(
 -  ): PredictiveBackPreview? {
 -    if (incoming == null || displayedScreen !== outgoing || !content.isAttachedToWindow) return null
 -    // A custom back handler can veto the pop, and so can React in a split. Shared elements still use the fragment transition.
@@ -2741,9 +2566,7 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +    if (displayedScreen !== outgoing || !content.isAttachedToWindow) return null to null
 +    // A custom back handler can veto the pop; shared elements keep the fragment transition.
 +    if (outgoing.onAndroidBackPress != null || outgoing.sharedElementId != null) return null to null
-     val swipeEdge = when (backEvent.swipeEdge) {
-       BackEventCompat.EDGE_LEFT -> AndroidBackSwipeEdge.LEFT
-       BackEventCompat.EDGE_RIGHT -> AndroidBackSwipeEdge.RIGHT
+@@ -145 +200,13 @@ private constructor(
 -      else -> return null // Android can dispatch Back from a button with no swipe edge.
 +      else -> return null to null // Android can dispatch Back from a button with no swipe edge.
 +    }
@@ -2758,7 +2581,7 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +        swipeEdge = swipeEdge,
 +      )
 +      return preview to target
-     }
+@@ -147,8 +214,17 @@ private constructor(
 -    val transition = outgoing.androidBackTransition ?: return null
 -    val outgoingView = outgoing.fragment.view as? NavigationStackScreenView ?: return null
 -    val incomingView = incoming.fragment.view as? NavigationStackScreenView ?: return null
@@ -2784,15 +2607,7 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +      startEvent = backEvent,
 +      swipeEdge = swipeEdge,
 +    ) to null
-   }
--
-+
-   private fun BackGesture.matchesStack(): Boolean {
-@@ -171,14 +247,88 @@ private constructor(
--
-+
-   private fun finishBackGesture(gesture: BackGesture) {
-     if (backGesture !== gesture) return
+@@ -174,2 +250,34 @@ private constructor(
 -    clearBackGesture()
 -    if (gesture.matchesStack()) popTopScreen(animated = false)
 +    backGesture = null
@@ -2829,11 +2644,7 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +      popTopScreen(animated = false)
 +      outgoingView?.alpha = 1f
 +    }
-   }
--
-+
-   private fun popTopScreen(animated: Boolean = true) {
-     if (screens.size <= minimumScreens) return
+@@ -179,0 +288,41 @@ private constructor(
 +    clearPoppedSnapshot()
 +    val generation = ++popGeneration
 +    if (animated && content.isAttachedToWindow) {
@@ -2875,17 +2686,9 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +        }, POPPED_SNAPSHOT_MS)
 +      }
 +    }
-     if (!popsOnBack) {
-       notifyPop(1)
+@@ -181,0 +331 @@ private constructor(
 +      onAfterPopNotified?.invoke()
-       return
-     }
-     val removed = screens.removeAt(screens.lastIndex)
-@@ -189,6 +339,57 @@ private constructor(
-     notifyPop(1)
-   }
--
-+
+@@ -191,0 +342,51 @@ private constructor(
 +  internal fun clearPoppedSnapshot() {
 +    poppedCoverListener?.let { content.viewTreeObserver.removeOnPreDrawListener(it) }
 +    poppedCoverListener = null
@@ -2937,9 +2740,6 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +    return pending?.let { it::await }
 +  }
 +
-   private fun notifyPop(removedCount: Int) {
-     val current = listeners.toList()
-     for (listener in current) listener.callOnUI(removedCount.toDouble())
 @@ -281,6 +482,8 @@ private constructor(
    override fun removeFromParent() {
      val parent = parentController ?: return
@@ -3020,10 +2820,7 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
        } else {
          transaction.hide(fragment)
          transaction.setMaxLifecycle(fragment, Lifecycle.State.STARTED)
-@@ -472,14 +704,32 @@ private constructor(
-     }
-     transaction.setPrimaryNavigationFragment(active)
-     active?.sharedElementEnterTransition = sharedTransition
+@@ -474,0 +707,8 @@ private constructor(
 +    if (previous !== next) finishTransition()
 +    // A hidden screen drops its images and toolbar actions, so the outgoing side is an async snapshot.
 +    val outgoingView = previous?.fragment?.view
@@ -3032,10 +2829,9 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +      if (!axis || pushing) null
 +      else takePoppedSnapshot() ?: outgoingView?.let { PendingSnapshot(it)::await }
 +    val outgoingBounds = outgoingView?.let { Rect(0, 0, it.width, it.height) }
-     try {
-       transaction.commitNow()
+@@ -476,0 +717 @@ private constructor(
 +      if (previous !== next) outgoingView?.alpha = 1f
-       displayedScreen = next
+@@ -477,0 +719,9 @@ private constructor(
 +      val incomingView = active?.view
 +      if (incomingView != null && poppedOver != null && outgoingBounds != null) {
 +        transition = ScreenAxisTransition(content, incomingView, poppedOver, outgoingBounds, forward = false).also { it.start() }
@@ -3045,51 +2841,27 @@ index 2416276c830cd3ce814298512e18e1af3bb6133f..831917def9579ba28c014421607dbb3c
 +        SnapshotBitmapPool.release(poppedOver?.invoke())
 +        pushedOver?.discard()
 +      }
-       updateScreenHeaders(cards)
-     } finally {
-       active?.sharedElementEnterTransition = null
-     }
+@@ -482 +732 @@ private constructor(
 -    updateModals(manager, animated)
 +    updateModals(manager, effectiveAnimated)
-   }
--
-+
-   private fun updateModals(manager: FragmentManager, animated: Boolean) {
-@@ -522,6 +772,11 @@ private constructor(
-     notifyPop(removed.size)
-   }
--
-+
+@@ -524,0 +775,5 @@ private constructor(
 +  private fun finishTransition() {
 +    transition?.finish()
 +    transition = null
 +  }
 +
-   private fun sharedElementTransition(
-     transaction: FragmentTransaction,
-     previous: HybridNavigationScreen,
-@@ -558,6 +813,8 @@ private constructor(
-   }
--
-+
-   companion object : HybridNavigationStackSpec.Companion {
+@@ -560,0 +816,2 @@ private constructor(
 +    private const val POPPED_SNAPSHOT_MS = 600L
 +
-     override fun constructor(): HybridNavigationStack {
-       val content = FragmentContainerView(AndroidHost.context)
-       content.id = View.generateViewId()
 diff --git a/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationTabs.kt b/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationTabs.kt
 index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2d41f3aaf 100644
 --- a/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationTabs.kt
 +++ b/android/src/main/java/com/margelo/nitro/navigation/HybridNavigationTabs.kt
-@@ -1,27 +1,60 @@
- package com.margelo.nitro.navigation
--
-+
+@@ -2,0 +3,3 @@
 +import android.animation.ValueAnimator
 +import android.view.animation.PathInterpolator
 +import android.graphics.drawable.RippleDrawable
- import android.content.Context
+@@ -4,2 +7,8 @@
 -import android.view.ContextThemeWrapper
 -import android.view.Menu
 +import android.content.res.ColorStateList
@@ -3100,29 +2872,21 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +import android.text.TextUtils
 +import android.util.TypedValue
 +import android.view.Gravity
- import android.view.View
- import android.view.ViewGroup
+@@ -7,0 +17,6 @@
 +import android.view.ViewTreeObserver
 +import android.view.ViewOutlineProvider
 +import android.graphics.Rect
 +import android.view.animation.DecelerateInterpolator
 +import android.widget.FrameLayout
 +import android.widget.ImageView
- import android.widget.LinearLayout
+@@ -8,0 +24,3 @@
 +import android.widget.TextView
 +import androidx.activity.OnBackPressedCallback
 +import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
- import androidx.core.view.ViewCompat
- import androidx.core.view.WindowInsetsCompat
- import androidx.fragment.app.FragmentActivity
- import androidx.fragment.app.FragmentContainerView
- import androidx.lifecycle.Lifecycle
- import androidx.lifecycle.LifecycleEventObserver
+@@ -15 +33 @@
 -import com.google.android.material.bottomnavigation.BottomNavigationView
 +import androidx.fragment.app.Fragment
- import com.margelo.nitro.core.Callback
- import com.margelo.nitro.core.callOnUI
- import com.margelo.nitro.renderer.*
+@@ -18,0 +37,10 @@
 +import kotlin.math.max
 +import kotlin.math.min
 +import kotlin.math.roundToInt
@@ -3133,27 +2897,18 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +private const val FAB_SIZE_DP = 56
 +private const val BAR_FADE_MS = 150L
 +private const val TOOLTIP_VISIBLE_MS = 1500L
--
-+
- class HybridNavigationTabs
- private constructor(
+@@ -22 +50,2 @@
 -  private val container: LinearLayout,
 +  private val container: FrameLayout,
 +  private val contentColumn: LinearLayout,
-   private val content: FragmentContainerView,
+@@ -24 +53,5 @@
 -  private var bar: BottomNavigationView,
 +  private val preview: FrameLayout,
 +  private val previewIcon: ImageView,
 +  private val bar: DockedTabBar,
 +  private val composeFab: FrameLayout,
 +  private val composeFabIcon: ImageView,
-   override val nativeState: ViewState,
- ) : HybridNavigationTabsSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
-   private var boundFragment: NitroFragment? = null
-@@ -31,10 +64,34 @@ private constructor(
-   private val screens = mutableListOf<HybridNavigationScreen>()
-   private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
-   private var selected = 0
+@@ -34,2 +67,23 @@ private constructor(
 -  // Selecting a menu item from code calls the bar's listener like a tap does.
 -  private var selectingFromCode = false
 +
@@ -3179,28 +2934,15 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +
 +  private val chromeListener: () -> Unit = { updateChrome() }
 +
-   private val lifecycle = LifecycleEventObserver { _, event ->
+@@ -37 +91,4 @@ private constructor(
 -    if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_RESUME) updateScreens()
 +    if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_RESUME) {
 +      updateScreens()
 +      updateChrome()
 +    }
-   }
--
-+
-   override var selectedIndex: Double
-@@ -45,35 +102,195 @@ private constructor(
-       selected = index
-       updateBarSelection()
-       updateScreens()
+@@ -47,0 +105 @@ private constructor(
 +      updateChrome()
-     }
--
-+
-   init {
-     AndroidHost.register(this)
-     nativeState.bind(this)
-     listenToBar()
+@@ -53,0 +112,45 @@ private constructor(
 +    AndroidNavigationChrome.bottomBar = java.lang.ref.WeakReference(bar)
 +    AndroidNavigationChrome.composeFab = java.lang.ref.WeakReference(composeFab)
 +    // Lists and floating controls on the tab under the button clear it through their safe area.
@@ -3246,10 +2988,7 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +      }
 +    }
 +
-     // A split moves a screen to another of its stacks by removing its fragment and adding it again. Tabs inside that screen then start over with it.
-     container.addOnAttachStateChangeListener(
-       object : View.OnAttachStateChangeListener {
-         override fun onViewAttachedToWindow(view: View) {
+@@ -58,2 +161,6 @@ private constructor(
 -          val fragment = parentController?.fragment ?: return
 -          if (fragment.lifecycle !== boundLifecycle) bindFragment()
 +          AndroidNavigationChrome.addListener(chromeListener)
@@ -3258,9 +2997,7 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +          val fragment = parentController?.fragment
 +          if (fragment != null && fragment.lifecycle !== boundLifecycle) bindFragment()
 +          updateChrome()
-         }
--
-+
+@@ -62,2 +169,6 @@ private constructor(
 -        override fun onViewDetachedFromWindow(view: View) = Unit
 -      }
 +        override fun onViewDetachedFromWindow(view: View) {
@@ -3269,10 +3006,7 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +          AndroidNavigationChrome.clearSidebarFooterLater()
 +        }
 +      },
-     )
-   }
--
-+
+@@ -66,0 +178,14 @@ private constructor(
 +  private fun dp(value: Float): Int = (value * container.resources.displayMetrics.density).roundToInt()
 +  private fun dp(value: Int): Int = (value * container.resources.displayMetrics.density).roundToInt()
 +
@@ -3287,7 +3021,7 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +    for (listener in current) listener.callOnUI(index.toDouble())
 +  }
 +
-   private fun listenToBar() {
+@@ -68,6 +193,29 @@ private constructor(
 -    bar.setOnItemSelectedListener { item ->
 -      if (!selectingFromCode) {
 -        selected = item.itemId
@@ -3323,10 +3057,10 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +        for (part in originParts) {
 +          part.animate().translationX(0f).alpha(1f).setDuration(SETTLE_MS).setInterpolator(PathInterpolator(0.2f, 0f, 0f, 1f)).start()
 +        }
-       }
+@@ -75 +223 @@ private constructor(
 -      true
 +      return
-     }
+@@ -76,0 +225,69 @@ private constructor(
 +    val shift = -offset * PREVIEW_PARALLAX
 +    if (index == selected) {
 +      previewIndex = -1
@@ -3396,38 +3130,18 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +        updateChrome()
 +      }
 +      .start()
-   }
--
-+
-   override fun attachTo(parent: HybridViewControllerSpec) {
-@@ -93,17 +310,15 @@ private constructor(
-     boundLifecycle = parent.fragment.lifecycle
-     parent.fragment.lifecycle.addObserver(lifecycle)
-     updateScreens()
+@@ -95,0 +313 @@ private constructor(
 +    updateChrome()
-   }
--
-+
-   // Switching dark mode recreates the Activity but keeps these tabs, so the bar is built again from the new theme.
-   override fun onActivityAttached(activity: FragmentActivity) {
+@@ -100,5 +317,0 @@ private constructor(
 -    val replacement = makeBar(AndroidHost.context)
 -    container.removeView(bar)
 -    container.addView(replacement, bar.layoutParams)
 -    bar = replacement
 -    listenToBar()
-     updateMenu()
-     bindFragment()
+@@ -106,0 +320,2 @@ private constructor(
 +    AndroidNavigationChrome.applyWindowChrome(activity)
 +    updateChrome()
-   }
--
-+
-   override fun onActivityDetached() {
-@@ -181,29 +396,226 @@ private constructor(
-   }
--
-+
-   private fun updateMenu() {
+@@ -184,11 +399 @@ private constructor(
 -    val menu = bar.menu
 -    // Adding or removing an item inflates every item view again, so keep the existing items
 -    // (item IDs are tab indices) and only update their title, icon and badge.
@@ -3440,19 +3154,15 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 -      updateBadge(index, screen.tabBarBadge)
 -    }
 +    bar.setItems(screens.map { DockedTabBar.Item(it.title ?: "", it.tabBarIconDrawable, it.tabBarSelectedIconDrawable, it.tabBarBadge) })
-     updateBarSelection()
+@@ -195,0 +401 @@ private constructor(
 +    updateChrome()
-   }
--
-+
+@@ -198,3 +404,2 @@ private constructor(
 -  private fun updateBadge(itemId: Int, badge: String?) {
 -    if (badge == null) bar.removeBadge(itemId)
 -    else bar.getOrCreateBadge(itemId).text = badge
 +  private fun updateBarSelection() {
 +    bar.setSelected(selected, animate = bar.isLaidOut)
-   }
--
-+
+@@ -203,4 +408,211 @@ private constructor(
 -  private fun updateBarSelection() {
 -    selectingFromCode = true
 -    bar.selectedItemId = selected
@@ -3668,10 +3378,6 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
 +      )
 +    }
-   }
--
-+
-   private fun updateScreens() {
 @@ -216,6 +628,12 @@ private constructor(
      val active = screens.getOrNull(selected)?.fragment
      val transaction = manager.beginTransaction()
@@ -3685,10 +3391,7 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
      for (fragment in manager.fragments) {
        if (fragment.id == content.id && fragment !in expected) transaction.remove(fragment)
      }
-@@ -231,45 +649,352 @@ private constructor(
-     }
-     transaction.setPrimaryNavigationFragment(active)
-     transaction.commitNow()
+@@ -233,0 +652,261 @@ private constructor(
 +    displayedTab = active
 +    val view = active?.view
 +    view?.animate()?.cancel()
@@ -3950,10 +3653,7 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +      )
 +      start()
 +    }
-   }
--
-+
-   companion object : HybridNavigationTabsSpec.Companion {
+@@ -236,0 +916,14 @@ private constructor(
 +    private const val SLIDE_MS = 300L
 +    private const val SETTLE_MS = 200L
 +    private const val PREVIEW_PARALLAX = 1f
@@ -3968,8 +3668,7 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +    private const val FAB_HIDING = "hiding"
 +    private const val PREVIEW_HIDING = "hiding"
 +
-     override fun constructor(): HybridNavigationTabs {
-       val context = AndroidHost.context
+@@ -239,13 +932,4 @@ private constructor(
 -      val root = LinearLayout(context)
 -      root.orientation = LinearLayout.VERTICAL
 -      val content = FragmentContainerView(context)
@@ -3987,8 +3686,7 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +        clipChildren = false
 +        clipToPadding = false
 +      }
--
-+
+@@ -253,6 +937,3 @@ private constructor(
 -    private fun makeBar(context: Context): BottomNavigationView {
 -      val theme = com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
 -      val bar = BottomNavigationView(ContextThemeWrapper(context, theme))
@@ -3998,8 +3696,7 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +      val mainRow = LinearLayout(context).apply {
 +        orientation = LinearLayout.HORIZONTAL
 +      }
--
-+
+@@ -260,12 +941,5 @@ private constructor(
 -    // Material pads the bar with the system window insets. They include the keyboard while the window
 -    // resizes for it, which lifts the bar above the keyboard. The bar stays at the bottom instead, under the keyboard.
 -    private fun padForSystemBars(bar: View) {
@@ -4017,7 +3714,7 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +      }
 +      val content = FragmentContainerView(context).apply {
 +        id = View.generateViewId()
-       }
+@@ -272,0 +947,51 @@ private constructor(
 +      val previewIcon = ImageView(context).apply {
 +        scaleType = ImageView.ScaleType.FIT_CENTER
 +        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -4069,50 +3766,57 @@ index 22f0b321ab2f55a6f9f1837c7004ed74c6985786..cf147fd22a171bb20e7fa460a401d8c2
 +        composeFabIcon = composeFabIcon,
 +        nativeState = state,
 +      )
-     }
-   }
- }
 diff --git a/android/src/main/java/com/margelo/nitro/navigation/ModalSheet.kt b/android/src/main/java/com/margelo/nitro/navigation/ModalSheet.kt
-index b9f79185701b9cc09c73b2583cc67bf3dceda556..6d238b6bb709ecebf3bf1b477985bf900f9a1712 100644
+index b9f79185701b9cc09c73b2583cc67bf3dceda556..538904235f16809681a164f56d99a14e03e35b3e 100644
 --- a/android/src/main/java/com/margelo/nitro/navigation/ModalSheet.kt
 +++ b/android/src/main/java/com/margelo/nitro/navigation/ModalSheet.kt
-@@ -2,7 +2,6 @@ package com.margelo.nitro.navigation
--
-+
- import android.app.Dialog
- import android.content.DialogInterface
+@@ -5 +4,0 @@ package com.margelo.nitro.navigation
 -import android.content.res.ColorStateList
- import android.os.Bundle
- import android.view.Gravity
- import android.view.LayoutInflater
-@@ -21,7 +20,6 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
+@@ -10,0 +10 @@ package com.margelo.nitro.navigation
++import android.widget.FrameLayout
+@@ -12 +11,0 @@ package com.margelo.nitro.navigation
+-import android.widget.Toolbar
+@@ -20,8 +19,6 @@ import androidx.fragment.app.FragmentContainerView
+ import com.google.android.material.bottomsheet.BottomSheetBehavior
  import com.google.android.material.bottomsheet.BottomSheetDialog
  import com.google.android.material.bottomsheet.BottomSheetDialogFragment
- import com.google.android.material.bottomsheet.BottomSheetDragHandleView
+-import com.google.android.material.bottomsheet.BottomSheetDragHandleView
 -import com.google.android.material.color.MaterialColors
  import com.google.android.material.shape.CornerFamily
  import com.google.android.material.shape.MaterialShapeDrawable
  import com.google.android.material.shape.ShapeAppearanceModel
-@@ -60,6 +58,7 @@ class ModalSheet : BottomSheetDialogFragment() {
-     handle = BottomSheetDragHandleView(context)
-     val handleLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-     handleLayout.gravity = Gravity.CENTER_HORIZONTAL
-+    handleLayout.bottomMargin = -(AndroidNavigationChrome.SHEET_HANDLE_OVERLAP_DP * resources.displayMetrics.density).toInt()
-     root.addView(handle, handleLayout)
-     toolbar = Toolbar(context)
-     val density = resources.displayMetrics.density
-@@ -68,6 +67,7 @@ class ModalSheet : BottomSheetDialogFragment() {
-     root.addView(toolbar, toolbarLayout)
+@@ -30,8 +27,7 @@ import com.margelo.nitro.core.callOnUI
+ class ModalSheet : BottomSheetDialogFragment() {
+   lateinit var screen: HybridNavigationScreen
+   lateinit var onUserDismiss: () -> Unit
+-  private lateinit var handle: BottomSheetDragHandleView
+-  private lateinit var toolbar: Toolbar
++  private lateinit var header: FrameLayout
+   private lateinit var content: FragmentContainerView
+   private var defaultShape: ShapeAppearanceModel? = null
+   private val back =
+@@ -57,17 +53,11 @@ class ModalSheet : BottomSheetDialogFragment() {
+     val context = requireContext()
+     val root = LinearLayout(context)
+     root.orientation = LinearLayout.VERTICAL
+-    handle = BottomSheetDragHandleView(context)
+-    val handleLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+-    handleLayout.gravity = Gravity.CENTER_HORIZONTAL
+-    root.addView(handle, handleLayout)
+-    toolbar = Toolbar(context)
+-    val density = resources.displayMetrics.density
+-    val toolbarHeight = (56 * density).toInt()
+-    val toolbarLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toolbarHeight)
+-    root.addView(toolbar, toolbarLayout)
++    header = FrameLayout(context)
++    root.addView(header, AndroidNavigationChrome.sheetHeaderLayout(context))
      content = FragmentContainerView(context)
      content.id = View.generateViewId()
 +    content.tag = AndroidNavigationChrome.SHEET_CONTENT_TAG
      val contentLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
      root.addView(content, contentLayout)
      // Material moves the sheet below the status bar, so the screen inside doesn't need to.
-@@ -95,15 +95,7 @@ class ModalSheet : BottomSheetDialogFragment() {
-     val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)!!
-     sheet.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
-     dialog.behavior.setShouldRemoveExpandedCorners(false)
+@@ -98,9 +88 @@ class ModalSheet : BottomSheetDialogFragment() {
 -    // The screen inside paints the page color, so the sheet uses it too and looks like one surface.
 -    // The sheet also sits flat, because Material lightens a raised sheet's color in dark mode.
 -    val color = MaterialColors.getColor(requireActivity(), android.R.attr.colorBackground, "ModalSheet")
@@ -4123,10 +3827,9 @@ index b9f79185701b9cc09c73b2583cc67bf3dceda556..6d238b6bb709ecebf3bf1b477985bf90
 -      it.elevation = 0f
 -    }
 +    sheet.doOnNextLayout(AndroidNavigationChrome::styleSheetSurface)
-     updateSheet()
-     dialog.behavior.state = openingState()
-   }
-@@ -114,7 +106,11 @@ class ModalSheet : BottomSheetDialogFragment() {
+@@ -108,0 +91 @@ class ModalSheet : BottomSheetDialogFragment() {
++    AndroidNavigationChrome.easeSheetDismissal(sheet, dialog.behavior)
+@@ -114,7 +97,11 @@ class ModalSheet : BottomSheetDialogFragment() {
      val behavior = dialog.behavior
      val window = requireActivity().window.decorView
      val detents = screen.sheetDetents
@@ -4139,51 +3842,41 @@ index b9f79185701b9cc09c73b2583cc67bf3dceda556..6d238b6bb709ecebf3bf1b477985bf90
      // Material adds the navigation bar's height to the lowest stop, so it's taken off here to stop where asked.
      val navigationBar = ViewCompat.getRootWindowInsets(window)!!.getInsets(WindowInsetsCompat.Type.navigationBars())
      val lowest = heights.first() - navigationBar.bottom
-@@ -176,6 +172,7 @@ class ModalSheet : BottomSheetDialogFragment() {
--
-+
-   fun updateHeader() {
-     toolbar.title = screen.title ?: ""
-+    toolbar.setTitleTextColor(AndroidNavigationChrome.paletteFor(toolbar.context).headerFg)
-     toolbar.visibility = if (screen.headerShown) View.VISIBLE else View.GONE
-     back.isEnabled = screen.onAndroidBackPress != null
+@@ -137,7 +124,6 @@ class ModalSheet : BottomSheetDialogFragment() {
+         behavior.expandedOffset = window.height - heights[2]
+       }
+     }
+-    handle.visibility = if (screen.sheetGrabberVisible ?: true) View.VISIBLE else View.GONE
+     val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)!!
+     sheet.doOnLayout { updateCorners(it.background as MaterialShapeDrawable) }
    }
+@@ -178,2 +164,3 @@ class ModalSheet : BottomSheetDialogFragment() {
+-    toolbar.title = screen.title ?: ""
+-    toolbar.visibility = if (screen.headerShown) View.VISIBLE else View.GONE
++    header.removeAllViews()
++    header.addView(AndroidNavigationChrome.sheetHeader(header.context, screen.title ?: "", null) { dialog?.cancel() })
++    header.visibility = if (screen.headerShown) View.VISIBLE else View.GONE
 diff --git a/android/src/main/java/com/margelo/nitro/navigation/NavigationStackScreenView.kt b/android/src/main/java/com/margelo/nitro/navigation/NavigationStackScreenView.kt
-index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0bc11a0b7c 100644
+index effd689d515c635b6acb4899d56199d7b12f768f..c8fd1c38383962b0c8761bfbe33f02a5ea5a6545 100644
 --- a/android/src/main/java/com/margelo/nitro/navigation/NavigationStackScreenView.kt
 +++ b/android/src/main/java/com/margelo/nitro/navigation/NavigationStackScreenView.kt
-@@ -1,39 +1,159 @@
- package com.margelo.nitro.navigation
--
-+
- import android.content.Context
+@@ -3,0 +4,2 @@
 +import android.graphics.Outline
 +import android.graphics.Typeface
- import android.text.SpannableString
- import android.text.Spanned
- import android.text.style.ForegroundColorSpan
+@@ -6,0 +9 @@
 +import android.util.TypedValue
- import android.view.MotionEvent
- import android.view.View
- import android.view.ViewGroup
+@@ -9,0 +13,2 @@
 +import android.view.ViewOutlineProvider
 +import android.widget.FrameLayout
- import android.widget.LinearLayout
+@@ -10,0 +16 @@
 +import android.widget.TextView
- import android.widget.Toolbar
- import androidx.core.graphics.Insets
- import androidx.core.view.ViewCompat
- import androidx.core.view.WindowInsetsCompat
+@@ -15 +21,4 @@
 -import com.google.android.material.color.MaterialColors
 +import kotlin.math.roundToInt
 +
 +/** The space around a split column's card: half the gap between two columns, and the edge's. */
 +internal const val CARD_GUTTER_DP = 4
--
-+
- // Keep the fragment transition on its own view so app updates can still style the content.
- internal class NavigationStackScreenView(context: Context, val content: View) : LinearLayout(context) {
-   private val toolbar = Toolbar(context)
+@@ -20,2 +29,23 @@
 -  private val headerBackground =
 -    MaterialColors.getColor(context, android.R.attr.colorBackground, "NavigationStackScreen")
 +  private val cardHost = FrameLayout(context)
@@ -4209,9 +3902,9 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +  /** The header part of [slidingParts], which a tab-bar drag leaves still until release. */
 +  internal val header: View
 +    get() = toolbar
-   private var navigationIconTint: Int? = null
+@@ -22,0 +53 @@
 +  private var navigationButtonFill: Int? = null
-   private var systemInsets = Insets.NONE
+@@ -23,0 +55,28 @@
 +  private var role: ScreenColumnRole = ScreenColumnRole.SINGLE
 +  private var inExpandedSplit: Boolean = false
 +  private var isPlaceholder: Boolean = false
@@ -4240,11 +3933,7 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +        outline.setRoundRect(0, 0, view.width, bottom, radius)
 +      }
 +    }
--
-+
-   init {
-     orientation = VERTICAL
-     toolbar.visibility = GONE
+@@ -28,3 +87,18 @@
 -    val toolbarHeight = (56 * resources.displayMetrics.density).toInt()
 -    addView(toolbar, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toolbarHeight))
 -    addView(content, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -4255,6 +3944,7 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +      bottomMargin = dp(7)
 +    }
 +    addView(toolbar, toolbarLp)
++    toolbar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> centerSheetTitle() }
 +
 +    cardHost.addView(
 +      content,
@@ -4265,16 +3955,12 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +    )
 +    addView(cardHost, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 +
-     ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
-       val types = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-       systemInsets = insets.getInsets(types)
-       updatePadding()
-       insets
-     }
+@@ -36,0 +111,59 @@
 +    addOnAttachStateChangeListener(
 +      object : OnAttachStateChangeListener {
 +        override fun onViewAttachedToWindow(v: View) {
 +          inSheet = AndroidNavigationChrome.isInSheet(this@NavigationStackScreenView)
++          updateNavigationIcon()
 +          updatePadding()
 +          AndroidNavigationChrome.addListener(chromeListener)
 +          applyChromeStyle()
@@ -4289,6 +3975,17 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +  }
 +
 +  private var inSheet = false
++
++  /** A sheet's title sits in the middle, as far as the buttons beside it allow. */
++  private fun centerSheetTitle() {
++    if (!inSheet) return
++    val children = (0 until toolbar.childCount).map(toolbar::getChildAt).filter { it.visibility == VISIBLE }
++    val title = children.firstOrNull { it is TextView && it.text == toolbar.title } ?: return
++    val end = children.filter { it !== title && it.left >= title.right }.minOfOrNull { it.left }
++      ?: (toolbar.width - toolbar.paddingRight)
++    val centered = (toolbar.width - title.width) / 2 - title.left
++    title.translationX = centered.coerceIn(0, maxOf(0, end - title.right)).toFloat()
++  }
 +
 +  private fun dp(value: Int): Int = (value * density).roundToInt()
 +
@@ -4318,14 +4015,7 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +      updateCardChrome()
 +      updateNavigationIcon()
 +    }
-   }
--
-+
-   fun updateHeader(
-@@ -43,29 +163,178 @@ internal class NavigationStackScreenView(context: Context, val content: View) :
-     canGoBack: Boolean,
-     onBack: View.OnClickListener?,
-   ): Boolean {
+@@ -46,9 +179,10 @@ internal class NavigationStackScreenView(context: Context, val content: View) :
 -    toolbar.title = headerTitle(title.orEmpty(), tint)
 -    if (canGoBack != (toolbar.navigationIcon != null) || (canGoBack && tint != navigationIconTint)) {
 -      if (canGoBack) {
@@ -4345,28 +4035,19 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +    }
 +    if (!hasCustomToolbarTitle) {
 +      toolbar.title = headerTitle(title.orEmpty(), tint)
-     }
+@@ -56 +190,3 @@ internal class NavigationStackScreenView(context: Context, val content: View) :
 -    toolbar.setNavigationOnClickListener(onBack)
 +    updateNavigationIcon()
 +    applyChromeStyle()
 +
-     val visibility = if (shown) VISIBLE else GONE
-     if (toolbar.visibility == visibility) return false
-     toolbar.visibility = visibility
+@@ -60 +195,0 @@ internal class NavigationStackScreenView(context: Context, val content: View) :
 -    if (shown) setBackgroundColor(headerBackground) else background = null
-     updatePadding()
+@@ -61,0 +197 @@ internal class NavigationStackScreenView(context: Context, val content: View) :
 +    updateCardChrome()
-     return true
-   }
--
-+
-   fun clearBackAction() {
+@@ -65,0 +202,2 @@ internal class NavigationStackScreenView(context: Context, val content: View) :
 +    backListener = null
 +    sidebarToggleListener = null
-     toolbar.setNavigationOnClickListener(null)
-   }
--
-+
+@@ -68,0 +207,151 @@ internal class NavigationStackScreenView(context: Context, val content: View) :
 +  private fun updateNavigationIcon() {
 +    val palette = AndroidNavigationChrome.paletteFor(context)
 +    val tint = titleTintOverride ?: palette.headerFg
@@ -4392,6 +4073,13 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +        }
 +        toolbar.navigationContentDescription = if (sidebarVisible) "Maximize content" else "Show sidebar"
 +        toolbar.setNavigationOnClickListener(sidebarToggleListener)
++      }
++      inSheet && AndroidNavigationChrome.sheetCloser(this) != null -> {
++        val closeId = context.resources.getIdentifier("ic_lathe_close", "drawable", context.packageName)
++        if (closeId != 0) toolbar.setNavigationIcon(closeId)
++        toolbar.navigationIcon?.mutate()?.setTint(tint)
++        toolbar.navigationContentDescription = context.getString(android.R.string.cancel)
++        toolbar.setNavigationOnClickListener { AndroidNavigationChrome.sheetCloser(this)?.invoke() }
 +      }
 +      else -> {
 +        toolbar.navigationIcon = null
@@ -4464,8 +4152,8 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +          child.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
 +          child.setTextColor(muted)
 +        } else if (child.text == currentTitle) {
-+          child.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (hasSubtitle) 18f else 20f)
-+          child.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
++          child.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (hasSubtitle || inSheet) 18f else 20f)
++          child.typeface = Typeface.create(if (inSheet) "sans-serif-medium" else "sans-serif", Typeface.NORMAL)
 +          child.setTextColor(fg)
 +        }
 +      }
@@ -4511,21 +4199,14 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +    }
 +  }
 +
-   private fun headerTitle(title: String, tint: Int?): CharSequence {
-     if (tint == null) return title
-     val styled = SpannableString(title)
-@@ -74,8 +343,22 @@ internal class NavigationStackScreenView(context: Context, val content: View) :
-   }
--
-+
-   private fun updatePadding() {
+@@ -77,2 +366,16 @@ internal class NavigationStackScreenView(context: Context, val content: View) :
 -    val insets = if (toolbar.visibility == VISIBLE) systemInsets else Insets.NONE
 -    setPadding(insets.left, insets.top, insets.right, 0)
 +    if (toolbar.visibility != VISIBLE) {
 +      setPadding(0, 0, 0, 0)
 +      return
 +    }
-+    val top = if (inSheet) 0 else maxOf(systemInsets.top, dp(12))
++    val top = if (inSheet) dp(12) else maxOf(systemInsets.top, dp(12))
 +    val left = when (role) {
 +      ScreenColumnRole.SINGLE, ScreenColumnRole.SIDEBAR -> systemInsets.left
 +      ScreenColumnRole.DETAIL -> if (sidebarToggleState == false) systemInsets.left else 0
@@ -4537,10 +4218,6 @@ index effd689d515c635b6acb4899d56199d7b12f768f..83fe821e7cf10a468dcfc890c49ebc0b
 +      ScreenColumnRole.SIDEBAR -> 0
 +    }
 +    setPadding(left, top, right, 0)
-   }
--
-+
-   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
 diff --git a/android/src/main/java/com/margelo/nitro/navigation/PredictiveBackPreview.kt b/android/src/main/java/com/margelo/nitro/navigation/PredictiveBackPreview.kt
 index 65de1bb71e32d6a07c4f1f3aaf7f7428b1a58573..6f30b5fdd8e527f665c0e5d4efcacac1e9831b68 100644
 --- a/android/src/main/java/com/margelo/nitro/navigation/PredictiveBackPreview.kt
@@ -4555,11 +4232,7 @@ index 65de1bb71e32d6a07c4f1f3aaf7f7428b1a58573..6f30b5fdd8e527f665c0e5d4efcacac1
  import android.view.View
  import android.view.ViewGroup
  import android.view.ViewOutlineProvider
-@@ -18,6 +20,16 @@ import com.margelo.nitro.core.GlobalErrorHandler
- import com.margelo.nitro.core.RuntimeResources
- import com.margelo.nitro.core.callSync
--
-+
+@@ -20,0 +23,10 @@ import com.margelo.nitro.core.GlobalErrorHandler
 +internal interface BackPreviewSession {
 +  val isRevealing: Boolean
 +  val hasProgressed: Boolean
@@ -4570,9 +4243,6 @@ index 65de1bb71e32d6a07c4f1f3aaf7f7428b1a58573..6f30b5fdd8e527f665c0e5d4efcacac1
 +  fun finishForCommit()
 +}
 +
- internal class PredictiveBackPreview(
-   private val container: ViewGroup,
-   outgoing: NavigationStackScreenView,
 @@ -25,7 +37,11 @@ internal class PredictiveBackPreview(
    startEvent: BackEventCompat,
    private val swipeEdge: AndroidBackSwipeEdge,
@@ -4586,48 +4256,21 @@ index 65de1bb71e32d6a07c4f1f3aaf7f7428b1a58573..6f30b5fdd8e527f665c0e5d4efcacac1
    private val outgoingSurface = Surface(outgoing)
    private val incomingSurface = Surface(incoming)
    private val density = outgoing.resources.displayMetrics.density.toDouble()
-@@ -61,15 +77,15 @@ internal class PredictiveBackPreview(
-     }
-   }
--
-+
+@@ -64 +80 @@ internal class PredictiveBackPreview(
 -  fun track(event: BackEventCompat) {
 +  override fun track(event: BackEventCompat) {
-     progress = event.progress.toDouble().coerceIn(0.0, 1.0)
-     touchOffsetY = (event.touchY - initialTouchY) / density
-     applyFrame()
-   }
--
-+
+@@ -70 +86 @@ internal class PredictiveBackPreview(
 -  fun commit(onComplete: () -> Unit) = settle(true, onComplete)
 +  override fun commit(onComplete: () -> Unit) = settle(true, onComplete)
--
-+
+@@ -72 +88 @@ internal class PredictiveBackPreview(
 -  fun cancel(onComplete: () -> Unit) {
 +  override fun cancel(onComplete: () -> Unit) {
-     if (progress == 0.0 && (touchOffsetY == 0.0 || outgoingSurface.isAtRest && incomingSurface.isAtRest)) onComplete()
-     else settle(false, onComplete)
-   }
-@@ -127,7 +143,7 @@ internal class PredictiveBackPreview(
-     }
-   }
--
-+
+@@ -130 +146 @@ internal class PredictiveBackPreview(
 -  fun restore() {
 +  override fun restore() {
-     restored = true
-     pendingLayout?.removeListener()
-     pendingLayout = null
-@@ -147,6 +163,8 @@ internal class PredictiveBackPreview(
-     incoming.isEnabled = incomingEnabled
-   }
--
-+
+@@ -149,0 +166,2 @@ internal class PredictiveBackPreview(
 +  override fun finishForCommit() = restore()
 +
-   private class Surface(val view: View) {
-     private val translationX = view.translationX
-     private val translationY = view.translationY
 @@ -194,3 +212,307 @@ internal class PredictiveBackPreview(
      }
    }
@@ -5338,45 +4981,27 @@ diff --git a/nitrogen/generated/android/kotlin/com/margelo/nitro/navigation/Hybr
 index 0467de1121167d8e41bb96bb2586d4455703af75..d793b3ebeb1bfab8fc03c4bfc8134d58b1014382 100644
 --- a/nitrogen/generated/android/kotlin/com/margelo/nitro/navigation/HybridNavigationScreenSpec.kt
 +++ b/nitrogen/generated/android/kotlin/com/margelo/nitro/navigation/HybridNavigationScreenSpec.kt
-@@ -84,6 +84,12 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
-   @set:Keep
-   abstract var tabBarImage: TabBarImage?
--
-+
+@@ -86,0 +87,6 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
 +  @get:DoNotStrip
 +  @get:Keep
 +  @set:DoNotStrip
 +  @set:Keep
 +  abstract var tabBarSelectedImage: TabBarImage?
 +
-   @get:DoNotStrip
-   @get:Keep
-   @set:DoNotStrip
 diff --git a/nitrogen/generated/android/kotlin/com/margelo/nitro/navigation/HybridNavigationSplitSpec.kt b/nitrogen/generated/android/kotlin/com/margelo/nitro/navigation/HybridNavigationSplitSpec.kt
 index 1188df5f49d4905ca6f209b1f077facd40abce1e..e9d03bc48858c234f3cef5234a2b914cbd044d47 100644
 --- a/nitrogen/generated/android/kotlin/com/margelo/nitro/navigation/HybridNavigationSplitSpec.kt
 +++ b/nitrogen/generated/android/kotlin/com/margelo/nitro/navigation/HybridNavigationSplitSpec.kt
-@@ -115,6 +115,10 @@ abstract class HybridNavigationSplitSpec: com.margelo.nitro.renderer.HybridViewS
-   @Keep
-   abstract fun addOnPopListener(listener: Callback<(count: Double) -> Unit>): ListenerSubscription
--
-+
+@@ -117,0 +118,4 @@ abstract class HybridNavigationSplitSpec: com.margelo.nitro.renderer.HybridViewS
 +  @DoNotStrip
 +  @Keep
 +  abstract fun addOnPopStartListener(listener: Callback<(count: Double) -> Unit>): ListenerSubscription
 +
-   @DoNotStrip
-   @Keep
-   abstract fun restoreScreens(): Unit
 diff --git a/nitrogen/generated/apple/c++/HybridNavigationScreenSpecSwift.cpp b/nitrogen/generated/apple/c++/HybridNavigationScreenSpecSwift.cpp
 index 0bdd7ac5ac87de624d23139b6a7d1eba59ae2076..6fb7472646f4c1b0ee15ec6e03a26fab547716be 100644
 --- a/nitrogen/generated/apple/c++/HybridNavigationScreenSpecSwift.cpp
 +++ b/nitrogen/generated/apple/c++/HybridNavigationScreenSpecSwift.cpp
-@@ -86,6 +86,14 @@ namespace margelo::nitro::navigation {
-     return _swiftPart.setTabBarImage(tabBarImage);
-   }
--
-+
+@@ -88,0 +89,8 @@ namespace margelo::nitro::navigation {
 +  swift::Optional<::NitroUINavigation::TabBarImage_cxx> HybridNavigationScreenSpecSwift::getTabBarSelectedImage() {
 +    return _swiftPart.getTabBarSelectedImage();
 +  }
@@ -5385,9 +5010,6 @@ index 0bdd7ac5ac87de624d23139b6a7d1eba59ae2076..6fb7472646f4c1b0ee15ec6e03a26fab
 +    return _swiftPart.setTabBarSelectedImage(tabBarSelectedImage);
 +  }
 +
-   swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getTabBarSFSymbol() {
-     return _swiftPart.getTabBarSFSymbol();
-   }
 @@ -157,6 +165,7 @@ namespace margelo::nitro::navigation {
        clazz.registerHybridProperty("headerTintColor", &HybridNavigationScreenSpecSwift::getHeaderTintColor, &HybridNavigationScreenSpecSwift::setHeaderTintColor);
        clazz.registerHybridProperty("sharedElementId", &HybridNavigationScreenSpecSwift::getSharedElementId, &HybridNavigationScreenSpecSwift::setSharedElementId);
@@ -5400,11 +5022,7 @@ diff --git a/nitrogen/generated/apple/c++/HybridNavigationSplitSpecSwift.cpp b/n
 index 23639f276ff1f41bc48cf0b1612643a0c913d230..d51da6bdcf721ec8b611d0dbb66ad50f11f20293 100644
 --- a/nitrogen/generated/apple/c++/HybridNavigationSplitSpecSwift.cpp
 +++ b/nitrogen/generated/apple/c++/HybridNavigationSplitSpecSwift.cpp
-@@ -146,6 +146,18 @@ namespace margelo::nitro::navigation {
-     return std::move(__result.value());
-   }
--
-+
+@@ -148,0 +149,12 @@ namespace margelo::nitro::navigation {
 +  ::NitroUINavigation::ListenerSubscription HybridNavigationSplitSpecSwift::addOnPopStartListener(const Callback<void(double)>& listener) {
 +    auto __result = ([&](const void* listener) {
 +      return receiveSwiftResult<::NitroUINavigation::ListenerSubscription>([&](const void* __onResult) {
@@ -5417,9 +5035,6 @@ index 23639f276ff1f41bc48cf0b1612643a0c913d230..d51da6bdcf721ec8b611d0dbb66ad50f
 +    return std::move(__result.value());
 +  }
 +
-   void HybridNavigationSplitSpecSwift::restoreScreens() {
-     auto __result = _swiftPart.restoreScreens();
-     if (__result.hasError()) [[unlikely]] {
 @@ -219,6 +231,7 @@ namespace margelo::nitro::navigation {
        clazz.registerHybridMethod("removeFromParent", &HybridNavigationSplitSpecSwift::removeFromParent);
        clazz.registerHybridMethod("addOnCollapsedChangedListener", &HybridNavigationSplitSpecSwift::addOnCollapsedChangedListener);
@@ -5469,11 +5084,7 @@ diff --git a/nitrogen/generated/apple/swift/HybridNavigationScreenSpec_cxx.swift
 index 1b21520dc0b39f7f1023052eedfb82fbe291c693..e36ef7336cf5d5405c44e537632e83b4c23aa244 100644
 --- a/nitrogen/generated/apple/swift/HybridNavigationScreenSpec_cxx.swift
 +++ b/nitrogen/generated/apple/swift/HybridNavigationScreenSpec_cxx.swift
-@@ -211,6 +211,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
-     __implementation.tabBarImage = tabBarImage.map { $0.value }
-   }
--
-+
+@@ -213,0 +214,9 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
 +  public final func getTabBarSelectedImage() -> TabBarImage_cxx? {
 +    let value = __implementation.tabBarSelectedImage
 +    return value.map { TabBarImage_cxx($0) }
@@ -5483,9 +5094,6 @@ index 1b21520dc0b39f7f1023052eedfb82fbe291c693..e36ef7336cf5d5405c44e537632e83b4
 +    __implementation.tabBarSelectedImage = tabBarSelectedImage.map { $0.value }
 +  }
 +
-   public final func getTabBarSFSymbol() -> String? {
-     let value = __implementation.tabBarSFSymbol
-     return value
 diff --git a/nitrogen/generated/apple/swift/HybridNavigationSplitSpec.swift b/nitrogen/generated/apple/swift/HybridNavigationSplitSpec.swift
 index 0656006205ae25cdfccbfe35b8d05ced44029bd9..fe3599de2da2500769a3c9495e887c34c838f40d 100644
 --- a/nitrogen/generated/apple/swift/HybridNavigationSplitSpec.swift
@@ -5502,11 +5110,7 @@ diff --git a/nitrogen/generated/apple/swift/HybridNavigationSplitSpec_cxx.swift 
 index 1fe60a228056153148c925f71863cae39142860d..447e2f6dae0c1478fc6908fb8c7d8757eb8134bc 100644
 --- a/nitrogen/generated/apple/swift/HybridNavigationSplitSpec_cxx.swift
 +++ b/nitrogen/generated/apple/swift/HybridNavigationSplitSpec_cxx.swift
-@@ -279,6 +279,18 @@ public final class HybridNavigationSplitSpec_cxx: HybridViewSpec_cxx {
-     }
-   }
--
-+
+@@ -281,0 +282,12 @@ public final class HybridNavigationSplitSpec_cxx: HybridViewSpec_cxx {
 +  public final func addOnPopStartListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
 +    do {
 +      let value = try __implementation.addOnPopStartListener(listener: listener.load(as: margelo.nitro.navigation.swift_bridge.Callback_void_double.self))
@@ -5519,9 +5123,6 @@ index 1fe60a228056153148c925f71863cae39142860d..447e2f6dae0c1478fc6908fb8c7d8757
 +    }
 +  }
 +
-   public final func restoreScreens() -> bridge.Result_void {
-     do {
-       try __implementation.restoreScreens()
 diff --git a/src/NativeScreenHost.ts b/src/NativeScreenHost.ts
 index bfc34cec265e52fca63765d7d64ede23c871f290..a44292ffdcd17b072a393a00cf973383f6771d8e 100644
 --- a/src/NativeScreenHost.ts

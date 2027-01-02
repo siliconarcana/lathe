@@ -39,6 +39,7 @@ import ChatMarkdown from "../ChatMarkdown";
 import { OptionPreview } from "./OptionPreview";
 
 interface PendingUserInputPanelProps {
+  embedded?: boolean;
   pendingUserInputs: PendingUserInput[];
   cwd: string | undefined;
   threadRef: ScopedThreadRef;
@@ -53,6 +54,7 @@ interface PendingUserInputPanelProps {
 }
 
 export const ComposerPendingUserInputPanel = memo(function ComposerPendingUserInputPanel({
+  embedded = false,
   pendingUserInputs,
   cwd,
   threadRef,
@@ -71,6 +73,7 @@ export const ComposerPendingUserInputPanel = memo(function ComposerPendingUserIn
   return (
     <ComposerPendingUserInputCard
       key={activePrompt.requestId}
+      embedded={embedded}
       prompt={activePrompt}
       cwd={cwd}
       threadRef={threadRef}
@@ -86,6 +89,7 @@ export const ComposerPendingUserInputPanel = memo(function ComposerPendingUserIn
 });
 
 const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard({
+  embedded,
   prompt,
   cwd,
   threadRef,
@@ -97,6 +101,7 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
   onAdvance,
   onDismiss,
 }: {
+  embedded: boolean;
   prompt: PendingUserInput;
   cwd: string | undefined;
   threadRef: ScopedThreadRef;
@@ -155,6 +160,13 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
     if (disabled || activeQuestion?.id === undefined) clearAutoAdvance();
     return clearAutoAdvance;
   }, [activeQuestion?.id, disabled]);
+
+  // oxlint-disable-next-line lathe/no-unreasoned-state-sync -- typing replaces the picked option, so it stops that option's auto-advance timer
+  useEffect(() => {
+    if (progress.customAnswer.length === 0 || autoAdvanceTimerRef.current === null) return;
+    window.clearTimeout(autoAdvanceTimerRef.current);
+    autoAdvanceTimerRef.current = null;
+  }, [progress.customAnswer]);
 
   // The panel's own window: a thread pop-out has its own keys and focus.
   const ownerDocument = useOwnerWindow().document;
@@ -252,6 +264,18 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
   const questionTextAlign = promptDirection === "rtl" ? "text-right" : "text-left";
   const jumpBack = atOptions === activeQuestion.id;
   const canJump = hasDistantOptions(activeQuestion);
+  const questionBody = (
+    <ComposerBanner.Body id={questionTextId} className="ps-6 pe-4 wrap-anywhere sm:ps-5.5">
+      {prompt.leadIn ? <QuestionLeadIn text={prompt.leadIn} /> : null}
+      <ChatMarkdown
+        text={questionMarkdown(activeQuestion.question)}
+        cwd={cwd}
+        threadRef={threadRef}
+        lineBreaks
+        className={cn("pt-0.5 text-foreground/85", questionTextAlign)}
+      />
+    </ComposerBanner.Body>
+  );
 
   return (
     <Collapsible
@@ -348,109 +372,110 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       </div>
       <CollapsiblePanel>
         {/* A new question starts at the top, not at the previous question's scroll offset. */}
-        <ComposerBanner.Scroll
-          key={activeQuestion.id}
-          onScrollCapture={(event) => {
-            const options = optionsRef.current;
-            if (!canJump || !options) return;
-            const viewport = event.target as HTMLElement;
-            if (viewport.dataset.slot !== "scroll-area-viewport") return;
-            const visible = isAtQuestionOptions({
-              scrollTop: viewport.scrollTop,
-              optionsFromTop:
-                options.getBoundingClientRect().top - viewport.getBoundingClientRect().top,
-              height: viewport.clientHeight,
-              contentHeight: viewport.scrollHeight,
-            });
-            setAtOptions(visible ? activeQuestion.id : null);
-          }}
-        >
-          <ComposerBanner.Body className="ps-6 pe-4 pb-1 wrap-anywhere sm:ps-5.5">
-            {prompt.leadIn ? <QuestionLeadIn text={prompt.leadIn} /> : null}
-            <div id={questionTextId}>
-              <ChatMarkdown
-                text={questionMarkdown(activeQuestion.question)}
-                cwd={cwd}
-                threadRef={threadRef}
-                lineBreaks
-                className={cn("pt-1 text-foreground leading-relaxed", questionTextAlign)}
-              />
+        <ComposerBanner.ScrollGroup key={activeQuestion.id}>
+          {/* Jumping between the question and options needs a single scroll position. */}
+          {!canJump && (
+            <div className="flex h-[min(5rem,20dvh)] shrink-999 basis-[content] flex-col">
+              <ComposerBanner.Scroll className="flex flex-col">
+                {questionBody}
+              </ComposerBanner.Scroll>
             </div>
-            <div
-              ref={optionsRef}
-              role="group"
-              aria-labelledby={questionTextId}
-              className="mt-3 flex flex-col gap-2 pb-2 empty:hidden"
-            >
-              {activeQuestion.options.map((option, index) => {
-                const optionValue = option.value ?? option.label;
-                const isOptimisticallySelected =
-                  optimisticSingleSelect?.questionId === activeQuestion.id &&
-                  optimisticSingleSelect.optionValue === optionValue;
-                const isSelected =
-                  isOptimisticallySelected || draftSelectedOptions?.[index] === true;
-                const className = cn(
-                  questionTextAlign,
-                  "group flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-foreground outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                  isSelected
-                    ? "border-primary bg-primary/10"
-                    : "border-border bg-muted/20 hover:bg-muted/50",
-                  (disabled || isResponding) && "opacity-50 cursor-not-allowed",
-                  !disabled && !isResponding && "cursor-pointer",
-                );
-                // The h-5 slots match the label's line box, so the indicator and shortcut stay on its first line.
-                const content = (
-                  <>
-                    <span className="pointer-events-none flex h-5 shrink-0 items-center">
-                      {activeQuestion.multiSelect ? (
-                        <CheckboxMark checked={isSelected} variant="contrast" />
-                      ) : (
-                        <OptionRadio checked={isSelected} />
-                      )}
-                    </span>
-                    <div className="min-w-0 flex-1 flex flex-col gap-1 whitespace-pre-wrap">
-                      <span className="text-sm font-semibold" dir={textDirection(option.label)}>
-                        <OptionText text={option.label} />
+          )}
+          <ComposerBanner.Scroll
+            className="flex flex-col"
+            onScrollCapture={(event) => {
+              const options = optionsRef.current;
+              if (!canJump || !options) return;
+              const viewport = event.target as HTMLElement;
+              if (viewport.dataset.slot !== "scroll-area-viewport") return;
+              const visible = isAtQuestionOptions({
+                scrollTop: viewport.scrollTop,
+                optionsFromTop:
+                  options.getBoundingClientRect().top - viewport.getBoundingClientRect().top,
+                height: viewport.clientHeight,
+                contentHeight: viewport.scrollHeight,
+              });
+              setAtOptions(visible ? activeQuestion.id : null);
+            }}
+          >
+            {canJump && questionBody}
+            <ComposerBanner.Body className="ps-6 pe-4 pb-1 wrap-anywhere sm:ps-5.5">
+              <div
+                ref={optionsRef}
+                role="group"
+                aria-labelledby={questionTextId}
+                className="mt-3 flex flex-col gap-2 pb-2 empty:hidden"
+              >
+                {activeQuestion.options.map((option, index) => {
+                  const optionValue = option.value ?? option.label;
+                  const isOptimisticallySelected =
+                    optimisticSingleSelect?.questionId === activeQuestion.id &&
+                    optimisticSingleSelect.optionValue === optionValue;
+                  const isSelected =
+                    isOptimisticallySelected || draftSelectedOptions?.[index] === true;
+                  const className = cn(
+                    questionTextAlign,
+                    "group flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-foreground outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                    isSelected
+                      ? "border-primary bg-primary/10"
+                      : "border-border bg-muted/20 hover:bg-muted/50",
+                    (disabled || isResponding) && "opacity-50 cursor-not-allowed",
+                    !disabled && !isResponding && "cursor-pointer",
+                  );
+                  // The h-5 slots match the label's line box, so the indicator and shortcut stay on its first line.
+                  const content = (
+                    <>
+                      <span className="pointer-events-none flex h-5 shrink-0 items-center">
+                        {activeQuestion.multiSelect ? (
+                          <CheckboxMark checked={isSelected} />
+                        ) : (
+                          <OptionRadio checked={isSelected} />
+                        )}
                       </span>
-                      {option.description && option.description !== option.label ? (
-                        <span
-                          className="text-secondary-label text-sm leading-5"
-                          dir={textDirection(option.description)}
-                        >
-                          <OptionText text={option.description} />
+                      <div className="min-w-0 flex-1 flex flex-col gap-1 whitespace-pre-wrap">
+                        <span className="text-sm font-semibold" dir={textDirection(option.label)}>
+                          <OptionText text={option.label} />
+                        </span>
+                        {option.description && option.description !== option.label ? (
+                          <span
+                            className="text-secondary-label text-sm leading-5"
+                            dir={textDirection(option.description)}
+                          >
+                            <OptionText text={option.description} />
+                          </span>
+                        ) : null}
+                      </div>
+                      {index < 9 && !embedded ? (
+                        <span className="flex h-5 min-w-7 shrink-0 items-center justify-end sm:min-w-6">
+                          <Kbd>{`${shortcutBadgePrefix}${index + 1}`}</Kbd>
                         </span>
                       ) : null}
+                    </>
+                  );
+                  // The preview sits outside the button: it can hold links, and a click on a single-select option advances.
+                  return (
+                    <div key={`${activeQuestion.id}:${optionValue}`}>
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        disabled={disabled || isResponding}
+                        onClick={() => {
+                          handleOptionSelection(activeQuestion.id, optionValue);
+                        }}
+                        className={className}
+                      >
+                        {content}
+                      </button>
+                      {option.preview ? (
+                        <OptionPreview preview={option.preview} cwd={cwd} threadRef={threadRef} />
+                      ) : null}
                     </div>
-                    {index < 9 ? (
-                      <span className="flex h-5 min-w-7 shrink-0 items-center justify-end sm:min-w-6">
-                        <Kbd>{`${shortcutBadgePrefix}${index + 1}`}</Kbd>
-                      </span>
-                    ) : null}
-                  </>
-                );
-                // The preview sits outside the button: it can hold links, and a click on a single-select option advances.
-                return (
-                  <div key={`${activeQuestion.id}:${optionValue}`}>
-                    <button
-                      type="button"
-                      aria-pressed={isSelected}
-                      disabled={disabled || isResponding}
-                      onClick={() => {
-                        handleOptionSelection(activeQuestion.id, optionValue);
-                      }}
-                      className={className}
-                    >
-                      {content}
-                    </button>
-                    {option.preview ? (
-                      <OptionPreview preview={option.preview} cwd={cwd} threadRef={threadRef} />
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-          </ComposerBanner.Body>
-        </ComposerBanner.Scroll>
+                  );
+                })}
+              </div>
+            </ComposerBanner.Body>
+          </ComposerBanner.Scroll>
+        </ComposerBanner.ScrollGroup>
       </CollapsiblePanel>
     </Collapsible>
   );

@@ -1,6 +1,6 @@
 ---
 name: launch-video
-description: Make a short launch video (1920x1080 MP4 plus an outro PNG) that demos a T3 Code feature, built from the real app with added motion, for an X/Twitter announcement or release thread. Use when asked for a launch video, demo video, feature teaser or announcement clip, a mobile app release video (iOS/Android), or to add a video to a release tweet.
+description: Make a short launch video (1920x1080 MP4 plus an outro PNG) that demos a Lathe feature, built from the real app with added motion, for an X/Twitter announcement or release thread. Use when asked for a launch video, demo video, feature teaser or announcement clip, a mobile app release video (iOS/Android), or to add a video to a release tweet.
 ---
 
 # Launch videos
@@ -42,7 +42,7 @@ There are three ways to build one:
      `scripts/fake-claude.mjs` as its CLI, so the video shows Claude's logo, models, thinking
      and tool rows. Each turn is `{ match, steps }`: `think`, `text`, `bash` (+ `output`, `ms`),
      `wait`, `edit` (+ `old`, `new`) and `write` (+ `content`), which change the file for real
-     so diffs and checkpoints show them, and `tool` (+ `input`), which calls that T3 MCP tool
+     so diffs and checkpoints show them, and `tool` (+ `input`), which calls that Lathe MCP tool
      for real, e.g. `delegate_task`; with `server` and `output` it plays another MCP server's
      tool instead. `<var:name>` is filled from the JSON file at `FAKE_CLAUDE_VARS`, for ids
      that change every run. `bash` with `run: true` executes the command in the session's cwd
@@ -53,7 +53,7 @@ There are three ways to build one:
      updated"). A `/btw` side chat's prompt carries the parent's history, so give its turn a
      match only the question has and put it before the parent's turn. A workflow
      `agent` step with `returns` finishes on `submit: { ... }`, which hands it that value
-     through `t3_submit_output`. `fake-claude.log` in the home records the protocol, for debugging.
+     through `lathe_submit_output`. `fake-claude.log` in the home records the protocol, for debugging.
    - Titles, commit messages and branch names come from `claude -p --json-schema`: answer them
      with `{ match, json }` turns, where `match` is tested against the schema plus the prompt
      (`'"title"'`, `'"subject"[\\s\\S]*products\\.ts'`). Unanswered ones fail in the app.
@@ -86,8 +86,8 @@ There are three ways to build one:
    `scripts/sheet.sh ~/launch-videos/<slug> 1,4.5,8,12,16,21,26` then Read `sheet.png`.
    The times are video seconds (after `Kit.timeline`), not animation seconds. Read the
    full-size frames in `probe/` to check small text. A probe takes about 2 s a frame.
-7. **Render:** `scripts/render.sh ~/launch-videos/<slug> t3code-<slug>` gives
-   `t3code-<slug>.mp4` and `outro.png`. A 30 s video takes 3–6 minutes.
+7. **Render:** `scripts/render.sh ~/launch-videos/<slug> lathe-<slug>` gives
+   `lathe-<slug>.mp4` and `outro.png`. A 30 s video takes 3–6 minutes.
 8. **Hand back** with the video and outro embedded (`![...](/abs/path.mp4)`), the caption
    copy, any `Kit.text` edits, and anything you assumed rather than verified.
 
@@ -97,7 +97,7 @@ harness's task stop; it ends its servers' process groups.
 
 ### Staging traps
 
-- **Machine names and icons.** `T3CODE_ENVIRONMENT_LABEL` and `T3CODE_ENVIRONMENT_MACHINE_KIND`
+- **Machine names and icons.** `LATHE_ENVIRONMENT_LABEL` and `LATHE_ENVIRONMENT_MACHINE_KIND`
   (laptop, desktop, cloud, linux, mac-mini, mac-studio) override what the server detects.
   `prepareHome({ label, machine })` records them and `startEnvironment` and `cli()` pass them
   on; the CLI needs them too, because a link introduces the machine by its label.
@@ -130,9 +130,9 @@ Three layers, composited at the end:
    phone, a progress bar, the tablet beat's header and pills, and the outro. `new.sh <dir>
    mobile` starts from the 2.4 story. Its beats are timed by hand in `setup()` against the cuts.
 2. **3D phone** (`phone-3d.mov`): the iPhone recording cut to one 416×904 clip, extracted to
-   `phone-frames/f%04d.jpg`, and rendered onto `iphone-18-pro.glb` by `scripts/phone-3d.mjs
-   <dir>`. It adds a 2 s spin-in before the clip and a 0.3 s exit after it, so a 29.4 s clip
-   occupies 2.0–31.7 s.
+   `phone-frames/f%04d.jpg`, and rendered onto `iphone-18-pro.glb` by
+   `scripts/phone-3d.mjs <dir>`. It adds a 2 s spin-in before the clip and a 0.3 s exit after
+   it, so a 29.4 s clip occupies 2.0–31.7 s.
 3. **Tablet** (optional): an Android tablet recording cut to 1200×750 and placed in the
    story's `.tablet-stage` hole with `assets/tablet-mask.png`.
 
@@ -142,13 +142,13 @@ Steps:
    story for each beat first (see the corrections below).
 2. **Stage.** Copy `stagings/mobile-2.4/serve.mjs` and change the data and turns. It serves a
    fictional localhost page, a mock Linear that accepts state moves and comments
-   (`T3CODE_LINEAR_API_URL`), and scripted Claude turns, and writes `<out>/stage.json`. Run
+   (`LATHE_LINEAR_API_URL`), and scripted Claude turns, and writes `<out>/stage.json`. Run
    it in the background. `--reuse` keeps the home and port so paired devices stay paired and
    only rewrites the agent script; without it the home is rebuilt.
 3. **Devices.** Use the device tools (`device_list`, `device_open`); the local iPhone 18 Pro
    simulator and the `Pixel_Tablet_T3` emulator fit the 3D model and tablet frame. Install
    and pair with the `test-t3-mobile` skill: `vp run mobile:install`, Metro from
-   `apps/mobile` (`APP_VARIANT=development npx expo start --dev-client --scheme t3code-dev
+   `apps/mobile` (`APP_VARIANT=development npx expo start --dev-client --scheme lathe-mobile-dev
    --port <p> --localhost`), then its `pair-client.sh` with `--base-dir <out>/home`. Android
    also needs `adb reverse tcp:<port> tcp:<port>` for the server and Metro. Seed threads the
    beat needs by sending their prompts from the device before you record.
@@ -165,7 +165,7 @@ Steps:
 6. **Render**: extract frames (`ffmpeg -i phone-live.mp4 -q:v 2 phone-frames/f%04d.jpg`), run
    `phone-3d.mjs <dir>` (`--probe` first), and render the story with `render.sh`; both run
    for minutes, so start them in parallel.
-7. **Composite** with `scripts/mobile-composite.sh <dir> t3code-<slug> <story.mp4>
+7. **Composite** with `scripts/mobile-composite.sh <dir> lathe-<slug> <story.mp4>
    <phone-end-s> [<tablet.mp4> <tablet-start-s>]`, read the contact sheet it writes, and
    check payoff frames at full size.
 
@@ -189,7 +189,7 @@ Steps:
 - **Retakes leave debris.** Each failed attempt adds threads and links. Archive them from the
   sidebar's long-press menu; archived threads drop out of an issue's Linked threads. Subagent
   children of a looping attempt can't be archived from the UI; in the staging home only
-  (never `~/.t3`), set `deleted_at` on their `orchestration_v2_projection_threads` rows.
+  (never `~/.lathe`), set `deleted_at` on their `orchestration_v2_projection_threads` rows.
 - **Keep `edit` steps idempotent.** A replayed turn finds its `edit` already applied and the
   turn fails; use `write` with the whole file.
 - **Side chats on the fake CLI** show "Could not fork the source conversation natively".
@@ -277,8 +277,8 @@ seeks every animation (in the story and inside each beat) to each frame's time.
   throws if two overlap; two captions crossfading read as garbled text.
 - **Pacing**: `Kit.timeline([[realSeconds, animFrom, animTo], ...])` maps video time to
   animation time; `animFrom == animTo` holds a frame. It also sets the video length.
-- **Outro** `.outro`: logo, a two-line headline, "Available now in **T3 Code** `<version>`",
-  `t3.codes`. Change the headline and version, keep the rest. Hold it about 3 s.
+- **Outro** `.outro`: logo, a two-line headline, "Available now in **Lathe** `<version>`",
+  `lathe.codes`. Change the headline and version, keep the rest. Hold it about 3 s.
 
 Two animations on one property of one element fight (the later one wins for its whole
 fill). Give an element one animation per property, as `Kit.beats` does for visibility.

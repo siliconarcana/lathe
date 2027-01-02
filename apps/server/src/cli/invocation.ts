@@ -26,7 +26,7 @@ const PINNED_RUNTIME_ENTRY = new RegExp(
 const MAX_SYMLINK_HOPS = 40;
 
 /** Follows a chain of links to the one that points into a runtime/versions dir, like the kernel would. */
-const followLauncherSymlinks = Effect.fn("invocation.followLauncherSymlinks")(function* (
+export const followLauncherSymlinks = Effect.fn("invocation.followLauncherSymlinks")(function* (
   launchedAs: string,
 ) {
   const fs = yield* FileSystem.FileSystem;

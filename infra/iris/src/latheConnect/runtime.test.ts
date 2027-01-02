@@ -9,6 +9,7 @@ import * as HttpServer from "effect/http/HttpServer";
 
 import * as ApnsDeliveryQueue from "../../../relay/src/agentActivity/ApnsDeliveryQueue.ts";
 import * as RelayDb from "../../../relay/src/db.ts";
+import * as SharedCache from "../../../relay/src/SharedCache.ts";
 import * as ManagedEndpointProvider from "../../../relay/src/environments/ManagedEndpointProvider.ts";
 import { makePgliteRelayDb } from "../../../relay/testkit/PGliteRelayDb.ts";
 import { makeLatheConnectRuntime } from "./runtime.ts";
@@ -44,6 +45,10 @@ const makeApp = Effect.gen(function* () {
   const pglite = yield* makePgliteRelayDb;
   const db = pipeable(pglite.db) as RelayDb.RelayDb["Service"];
   const runtime = makeLatheConnectRuntime({
+    sharedCache: Layer.succeed(SharedCache.SharedCache, {
+      get: unreachable("SharedCache.get"),
+      put: unreachable("SharedCache.put"),
+    }),
     db,
     settings: Effect.succeed({
       relayIssuer: "https://relay-test.lathe.codes",
@@ -98,6 +103,7 @@ const makeApp = Effect.gen(function* () {
       sendBatch: unreachable("ManagedEndpointReleaseQueueSender.sendBatch"),
     },
     allow: {
+      connectProof: unreachable("ConnectProofRateLimiter.allow"),
       hook: () => Effect.succeed(true),
       hookEndpoint: () => Effect.succeed(true),
       hostRequestCreate: () => Effect.succeed(true),

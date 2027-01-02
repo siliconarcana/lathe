@@ -105,6 +105,13 @@ it.each<{
     prompt: `\`\`\`ts\nx\n\`\`\`\n${formatInlineContextReference(image)} `,
   },
   {
+    name: "the caret on the empty line below a divider",
+    content: [{ type: "horizontalRule" }, { type: "paragraph" }],
+    select: (editor: Editor) => editor.commands.setTextSelection(2),
+    chip: true,
+    prompt: `---\n${formatInlineContextReference(image)} `,
+  },
+  {
     name: "the caret at the start of bold text",
     content: [
       {
@@ -198,7 +205,7 @@ it("omits the leading space only after paired opening Markdown delimiters", () =
   expect(insertInlineContextReference("hi\n**bold**", 5, image).prompt).toBe(`hi\n**${ref} bold**`);
   for (const [prompt, start] of [
     ["(**bold**)", 3],
-    ["\u2014**bold**\u2014", 3],
+    ["—**bold**—", 3],
     ["(`code`)", 2],
     ["😀**bold**", 4],
     ["重要**bold**", 4],

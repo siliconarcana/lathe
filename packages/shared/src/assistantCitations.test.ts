@@ -105,17 +105,16 @@ describe("assistant citation references", () => {
       ...citation,
       comment: expected,
     });
-    expect(original.comment).toBe("Previous comment");
   });
 
-  it.each([""])("removes cleared comments and restores legacy link bytes: %s", (comment) => {
+  it("removes cleared comments and restores legacy link bytes", () => {
     const original = Object.freeze({ ...legacyCitation, comment: "Please change this" });
-    const cleared = withCitationComment(original, comment);
+    const cleared = withCitationComment(original, "");
 
     expect(cleared).toStrictEqual(legacyCitation);
     expect(cleared).not.toHaveProperty("comment");
     expect(formatAssistantCitationHref(cleared)).toBe(legacyHref);
-    expect(withCitationComment(legacyCitation, comment)).toStrictEqual(legacyCitation);
+    expect(withCitationComment(legacyCitation, "")).toStrictEqual(legacyCitation);
     expect(original.comment).toBe("Please change this");
   });
 

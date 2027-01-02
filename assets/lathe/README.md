@@ -3,7 +3,7 @@
 The fork's icon sets, in upstream's layout and file names (see `../README.md`).
 `FORK_IDENTITY.assetsDir` points every consumer here, so upstream's `assets/`
 stays untouched. `vp run icons:export` regenerates everything except the macOS
-PNGs from these `app-icon.icon` projects.
+PNGs and compiled icon catalogs from these `app-icon.icon` projects.
 
 ## macOS exports
 
@@ -25,3 +25,12 @@ body scaled to 824px at 100,100 and a black drop shadow, offset 8px down,
 
 Put through the same step, upstream's own prod project matches its tracked
 `black-macos-1024.png` to within 0.6 percent RMSE.
+
+## macOS 26 icon catalogs
+
+The desktop build copies `Assets.car` from `assets/lathe/prod` or
+`assets/lathe/nightly`. When the artwork changes, run the catalog command in
+[the macOS export instructions](../README.md#macos-exports) with both paths
+under `assets/lathe/`. Use the matching channel for the input and output.
+Keep only `Assets.car` from the compiler output. Older macOS versions still
+use the icon built from the safe-area PNG.

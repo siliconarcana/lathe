@@ -27,6 +27,7 @@ const state = vi.hoisted(() => ({
   hasServerThread: true,
   statusAtom: null as unknown,
   refsAtom: null as unknown,
+  commitHook: Promise.withResolvers<{ createdBranch?: string }>(),
 }));
 
 // The read of lathe.json is a cache: a re-read is the only way to see what is on disk now.
@@ -148,6 +149,8 @@ vi.mock(import("~/state/session"), async (importOriginal) => {
       ...actual.environmentSession,
       sessionStateAtom: (() => session) as never,
     },
+    useEnvironmentScope: (_environmentId, scope) => scope === AuthSourceControlWriteScope,
+    readEnvironmentScope: (_environmentId, scope) => scope === AuthSourceControlWriteScope,
   };
 });
 // Neither folder is a repository by default, which is what the server reports for both.
@@ -184,6 +187,30 @@ vi.mock(import("~/state/vcs"), async (importOriginal) => {
           Effect.succeed({ refName: target.input.refName }),
       } as never,
     },
+    // Every commit waits for the hook, which rejects it.
+    vcsActionManager: {
+      ...actual.vcsActionManager,
+      runStackedAction: () => ({
+        label: "commit",
+        run: (_registry, input) =>
+          Effect.promise(() => state.commitHook.promise).pipe(
+            Effect.tap((created) =>
+              Effect.sync(() =>
+                input.onProgress?.({
+                  actionId: input.actionId,
+                  cwd: state.folder,
+                  action: input.action,
+                  kind: "action_failed",
+                  phase: "commit",
+                  message: "Rejected by hook",
+                  ...created,
+                }),
+              ),
+            ),
+            Effect.andThen(Effect.fail("Rejected by hook")),
+          ),
+      }),
+    },
   };
 });
 
@@ -202,10 +229,13 @@ import { render } from "../../../test/render";
 import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { useRightPanelStore } from "../../rightPanelStore";
+import { GitActionsControl } from "../GitActionsControl";
 import { PopoverCreateHandle } from "../ui/popover";
+import { toastManager } from "../ui/toast";
 import { ChatCanvasContext } from "./ChatCanvasContext";
 import { resolveChatCanvasLayout } from "./chatCanvasLayout";
 import { ThreadDetailsPanel } from "./ThreadDetailsPanel";
+import { ThreadDetailsContext } from "./ThreadDetailsUsage";
 
 const threadRef: ScopedThreadRef = {
   environmentId: EnvironmentId.make("environment"),
@@ -222,7 +252,7 @@ function setup(input: {
   configLoaded?: boolean;
   hasServerThread?: boolean;
   repo?: { currentBranch: string; refs: readonly VcsRef[] };
-  workingTree?: { insertions: number; deletions: number };
+  workingTree?: { insertions: number; deletions: number; files?: readonly string[] };
   draftId?: DraftId;
 }) {
   state.configLoaded = input.configLoaded ?? true;
@@ -254,7 +284,11 @@ function setup(input: {
           hasWorkingTreeChanges: input.workingTree !== undefined,
           workingTree: {
             rootPath: input.workspaceRoot,
-            files: [],
+            files: (input.workingTree?.files ?? []).map((path) => ({
+              path,
+              insertions: 1,
+              deletions: 0,
+            })),
             insertions: input.workingTree?.insertions ?? 0,
             deletions: input.workingTree?.deletions ?? 0,
           },
@@ -277,6 +311,7 @@ function setup(input: {
         }),
       )
     : null;
+  state.commitHook = Promise.withResolvers();
   useRightPanelStore.setState({ threadPanelVisibilityByThreadKey: {} });
   const anchor = document.createElement("div");
   document.body.append(anchor);
@@ -447,13 +482,19 @@ it("identifies language segments on hover even with the legend collapsed", async
   await using screen = await render(<Panel fixture={fixture} isGitRepo />);
   const toggle = screen.getByRole("button", { name: "Languages", exact: true });
   await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
-  await userEvent.hover(screen.getByRole("button", { name: "Go 25% 250 B", exact: true }));
-  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Go 25% 250 B");
+  async function checkSegment(label: string) {
+    const segment = screen.getByRole("button", { name: label, exact: true });
+    await userEvent.hover(segment);
+    const popup = page.getByRole("tooltip", { includeHidden: true });
+    await expect.element(popup).toBeVisible();
+    await expect.element(popup).toHaveTextContent(label);
+    await expect.element(segment).toHaveAccessibleDescription(label);
+  }
+  await checkSegment("Go 25% 250 B");
   await toggle.click();
   await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
   await expect.element(screen.getByText("Go", { exact: true })).not.toBeInTheDocument();
-  await userEvent.hover(screen.getByRole("button", { name: "Rust 75% 750 B", exact: true }));
-  await expect.element(page.getByRole("tooltip")).toHaveTextContent("Rust 75% 750 B");
+  await checkSegment("Rust 75% 750 B");
   await toggle.click();
   await expect.element(screen.getByText("Go", { exact: true })).toBeVisible();
 });
@@ -473,6 +514,56 @@ it("names the Changes row's line counts in words for screen readers", async () =
 
   const changes = page.getByRole("button", { name: /^Changes/ });
   await expect.element(changes).toHaveAccessibleName(/84 additions, 2 deletions/);
+});
+
+it("keeps the message and left-out files of a commit that fails after you left the folder", async () => {
+  const folder = "/work/failed-commit";
+  const open = (currentBranch: string) =>
+    setup({
+      workspaceRoot: folder,
+      folder,
+      repo: { currentBranch, refs: [] },
+      workingTree: { insertions: 2, deletions: 0, files: ["now.txt", "later.txt"] },
+    });
+  const openCommitDialog = async () => {
+    await page.getByRole("button", { name: "Git action options" }).click();
+    await page.getByRole("menuitem", { name: "Commit", exact: true }).click();
+  };
+  const gitActions = (
+    <RegistryContext.Provider value={appAtomRegistry}>
+      <GitActionsControl
+        target={{ key: folder, cwd: folder, name: "repo" }}
+        threadRef={threadRef}
+      />
+    </RegistryContext.Provider>
+  );
+  const message = page.getByPlaceholder("Leave empty to auto-generate");
+
+  using _before = open("feature");
+  await using screen = await render(gitActions);
+  await openCommitDialog();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Include later.txt" }).click();
+  await message.fill("Explain the change");
+  await page.getByRole("button", { name: "Commit on new branch", exact: true }).click();
+  await expect.element(message).not.toBeInTheDocument();
+
+  using toast = vi.spyOn(toastManager, "add");
+  const { commitHook } = state;
+  await screen.unmount();
+  commitHook.resolve({ createdBranch: "new" });
+  await vi.waitFor(() => expect(toast).toHaveBeenCalled());
+
+  using _after = open("new");
+  await using _returned = await render(gitActions);
+  await openCommitDialog();
+  await expect.element(message).toHaveValue("Explain the change");
+  await expect.element(page.getByText("Excluded", { exact: true })).toBeInTheDocument();
+
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect.element(message).not.toBeInTheDocument();
+  await openCommitDialog();
+  await expect.element(message).toHaveValue("");
 });
 
 it("lists a linked issue when the project root is not a repository", async () => {
@@ -500,4 +591,28 @@ it("lists a linked issue when the project root is not a repository", async () =>
   await expect
     .element(page.getByRole("link", { name: "Issue PROJ-7: Linked from a plain folder" }))
     .toBeInTheDocument();
+});
+
+it("gives screen readers the context row's details in its name, on an element with a role", async () => {
+  await using _screen = await render(
+    <ThreadDetailsContext
+      usage={{
+        usedTokens: 91_325,
+        maxTokens: 1_000_000,
+        usedPercentage: 9.1325,
+        remainingTokens: 908_675,
+        remainingPercentage: 90.8675,
+        inputTokens: 91_273,
+        cachedInputTokens: 90_810,
+        outputTokens: 52,
+        autoCompactThreshold: 967_000,
+        updatedAt: "2026-12-24T00:00:00.000Z",
+      }}
+    />,
+  );
+
+  const row = page.getByLabelText(/^Context: 9% used/);
+  // NVDA browse mode ignores the name of an element without a role.
+  await expect.element(row).toHaveAttribute("role");
+  await expect.element(row).toHaveAccessibleName(/cached.*output.*compact/i);
 });

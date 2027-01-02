@@ -707,7 +707,7 @@ export function UsageLimitsSection({
             className="min-h-11 justify-center"
             onPress={() => void tryOpenExternalUrl(link.url)}
           >
-            <Text className="text-sm font-lathe-medium text-primary">
+            <Text className="text-sm font-lathe-medium text-primary-text">
               <T>Manage usage</T>
             </Text>
           </Pressable>

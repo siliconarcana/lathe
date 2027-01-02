@@ -19,6 +19,11 @@ export function isLegacyEnvName(name: string): boolean {
   return latheName(name) !== undefined;
 }
 
+/** Both spellings can be handed to child processes for pre-rename project scripts. */
+export function isLegacyThreadEnvName(name: string): boolean {
+  return /^T3(?:CODE)?_/.test(name);
+}
+
 /** The home variable under its Lathe name or its pre-rename name, as a regex alternation. */
 export const HOME_ENV_NAME_PATTERN = "(?:LATHE|T3CODE)_HOME";
 
