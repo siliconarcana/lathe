@@ -1155,6 +1155,8 @@ function listItemFromShell(
     ...(scope.threadGroups === true && shell.group ? { group: shell.group } : {}),
     ...threadBackgroundWork(shell),
     waitingForInput: shell.pendingRuntimeRequest !== null,
+    branch: shell.branch,
+    worktreePath: shell.worktreePath,
     parentThreadId: shell.lineage.parentThreadId,
     relationshipToParent: shell.lineage.relationshipToParent,
     ...orchestratorMcpThreadReadOnly(shell),
@@ -1187,6 +1189,8 @@ export function threadListRowFor(
   const {
     projectId,
     latestRunId: _latestRunId,
+    branch: _branch,
+    worktreePath: _worktreePath,
     interactionMode,
     linkedPullRequest,
     pullRequests,

@@ -510,6 +510,9 @@ export const OrchestratorMcpThreadListItem = Schema.Struct({
   pendingBackgroundTasks: Schema.optional(Schema.Array(OrchestratorMcpThreadBackgroundTask)),
   /** A question or approval waits on an answer. Absent from linked environments that predate it. */
   waitingForInput: Schema.optional(Schema.Boolean),
+  /** Absent from linked environments that predate them. */
+  branch: Schema.optional(Schema.NullOr(Schema.String)),
+  worktreePath: Schema.optional(Schema.NullOr(Schema.String)),
   parentThreadId: Schema.NullOr(ThreadId),
   relationshipToParent: Schema.NullOr(Schema.Literals(["fork", "subagent"])),
   readOnly: OrchestratorMcpThreadReadOnly,
@@ -527,8 +530,8 @@ export type OrchestratorMcpThreadListItem = typeof OrchestratorMcpThreadListItem
 /**
  * A listed thread. Clients outside a thread (the CLI, linked environments on other versions) get
  * every `OrchestratorMcpThreadListItem` field. An agent's rows leave out most unset and default ones,
- * a `projectId` the list already names, and `latestRunId`, which `lathe_thread_read` returns. They
- * always have `settledAt` and `snoozedUntil`, null when it is neither, so not the matching booleans.
+ * a `projectId` the list already names, and `latestRunId`, `branch` and `worktreePath`, which
+ * `lathe_thread_read` returns. They always have `settledAt` and `snoozedUntil`, null when it is neither, so not the matching booleans.
  */
 export const OrchestratorMcpThreadListRow = OrchestratorMcpThreadListItem.mapFields(
   Struct.mapPick(

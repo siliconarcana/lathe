@@ -42,7 +42,7 @@ const provideToolSession = (call: McpToolSession["call"]) =>
 const threadId = ThreadId.make("thread-1");
 const runId = RunId.make("run-1");
 
-it.effect("list includes delegated threads across pages and still leaves out subagents", () =>
+it.effect("list leaves out subagents unless asked for them, and names each worktree", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
@@ -78,20 +78,29 @@ it.effect("list includes delegated threads across pages and still leaves out sub
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-01T00:00:00.000Z",
     });
-    const root = item("root");
+    const root = { ...item("root"), worktreePath: "/work/root", branch: "feature" };
     const delegated = {
       ...item("delegated"),
       delegatedFrom: { environmentId: "env-1", threadId: "remote", title: "Remote" },
     };
     const subagent = { ...item("child"), parentThreadId: "root", relationshipToParent: "subagent" };
-    yield* Command.runWith(threadCommand, { version: "0.0.0" })([
-      "list",
-      "--project",
-      projectId,
-      "--json",
-      "--base-dir",
-      baseDir,
-    ]).pipe(
+    const list = Effect.fn(
+      function* (flags: ReadonlyArray<string>) {
+        yield* Command.runWith(threadCommand, { version: "0.0.0" })([
+          "list",
+          "--project",
+          projectId,
+          "--json",
+          "--base-dir",
+          baseDir,
+          ...flags,
+        ]);
+        return JSON.parse(String((yield* TestConsole.logLines).at(-1))) as Array<{
+          threadId: string;
+          worktreePath?: string;
+          branch?: string;
+        }>;
+      },
       provideToolSession((tool, args) => {
         if (tool === "lathe_project_list")
           return Effect.succeed({
@@ -116,12 +125,16 @@ it.effect("list includes delegated threads across pages and still leaves out sub
         return Effect.die(`unexpected ${tool} call`);
       }),
     );
-    const listed = JSON.parse(String((yield* TestConsole.logLines).at(-1))) as Array<{
-      threadId: string;
-    }>;
+    const listed = yield* list([]);
     assert.deepStrictEqual(
       listed.map((entry) => entry.threadId),
       ["root", "delegated"],
+    );
+    assert.strictEqual(listed[0]?.worktreePath, "/work/root");
+    assert.strictEqual(listed[0]?.branch, "feature");
+    assert.deepStrictEqual(
+      (yield* list(["--include-subagents"])).map((entry) => entry.threadId),
+      ["root", "child", "delegated"],
     );
   }).pipe(
     Effect.scoped,

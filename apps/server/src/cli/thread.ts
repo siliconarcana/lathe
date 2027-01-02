@@ -1099,6 +1099,10 @@ const threadListCommand = Command.make("list", {
     Flag.withDescription("Project id or a path inside the project. Defaults to this directory."),
     Flag.withDefault("."),
   ),
+  includeSubagents: Flag.Boolean("include-subagents").pipe(
+    Flag.withDescription("Also list subagent threads, which can have worktrees of their own."),
+    Flag.withDefault(false),
+  ),
   json: jsonFlag,
 }).pipe(
   Command.withDescription("List a project's threads, newest first."),
@@ -1116,7 +1120,9 @@ const threadListCommand = Command.make("list", {
             OrchestratorMcpThreadListResult,
           );
           threads.push(
-            ...page.threads.filter((thread) => thread.relationshipToParent !== "subagent"),
+            ...page.threads.filter(
+              (thread) => flags.includeSubagents || thread.relationshipToParent !== "subagent",
+            ),
           );
           cursor = page.nextCursor;
         }
