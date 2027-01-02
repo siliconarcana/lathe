@@ -5,7 +5,7 @@ import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { createPackageWithOptions, extractFile } from "@electron/asar";
-import { assert, it } from "@effect/vitest";
+import { assert, expect, it } from "@effect/vitest";
 import { FORK_IDENTITY } from "@lathe/shared/forkIdentity";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as FileSystem from "effect/FileSystem";
@@ -397,6 +397,33 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         resetAdHocDarwinSignature: false,
       });
     }),
+  );
+
+  it.effect("packages the Lathe macOS icon catalog for each channel", () =>
+    Effect.gen(function* () {
+      const path = yield* Path.Path;
+      const fs = yield* FileSystem.FileSystem;
+      for (const [version, channel] of [
+        ["0.0.37", "prod"],
+        ["0.0.38-nightly.20261026.3740", "nightly"],
+      ] as const) {
+        const config = yield* createBuildConfig(
+          "mac",
+          "dmg",
+          version,
+          false,
+          false,
+          undefined,
+          undefined,
+        );
+        const from = path.join(import.meta.dirname, "..", "assets", "lathe", channel, "Assets.car");
+        expect(config.mac).toMatchObject({
+          extendInfo: { CFBundleIconName: "app-icon" },
+          extraResources: [{ from, to: "Assets.car" }],
+        });
+        assert.isTrue(yield* fs.exists(from));
+      }
+    }).pipe(Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} })))),
   );
 
   it.effect("names updatable AppImages without a version and apart per channel", () =>
